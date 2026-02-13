@@ -1,0 +1,6 @@
+-e output/
+node_modules/
+.spago/
+.psc-ide-port
+spago.lock
+bun.lock
