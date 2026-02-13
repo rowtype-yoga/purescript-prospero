@@ -10,6 +10,7 @@ import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Prospero.Execution (Selection(..), executeStep)
+import Prospero.GqlTypes (GqlField, GqlFieldWithArgs, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.InputValue (InputValue(..))
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.RootResolver (Schema, mkSchema, executeQuery)
@@ -25,6 +26,20 @@ type Character =
   { name :: String
   , age :: Int
   }
+
+type CharacterGql = GqlNonNull
+  ( GqlObject "Object"
+      ( name :: GqlField (GqlNonNull GqlString)
+      , age :: GqlField (GqlNonNull GqlInt)
+      )
+  )
+
+type QueriesGql = GqlNonNull
+  ( GqlObject "Object"
+      ( characters :: GqlField (GqlNonNull (GqlList CharacterGql))
+      , character :: GqlFieldWithArgs (name :: GqlNonNull GqlString) (GqlNullable CharacterGql)
+      )
+  )
 
 alice :: Character
 alice = { name: "Alice", age: 30 }
@@ -52,7 +67,7 @@ type Ctx = {}
 type Errs :: Row Type
 type Errs = ()
 
-testSchema :: Schema Ctx Errs
+testSchema :: Schema Ctx Errs QueriesGql
 testSchema = mkSchema (queries :: Queries Ctx Errs)
 
 testResolve :: Character -> Step Ctx Errs

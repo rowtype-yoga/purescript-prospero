@@ -20,17 +20,17 @@ import * as Test_Spec_Assertions from "../Test.Spec.Assertions/index.js";
 import * as Test_Spec_Reporter_Console from "../Test.Spec.Reporter.Console/index.js";
 import * as Test_Spec_Runner from "../Test.Spec.Runner/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
-var gqlSchemaRecord = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecord();
+var gqlSchemaRecordGqlNonNull = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull();
 var nameIsSymbol = {
     reflectSymbol: function () {
         return "name";
     }
 };
-var gqlSchemaRecord1 = /* #__PURE__ */ gqlSchemaRecord(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var gqlSchemaRecordGqlNonNull1 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "age";
     }
-})(Prospero_Schema.gqlSchemaInt)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaString)(Prospero_Schema.gqlSchemaFieldsNil)())());
+})(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()());
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var describe = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIdentity);
@@ -39,7 +39,7 @@ var it = /* #__PURE__ */ Test_Spec.it(Data_Identity.monadIdentity)(Test_Spec.exa
 var bind = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var shouldEqual = /* #__PURE__ */ Test_Spec_Assertions.shouldEqual(Effect_Aff.monadThrowAff)(Prospero_ResponseValue.showResponseValue)(Prospero_ResponseValue.eqResponseValue);
 var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
-var testResolve = /* #__PURE__ */ Prospero_Schema.resolve(gqlSchemaRecord1);
+var testResolve = /* #__PURE__ */ Prospero_Schema.resolve(gqlSchemaRecordGqlNonNull1);
 var runTestOm = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
     exception: function (err) {
         return liftEffect(Effect_Exception.throwException(err));
@@ -67,15 +67,15 @@ var queries = {
         })());
     }
 };
-var testSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecord(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var testSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "character";
     }
-})(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordFunction()(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(/* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaArgsNil))(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybe(gqlSchemaRecord1))))(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordFunction()(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(/* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaArgsNil))(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchemaRecordGqlNonNull1)()))())()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "characters";
     }
-})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArray(gqlSchemaRecord1)))(Prospero_Schema.gqlSchemaFieldsNil)())()))(queries);
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchemaRecordGqlNonNull1)))()(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()))(queries);
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runner.runSpec()([ Test_Spec_Reporter_Console.consoleReporter ])(/* #__PURE__ */ describe("Prospero")(/* #__PURE__ */ describe("Schema resolution")(/* #__PURE__ */ discard(/* #__PURE__ */ it("resolves scalar fields")(/* #__PURE__ */ (function () {
     var step = testResolve(alice);
     return bind(runTestOm(Prospero_Execution.executeStep([ new Prospero_Execution.Field("name", [  ]), new Prospero_Execution.Field("age", [  ]) ])(step)))(function (result) {

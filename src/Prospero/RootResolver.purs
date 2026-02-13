@@ -11,7 +11,8 @@ import Prospero.Types (GqlType)
 import Type.Proxy (Proxy(..))
 import Yoga.Om (Om)
 
-type Schema ctx errs =
+type Schema :: Type -> Row Type -> Type -> Type
+type Schema ctx errs schemaGql =
   { query :: GqlType
   , mutation :: Maybe GqlType
   , subscription :: Maybe GqlType
@@ -20,7 +21,11 @@ type Schema ctx errs =
   , subscriptionStep :: Maybe (Step ctx errs)
   }
 
-mkSchema :: forall ctx errs q. GqlSchema ctx errs (Record q) => Record q -> Schema ctx errs
+mkSchema
+  :: forall ctx errs q qGql
+   . GqlSchema ctx errs (Record q) qGql
+  => Record q
+  -> Schema ctx errs qGql
 mkSchema queries =
   { query: toGqlType @ctx @errs (Proxy :: _ (Record q))
   , mutation: Nothing
@@ -31,12 +36,12 @@ mkSchema queries =
   }
 
 mkSchemaWithMutations
-  :: forall ctx errs q m
-   . GqlSchema ctx errs (Record q)
-  => GqlSchema ctx errs (Record m)
+  :: forall ctx errs q m qGql mGql
+   . GqlSchema ctx errs (Record q) qGql
+  => GqlSchema ctx errs (Record m) mGql
   => Record q
   -> Record m
-  -> Schema ctx errs
+  -> Schema ctx errs qGql
 mkSchemaWithMutations queries mutations =
   { query: toGqlType @ctx @errs (Proxy :: _ (Record q))
   , mutation: Just (toGqlType @ctx @errs (Proxy :: _ (Record m)))
@@ -46,5 +51,5 @@ mkSchemaWithMutations queries mutations =
   , subscriptionStep: Nothing
   }
 
-executeQuery :: forall ctx errs. Schema ctx errs -> Array Selection -> Om ctx errs ResponseValue
+executeQuery :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> Array Selection -> Om ctx errs ResponseValue
 executeQuery schema selections = executeStep selections schema.queryStep
