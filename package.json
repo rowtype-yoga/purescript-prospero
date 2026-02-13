@@ -1,0 +1,14 @@
+{
+  "name": "purescript-prospero",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "spago build",
+    "test": "spago test"
+  },
+  "devDependencies": {
+    "purescript": "^0.15.15",
+    "spago": "^1.0.3"
+  }
+}
