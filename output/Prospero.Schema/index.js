@@ -149,6 +149,28 @@ var toGqlFields = function (dict) {
 var resolveFields = function (dict) {
     return dict.resolveFields;
 };
+var gqlSchemaGqlNameRecordGql = function (dictIsSymbol) {
+    var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
+    return function () {
+        return function (dictGqlSchemaFields) {
+            var toGqlFields1 = toGqlFields(dictGqlSchemaFields);
+            var resolveFields1 = resolveFields(dictGqlSchemaFields);
+            return {
+                toGqlType: function (v) {
+                    return new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
+                        kind: Prospero_Types["Object"].value,
+                        name: reflectSymbol(Type_Proxy["Proxy"].value),
+                        description: Data_Maybe.Nothing.value,
+                        fields: toGqlFields1(Type_Proxy["Proxy"].value)
+                    }));
+                },
+                resolve: function (named) {
+                    return new Prospero_Step.ObjectStep(reflectSymbol(Type_Proxy["Proxy"].value), resolveFields1(named)(Type_Proxy["Proxy"].value));
+                }
+            };
+        };
+    };
+};
 var gqlSchemaRecordGqlNonNull = function () {
     return function (dictGqlSchemaFields) {
         var toGqlFields1 = toGqlFields(dictGqlSchemaFields);
@@ -244,7 +266,7 @@ var gqlSchemaMaybeGqlNullable = function (dictGqlSchema) {
                 if (v instanceof Data_Maybe.Just) {
                     return resolve1(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 67, column 13 - line 69, column 24): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 69, column 13 - line 71, column 24): " + [ v.constructor.name ]);
             }
         };
     };
@@ -282,7 +304,7 @@ var gqlSchemaRecordFunction = function () {
                                 if (v instanceof Data_Maybe.Just) {
                                     return resolve1(f(v.value0));
                                 };
-                                throw new Error("Failed pattern match at Prospero.Schema (line 89, column 5 - line 91, column 47): " + [ v.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Schema (line 91, column 5 - line 93, column 47): " + [ v.constructor.name ]);
                             });
                         }
                     };
@@ -306,6 +328,7 @@ export {
     gqlSchemaOm,
     gqlSchemaRecordFunction,
     gqlSchemaRecordGqlNonNull,
+    gqlSchemaGqlNameRecordGql,
     gqlSchemaFieldsNilRow,
     gqlSchemaFieldsCons,
     gqlFieldTypeRecordFunctio1,

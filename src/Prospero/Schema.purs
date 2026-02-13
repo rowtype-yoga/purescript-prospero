@@ -24,12 +24,14 @@ import Prim.RowList (class RowToList)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, class FromInputRecord, fromInputRecord)
+import Prospero.Metadata (GqlName)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.Types as T
 import Record (get) as Record
 import Type.Proxy (Proxy(..))
+import Unsafe.Coerce (unsafeCoerce)
 
 import Yoga.Om (Om)
 
@@ -104,6 +106,24 @@ instance
         }
     )
   resolve rec = ObjectStep "Object" (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
+
+instance
+  ( IsSymbol name
+  , RowToList r rl
+  , GqlSchemaFields ctx errs rl r fieldsGql
+  ) =>
+  GqlSchema ctx errs (GqlName name (Record r)) (GqlNonNull (GqlObject name fieldsGql)) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: Object
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
+        }
+    )
+  resolve named = do
+    let rec = unsafeCoerce named :: Record r
+    ObjectStep (reflectSymbol (Proxy :: _ name)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
 
 -- | Walks a record's RowList and produces both runtime GqlFields and a type-level row of field types.
 class GqlSchemaFields :: Type -> Row Type -> RL.RowList Type -> Row Type -> Row Type -> Constraint

@@ -11,7 +11,10 @@ import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Prospero.Execution (Selection(..), executeStep)
 import Prospero.GqlTypes (GqlField, GqlFieldWithArgs, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
+import Prospero.Metadata (GqlName)
 import Prospero.InputValue (InputValue(..))
+import Type.Function (type (#))
+import Unsafe.Coerce (unsafeCoerce)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.RootResolver (Schema, mkSchema, executeQuery)
 import Prospero.Schema (resolve)
@@ -22,13 +25,10 @@ import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Yoga.Om (Om, runOm)
 
-type Character =
-  { name :: String
-  , age :: Int
-  }
+type Character = { name :: String, age :: Int } # GqlName "Character"
 
 type CharacterGql = GqlNonNull
-  ( GqlObject "Object"
+  ( GqlObject "Character"
       ( name :: GqlField (GqlNonNull GqlString)
       , age :: GqlField (GqlNonNull GqlInt)
       )
@@ -42,10 +42,10 @@ type QueriesGql = GqlNonNull
   )
 
 alice :: Character
-alice = { name: "Alice", age: 30 }
+alice = unsafeCoerce { name: "Alice", age: 30 }
 
 bob :: Character
-bob = { name: "Bob", age: 25 }
+bob = unsafeCoerce { name: "Bob", age: 25 }
 
 type Queries ctx errs =
   { characters :: Om ctx errs (Array Character)
