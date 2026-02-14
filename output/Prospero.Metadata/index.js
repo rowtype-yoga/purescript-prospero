@@ -71,7 +71,9 @@ var hasGqlDeprecated = {
         return Data_Maybe.Nothing.value;
     }
 };
+var extractGqlTypeGqlUnion = {};
 var extractGqlTypeGqlName = {};
+var extractGqlTypeGqlEnum = {};
 var extractGqlTypeGqlDescript = {};
 var extractGqlTypeGqlDeprecat = {};
 var extractGqlType = {};
@@ -103,6 +105,8 @@ export {
     extractGqlTypeGqlDescript,
     extractGqlTypeGqlDeprecat,
     extractGqlTypeGqlName,
+    extractGqlTypeGqlEnum,
+    extractGqlTypeGqlUnion,
     extractGqlType
 };
 //# sourceMappingURL=index.js.map

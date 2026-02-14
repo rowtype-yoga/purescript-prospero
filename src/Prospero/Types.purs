@@ -34,6 +34,8 @@ data GqlType
       , name :: String
       , description :: Maybe String
       , fields :: Array GqlField
+      , enumValues :: Array String
+      , possibleTypes :: Array String
       }
   | ListType GqlType
   | NonNullType GqlType

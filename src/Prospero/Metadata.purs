@@ -52,10 +52,18 @@ else instance HasGqlName (GqlDeprecated reason a) where
 else instance HasGqlName ty where
   gqlName _ = Nothing
 
+data GqlEnum :: Symbol -> Type -> Type
+data GqlEnum name a
+
+data GqlUnion :: Symbol -> Type -> Type
+data GqlUnion name a
+
 class ExtractGqlType :: Type -> Type -> Constraint
 class ExtractGqlType wrapped unwrapped | wrapped -> unwrapped
 
 instance ExtractGqlType (GqlDescription desc a) a
 else instance ExtractGqlType (GqlDeprecated reason a) a
 else instance ExtractGqlType (GqlName name a) a
+else instance ExtractGqlType (GqlEnum name a) a
+else instance ExtractGqlType (GqlUnion name a) a
 else instance ExtractGqlType a a

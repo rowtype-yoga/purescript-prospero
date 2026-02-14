@@ -2,6 +2,7 @@ module Test.Main where
 
 import Prelude
 
+import Data.Generic.Rep (class Generic)
 import Data.Map as Map
 import Data.String.Common (joinWith)
 import Data.Maybe (Maybe(..))
@@ -12,16 +13,16 @@ import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Data.Either (Either(..))
 import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
-import Prospero.InputValue (InputValue(..))
+import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(..))
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
-import Prospero.Metadata (GqlName)
+import Prospero.Metadata (GqlEnum, GqlName, GqlUnion)
 import Prospero.SDL (toSDL)
+import Prospero.Schema (resolve, genericFromInputValue)
 import Type.Function (type (#))
 import Unsafe.Coerce (unsafeCoerce)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.RootResolver (Schema, mkSchema, mkSchemaWithMutations, executeQuery, executeOperation)
-import Prospero.Schema (resolve)
 import Prospero.Step (Step)
 import Test.Spec (describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -36,6 +37,27 @@ alice = unsafeCoerce { name: "Alice", age: 30 }
 
 bob :: Character
 bob = unsafeCoerce { name: "Bob", age: 25 }
+
+data Episode = NewHope | Empire | Jedi
+
+derive instance Generic Episode _
+derive instance Eq Episode
+
+instance Show Episode where
+  show NewHope = "NewHope"
+  show Empire = "Empire"
+  show Jedi = "Jedi"
+
+instance FromInputValue Episode where
+  fromInputValue = genericFromInputValue
+
+type Episode' = Episode # GqlEnum "Episode"
+
+data SearchResult = AsHuman Character | AsDroid Character
+
+derive instance Generic SearchResult _
+
+type SearchResult' = SearchResult # GqlUnion "SearchResult"
 
 type Queries ctx errs =
   { characters :: Om ctx errs (Array Character)
@@ -59,6 +81,12 @@ type Errs = ()
 
 testSchema :: forall gql. Schema Ctx Errs gql
 testSchema = mkSchema (queries :: Queries Ctx Errs)
+
+enumSchema :: forall gql. Schema Ctx Errs gql
+enumSchema = mkSchema { episode: pure (unsafeCoerce Empire :: Episode') :: Om Ctx Errs Episode' }
+
+unionSchema :: forall gql. Schema Ctx Errs gql
+unionSchema = mkSchema { search: pure (unsafeCoerce (AsDroid bob) :: SearchResult') :: Om Ctx Errs SearchResult' }
 
 testResolve :: Character -> Step Ctx Errs
 testResolve = resolve
@@ -378,6 +406,69 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             result <- runTestOm $ executeOperation schema op
             result `shouldEqual` ObjectValue
               (Map.fromFoldable [ "greet" /\ StringValue "hello" ])
+
+    describe "Enums" do
+      it "resolves enum value" do
+        let step = resolve @Ctx @Errs (unsafeCoerce NewHope :: Episode')
+        result <- runTestOm $ executeStep [] step
+        result `shouldEqual` EnumValue "NewHope"
+
+      it "parses enum as input via FromInputValue" do
+        let parsed = fromInputValue (InputEnum "Empire") :: Maybe Episode
+        parsed `shouldEqual` Just Empire
+
+      it "rejects unknown enum value" do
+        let parsed = fromInputValue (InputEnum "Unknown") :: Maybe Episode
+        parsed `shouldEqual` Nothing
+
+      it "resolves enum in schema field" do
+        result <- runTestOm $ executeQuery enumSchema [ field "episode" [] ]
+        result `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "episode" /\ EnumValue "Empire" ])
+
+      it "renders enum SDL" do
+        let sdl = toSDL enumSchema
+        sdl `shouldEqual` joinWith "\n\n"
+          [ joinWith "\n"
+              [ "type Object {"
+              , "  episode: Episode!"
+              , "}"
+              ]
+          , joinWith "\n"
+              [ "enum Episode {"
+              , "  NewHope"
+              , "  Empire"
+              , "  Jedi"
+              , "}"
+              ]
+          ]
+
+    describe "Unions" do
+      it "resolves union member" do
+        let step = resolve @Ctx @Errs (unsafeCoerce (AsHuman alice) :: SearchResult')
+        result <- runTestOm $ executeStep [ field "name" [] ] step
+        result `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+
+      it "resolves union in schema field" do
+        result <- runTestOm $ executeQuery unionSchema [ field "search" [ field "name" [] ] ]
+        result `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "search" /\ ObjectValue
+                  (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+              ]
+          )
+
+      it "renders union SDL" do
+        let sdl = toSDL unionSchema
+        sdl `shouldEqual` joinWith "\n\n"
+          [ joinWith "\n"
+              [ "type Object {"
+              , "  search: SearchResult!"
+              , "}"
+              ]
+          , "union SearchResult = Character | Character"
+          ]
 
     describe "End-to-end" do
       it "parses and executes a query" do

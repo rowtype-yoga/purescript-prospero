@@ -12,6 +12,15 @@ module Prospero.Schema
   , class GqlArgTypes
   , class ToGqlArgs
   , class GqlFieldType
+  , class GqlEnumValues
+  , gqlEnumValues
+  , class GqlEnumResolve
+  , enumToString
+  , enumFromString
+  , genericFromInputValue
+  , class GqlUnionMembers
+  , unionMemberTypes
+  , resolveUnion
   ) where
 
 import Prelude
@@ -23,10 +32,11 @@ import Data.Symbol (class IsSymbol, reflectSymbol)
 import Prim.Row as Row
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
+import Data.Generic.Rep (class Generic, Constructor(..), NoArguments(..), Sum(..), Argument(..), from, to)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
-import Prospero.InputValue (class FromInputValue, class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (GqlName)
+import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
+import Prospero.Metadata (GqlEnum, GqlName, GqlUnion)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
@@ -45,19 +55,19 @@ class GqlSchema ctx errs a gql | a -> gql where
   resolve :: a -> Step ctx errs
 
 instance GqlSchema ctx errs String (GqlNonNull GqlString) where
-  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "String", description: Nothing, fields: [] })
+  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "String", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
   resolve s = PureStep (StringValue s)
 
 instance GqlSchema ctx errs Int (GqlNonNull GqlInt) where
-  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Int", description: Nothing, fields: [] })
+  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Int", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
   resolve i = PureStep (IntValue i)
 
 instance GqlSchema ctx errs Number (GqlNonNull GqlFloat) where
-  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Float", description: Nothing, fields: [] })
+  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Float", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
   resolve n = PureStep (NumberValue n)
 
 instance GqlSchema ctx errs Boolean (GqlNonNull GqlBoolean) where
-  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Boolean", description: Nothing, fields: [] })
+  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Boolean", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
   resolve b = PureStep (BooleanValue b)
 
 instance
@@ -105,6 +115,8 @@ instance
         , name: "Object"
         , description: Nothing
         , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
+        , enumValues: []
+        , possibleTypes: []
         }
     )
   resolve rec = ObjectStep "Object" (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
@@ -121,11 +133,60 @@ instance
         , name: reflectSymbol (Proxy :: _ name)
         , description: Nothing
         , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
+        , enumValues: []
+        , possibleTypes: []
         }
     )
   resolve named = do
     let rec = unsafeCoerce named :: Record r
     ObjectStep (reflectSymbol (Proxy :: _ name)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
+
+instance
+  ( IsSymbol name
+  , Generic a rep
+  , GqlEnumValues rep
+  , GqlEnumResolve rep
+  ) =>
+  GqlSchema ctx errs (GqlEnum name a) (GqlNonNull (G.GqlEnum name)) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: Enum
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: []
+        , enumValues: gqlEnumValues @rep
+        , possibleTypes: []
+        }
+    )
+  resolve named = do
+    let a = unsafeCoerce named :: a
+    PureStep (EnumValue (enumToString (from a)))
+
+instance
+  ( IsSymbol name
+  , Generic a rep
+  , GqlUnionMembers ctx errs rep
+  ) =>
+  GqlSchema ctx errs (GqlUnion name a) (GqlNonNull (G.GqlUnion name ())) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: Union
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: []
+        , enumValues: []
+        , possibleTypes: memberTypeNames
+        }
+    )
+    where
+    memberTypeNames = Array.mapMaybe extractTypeName (unionMemberTypes @ctx @errs @rep)
+    extractTypeName = case _ of
+      NonNullType (NamedType { name: n }) -> Just n
+      NamedType { name: n } -> Just n
+      _ -> Nothing
+  resolve named = do
+    let a = unsafeCoerce named :: a
+    resolveUnion @ctx @errs (from a)
 
 -- | Walks a record's RowList and produces both runtime GqlFields and a type-level row of field types.
 class GqlSchemaFields :: Type -> Row Type -> RL.RowList Type -> Row Type -> Row Type -> Constraint
@@ -254,3 +315,65 @@ instance
         , "type": toGqlType @ctx @errs (Proxy :: _ ty)
         }
     Array.cons iv (toGqlInputValues @ctx @errs (Proxy :: _ tail))
+
+-- Enum support via Generic
+
+class GqlEnumValues :: Type -> Constraint
+class GqlEnumValues rep where
+  gqlEnumValues :: Array String
+
+instance IsSymbol name => GqlEnumValues (Constructor name NoArguments) where
+  gqlEnumValues = [ reflectSymbol (Proxy :: _ name) ]
+
+instance (GqlEnumValues a, GqlEnumValues b) => GqlEnumValues (Sum a b) where
+  gqlEnumValues = gqlEnumValues @a <> gqlEnumValues @b
+
+class GqlEnumResolve :: Type -> Constraint
+class GqlEnumResolve rep where
+  enumToString :: rep -> String
+  enumFromString :: String -> Maybe rep
+
+instance IsSymbol name => GqlEnumResolve (Constructor name NoArguments) where
+  enumToString _ = reflectSymbol (Proxy :: _ name)
+  enumFromString s
+    | s == reflectSymbol (Proxy :: _ name) = Just (Constructor NoArguments)
+    | otherwise = Nothing
+
+instance (GqlEnumResolve a, GqlEnumResolve b) => GqlEnumResolve (Sum a b) where
+  enumToString = case _ of
+    Inl a -> enumToString a
+    Inr b -> enumToString b
+  enumFromString s = case enumFromString @a s of
+    Just a -> Just (Inl a)
+    Nothing -> Inr <$> enumFromString @b s
+
+genericFromInputValue :: forall a rep. Generic a rep => GqlEnumResolve rep => InputValue -> Maybe a
+genericFromInputValue = case _ of
+  InputEnum s -> to <$> enumFromString @rep s
+  InputString s -> to <$> enumFromString @rep s
+  _ -> Nothing
+
+-- Union support via Generic
+
+class GqlUnionMembers :: Type -> Row Type -> Type -> Constraint
+class GqlUnionMembers ctx errs rep where
+  unionMemberTypes :: Array GqlType
+  resolveUnion :: rep -> Step ctx errs
+
+instance
+  ( IsSymbol name
+  , GqlSchema ctx errs a gql
+  ) =>
+  GqlUnionMembers ctx errs (Constructor name (Argument a)) where
+  unionMemberTypes = [ toGqlType @ctx @errs (Proxy :: _ a) ]
+  resolveUnion (Constructor (Argument a)) = resolve @ctx @errs a
+
+instance
+  ( GqlUnionMembers ctx errs a
+  , GqlUnionMembers ctx errs b
+  ) =>
+  GqlUnionMembers ctx errs (Sum a b) where
+  unionMemberTypes = unionMemberTypes @ctx @errs @a <> unionMemberTypes @ctx @errs @b
+  resolveUnion = case _ of
+    Inl a -> resolveUnion @ctx @errs a
+    Inr b -> resolveUnion @ctx @errs b

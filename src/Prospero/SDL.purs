@@ -29,6 +29,10 @@ collectDeclarations = case _ of
     let fieldDecls = Array.concatMap collectFieldDeclarations fields
     let rendered = renderObjectType name fields
     Array.cons rendered fieldDecls
+  NamedType { kind: Enum, name, enumValues } ->
+    [ renderEnumType name enumValues ]
+  NamedType { kind: Union, name, possibleTypes } ->
+    [ renderUnionType name possibleTypes ]
   NamedType _ -> []
 
 collectFieldDeclarations :: T.GqlField -> Array String
@@ -40,6 +44,14 @@ renderObjectType :: String -> Array T.GqlField -> String
 renderObjectType name fields = do
   let renderedFields = map renderField fields
   "type " <> name <> " {\n" <> joinWith "\n" renderedFields <> "\n}"
+
+renderEnumType :: String -> Array String -> String
+renderEnumType name values =
+  "enum " <> name <> " {\n" <> joinWith "\n" (map (\v -> "  " <> v) values) <> "\n}"
+
+renderUnionType :: String -> Array String -> String
+renderUnionType name members =
+  "union " <> name <> " = " <> joinWith " | " members
 
 renderField :: T.GqlField -> String
 renderField field = do

@@ -10,6 +10,11 @@ import * as Prospero_Types from "../Prospero.Types/index.js";
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var append1 = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var nub = /* #__PURE__ */ Data_Array.nub(Data_Ord.ordString);
+var renderUnionType = function (name) {
+    return function (members) {
+        return "union " + (name + (" = " + Data_String_Common.joinWith(" | ")(members)));
+    };
+};
 var renderTypeRefInner = function (v) {
     if (v instanceof Prospero_Types.NamedType) {
         return v.value0.name;
@@ -20,13 +25,20 @@ var renderTypeRefInner = function (v) {
     if (v instanceof Prospero_Types.NonNullType) {
         return renderTypeRefInner(v.value0) + "!";
     };
-    throw new Error("Failed pattern match at Prospero.SDL (line 63, column 22 - line 66, column 55): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.SDL (line 75, column 22 - line 78, column 55): " + [ v.constructor.name ]);
 };
 var renderTypeRef = function (v) {
     if (v instanceof Prospero_Types.NonNullType) {
         return renderTypeRefInner(v.value0) + "!";
     };
     return renderTypeRefInner(v);
+};
+var renderEnumType = function (name) {
+    return function (values) {
+        return "enum " + (name + (" {\x0a" + (Data_String_Common.joinWith("\x0a")(map(function (v) {
+            return "  " + v;
+        })(values)) + "\x0a}")));
+    };
 };
 var renderArg = function (arg) {
     return arg.name + (": " + renderTypeRef(arg.type));
@@ -38,7 +50,7 @@ var renderArgs = function (args) {
     if (Data_Boolean.otherwise) {
         return "(" + (Data_String_Common.joinWith(", ")(map(renderArg)(args)) + ")");
     };
-    throw new Error("Failed pattern match at Prospero.SDL (line 49, column 1 - line 49, column 46): " + [ args.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.SDL (line 61, column 1 - line 61, column 46): " + [ args.constructor.name ]);
 };
 var renderField = function (field) {
     var args = renderArgs(field.args);
@@ -73,11 +85,19 @@ var collectDeclarations = function ($copy_v) {
             $tco_done = true;
             return Data_Array.cons(rendered)(fieldDecls);
         };
+        if (v instanceof Prospero_Types.NamedType && v.value0.kind instanceof Prospero_Types.Enum) {
+            $tco_done = true;
+            return [ renderEnumType(v.value0.name)(v.value0.enumValues) ];
+        };
+        if (v instanceof Prospero_Types.NamedType && v.value0.kind instanceof Prospero_Types.Union) {
+            $tco_done = true;
+            return [ renderUnionType(v.value0.name)(v.value0.possibleTypes) ];
+        };
         if (v instanceof Prospero_Types.NamedType) {
             $tco_done = true;
             return [  ];
         };
-        throw new Error("Failed pattern match at Prospero.SDL (line 25, column 23 - line 32, column 20): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.SDL (line 25, column 23 - line 36, column 20): " + [ v.constructor.name ]);
     };
     while (!$tco_done) {
         $tco_result = $tco_loop($copy_v);
