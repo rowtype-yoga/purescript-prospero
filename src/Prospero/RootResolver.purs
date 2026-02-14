@@ -6,6 +6,7 @@ import Data.Maybe (Maybe(..))
 import Prospero.Execution (Selection, executeStep)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.ResponseValue (ResponseValue(..))
+import Prospero.Introspection (injectIntrospection)
 import Prospero.Schema (class GqlSchema, toGqlType, resolve)
 import Prospero.Step (Step)
 import Prospero.Types (GqlType)
@@ -27,7 +28,7 @@ mkSchema
    . GqlSchema ctx errs (Record q) qGql
   => Record q
   -> Schema ctx errs qGql
-mkSchema queries =
+mkSchema queries = injectIntrospection
   { query: toGqlType @ctx @errs (Proxy :: _ (Record q))
   , mutation: Nothing
   , subscription: Nothing
@@ -43,7 +44,7 @@ mkSchemaWithMutations
   => Record q
   -> Record m
   -> Schema ctx errs qGql
-mkSchemaWithMutations queries mutations =
+mkSchemaWithMutations queries mutations = injectIntrospection
   { query: toGqlType @ctx @errs (Proxy :: _ (Record q))
   , mutation: Just (toGqlType @ctx @errs (Proxy :: _ (Record m)))
   , subscription: Nothing
