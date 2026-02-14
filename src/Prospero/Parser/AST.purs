@@ -1,32 +1,106 @@
 module Prospero.Parser.AST where
 
 import Data.Maybe (Maybe)
+import Data.Tuple.Nested (type (/\))
+import Prospero.Parser.Token (Name, Separated, SourceToken, Wrapped)
 
 data Document = Document (Array Definition)
 
 data Definition
-  = QueryDef (Maybe String) (Array Selection)
-  | MutationDef (Maybe String) (Array Selection)
-  | ShorthandDef (Array Selection)
+  = OperationDefinition Operation
+  | FragmentDefinition Fragment
 
-data Selection = FieldSelection Field
-
-type Field =
-  { alias :: Maybe String
-  , name :: String
-  , arguments :: Array Argument
-  , selections :: Array Selection
+type Operation =
+  { operationType :: Maybe (SourceToken /\ OperationType)
+  , name :: Maybe Name
+  , variableDefinitions :: Maybe (Wrapped (Separated VariableDef))
+  , directives :: Array Directive
+  , selectionSet :: SelectionSet
   }
 
-type Argument = { name :: String, value :: GqlValue }
+data OperationType = Query | Mutation | Subscription
 
-data GqlValue
-  = GqlStringValue String
-  | GqlIntValue Int
-  | GqlFloatValue Number
-  | GqlBooleanValue Boolean
-  | GqlNullValue
-  | GqlEnumValue String
-  | GqlListValue (Array GqlValue)
-  | GqlObjectValue (Array { name :: String, value :: GqlValue })
-  | GqlVariableValue String
+type Fragment =
+  { keyword :: SourceToken
+  , name :: Name
+  , typeCondition :: TypeCondition
+  , directives :: Array Directive
+  , selectionSet :: SelectionSet
+  }
+
+type TypeCondition =
+  { on :: SourceToken
+  , name :: Name
+  }
+
+type SelectionSet = Wrapped (Array Selection)
+
+data Selection
+  = SelectionField FieldNode
+  | SelectionFragmentSpread FragmentSpread
+  | SelectionInlineFragment InlineFragment
+
+type FieldNode =
+  { alias :: Maybe (Name /\ SourceToken)
+  , name :: Name
+  , arguments :: Maybe (Wrapped (Separated Argument))
+  , directives :: Array Directive
+  , selectionSet :: Maybe SelectionSet
+  }
+
+type FragmentSpread =
+  { spread :: SourceToken
+  , name :: Name
+  , directives :: Array Directive
+  }
+
+type InlineFragment =
+  { spread :: SourceToken
+  , typeCondition :: Maybe TypeCondition
+  , directives :: Array Directive
+  , selectionSet :: SelectionSet
+  }
+
+type Argument =
+  { name :: Name
+  , colon :: SourceToken
+  , value :: Value
+  }
+
+data Value
+  = ValueVariable SourceToken Name
+  | ValueInt SourceToken Int
+  | ValueFloat SourceToken Number
+  | ValueString SourceToken String
+  | ValueBlockString SourceToken String
+  | ValueBoolean SourceToken Boolean
+  | ValueNull SourceToken
+  | ValueEnum Name
+  | ValueList (Wrapped (Array Value))
+  | ValueObject (Wrapped (Separated ObjectField))
+
+type ObjectField =
+  { name :: Name
+  , colon :: SourceToken
+  , value :: Value
+  }
+
+type VariableDef =
+  { dollar :: SourceToken
+  , name :: Name
+  , colon :: SourceToken
+  , "type" :: TypeRef
+  , defaultValue :: Maybe (SourceToken /\ Value)
+  , directives :: Array Directive
+  }
+
+data TypeRef
+  = TypeNamed Name
+  | TypeList (Wrapped TypeRef)
+  | TypeNonNull TypeRef SourceToken
+
+type Directive =
+  { at :: SourceToken
+  , name :: Name
+  , arguments :: Maybe (Wrapped (Separated Argument))
+  }

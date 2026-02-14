@@ -4,6 +4,8 @@ import * as Data_Either from "../Data.Either/index.js";
 import * as Data_Foldable from "../Data.Foldable/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
+import * as Data_Maybe from "../Data.Maybe/index.js";
+import * as Data_Newtype from "../Data.Newtype/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_Tuple from "../Data.Tuple/index.js";
@@ -11,115 +13,184 @@ import * as Prospero_Execution from "../Prospero.Execution/index.js";
 import * as Prospero_InputValue from "../Prospero.InputValue/index.js";
 import * as Prospero_Parser_AST from "../Prospero.Parser.AST/index.js";
 import * as Prospero_Parser_GraphQL from "../Prospero.Parser.GraphQL/index.js";
+import * as Prospero_Parser_Lexer from "../Prospero.Parser.Lexer/index.js";
 import * as Prospero_Parser_Monad from "../Prospero.Parser.Monad/index.js";
-var $runtime_lazy = function (name, moduleName, init) {
-    var state = 0;
-    var val;
-    return function (lineNumber) {
-        if (state === 2) return val;
-        if (state === 1) throw new ReferenceError(name + " was needed before it finished initializing (module " + moduleName + ", line " + lineNumber + ")", moduleName, lineNumber);
-        state = 1;
-        val = init();
-        state = 2;
-        return val;
-    };
-};
+import * as Prospero_Parser_Token from "../Prospero.Parser.Token/index.js";
+var un = /* #__PURE__ */ Data_Newtype.un();
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
 var show = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
-var $lazy_toInputValue = /* #__PURE__ */ $runtime_lazy("toInputValue", "Prospero.Parser", function () {
-    var fieldToEntry = function (field) {
-        return new Data_Tuple.Tuple(field.name, $lazy_toInputValue(53)(field.value));
+var unwrapSelections = function (v) {
+    return v.value;
+};
+var toInputValue = function (v) {
+    if (v instanceof Prospero_Parser_AST.ValueVariable) {
+        return new Prospero_InputValue.InputString("$" + (un(Prospero_Parser_Token.Name)(v.value1)).name);
     };
-    return function (v) {
-        if (v instanceof Prospero_Parser_AST.GqlStringValue) {
-            return new Prospero_InputValue.InputString(v.value0);
-        };
-        if (v instanceof Prospero_Parser_AST.GqlIntValue) {
-            return new Prospero_InputValue.InputInt(v.value0);
-        };
-        if (v instanceof Prospero_Parser_AST.GqlFloatValue) {
-            return new Prospero_InputValue.InputNumber(v.value0);
-        };
-        if (v instanceof Prospero_Parser_AST.GqlBooleanValue) {
-            return new Prospero_InputValue.InputBoolean(v.value0);
-        };
-        if (v instanceof Prospero_Parser_AST.GqlNullValue) {
-            return Prospero_InputValue.InputNull.value;
-        };
-        if (v instanceof Prospero_Parser_AST.GqlEnumValue) {
-            return new Prospero_InputValue.InputEnum(v.value0);
-        };
-        if (v instanceof Prospero_Parser_AST.GqlListValue) {
-            return new Prospero_InputValue.InputList(map($lazy_toInputValue(49))(v.value0));
-        };
-        if (v instanceof Prospero_Parser_AST.GqlObjectValue) {
-            return new Prospero_InputValue.InputObject(fromFoldable(map(fieldToEntry)(v.value0)));
-        };
-        if (v instanceof Prospero_Parser_AST.GqlVariableValue) {
-            return Prospero_InputValue.InputNull.value;
-        };
-        throw new Error("Failed pattern match at Prospero.Parser (line 42, column 16 - line 51, column 37): " + [ v.constructor.name ]);
+    if (v instanceof Prospero_Parser_AST.ValueInt) {
+        return new Prospero_InputValue.InputInt(v.value1);
     };
-});
-var toInputValue = /* #__PURE__ */ $lazy_toInputValue(41);
+    if (v instanceof Prospero_Parser_AST.ValueFloat) {
+        return new Prospero_InputValue.InputNumber(v.value1);
+    };
+    if (v instanceof Prospero_Parser_AST.ValueString) {
+        return new Prospero_InputValue.InputString(v.value1);
+    };
+    if (v instanceof Prospero_Parser_AST.ValueBlockString) {
+        return new Prospero_InputValue.InputString(v.value1);
+    };
+    if (v instanceof Prospero_Parser_AST.ValueBoolean) {
+        return new Prospero_InputValue.InputBoolean(v.value1);
+    };
+    if (v instanceof Prospero_Parser_AST.ValueNull) {
+        return Prospero_InputValue.InputNull.value;
+    };
+    if (v instanceof Prospero_Parser_AST.ValueEnum) {
+        return new Prospero_InputValue.InputEnum((un(Prospero_Parser_Token.Name)(v.value0)).name);
+    };
+    if (v instanceof Prospero_Parser_AST.ValueList) {
+        return new Prospero_InputValue.InputList(map(toInputValue)(v.value0.value));
+    };
+    if (v instanceof Prospero_Parser_AST.ValueObject) {
+        return new Prospero_InputValue.InputObject(fromFoldable(map(objFieldToEntry)(Data_Array.cons(v.value0.value.head)(map(function (v1) {
+            return v1.value1;
+        })(v.value0.value.tail)))));
+    };
+    throw new Error("Failed pattern match at Prospero.Parser (line 65, column 16 - line 76, column 106): " + [ v.constructor.name ]);
+};
+var objFieldToEntry = function (field) {
+    return new Data_Tuple.Tuple((un(Prospero_Parser_Token.Name)(field.name)).name, toInputValue(field.value));
+};
 var toExecArg = function (arg) {
-    return new Data_Tuple.Tuple(arg.name, toInputValue(arg.value));
+    return new Data_Tuple.Tuple((un(Prospero_Parser_Token.Name)(arg.name)).name, toInputValue(arg.value));
 };
 var toExecSelection = function (v) {
-    var subs = map(toExecSelection)(v.value0.selections);
-    var $19 = Data_Array["null"](v["value0"]["arguments"]);
-    if ($19) {
-        return new Prospero_Execution.Field(v.value0.name, subs);
+    if (v instanceof Prospero_Parser_AST.SelectionField) {
+        var name = (un(Prospero_Parser_Token.Name)(v.value0.name)).name;
+        var subs = (function () {
+            if (v.value0.selectionSet instanceof Data_Maybe.Nothing) {
+                return [  ];
+            };
+            if (v.value0.selectionSet instanceof Data_Maybe.Just) {
+                return map(toExecSelection)(unwrapSelections(v.value0.selectionSet.value0));
+            };
+            throw new Error("Failed pattern match at Prospero.Parser (line 45, column 14 - line 47, column 61): " + [ v.value0.selectionSet.constructor.name ]);
+        })();
+        if (v["value0"]["arguments"] instanceof Data_Maybe.Nothing) {
+            return new Prospero_Execution.Field(name, subs);
+        };
+        if (v["value0"]["arguments"] instanceof Data_Maybe.Just) {
+            var allArgs = Data_Array.cons(v["value0"]["arguments"].value0.value.head)(map(function (v1) {
+                return v1.value1;
+            })(v["value0"]["arguments"].value0.value.tail));
+            var args = fromFoldable(map(toExecArg)(allArgs));
+            return new Prospero_Execution.FieldWithArgs(name, args, subs);
+        };
+        throw new Error("Failed pattern match at Prospero.Parser (line 48, column 5 - line 53, column 42): " + [ v["value0"]["arguments"].constructor.name ]);
     };
-    var args = fromFoldable(map(toExecArg)(v["value0"]["arguments"]));
-    return new Prospero_Execution.FieldWithArgs(v.value0.name, args, subs);
+    if (v instanceof Prospero_Parser_AST.SelectionFragmentSpread) {
+        return new Prospero_Execution.Field("__fragmentSpread", [  ]);
+    };
+    if (v instanceof Prospero_Parser_AST.SelectionInlineFragment) {
+        var subs = map(toExecSelection)(unwrapSelections(v.value0.selectionSet));
+        var v1 = Data_Array.head(subs);
+        if (v1 instanceof Data_Maybe.Just) {
+            return v1.value0;
+        };
+        if (v1 instanceof Data_Maybe.Nothing) {
+            return new Prospero_Execution.Field("__inlineFragment", [  ]);
+        };
+        throw new Error("Failed pattern match at Prospero.Parser (line 57, column 5 - line 59, column 50): " + [ v1.constructor.name ]);
+    };
+    throw new Error("Failed pattern match at Prospero.Parser (line 41, column 19 - line 59, column 50): " + [ v.constructor.name ]);
 };
-var formatError = function (err) {
-    return "Parse error at position " + (show(err.position) + (": " + err.message));
+var formatParseError = function (err) {
+    return "Parse error at " + (show(err.position.line) + (":" + (show(err.position.column) + (": " + err.message))));
+};
+var formatLexError = function (err) {
+    return "Lex error at " + (show(err.position.line) + (":" + (show(err.position.column) + (": " + err.message))));
+};
+var definitionSelections = function (v) {
+    if (v instanceof Prospero_Parser_AST.OperationDefinition) {
+        return map(toExecSelection)(unwrapSelections(v.value0.selectionSet));
+    };
+    if (v instanceof Prospero_Parser_AST.FragmentDefinition) {
+        return [  ];
+    };
+    throw new Error("Failed pattern match at Prospero.Parser (line 33, column 24 - line 35, column 29): " + [ v.constructor.name ]);
 };
 var parseQuery = function (input) {
-    var definitionSelections = function (v) {
-        if (v instanceof Prospero_Parser_AST.QueryDef) {
-            return map(toExecSelection)(v.value1);
-        };
-        if (v instanceof Prospero_Parser_AST.MutationDef) {
-            return map(toExecSelection)(v.value1);
-        };
-        if (v instanceof Prospero_Parser_AST.ShorthandDef) {
-            return map(toExecSelection)(v.value0);
-        };
-        throw new Error("Failed pattern match at Prospero.Parser (line 24, column 26 - line 27, column 50): " + [ v.constructor.name ]);
-    };
-    var v = Prospero_Parser_Monad.runParser(input)(Prospero_Parser_GraphQL.parseDocument);
+    var v = Prospero_Parser_Lexer.lex(input);
     if (v instanceof Data_Either.Left) {
-        return new Data_Either.Left(formatError(v.value0));
+        return new Data_Either.Left(formatLexError(v.value0));
     };
     if (v instanceof Data_Either.Right) {
-        return new Data_Either.Right(Data_Array.concatMap(definitionSelections)(v.value0.value0));
+        var v1 = Prospero_Parser_Monad.runParser(v.value0)(Prospero_Parser_GraphQL.parseDocument);
+        if (v1 instanceof Data_Either.Left) {
+            return new Data_Either.Left(formatParseError(v1.value0));
+        };
+        if (v1 instanceof Data_Either.Right) {
+            return new Data_Either.Right(Data_Array.concatMap(definitionSelections)(v1.value0.value0));
+        };
+        throw new Error("Failed pattern match at Prospero.Parser (line 28, column 19 - line 30, column 79): " + [ v1.constructor.name ]);
     };
-    throw new Error("Failed pattern match at Prospero.Parser (line 20, column 20 - line 22, column 77): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Parser (line 26, column 20 - line 30, column 79): " + [ v.constructor.name ]);
 };
 export {
     parseQuery
 };
 export {
-    MutationDef,
-    QueryDef,
-    ShorthandDef,
+    FragmentDefinition,
+    OperationDefinition,
     Document,
-    GqlBooleanValue,
-    GqlEnumValue,
-    GqlFloatValue,
-    GqlIntValue,
-    GqlListValue,
-    GqlNullValue,
-    GqlObjectValue,
-    GqlStringValue,
-    GqlVariableValue,
-    FieldSelection
+    Mutation,
+    Query,
+    Subscription,
+    SelectionField,
+    SelectionFragmentSpread,
+    SelectionInlineFragment,
+    TypeList,
+    TypeNamed,
+    TypeNonNull,
+    ValueBlockString,
+    ValueBoolean,
+    ValueEnum,
+    ValueFloat,
+    ValueInt,
+    ValueList,
+    ValueNull,
+    ValueObject,
+    ValueString,
+    ValueVariable
 } from "../Prospero.Parser.AST/index.js";
 export {
     runParser
 } from "../Prospero.Parser.Monad/index.js";
+export {
+    Name,
+    Separated,
+    TokAt,
+    TokBang,
+    TokBlockString,
+    TokColon,
+    TokDollar,
+    TokEOF,
+    TokEquals,
+    TokFloat,
+    TokInt,
+    TokLeftBrace,
+    TokLeftBracket,
+    TokLeftParen,
+    TokName,
+    TokPipe,
+    TokRightBrace,
+    TokRightBracket,
+    TokRightParen,
+    TokSpread,
+    TokString,
+    CommaTrivia,
+    CommentTrivia,
+    WhitespaceTrivia,
+    Wrapped
+} from "../Prospero.Parser.Token/index.js";
 //# sourceMappingURL=index.js.map

@@ -1,11 +1,10 @@
 module Prospero.Parser.Monad
-  ( Parser(..)
+  ( Parser
   , ParseState
   , ParseError
   , runParser
-  , satisfy
-  , char
-  , string
+  , take
+  , expect
   , fail
   , try
   , lookAhead
@@ -13,7 +12,6 @@ module Prospero.Parser.Monad
   , many1
   , optional
   , eof
-  , skipWhitespace
   ) where
 
 import Prelude
@@ -26,24 +24,24 @@ import Data.Function.Uncurried (Fn2, Fn4, mkFn2, mkFn4, runFn2, runFn4)
 import Data.Lazy as Lazy
 import Data.List as List
 import Data.Maybe (Maybe(..))
-import Data.String.CodeUnits as SCU
+import Prospero.Parser.Token (SourcePos, SourceToken, Token(..))
 
 type ParseState =
-  { input :: String
+  { tokens :: Array SourceToken
   , position :: Int
   , length :: Int
   }
 
 type ParseError =
-  { position :: Int
+  { position :: SourcePos
   , message :: String
   }
 
-initialParseState :: String -> ParseState
-initialParseState input =
-  { input
+initialParseState :: Array SourceToken -> ParseState
+initialParseState tokens =
+  { tokens
   , position: 0
-  , length: SCU.length input
+  , length: Array.length tokens
   }
 
 newtype Parser a = Parser
@@ -93,10 +91,10 @@ instance Monad Parser
 instance Alt Parser where
   alt (Parser k1) (Parser k2) = Parser
     ( mkFn4 \state1 more resume done -> do
-        let consumed = state1.position
+        let startPos = state1.position
         runFn4 k1 state1 more
           ( mkFn2 \state2 error ->
-              if state2.position > consumed then
+              if state2.position > startPos then
                 runFn2 resume state2 error
               else
                 runFn4 k2 state1 more resume done
@@ -113,54 +111,40 @@ instance Lazy (Parser a) where
     where
     parser = Lazy.defer k
 
-satisfy :: (Char -> Boolean) -> Parser Char
-satisfy pred = Parser
+take :: forall a. (SourceToken -> Either String a) -> Parser a
+take k = Parser
   ( mkFn4 \state _ resume done ->
-      case SCU.charAt state.position state.input of
-        Just c | pred c ->
-          runFn2 done (state { position = state.position + 1 }) c
-        Just c ->
-          runFn2 resume state
-            { position: state.position
-            , message: "Unexpected character '" <> SCU.singleton c <> "'"
-            }
+      case Array.index state.tokens state.position of
         Nothing ->
-          runFn2 resume state
-            { position: state.position
-            , message: "Unexpected end of input"
-            }
+          runFn2 resume state { position: { line: 0, column: 0 }, message: "Unexpected end of input" }
+        Just tok ->
+          case k tok of
+            Left msg ->
+              runFn2 resume state { position: tok.range.start, message: msg }
+            Right a ->
+              runFn2 done (state { position = state.position + 1 }) a
   )
 
-char :: Char -> Parser Char
-char c = satisfy (_ == c)
-
-string :: String -> Parser String
-string s = Parser
-  ( mkFn4 \state _ resume done -> do
-      let len = SCU.length s
-      let slice = SCU.slice state.position (state.position + len) state.input
-      if slice == s then
-        runFn2 done (state { position = state.position + len }) s
-      else
-        runFn2 resume state
-          { position: state.position
-          , message: "Expected '" <> s <> "'"
-          }
-  )
+expect :: Token -> Parser SourceToken
+expect expected = take \tok ->
+  if tok.value == expected then Right tok
+  else Left ("Expected " <> showToken expected <> ", got " <> showToken tok.value)
 
 fail :: forall a. String -> Parser a
 fail message = Parser
-  ( mkFn4 \state _ resume _ ->
-      runFn2 resume state { position: state.position, message }
+  ( mkFn4 \state _ resume _ -> do
+      let
+        position = case Array.index state.tokens state.position of
+          Just tok -> tok.range.start
+          Nothing -> { line: 0, column: 0 }
+      runFn2 resume state { position, message }
   )
 
 try :: forall a. Parser a -> Parser a
 try (Parser p) = Parser
   ( mkFn4 \state1 more resume done ->
       runFn4 p state1 more
-        ( mkFn2 \_ error ->
-            runFn2 resume state1 error
-        )
+        (mkFn2 \_ error -> runFn2 resume state1 error)
         done
   )
 
@@ -200,53 +184,41 @@ many1 p = do
 optional :: forall a. Parser a -> Parser (Maybe a)
 optional p = (Just <$> p) <|> pure Nothing
 
-eof :: Parser Unit
-eof = Parser
-  ( mkFn4 \state _ resume done ->
-      if state.position >= state.length then
-        runFn2 done state unit
-      else
-        runFn2 resume state
-          { position: state.position
-          , message: "Expected end of input"
-          }
-  )
-
-skipWhitespace :: Parser Unit
-skipWhitespace = Parser
-  ( mkFn4 \state _ _ done -> do
-      let pos = skipWS state.input state.position state.length
-      runFn2 done (state { position = pos }) unit
-  )
-  where
-  skipWS :: String -> Int -> Int -> Int
-  skipWS input pos len
-    | pos >= len = pos
-    | otherwise = case SCU.charAt pos input of
-        Just ' ' -> skipWS input (pos + 1) len
-        Just '\t' -> skipWS input (pos + 1) len
-        Just '\n' -> skipWS input (pos + 1) len
-        Just '\r' -> skipWS input (pos + 1) len
-        Just ',' -> skipWS input (pos + 1) len
-        Just '#' -> skipComment input (pos + 1) len
-        _ -> pos
-
-  skipComment :: String -> Int -> Int -> Int
-  skipComment input pos len
-    | pos >= len = pos
-    | otherwise = case SCU.charAt pos input of
-        Just '\n' -> skipWS input (pos + 1) len
-        Just '\r' -> skipWS input (pos + 1) len
-        _ -> skipComment input (pos + 1) len
+eof :: Parser SourceToken
+eof = take \tok -> case tok.value of
+  TokEOF -> Right tok
+  other -> Left ("Expected end of input, got " <> showToken other)
 
 data Trampoline a = More (Unit -> Trampoline a) | Done a
 
-runParser :: forall a. String -> Parser a -> Either ParseError a
-runParser input (Parser p) =
-  run $ runFn4 p (initialParseState input) More
+runParser :: forall a. Array SourceToken -> Parser a -> Either ParseError a
+runParser tokens (Parser p) =
+  run $ runFn4 p (initialParseState tokens) More
     (mkFn2 \_ error -> Done (Left error))
     (mkFn2 \_ value -> Done (Right value))
   where
   run = case _ of
     More k -> run (k unit)
     Done a -> a
+
+showToken :: Token -> String
+showToken = case _ of
+  TokName s -> "'" <> s <> "'"
+  TokInt i -> show i
+  TokFloat n -> show n
+  TokString s -> "\"" <> s <> "\""
+  TokBlockString _ -> "block string"
+  TokBang -> "'!'"
+  TokDollar -> "'$'"
+  TokAt -> "'@'"
+  TokColon -> "':'"
+  TokEquals -> "'='"
+  TokSpread -> "'...'"
+  TokLeftParen -> "'('"
+  TokRightParen -> "')'"
+  TokLeftBrace -> "'{'"
+  TokRightBrace -> "'}'"
+  TokLeftBracket -> "'['"
+  TokRightBracket -> "']'"
+  TokPipe -> "'|'"
+  TokEOF -> "end of input"

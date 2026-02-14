@@ -1,247 +1,308 @@
 module Prospero.Parser.GraphQL
   ( parseDocument
-  , parseSelectionSet
   ) where
 
 import Prelude
 
 import Control.Alt ((<|>))
 import Control.Lazy (defer)
-import Data.Array as Array
-import Data.Int as Int
+import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
-import Data.String.CodeUnits as SCU
-import Prospero.Parser.AST (Argument, Definition(..), Document(..), Field, GqlValue(..), Selection(..))
-import Prospero.Parser.Monad (Parser, char, eof, fail, many, many1, optional, satisfy, skipWhitespace, string, try)
+import Data.Newtype (wrap)
+import Data.Tuple.Nested (type (/\), (/\))
+import Prospero.Parser.AST (Argument, Definition(..), Directive, Document(..), FieldNode, Fragment, FragmentSpread, InlineFragment, ObjectField, OperationType(..), Selection(..), SelectionSet, TypeCondition, TypeRef(..), Value(..), VariableDef)
+import Prospero.Parser.Monad (Parser, eof, expect, many, many1, optional, take, try)
+import Prospero.Parser.Token (Name, Separated, SourceToken, Token(..), Wrapped)
 
 parseDocument :: Parser Document
 parseDocument = do
-  skipWhitespace
   defs <- many1 parseDefinition
-  skipWhitespace
-  eof
+  _ <- eof
   pure (Document defs)
 
 parseDefinition :: Parser Definition
 parseDefinition = defer \_ ->
-  parseOperationDef <|> parseShorthandDef
+  try parseFragmentDefinition <|> try parseOperationDefinition <|> parseShorthandDefinition
 
-parseOperationDef :: Parser Definition
-parseOperationDef = do
-  op <- parseName
-  case op of
-    "query" -> do
-      skipWhitespace
-      name <- optional (try parseName)
-      skipWhitespace
-      sels <- parseSelectionSet
-      pure (QueryDef name sels)
-    "mutation" -> do
-      skipWhitespace
-      name <- optional (try parseName)
-      skipWhitespace
-      sels <- parseSelectionSet
-      pure (MutationDef name sels)
-    _ -> fail ("Unknown operation type: " <> op)
+parseOperationDefinition :: Parser Definition
+parseOperationDefinition = do
+  opTok /\ opType <- parseOperationType
+  name <- optional (try parseName)
+  varDefs <- optional (try parseVariableDefinitions)
+  directives <- parseDirectives
+  selSet <- parseSelectionSet
+  pure
+    ( OperationDefinition
+        { operationType: Just (opTok /\ opType)
+        , name
+        , variableDefinitions: varDefs
+        , directives
+        , selectionSet: selSet
+        }
+    )
 
-parseShorthandDef :: Parser Definition
-parseShorthandDef = do
-  sels <- parseSelectionSet
-  pure (ShorthandDef sels)
+parseShorthandDefinition :: Parser Definition
+parseShorthandDefinition = do
+  selSet <- parseSelectionSet
+  pure
+    ( OperationDefinition
+        { operationType: Nothing
+        , name: Nothing
+        , variableDefinitions: Nothing
+        , directives: []
+        , selectionSet: selSet
+        }
+    )
 
-parseSelectionSet :: Parser (Array Selection)
+parseFragmentDefinition :: Parser Definition
+parseFragmentDefinition = do
+  keyword <- expectName "fragment"
+  name <- parseName
+  tc <- parseTypeCondition
+  directives <- parseDirectives
+  selSet <- parseSelectionSet
+  pure
+    ( FragmentDefinition
+        ({ keyword, name, typeCondition: tc, directives, selectionSet: selSet } :: Fragment)
+    )
+
+parseOperationType :: Parser (SourceToken /\ OperationType)
+parseOperationType = take \tok -> case tok.value of
+  TokName "query" -> Right (tok /\ Query)
+  TokName "mutation" -> Right (tok /\ Mutation)
+  TokName "subscription" -> Right (tok /\ Subscription)
+  _ -> Left "Expected operation type (query, mutation, subscription)"
+
+parseSelectionSet :: Parser SelectionSet
 parseSelectionSet = defer \_ -> do
-  _ <- char '{'
-  skipWhitespace
+  open <- expect TokLeftBrace
   sels <- many1 parseSelection
-  skipWhitespace
-  _ <- char '}'
-  skipWhitespace
-  pure sels
+  close <- expect TokRightBrace
+  pure (wrap { open, value: sels, close })
 
 parseSelection :: Parser Selection
-parseSelection = defer \_ -> do
-  field <- parseField
-  pure (FieldSelection field)
+parseSelection = defer \_ ->
+  try parseFragmentSpreadSelection
+    <|> try parseInlineFragmentSelection
+    <|> parseFieldSelection
 
-parseField :: Parser Field
-parseField = defer \_ -> do
+parseFieldSelection :: Parser Selection
+parseFieldSelection = defer \_ -> do
+  field <- parseFieldNode
+  pure (SelectionField field)
+
+parseFragmentSpreadSelection :: Parser Selection
+parseFragmentSpreadSelection = defer \_ -> do
+  spread <- parseFragmentSpread
+  pure (SelectionFragmentSpread spread)
+
+parseInlineFragmentSelection :: Parser Selection
+parseInlineFragmentSelection = defer \_ -> do
+  frag <- parseInlineFragment
+  pure (SelectionInlineFragment frag)
+
+parseFieldNode :: Parser FieldNode
+parseFieldNode = defer \_ -> do
   nameOrAlias <- parseName
-  skipWhitespace
-  aliasAndName <- optional (try parseAlias)
-  let
-    { alias, name } = case aliasAndName of
-      Just actualName -> { alias: Just nameOrAlias, name: actualName }
-      Nothing -> { alias: Nothing, name: nameOrAlias }
-  skipWhitespace
-  arguments <- parseArguments <|> pure []
-  skipWhitespace
-  selections <- parseSelectionSet <|> pure []
-  skipWhitespace
-  pure { alias, name, arguments, selections }
+  alias <- optional (try (expect TokColon))
+  case alias of
+    Just colonTok -> do
+      actualName <- parseName
+      arguments <- optional (try parseArguments)
+      directives <- parseDirectives
+      selSet <- optional (try parseSelectionSet)
+      pure { alias: Just (nameOrAlias /\ colonTok), name: actualName, arguments, directives, selectionSet: selSet }
+    Nothing -> do
+      arguments <- optional (try parseArguments)
+      directives <- parseDirectives
+      selSet <- optional (try parseSelectionSet)
+      pure { alias: Nothing, name: nameOrAlias, arguments, directives, selectionSet: selSet }
 
-parseAlias :: Parser String
-parseAlias = do
-  _ <- char ':'
-  skipWhitespace
-  parseName
+parseFragmentSpread :: Parser FragmentSpread
+parseFragmentSpread = do
+  spread <- expect TokSpread
+  name <- parseNameExcept "on"
+  directives <- parseDirectives
+  pure { spread, name, directives }
 
-parseArguments :: Parser (Array Argument)
+parseInlineFragment :: Parser InlineFragment
+parseInlineFragment = defer \_ -> do
+  spread <- expect TokSpread
+  tc <- optional (try parseTypeCondition)
+  directives <- parseDirectives
+  selSet <- parseSelectionSet
+  pure { spread, typeCondition: tc, directives, selectionSet: selSet }
+
+parseArguments :: Parser (Wrapped (Separated Argument))
 parseArguments = defer \_ -> do
-  _ <- char '('
-  skipWhitespace
-  args <- many1 parseArgument
-  skipWhitespace
-  _ <- char ')'
-  skipWhitespace
-  pure args
+  open <- expect TokLeftParen
+  args <- parseSeparated parseArgument
+  close <- expect TokRightParen
+  pure (wrap { open, value: args, close })
 
 parseArgument :: Parser Argument
 parseArgument = defer \_ -> do
   name <- parseName
-  skipWhitespace
-  _ <- char ':'
-  skipWhitespace
+  colon <- expect TokColon
   value <- parseValue
-  skipWhitespace
-  pure { name, value }
+  pure { name, colon, value }
 
-parseValue :: Parser GqlValue
+parseValue :: Parser Value
 parseValue = defer \_ ->
-  parseStringValue
-    <|> parseNumberValue
+  parseVariableValue
+    <|> parseIntValue
+    <|> parseFloatValue
+    <|> parseStringValue
+    <|> parseBlockStringValue
     <|> parseBooleanValue
     <|> parseNullValue
     <|> parseListValue
     <|> parseObjectValue
-    <|> parseVariableValue
     <|> parseEnumValue
 
-parseStringValue :: Parser GqlValue
-parseStringValue = do
-  _ <- char '"'
-  chars <- many (parseStringChar)
-  _ <- char '"'
-  pure (GqlStringValue (SCU.fromCharArray chars))
-
-parseStringChar :: Parser Char
-parseStringChar =
-  parseEscapedChar <|> satisfy (\c -> c /= '"' && c /= '\\')
-
-parseEscapedChar :: Parser Char
-parseEscapedChar = do
-  _ <- char '\\'
-  c <- satisfy (const true)
-  pure case c of
-    'n' -> '\n'
-    't' -> '\t'
-    'r' -> '\r'
-    _ -> c
-
-parseNumberValue :: Parser GqlValue
-parseNumberValue = do
-  neg <- optional (char '-')
-  digits <- many1 (satisfy isDigit)
-  let
-    intStr = case neg of
-      Just _ -> "-" <> SCU.fromCharArray digits
-      Nothing -> SCU.fromCharArray digits
-  frac <- optional parseFraction
-  case frac of
-    Just fracStr -> case Int.toNumber <$> Int.fromString intStr of
-      Just _ -> case Int.fromString (SCU.fromCharArray fracStr) of
-        Just fracInt -> do
-          let fracLen = Array.length fracStr
-          let divisor = Int.toNumber (pow10 fracLen)
-          let
-            whole = case Int.fromString intStr of
-              Just n -> Int.toNumber n
-              Nothing -> 0.0
-          let sign = if whole < 0.0 then -1.0 else 1.0
-          pure (GqlFloatValue (whole + sign * Int.toNumber fracInt / divisor))
-        Nothing -> fail "Invalid number"
-      Nothing -> fail "Invalid number"
-    Nothing -> case Int.fromString intStr of
-      Just n -> pure (GqlIntValue n)
-      Nothing -> fail "Invalid integer"
-
-parseFraction :: Parser (Array Char)
-parseFraction = do
-  _ <- char '.'
-  many1 (satisfy isDigit)
-
-pow10 :: Int -> Int
-pow10 n
-  | n <= 0 = 1
-  | otherwise = 10 * pow10 (n - 1)
-
-parseBooleanValue :: Parser GqlValue
-parseBooleanValue =
-  (GqlBooleanValue true <$ try (string "true" <* notFollowedByNameChar))
-    <|> (GqlBooleanValue false <$ try (string "false" <* notFollowedByNameChar))
-
-parseNullValue :: Parser GqlValue
-parseNullValue = GqlNullValue <$ try (string "null" <* notFollowedByNameChar)
-
-notFollowedByNameChar :: Parser Unit
-notFollowedByNameChar = do
-  next <- optional (try (satisfy isNameChar))
-  case next of
-    Just _ -> fail "Expected end of keyword"
-    Nothing -> pure unit
-
-parseListValue :: Parser GqlValue
-parseListValue = defer \_ -> do
-  _ <- char '['
-  skipWhitespace
-  values <- many do
-    v <- parseValue
-    skipWhitespace
-    pure v
-  _ <- char ']'
-  pure (GqlListValue values)
-
-parseObjectValue :: Parser GqlValue
-parseObjectValue = defer \_ -> do
-  _ <- char '{'
-  skipWhitespace
-  fields <- many do
-    name <- parseName
-    skipWhitespace
-    _ <- char ':'
-    skipWhitespace
-    value <- parseValue
-    skipWhitespace
-    pure { name, value }
-  _ <- char '}'
-  pure (GqlObjectValue fields)
-
-parseVariableValue :: Parser GqlValue
+parseVariableValue :: Parser Value
 parseVariableValue = do
-  _ <- char '$'
+  dollar <- expect TokDollar
   name <- parseName
-  pure (GqlVariableValue name)
+  pure (ValueVariable dollar name)
 
-parseEnumValue :: Parser GqlValue
+parseIntValue :: Parser Value
+parseIntValue = take \tok -> case tok.value of
+  TokInt i -> Right (ValueInt tok i)
+  _ -> Left "Expected integer"
+
+parseFloatValue :: Parser Value
+parseFloatValue = take \tok -> case tok.value of
+  TokFloat n -> Right (ValueFloat tok n)
+  _ -> Left "Expected float"
+
+parseStringValue :: Parser Value
+parseStringValue = take \tok -> case tok.value of
+  TokString s -> Right (ValueString tok s)
+  _ -> Left "Expected string"
+
+parseBlockStringValue :: Parser Value
+parseBlockStringValue = take \tok -> case tok.value of
+  TokBlockString s -> Right (ValueBlockString tok s)
+  _ -> Left "Expected block string"
+
+parseBooleanValue :: Parser Value
+parseBooleanValue = take \tok -> case tok.value of
+  TokName "true" -> Right (ValueBoolean tok true)
+  TokName "false" -> Right (ValueBoolean tok false)
+  _ -> Left "Expected boolean"
+
+parseNullValue :: Parser Value
+parseNullValue = take \tok -> case tok.value of
+  TokName "null" -> Right (ValueNull tok)
+  _ -> Left "Expected null"
+
+parseEnumValue :: Parser Value
 parseEnumValue = do
+  name <- parseNameExcept "true"
+  pure (ValueEnum name)
+
+parseListValue :: Parser Value
+parseListValue = defer \_ -> do
+  open <- expect TokLeftBracket
+  values <- many parseValue
+  close <- expect TokRightBracket
+  pure (ValueList (wrap { open, value: values, close }))
+
+parseObjectValue :: Parser Value
+parseObjectValue = defer \_ -> do
+  open <- expect TokLeftBrace
+  fields <- parseSeparated parseObjectField
+  close <- expect TokRightBrace
+  pure (ValueObject (wrap { open, value: fields, close }))
+
+parseObjectField :: Parser ObjectField
+parseObjectField = defer \_ -> do
   name <- parseName
-  pure (GqlEnumValue name)
+  colon <- expect TokColon
+  value <- parseValue
+  pure { name, colon, value }
 
-parseName :: Parser String
-parseName = do
-  first <- satisfy isNameStart
-  rest <- many (satisfy isNameChar)
-  skipWhitespace
-  pure (SCU.fromCharArray (Array.cons first rest))
+parseTypeCondition :: Parser TypeCondition
+parseTypeCondition = do
+  on <- expectName "on"
+  name <- parseName
+  pure { on, name }
 
-isNameStart :: Char -> Boolean
-isNameStart c =
-  (c >= 'a' && c <= 'z')
-    || (c >= 'A' && c <= 'Z')
-    || c == '_'
+parseVariableDefinitions :: Parser (Wrapped (Separated VariableDef))
+parseVariableDefinitions = defer \_ -> do
+  open <- expect TokLeftParen
+  vars <- parseSeparated parseVariableDef
+  close <- expect TokRightParen
+  pure (wrap { open, value: vars, close })
 
-isNameChar :: Char -> Boolean
-isNameChar c = isNameStart c || isDigit c
+parseVariableDef :: Parser VariableDef
+parseVariableDef = defer \_ -> do
+  dollar <- expect TokDollar
+  name <- parseName
+  colon <- expect TokColon
+  ty <- parseTypeRef
+  defaultVal <- optional do
+    eq <- try (expect TokEquals)
+    val <- parseValue
+    pure (eq /\ val)
+  directives <- parseDirectives
+  pure { dollar, name, colon, "type": ty, defaultValue: defaultVal, directives }
 
-isDigit :: Char -> Boolean
-isDigit c = c >= '0' && c <= '9'
+parseTypeRef :: Parser TypeRef
+parseTypeRef = defer \_ -> do
+  base <- parseBaseTypeRef
+  bang <- optional (try (expect TokBang))
+  case bang of
+    Just bangTok -> pure (TypeNonNull base bangTok)
+    Nothing -> pure base
+
+parseBaseTypeRef :: Parser TypeRef
+parseBaseTypeRef = defer \_ ->
+  parseListTypeRef <|> parseNamedTypeRef
+
+parseNamedTypeRef :: Parser TypeRef
+parseNamedTypeRef = do
+  name <- parseName
+  pure (TypeNamed name)
+
+parseListTypeRef :: Parser TypeRef
+parseListTypeRef = defer \_ -> do
+  open <- expect TokLeftBracket
+  inner <- parseTypeRef
+  close <- expect TokRightBracket
+  pure (TypeList (wrap { open, value: inner, close }))
+
+parseDirectives :: Parser (Array Directive)
+parseDirectives = many parseDirective
+
+parseDirective :: Parser Directive
+parseDirective = defer \_ -> do
+  at <- expect TokAt
+  name <- parseName
+  arguments <- optional (try parseArguments)
+  pure { at, name, arguments }
+
+parseName :: Parser Name
+parseName = take \tok -> case tok.value of
+  TokName s -> Right (wrap { token: tok, name: s })
+  _ -> Left "Expected name"
+
+parseNameExcept :: String -> Parser Name
+parseNameExcept excluded = take \tok -> case tok.value of
+  TokName s | s /= excluded && s /= "true" && s /= "false" && s /= "null" -> Right (wrap { token: tok, name: s })
+  _ -> Left ("Expected name (not '" <> excluded <> "')")
+
+expectName :: String -> Parser SourceToken
+expectName s = take \tok -> case tok.value of
+  TokName n | n == s -> Right tok
+  _ -> Left ("Expected '" <> s <> "'")
+
+parseSeparated :: forall a. Parser a -> Parser (Separated a)
+parseSeparated p = do
+  hd <- p
+  tl <- many do
+    sep <- try (expect TokColon)
+    item <- p
+    pure (sep /\ item)
+  pure (wrap { head: hd, tail: tl })

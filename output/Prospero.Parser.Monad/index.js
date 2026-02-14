@@ -3,16 +3,17 @@ import * as Control_Alt from "../Control.Alt/index.js";
 import * as Control_Applicative from "../Control.Applicative/index.js";
 import * as Control_Bind from "../Control.Bind/index.js";
 import * as Data_Array from "../Data.Array/index.js";
-import * as Data_Boolean from "../Data.Boolean/index.js";
 import * as Data_Either from "../Data.Either/index.js";
+import * as Data_Eq from "../Data.Eq/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Lazy from "../Data.Lazy/index.js";
 import * as Data_List from "../Data.List/index.js";
 import * as Data_List_Types from "../Data.List.Types/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
-import * as Data_String_CodeUnits from "../Data.String.CodeUnits/index.js";
+import * as Data_Show from "../Data.Show/index.js";
 import * as Data_Unfoldable from "../Data.Unfoldable/index.js";
 import * as Data_Unit from "../Data.Unit/index.js";
+import * as Prospero_Parser_Token from "../Prospero.Parser.Token/index.js";
 var $runtime_lazy = function (name, moduleName, init) {
     var state = 0;
     var val;
@@ -25,7 +26,10 @@ var $runtime_lazy = function (name, moduleName, init) {
         return val;
     };
 };
+var show = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
+var show1 = /* #__PURE__ */ Data_Show.show(Data_Show.showNumber);
 var toUnfoldable = /* #__PURE__ */ Data_List.toUnfoldable(Data_Unfoldable.unfoldableArray);
+var eq = /* #__PURE__ */ Data_Eq.eq(Prospero_Parser_Token.eqToken);
 var More = /* #__PURE__ */ (function () {
     function More(value0) {
         this.value0 = value0;
@@ -128,8 +132,8 @@ var altParser = {
         return function (v1) {
             return function (state1, more, resume, done) {
                 return v(state1, more, function (state2, error) {
-                    var $69 = state2.position > state1.position;
-                    if ($69) {
+                    var $63 = state2.position > state1.position;
+                    if ($63) {
                         return resume(state2, error);
                     };
                     return v1(state1, more, resume, done);
@@ -149,154 +153,97 @@ var $$try = function (v) {
         }, done);
     };
 };
-var string = function (s) {
+var take = function (k) {
     return function (state, v, resume, done) {
-        var len = Data_String_CodeUnits.length(s);
-        var slice = Data_String_CodeUnits.slice(state.position)(state.position + len | 0)(state.input);
-        var $71 = slice === s;
-        if ($71) {
-            return done({
-                input: state.input,
-                length: state.length,
-                position: state.position + len | 0
-            }, s);
-        };
-        return resume(state, {
-            position: state.position,
-            message: "Expected '" + (s + "'")
-        });
-    };
-};
-var skipWhitespace = /* #__PURE__ */ (function () {
-    var skipWS = function ($copy_input) {
-        return function ($copy_pos) {
-            return function ($copy_len) {
-                var $tco_var_input = $copy_input;
-                var $tco_var_pos = $copy_pos;
-                var $tco_done = false;
-                var $tco_result;
-                function $tco_loop(input, pos, len) {
-                    if (pos >= len) {
-                        $tco_done = true;
-                        return pos;
-                    };
-                    if (Data_Boolean.otherwise) {
-                        var v = Data_String_CodeUnits.charAt(pos)(input);
-                        if (v instanceof Data_Maybe.Just && v.value0 === " ") {
-                            $tco_var_input = input;
-                            $tco_var_pos = pos + 1 | 0;
-                            $copy_len = len;
-                            return;
-                        };
-                        if (v instanceof Data_Maybe.Just && v.value0 === "\x09") {
-                            $tco_var_input = input;
-                            $tco_var_pos = pos + 1 | 0;
-                            $copy_len = len;
-                            return;
-                        };
-                        if (v instanceof Data_Maybe.Just && v.value0 === "\x0a") {
-                            $tco_var_input = input;
-                            $tco_var_pos = pos + 1 | 0;
-                            $copy_len = len;
-                            return;
-                        };
-                        if (v instanceof Data_Maybe.Just && v.value0 === "\x0d") {
-                            $tco_var_input = input;
-                            $tco_var_pos = pos + 1 | 0;
-                            $copy_len = len;
-                            return;
-                        };
-                        if (v instanceof Data_Maybe.Just && v.value0 === ",") {
-                            $tco_var_input = input;
-                            $tco_var_pos = pos + 1 | 0;
-                            $copy_len = len;
-                            return;
-                        };
-                        if (v instanceof Data_Maybe.Just && v.value0 === "#") {
-                            $tco_done = true;
-                            return skipComment(input)(pos + 1 | 0)(len);
-                        };
-                        $tco_done = true;
-                        return pos;
-                    };
-                    throw new Error("Failed pattern match at Prospero.Parser.Monad (line 222, column 3 - line 222, column 40): " + [ input.constructor.name, pos.constructor.name, len.constructor.name ]);
-                };
-                while (!$tco_done) {
-                    $tco_result = $tco_loop($tco_var_input, $tco_var_pos, $copy_len);
-                };
-                return $tco_result;
-            };
-        };
-    };
-    var skipComment = function ($copy_input) {
-        return function ($copy_pos) {
-            return function ($copy_len) {
-                var $tco_var_input = $copy_input;
-                var $tco_var_pos = $copy_pos;
-                var $tco_done1 = false;
-                var $tco_result;
-                function $tco_loop(input, pos, len) {
-                    if (pos >= len) {
-                        $tco_done1 = true;
-                        return pos;
-                    };
-                    if (Data_Boolean.otherwise) {
-                        var v = Data_String_CodeUnits.charAt(pos)(input);
-                        if (v instanceof Data_Maybe.Just && v.value0 === "\x0a") {
-                            $tco_done1 = true;
-                            return skipWS(input)(pos + 1 | 0)(len);
-                        };
-                        if (v instanceof Data_Maybe.Just && v.value0 === "\x0d") {
-                            $tco_done1 = true;
-                            return skipWS(input)(pos + 1 | 0)(len);
-                        };
-                        $tco_var_input = input;
-                        $tco_var_pos = pos + 1 | 0;
-                        $copy_len = len;
-                        return;
-                    };
-                    throw new Error("Failed pattern match at Prospero.Parser.Monad (line 234, column 3 - line 234, column 45): " + [ input.constructor.name, pos.constructor.name, len.constructor.name ]);
-                };
-                while (!$tco_done1) {
-                    $tco_result = $tco_loop($tco_var_input, $tco_var_pos, $copy_len);
-                };
-                return $tco_result;
-            };
-        };
-    };
-    return function (state, v, v1, done) {
-        var pos = skipWS(state.input)(state.position)(state.length);
-        return done({
-            input: state.input,
-            length: state.length,
-            position: pos
-        }, Data_Unit.unit);
-    };
-})();
-var satisfy = function (pred) {
-    return function (state, v, resume, done) {
-        var v1 = Data_String_CodeUnits.charAt(state.position)(state.input);
-        if (v1 instanceof Data_Maybe.Just && pred(v1.value0)) {
-            return done({
-                input: state.input,
-                length: state.length,
-                position: state.position + 1 | 0
-            }, v1.value0);
-        };
-        if (v1 instanceof Data_Maybe.Just) {
-            return resume(state, {
-                position: state.position,
-                message: "Unexpected character '" + (Data_String_CodeUnits.singleton(v1.value0) + "'")
-            });
-        };
+        var v1 = Data_Array.index(state.tokens)(state.position);
         if (v1 instanceof Data_Maybe.Nothing) {
             return resume(state, {
-                position: state.position,
+                position: {
+                    line: 0,
+                    column: 0
+                },
                 message: "Unexpected end of input"
             });
         };
-        throw new Error("Failed pattern match at Prospero.Parser.Monad (line 119, column 7 - line 131, column 14): " + [ v1.constructor.name ]);
+        if (v1 instanceof Data_Maybe.Just) {
+            var v2 = k(v1.value0);
+            if (v2 instanceof Data_Either.Left) {
+                return resume(state, {
+                    position: v1.value0.range.start,
+                    message: v2.value0
+                });
+            };
+            if (v2 instanceof Data_Either.Right) {
+                return done({
+                    tokens: state.tokens,
+                    length: state.length,
+                    position: state.position + 1 | 0
+                }, v2.value0);
+            };
+            throw new Error("Failed pattern match at Prospero.Parser.Monad (line 121, column 11 - line 125, column 70): " + [ v2.constructor.name ]);
+        };
+        throw new Error("Failed pattern match at Prospero.Parser.Monad (line 117, column 7 - line 125, column 70): " + [ v1.constructor.name ]);
     };
+};
+var showToken = function (v) {
+    if (v instanceof Prospero_Parser_Token.TokName) {
+        return "'" + (v.value0 + "'");
+    };
+    if (v instanceof Prospero_Parser_Token.TokInt) {
+        return show(v.value0);
+    };
+    if (v instanceof Prospero_Parser_Token.TokFloat) {
+        return show1(v.value0);
+    };
+    if (v instanceof Prospero_Parser_Token.TokString) {
+        return "\"" + (v.value0 + "\"");
+    };
+    if (v instanceof Prospero_Parser_Token.TokBlockString) {
+        return "block string";
+    };
+    if (v instanceof Prospero_Parser_Token.TokBang) {
+        return "'!'";
+    };
+    if (v instanceof Prospero_Parser_Token.TokDollar) {
+        return "'$'";
+    };
+    if (v instanceof Prospero_Parser_Token.TokAt) {
+        return "'@'";
+    };
+    if (v instanceof Prospero_Parser_Token.TokColon) {
+        return "':'";
+    };
+    if (v instanceof Prospero_Parser_Token.TokEquals) {
+        return "'='";
+    };
+    if (v instanceof Prospero_Parser_Token.TokSpread) {
+        return "'...'";
+    };
+    if (v instanceof Prospero_Parser_Token.TokLeftParen) {
+        return "'('";
+    };
+    if (v instanceof Prospero_Parser_Token.TokRightParen) {
+        return "')'";
+    };
+    if (v instanceof Prospero_Parser_Token.TokLeftBrace) {
+        return "'{'";
+    };
+    if (v instanceof Prospero_Parser_Token.TokRightBrace) {
+        return "'}'";
+    };
+    if (v instanceof Prospero_Parser_Token.TokLeftBracket) {
+        return "'['";
+    };
+    if (v instanceof Prospero_Parser_Token.TokRightBracket) {
+        return "']'";
+    };
+    if (v instanceof Prospero_Parser_Token.TokPipe) {
+        return "'|'";
+    };
+    if (v instanceof Prospero_Parser_Token.TokEOF) {
+        return "end of input";
+    };
+    throw new Error("Failed pattern match at Prospero.Parser.Monad (line 205, column 13 - line 224, column 27): " + [ v.constructor.name ]);
 };
 var optional = function (p) {
     return alt(map(Data_Maybe.Just.create)(p))(pure(Data_Maybe.Nothing.value));
@@ -306,19 +253,19 @@ var many = function (v) {
         var $lazy_go = $runtime_lazy("go", "Prospero.Parser.Monad", function () {
             return function (acc, state2) {
                 return v(state2, more, function (state3, v2) {
-                    var $92 = state3.position > state2.position;
-                    if ($92) {
+                    var $77 = state3.position > state2.position;
+                    if ($77) {
                         return done(state3, Data_Array.reverse(toUnfoldable(acc)));
                     };
                     return done(state2, Data_Array.reverse(toUnfoldable(acc)));
                 }, function (state3, value) {
                     return more(function (v2) {
-                        return $lazy_go(189)(new Data_List_Types.Cons(value, acc), state3);
+                        return $lazy_go(173)(new Data_List_Types.Cons(value, acc), state3);
                     });
                 });
             };
         });
-        var go = $lazy_go(179);
+        var go = $lazy_go(163);
         return go(Data_List_Types.Nil.value, state1);
     };
 };
@@ -338,14 +285,14 @@ var lookAhead = function (v) {
         });
     };
 };
-var initialParseState = function (input) {
+var initialParseState = function (tokens) {
     return {
-        input: input,
+        tokens: tokens,
         position: 0,
-        length: Data_String_CodeUnits.length(input)
+        length: Data_Array.length(tokens)
     };
 };
-var runParser = function (input) {
+var runParser = function (tokens) {
     return function (v) {
         var run = function ($copy_v1) {
             var $tco_done = false;
@@ -359,14 +306,14 @@ var runParser = function (input) {
                     $tco_done = true;
                     return v1.value0;
                 };
-                throw new Error("Failed pattern match at Prospero.Parser.Monad (line 250, column 9 - line 252, column 16): " + [ v1.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Parser.Monad (line 200, column 9 - line 202, column 16): " + [ v1.constructor.name ]);
             };
             while (!$tco_done) {
                 $tco_result = $tco_loop($copy_v1);
             };
             return $tco_result;
         };
-        return run(v(initialParseState(input), More.create, function (v1, error) {
+        return run(v(initialParseState(tokens), More.create, function (v1, error) {
             return new Done(new Data_Either.Left(error));
         }, function (v1, value) {
             return new Done(new Data_Either.Right(value));
@@ -375,33 +322,44 @@ var runParser = function (input) {
 };
 var fail = function (message) {
     return function (state, v, resume, v1) {
+        var position = (function () {
+            var v2 = Data_Array.index(state.tokens)(state.position);
+            if (v2 instanceof Data_Maybe.Just) {
+                return v2.value0.range.start;
+            };
+            if (v2 instanceof Data_Maybe.Nothing) {
+                return {
+                    line: 0,
+                    column: 0
+                };
+            };
+            throw new Error("Failed pattern match at Prospero.Parser.Monad (line 137, column 20 - line 139, column 44): " + [ v2.constructor.name ]);
+        })();
         return resume(state, {
-            position: state.position,
+            position: position,
             message: message
         });
     };
 };
-var eof = function (state, v, resume, done) {
-    var $99 = state.position >= state.length;
-    if ($99) {
-        return done(state, Data_Unit.unit);
+var expect = function (expected) {
+    return take(function (tok) {
+        var $86 = eq(tok.value)(expected);
+        if ($86) {
+            return new Data_Either.Right(tok);
+        };
+        return new Data_Either.Left("Expected " + (showToken(expected) + (", got " + showToken(tok.value))));
+    });
+};
+var eof = /* #__PURE__ */ take(function (tok) {
+    if (tok.value instanceof Prospero_Parser_Token.TokEOF) {
+        return new Data_Either.Right(tok);
     };
-    return resume(state, {
-        position: state.position,
-        message: "Expected end of input"
-    });
-};
-var $$char = function (c) {
-    return satisfy(function (v) {
-        return v === c;
-    });
-};
+    return new Data_Either.Left("Expected end of input, got " + showToken(tok.value));
+});
 export {
-    Parser,
     runParser,
-    satisfy,
-    $$char as char,
-    string,
+    take,
+    expect,
     fail,
     $$try as try,
     lookAhead,
@@ -409,7 +367,6 @@ export {
     many1,
     optional,
     eof,
-    skipWhitespace,
     functorParser,
     applyParser,
     applicativeParser,
