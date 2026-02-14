@@ -3,6 +3,7 @@ module Test.Main where
 import Prelude
 
 import Data.Map as Map
+import Data.String.Common (joinWith)
 import Data.Maybe (Maybe(..))
 import Data.Tuple.Nested ((/\))
 import Effect (Effect)
@@ -10,9 +11,9 @@ import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Prospero.Execution (Selection(..), executeStep)
-import Prospero.GqlTypes (GqlField, GqlFieldWithArgs, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
-import Prospero.Metadata (GqlName)
 import Prospero.InputValue (InputValue(..))
+import Prospero.Metadata (GqlName)
+import Prospero.SDL (toSDL)
 import Type.Function (type (#))
 import Unsafe.Coerce (unsafeCoerce)
 import Prospero.ResponseValue (ResponseValue(..))
@@ -26,20 +27,6 @@ import Test.Spec.Runner (runSpec)
 import Yoga.Om (Om, runOm)
 
 type Character = { name :: String, age :: Int } # GqlName "Character"
-
-type CharacterGql = GqlNonNull
-  ( GqlObject "Character"
-      ( name :: GqlField (GqlNonNull GqlString)
-      , age :: GqlField (GqlNonNull GqlInt)
-      )
-  )
-
-type QueriesGql = GqlNonNull
-  ( GqlObject "Object"
-      ( characters :: GqlField (GqlNonNull (GqlList CharacterGql))
-      , character :: GqlFieldWithArgs (name :: GqlNonNull GqlString) (GqlNullable CharacterGql)
-      )
-  )
 
 alice :: Character
 alice = unsafeCoerce { name: "Alice", age: 30 }
@@ -67,7 +54,7 @@ type Ctx = {}
 type Errs :: Row Type
 type Errs = ()
 
-testSchema :: Schema Ctx Errs QueriesGql
+testSchema :: forall gql. Schema Ctx Errs gql
 testSchema = mkSchema (queries :: Queries Ctx Errs)
 
 testResolve :: Character -> Step Ctx Errs
@@ -120,6 +107,27 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           [ FieldWithArgs "character" args [ Field "name" [] ] ]
         result `shouldEqual` ObjectValue
           (Map.fromFoldable [ "character" /\ NullValue ])
+
+    describe "SDL generation" do
+      it "renders the schema as GraphQL SDL" do
+        let sdl = toSDL testSchema
+        sdl `shouldEqual` expectedSDL
+
+expectedSDL :: String
+expectedSDL = joinWith "\n\n"
+  [ joinWith "\n"
+      [ "type Object {"
+      , "  character(name: String!): Character"
+      , "  characters: [Character!]!"
+      , "}"
+      ]
+  , joinWith "\n"
+      [ "type Character {"
+      , "  age: Int!"
+      , "  name: String!"
+      , "}"
+      ]
+  ]
 
 runTestOm :: forall a. Om Ctx Errs a -> Aff a
 runTestOm = runOm {} { exception: \err -> liftEffect (throwException err) }
