@@ -59,6 +59,7 @@ executeObject typeName selections fields = do
           | fi.fieldName == "__typename" = pure (StringValue typeName)
           | otherwise = case Map.lookup fi.fieldName fields of
               Nothing -> pure NullValue
+              Just (FunctionStep f) -> executeStep subSelections (f Map.empty)
               Just fieldStep -> executeStep subSelections fieldStep
       result <- value
       pure (fi.responseKey /\ result)

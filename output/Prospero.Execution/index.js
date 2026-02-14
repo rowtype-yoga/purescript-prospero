@@ -168,7 +168,7 @@ var applySelections = function (selections) {
                 if (v instanceof Data_Maybe.Just) {
                     return v.value0;
                 };
-                throw new Error("Failed pattern match at Prospero.Execution (line 90, column 19 - line 92, column 16): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Execution (line 91, column 19 - line 93, column 16): " + [ v.constructor.name ]);
             };
         };
         var selectFrom = function (m) {
@@ -179,7 +179,7 @@ var applySelections = function (selections) {
                 if (v instanceof FieldWithArgs) {
                     return pure(new Data_Tuple.Tuple(v.value0.responseKey, fromMaybe(Prospero_ResponseValue.NullValue.value)(lookup(v.value0.fieldName)(m))));
                 };
-                throw new Error("Failed pattern match at Prospero.Execution (line 86, column 18 - line 88, column 101): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Execution (line 87, column 18 - line 89, column 101): " + [ v.constructor.name ]);
             };
         };
         if (value instanceof Prospero_ResponseValue.ObjectValue && !Data_Array["null"](selections)) {
@@ -233,12 +233,15 @@ var executeObject = function (typeName) {
                             if (v1 instanceof Data_Maybe.Nothing) {
                                 return pure(Prospero_ResponseValue.NullValue.value);
                             };
+                            if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_Step.FunctionStep) {
+                                return executeStep(v.value1)(v1.value0.value0(Data_Map_Internal.empty));
+                            };
                             if (v1 instanceof Data_Maybe.Just) {
                                 return executeStep(v.value1)(v1.value0);
                             };
-                            throw new Error("Failed pattern match at Prospero.Execution (line 60, column 25 - line 62, column 68): " + [ v1.constructor.name ]);
+                            throw new Error("Failed pattern match at Prospero.Execution (line 60, column 25 - line 63, column 68): " + [ v1.constructor.name ]);
                         };
-                        throw new Error("Failed pattern match at Prospero.Execution (line 58, column 9 - line 62, column 68): " + [  ]);
+                        throw new Error("Failed pattern match at Prospero.Execution (line 58, column 9 - line 63, column 68): " + [  ]);
                     })();
                     return bind(value)(function (result) {
                         return pure(new Data_Tuple.Tuple(v.value0.responseKey, result));
@@ -260,15 +263,15 @@ var executeObject = function (typeName) {
                             if (v1 instanceof Data_Maybe.Just) {
                                 return executeStep(v.value2)(v1.value0);
                             };
-                            throw new Error("Failed pattern match at Prospero.Execution (line 69, column 25 - line 72, column 68): " + [ v1.constructor.name ]);
+                            throw new Error("Failed pattern match at Prospero.Execution (line 70, column 25 - line 73, column 68): " + [ v1.constructor.name ]);
                         };
-                        throw new Error("Failed pattern match at Prospero.Execution (line 67, column 9 - line 72, column 68): " + [  ]);
+                        throw new Error("Failed pattern match at Prospero.Execution (line 68, column 9 - line 73, column 68): " + [  ]);
                     })();
                     return bind(value)(function (result) {
                         return pure(new Data_Tuple.Tuple(v.value0.responseKey, result));
                     });
                 };
-                throw new Error("Failed pattern match at Prospero.Execution (line 55, column 22 - line 74, column 38): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Execution (line 55, column 22 - line 75, column 38): " + [ v.constructor.name ]);
             };
             return bind(traverse(resolveSelection)(selections))(function (pairs) {
                 return pure(new Prospero_ResponseValue.ObjectValue(fromFoldable(pairs)));

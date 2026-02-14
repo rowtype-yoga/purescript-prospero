@@ -3,6 +3,7 @@ module Test.Main where
 import Prelude
 
 import Data.Generic.Rep (class Generic)
+import Data.Array as Array
 import Data.Map as Map
 import Data.String.Common (joinWith)
 import Data.Maybe (Maybe(..))
@@ -470,6 +471,97 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           , "union SearchResult = Character | Character"
           ]
 
+    describe "Introspection" do
+      it "__typename on nested object" do
+        result <- runTestOm $ executeQuery testSchema
+          [ field "characters" [ field "__typename" [], field "name" [] ] ]
+        result `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "characters" /\ ListValue
+                  [ ObjectValue (Map.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Map.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Bob" ])
+                  ]
+              ]
+          )
+
+      it "__typename on query root" do
+        result <- runTestOm $ executeQuery testSchema [ field "__typename" [] ]
+        result `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "__typename" /\ StringValue "Object" ])
+
+      it "__schema queryType" do
+        result <- runTestOm $ executeQuery testSchema
+          [ field "__schema" [ field "queryType" [ field "name" [] ] ] ]
+        result `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "__schema" /\ ObjectValue
+                  ( Map.fromFoldable
+                      [ "queryType" /\ ObjectValue
+                          (Map.fromFoldable [ "name" /\ StringValue "Object" ])
+                      ]
+                  )
+              ]
+          )
+
+      it "__schema types includes user and built-in types" do
+        result <- runTestOm $ executeQuery testSchema
+          [ field "__schema" [ field "types" [ field "name" [] ] ] ]
+        let typeNames = extractTypeNames result
+        Array.elem "Object" typeNames `shouldEqual` true
+        Array.elem "Character" typeNames `shouldEqual` true
+        Array.elem "String" typeNames `shouldEqual` true
+        Array.elem "Int" typeNames `shouldEqual` true
+        Array.elem "Boolean" typeNames `shouldEqual` true
+
+      it "__type by name" do
+        result <- runTestOm $ executeQuery testSchema
+          [ fieldWithArgs "__type" (Map.fromFoldable [ "name" /\ InputString "Character" ])
+              [ field "kind" [], field "name" [], field "fields" [ field "name" [] ] ]
+          ]
+        result `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "__type" /\ ObjectValue
+                  ( Map.fromFoldable
+                      [ "kind" /\ EnumValue "OBJECT"
+                      , "name" /\ StringValue "Character"
+                      , "fields" /\ ListValue
+                          [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "age" ])
+                          , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "name" ])
+                          ]
+                      ]
+                  )
+              ]
+          )
+
+      it "__type unknown returns null" do
+        result <- runTestOm $ executeQuery testSchema
+          [ fieldWithArgs "__type" (Map.fromFoldable [ "name" /\ InputString "Unknown" ])
+              [ field "name" [] ]
+          ]
+        result `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "__type" /\ NullValue ])
+
+      it "__schema directives" do
+        result <- runTestOm $ executeQuery testSchema
+          [ field "__schema" [ field "directives" [ field "name" [] ] ] ]
+        let directiveNames = extractDirectiveNames result
+        Array.elem "skip" directiveNames `shouldEqual` true
+        Array.elem "include" directiveNames `shouldEqual` true
+
+      it "end-to-end parsed __typename query" do
+        case parseQuery "{ characters { __typename name } }" of
+          Left err -> fail err
+          Right sels -> do
+            result <- runTestOm $ executeQuery testSchema sels
+            result `shouldEqual` ObjectValue
+              ( Map.fromFoldable
+                  [ "characters" /\ ListValue
+                      [ ObjectValue (Map.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Alice" ])
+                      , ObjectValue (Map.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Bob" ])
+                      ]
+                  ]
+              )
+
     describe "End-to-end" do
       it "parses and executes a query" do
         case parseQuery """{ character(name: "Alice") { name age } }""" of
@@ -516,6 +608,36 @@ expectedSDL = joinWith "\n\n"
       , "}"
       ]
   ]
+
+extractTypeNames :: ResponseValue -> Array String
+extractTypeNames = case _ of
+  ObjectValue m -> case Map.lookup "__schema" m of
+    Just (ObjectValue sm) -> case Map.lookup "types" sm of
+      Just (ListValue types) -> Array.mapMaybe extractName types
+      _ -> []
+    _ -> []
+  _ -> []
+  where
+  extractName = case _ of
+    ObjectValue m -> case Map.lookup "name" m of
+      Just (StringValue n) -> Just n
+      _ -> Nothing
+    _ -> Nothing
+
+extractDirectiveNames :: ResponseValue -> Array String
+extractDirectiveNames = case _ of
+  ObjectValue m -> case Map.lookup "__schema" m of
+    Just (ObjectValue sm) -> case Map.lookup "directives" sm of
+      Just (ListValue dirs) -> Array.mapMaybe extractName dirs
+      _ -> []
+    _ -> []
+  _ -> []
+  where
+  extractName = case _ of
+    ObjectValue m -> case Map.lookup "name" m of
+      Just (StringValue n) -> Just n
+      _ -> Nothing
+    _ -> Nothing
 
 runTestOm :: forall a. Om Ctx Errs a -> Aff a
 runTestOm = runOm {} { exception: \err -> liftEffect (throwException err) }

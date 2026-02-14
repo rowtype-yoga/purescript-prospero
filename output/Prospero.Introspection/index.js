@@ -21,6 +21,12 @@ var not = /* #__PURE__ */ Data_HeytingAlgebra.not(/* #__PURE__ */ Data_HeytingAl
 var union = /* #__PURE__ */ Data_Map_Internal.union(Data_Ord.ordString);
 var fromFoldable1 = /* #__PURE__ */ Data_Array.fromFoldable(Data_List_Types.foldableList);
 var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
+var unwrapNonNull = function (v) {
+    if (v instanceof Prospero_Types.NonNullType) {
+        return v.value0;
+    };
+    return v;
+};
 var interfacesStep = function (r) {
     if (r.kind instanceof Prospero_Types["Object"]) {
         return new Prospero_Step.ListStep([  ]);
@@ -56,7 +62,7 @@ var typeToStep = function (typesMap) {
         if (v instanceof Prospero_Types.NamedType) {
             return namedTypeStep(typesMap)(v.value0);
         };
-        throw new Error("Failed pattern match at Prospero.Introspection (line 103, column 23 - line 106, column 42): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Introspection (line 108, column 23 - line 111, column 42): " + [ v.constructor.name ]);
     };
 };
 var possibleTypesStep = function (typesMap) {
@@ -69,7 +75,7 @@ var possibleTypesStep = function (typesMap) {
             if (v instanceof Data_Maybe.Nothing) {
                 return Data_Maybe.Nothing.value;
             };
-            throw new Error("Failed pattern match at Prospero.Introspection (line 165, column 21 - line 167, column 23): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Introspection (line 170, column 21 - line 172, column 23): " + [ v.constructor.name ]);
         };
         if (r.kind instanceof Prospero_Types.Union) {
             return new Prospero_Step.ListStep(Data_Array.mapMaybe(lookupType)(r.possibleTypes));
@@ -128,7 +134,7 @@ var typeByNameStep = function (typesMap) {
             if (v1 instanceof Data_Maybe.Nothing) {
                 return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
             };
-            throw new Error("Failed pattern match at Prospero.Introspection (line 96, column 32 - line 98, column 36): " + [ v1.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Introspection (line 101, column 32 - line 103, column 36): " + [ v1.constructor.name ]);
         };
         return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
     });
@@ -217,7 +223,17 @@ var builtinDirectives = /* #__PURE__ */ (function () {
 })();
 var schemaStep = function (typesMap) {
     return function (schema) {
-        return new Prospero_Step.ObjectStep("__Schema", fromFoldable([ new Data_Tuple.Tuple("types", new Prospero_Step.ListStep(map(typeToStep(typesMap))(fromFoldable1(Data_Map_Internal.values(typesMap))))), new Data_Tuple.Tuple("queryType", typeToStep(typesMap)(schema.query)), new Data_Tuple.Tuple("mutationType", Data_Maybe.maybe(new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value))(typeToStep(typesMap))(schema.mutation)), new Data_Tuple.Tuple("subscriptionType", Data_Maybe.maybe(new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value))(typeToStep(typesMap))(schema.subscription)), new Data_Tuple.Tuple("directives", new Prospero_Step.ListStep(builtinDirectives)), new Data_Tuple.Tuple("description", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)) ]));
+        return new Prospero_Step.ObjectStep("__Schema", fromFoldable([ new Data_Tuple.Tuple("types", new Prospero_Step.ListStep(map(typeToStep(typesMap))(fromFoldable1(Data_Map_Internal.values(typesMap))))), new Data_Tuple.Tuple("queryType", typeToStep(typesMap)(unwrapNonNull(schema.query))), new Data_Tuple.Tuple("mutationType", Data_Maybe.maybe(new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value))((function () {
+            var $48 = typeToStep(typesMap);
+            return function ($49) {
+                return $48(unwrapNonNull($49));
+            };
+        })())(schema.mutation)), new Data_Tuple.Tuple("subscriptionType", Data_Maybe.maybe(new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value))((function () {
+            var $50 = typeToStep(typesMap);
+            return function ($51) {
+                return $50(unwrapNonNull($51));
+            };
+        })())(schema.subscription)), new Data_Tuple.Tuple("directives", new Prospero_Step.ListStep(builtinDirectives)), new Data_Tuple.Tuple("description", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)) ]));
     };
 };
 var injectIntrospection = function (schema) {

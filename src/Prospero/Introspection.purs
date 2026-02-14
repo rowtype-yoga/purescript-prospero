@@ -76,14 +76,19 @@ builtinScalars = Map.fromFoldable
     , possibleTypes: []
     }
 
+unwrapNonNull :: GqlType -> GqlType
+unwrapNonNull = case _ of
+  NonNullType inner -> inner
+  t -> t
+
 -- Build the __schema Step
 schemaStep :: forall ctx errs gql. Map.Map String GqlType -> Schema ctx errs gql -> Step ctx errs
 schemaStep typesMap schema = ObjectStep "__Schema"
   ( Map.fromFoldable
       [ "types" /\ ListStep (map (typeToStep typesMap) (Array.fromFoldable (Map.values typesMap)))
-      , "queryType" /\ typeToStep typesMap schema.query
-      , "mutationType" /\ maybe (PureStep NullValue) (typeToStep typesMap) schema.mutation
-      , "subscriptionType" /\ maybe (PureStep NullValue) (typeToStep typesMap) schema.subscription
+      , "queryType" /\ typeToStep typesMap (unwrapNonNull schema.query)
+      , "mutationType" /\ maybe (PureStep NullValue) (typeToStep typesMap <<< unwrapNonNull) schema.mutation
+      , "subscriptionType" /\ maybe (PureStep NullValue) (typeToStep typesMap <<< unwrapNonNull) schema.subscription
       , "directives" /\ ListStep builtinDirectives
       , "description" /\ PureStep NullValue
       ]
