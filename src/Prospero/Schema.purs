@@ -7,6 +7,8 @@ module Prospero.Schema
   , resolveFields
   , class GqlSchemaArgs
   , toGqlInputValues
+  , class GqlFieldArgs
+  , toFieldArgs
   , class GqlArgTypes
   , class ToGqlArgs
   , class GqlFieldType
@@ -81,7 +83,7 @@ instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Om ctx errs a) gql wher
 instance
   ( RowToList args argsRL
   , FromInputRecord argsRL args
-  , GqlSchemaArgs argsRL
+  , GqlSchemaArgs ctx errs argsRL
   , GqlSchema ctx errs a gql
   , ToGqlArgs argsRL argsGql
   ) =>
@@ -139,6 +141,7 @@ instance
   ( IsSymbol name
   , GqlSchema ctx errs ty gql
   , GqlFieldType ty gql fieldGql
+  , GqlFieldArgs ctx errs ty
   , GqlSchemaFields ctx errs tail r tailFieldsGql
   , Row.Cons name fieldGql tailFieldsGql fieldsGql
   , Row.Lacks name tailFieldsGql
@@ -152,7 +155,7 @@ instance
         { name: fieldName
         , description: Nothing
         , "type": toGqlType @ctx @errs (Proxy :: _ ty)
-        , args: []
+        , args: toFieldArgs @ctx @errs (Proxy :: _ ty)
         , isDeprecated: false
         , deprecationReason: Nothing
         }
@@ -180,6 +183,30 @@ else instance
 else instance GqlFieldType (Om ctx errs a) gql (G.GqlField gql)
 else instance GqlFieldType a gql (G.GqlField gql)
 
+-- | Produces the runtime argument list for a field type.
+class GqlFieldArgs :: Type -> Row Type -> Type -> Constraint
+class GqlFieldArgs ctx errs a where
+  toFieldArgs :: Proxy a -> Array T.GqlInputValue
+
+instance
+  ( RowToList args argsRL
+  , GqlSchemaArgs ctx errs argsRL
+  ) =>
+  GqlFieldArgs ctx errs (Record args -> Om ctx errs result)
+  where
+  toFieldArgs _ = toGqlInputValues @ctx @errs (Proxy :: _ argsRL)
+else instance
+  ( RowToList args argsRL
+  , GqlSchemaArgs ctx errs argsRL
+  ) =>
+  GqlFieldArgs ctx errs (Record args -> result)
+  where
+  toFieldArgs _ = toGqlInputValues @ctx @errs (Proxy :: _ argsRL)
+else instance GqlFieldArgs ctx errs (Om ctx errs a) where
+  toFieldArgs _ = []
+else instance GqlFieldArgs ctx errs a where
+  toFieldArgs _ = []
+
 -- | Maps argument record RowList to type-level argument row.
 class ToGqlArgs :: RL.RowList Type -> Row Type -> Constraint
 class ToGqlArgs rl argsGql | rl -> argsGql
@@ -205,24 +232,25 @@ instance GqlArgTypes Boolean (GqlNonNull GqlBoolean)
 instance GqlArgTypes a gql => GqlArgTypes (Maybe a) (GqlNullable gql)
 instance GqlArgTypes a gql => GqlArgTypes (Array a) (GqlNonNull (GqlList gql))
 
-class GqlSchemaArgs :: RL.RowList Type -> Constraint
-class GqlSchemaArgs rl where
+class GqlSchemaArgs :: Type -> Row Type -> RL.RowList Type -> Constraint
+class GqlSchemaArgs ctx errs rl where
   toGqlInputValues :: Proxy rl -> Array T.GqlInputValue
 
-instance GqlSchemaArgs RL.Nil where
+instance GqlSchemaArgs ctx errs RL.Nil where
   toGqlInputValues _ = []
 
 instance
   ( IsSymbol name
   , FromInputValue ty
-  , GqlSchemaArgs tail
+  , GqlSchema ctx errs ty gql
+  , GqlSchemaArgs ctx errs tail
   ) =>
-  GqlSchemaArgs (RL.Cons name ty tail) where
+  GqlSchemaArgs ctx errs (RL.Cons name ty tail) where
   toGqlInputValues _ = do
     let
       iv =
         { name: reflectSymbol (Proxy :: _ name)
         , description: Nothing
-        , "type": NamedType { kind: Scalar, name: "String", description: Nothing, fields: [] }
+        , "type": toGqlType @ctx @errs (Proxy :: _ ty)
         }
-    Array.cons iv (toGqlInputValues (Proxy :: _ tail))
+    Array.cons iv (toGqlInputValues @ctx @errs (Proxy :: _ tail))

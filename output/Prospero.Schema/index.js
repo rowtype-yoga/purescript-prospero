@@ -104,6 +104,16 @@ var gqlFieldTypeRecordFunctio1 = function () {
 };
 var gqlFieldTypeOmGqlField = {};
 var gqlFieldTypeGqlField = {};
+var gqlFieldArgsOm = {
+    toFieldArgs: function (v) {
+        return [  ];
+    }
+};
+var gqlFieldArgs = {
+    toFieldArgs: function (v) {
+        return [  ];
+    }
+};
 var gqlArgTypesStringGqlNonNu = {};
 var gqlArgTypesNumberGqlNonNu = {};
 var gqlArgTypesMaybeGqlNullab = function () {
@@ -120,31 +130,52 @@ var toGqlType = function (dict) {
 var toGqlInputValues = function (dict) {
     return dict.toGqlInputValues;
 };
+var gqlFieldArgsRecordFunctio = function () {
+    return function (dictGqlSchemaArgs) {
+        var toGqlInputValues1 = toGqlInputValues(dictGqlSchemaArgs);
+        return {
+            toFieldArgs: function (v) {
+                return toGqlInputValues1(Type_Proxy["Proxy"].value);
+            }
+        };
+    };
+};
+var gqlFieldArgsRecordFunctio1 = function () {
+    return function (dictGqlSchemaArgs) {
+        var toGqlInputValues1 = toGqlInputValues(dictGqlSchemaArgs);
+        return {
+            toFieldArgs: function (v) {
+                return toGqlInputValues1(Type_Proxy["Proxy"].value);
+            }
+        };
+    };
+};
 var gqlSchemaArgsCons = function (dictIsSymbol) {
     var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
     return function (dictFromInputValue) {
-        return function (dictGqlSchemaArgs) {
-            var toGqlInputValues1 = toGqlInputValues(dictGqlSchemaArgs);
-            return {
-                toGqlInputValues: function (v) {
-                    var iv = {
-                        name: reflectSymbol(Type_Proxy["Proxy"].value),
-                        description: Data_Maybe.Nothing.value,
-                        type: new Prospero_Types.NamedType({
-                            kind: Prospero_Types.Scalar.value,
-                            name: "String",
+        return function (dictGqlSchema) {
+            var toGqlType1 = toGqlType(dictGqlSchema);
+            return function (dictGqlSchemaArgs) {
+                var toGqlInputValues1 = toGqlInputValues(dictGqlSchemaArgs);
+                return {
+                    toGqlInputValues: function (v) {
+                        var iv = {
+                            name: reflectSymbol(Type_Proxy["Proxy"].value),
                             description: Data_Maybe.Nothing.value,
-                            fields: [  ]
-                        })
-                    };
-                    return Data_Array.cons(iv)(toGqlInputValues1(Type_Proxy["Proxy"].value));
-                }
+                            type: toGqlType1(Type_Proxy["Proxy"].value)
+                        };
+                        return Data_Array.cons(iv)(toGqlInputValues1(Type_Proxy["Proxy"].value));
+                    }
+                };
             };
         };
     };
 };
 var toGqlFields = function (dict) {
     return dict.toGqlFields;
+};
+var toFieldArgs = function (dict) {
+    return dict.toFieldArgs;
 };
 var resolveFields = function (dict) {
     return dict.resolveFields;
@@ -212,33 +243,36 @@ var gqlSchemaFieldsCons = function (dictIsSymbol) {
         var toGqlType1 = toGqlType(dictGqlSchema);
         var resolve1 = resolve(dictGqlSchema);
         return function () {
-            return function (dictGqlSchemaFields) {
-                var toGqlFields1 = toGqlFields(dictGqlSchemaFields);
-                var resolveFields1 = resolveFields(dictGqlSchemaFields);
-                return function () {
+            return function (dictGqlFieldArgs) {
+                var toFieldArgs1 = toFieldArgs(dictGqlFieldArgs);
+                return function (dictGqlSchemaFields) {
+                    var toGqlFields1 = toGqlFields(dictGqlSchemaFields);
+                    var resolveFields1 = resolveFields(dictGqlSchemaFields);
                     return function () {
                         return function () {
-                            return {
-                                toGqlFields: function (v) {
-                                    var fieldName = reflectSymbol(Type_Proxy["Proxy"].value);
-                                    var field = {
-                                        name: fieldName,
-                                        description: Data_Maybe.Nothing.value,
-                                        type: toGqlType1(Type_Proxy["Proxy"].value),
-                                        args: [  ],
-                                        isDeprecated: false,
-                                        deprecationReason: Data_Maybe.Nothing.value
-                                    };
-                                    return Data_Array.cons(field)(toGqlFields1(Type_Proxy["Proxy"].value));
-                                },
-                                resolveFields: function (rec) {
-                                    return function (v) {
+                            return function () {
+                                return {
+                                    toGqlFields: function (v) {
                                         var fieldName = reflectSymbol(Type_Proxy["Proxy"].value);
-                                        var value = get(Type_Proxy["Proxy"].value)(rec);
-                                        var step = resolve1(value);
-                                        return insert(fieldName)(step)(resolveFields1(rec)(Type_Proxy["Proxy"].value));
-                                    };
-                                }
+                                        var field = {
+                                            name: fieldName,
+                                            description: Data_Maybe.Nothing.value,
+                                            type: toGqlType1(Type_Proxy["Proxy"].value),
+                                            args: toFieldArgs1(Type_Proxy["Proxy"].value),
+                                            isDeprecated: false,
+                                            deprecationReason: Data_Maybe.Nothing.value
+                                        };
+                                        return Data_Array.cons(field)(toGqlFields1(Type_Proxy["Proxy"].value));
+                                    },
+                                    resolveFields: function (rec) {
+                                        return function (v) {
+                                            var fieldName = reflectSymbol(Type_Proxy["Proxy"].value);
+                                            var value = get(Type_Proxy["Proxy"].value)(rec);
+                                            var step = resolve1(value);
+                                            return insert(fieldName)(step)(resolveFields1(rec)(Type_Proxy["Proxy"].value));
+                                        };
+                                    }
+                                };
                             };
                         };
                     };
@@ -266,7 +300,7 @@ var gqlSchemaMaybeGqlNullable = function (dictGqlSchema) {
                 if (v instanceof Data_Maybe.Just) {
                     return resolve1(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 69, column 13 - line 71, column 24): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 71, column 13 - line 73, column 24): " + [ v.constructor.name ]);
             }
         };
     };
@@ -304,7 +338,7 @@ var gqlSchemaRecordFunction = function () {
                                 if (v instanceof Data_Maybe.Just) {
                                     return resolve1(f(v.value0));
                                 };
-                                throw new Error("Failed pattern match at Prospero.Schema (line 91, column 5 - line 93, column 47): " + [ v.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Schema (line 93, column 5 - line 95, column 47): " + [ v.constructor.name ]);
                             });
                         }
                     };
@@ -319,6 +353,7 @@ export {
     toGqlFields,
     resolveFields,
     toGqlInputValues,
+    toFieldArgs,
     gqlSchemaStringGqlNonNull,
     gqlSchemaIntGqlNonNullGql,
     gqlSchemaNumberGqlNonNull,
@@ -335,6 +370,10 @@ export {
     gqlFieldTypeRecordFunctio,
     gqlFieldTypeOmGqlField,
     gqlFieldTypeGqlField,
+    gqlFieldArgsRecordFunctio,
+    gqlFieldArgsRecordFunctio1,
+    gqlFieldArgsOm,
+    gqlFieldArgs,
     toGqlArgsNilRow,
     toGqlArgsCons,
     gqlArgTypesStringGqlNonNu,
