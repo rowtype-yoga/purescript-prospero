@@ -2,6 +2,7 @@
 import * as Control_Applicative from "../Control.Applicative/index.js";
 import * as Control_Bind from "../Control.Bind/index.js";
 import * as Data_Array from "../Data.Array/index.js";
+import * as Data_Boolean from "../Data.Boolean/index.js";
 import * as Data_Eq from "../Data.Eq/index.js";
 import * as Data_Foldable from "../Data.Foldable/index.js";
 import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
@@ -167,7 +168,7 @@ var applySelections = function (selections) {
                 if (v instanceof Data_Maybe.Just) {
                     return v.value0;
                 };
-                throw new Error("Failed pattern match at Prospero.Execution (line 82, column 19 - line 84, column 16): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Execution (line 90, column 19 - line 92, column 16): " + [ v.constructor.name ]);
             };
         };
         var selectFrom = function (m) {
@@ -178,7 +179,7 @@ var applySelections = function (selections) {
                 if (v instanceof FieldWithArgs) {
                     return pure(new Data_Tuple.Tuple(v.value0.responseKey, fromMaybe(Prospero_ResponseValue.NullValue.value)(lookup(v.value0.fieldName)(m))));
                 };
-                throw new Error("Failed pattern match at Prospero.Execution (line 78, column 18 - line 80, column 101): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Execution (line 86, column 18 - line 88, column 101): " + [ v.constructor.name ]);
             };
         };
         if (value instanceof Prospero_ResponseValue.ObjectValue && !Data_Array["null"](selections)) {
@@ -200,7 +201,7 @@ var executeStep = function (selections) {
             return applySelections(selections)(step.value0);
         };
         if (step instanceof Prospero_Step.ObjectStep) {
-            return executeObject(selections)(step.value1);
+            return executeObject(step.value0)(selections)(step.value1);
         };
         if (step instanceof Prospero_Step.ListStep) {
             return bind(traverse(executeStep(selections))(step.value0))(function (values) {
@@ -218,45 +219,61 @@ var executeStep = function (selections) {
         throw new Error("Failed pattern match at Prospero.Execution (line 39, column 31 - line 48, column 37): " + [ step.constructor.name ]);
     };
 };
-var executeObject = function (selections) {
-    return function (fields) {
-        var resolveSelection = function (v) {
-            if (v instanceof Field) {
-                return bind((function () {
-                    var v1 = lookup(v.value0.fieldName)(fields);
-                    if (v1 instanceof Data_Maybe.Nothing) {
-                        return pure(Prospero_ResponseValue.NullValue.value);
-                    };
-                    if (v1 instanceof Data_Maybe.Just) {
-                        return executeStep(v.value1)(v1.value0);
-                    };
-                    throw new Error("Failed pattern match at Prospero.Execution (line 57, column 16 - line 59, column 62): " + [ v1.constructor.name ]);
-                })())(function (value) {
-                    return pure(new Data_Tuple.Tuple(v.value0.responseKey, value));
-                });
+var executeObject = function (typeName) {
+    return function (selections) {
+        return function (fields) {
+            var resolveSelection = function (v) {
+                if (v instanceof Field) {
+                    var value = (function () {
+                        if (v.value0.fieldName === "__typename") {
+                            return pure(new Prospero_ResponseValue.StringValue(typeName));
+                        };
+                        if (Data_Boolean.otherwise) {
+                            var v1 = lookup(v.value0.fieldName)(fields);
+                            if (v1 instanceof Data_Maybe.Nothing) {
+                                return pure(Prospero_ResponseValue.NullValue.value);
+                            };
+                            if (v1 instanceof Data_Maybe.Just) {
+                                return executeStep(v.value1)(v1.value0);
+                            };
+                            throw new Error("Failed pattern match at Prospero.Execution (line 60, column 25 - line 62, column 68): " + [ v1.constructor.name ]);
+                        };
+                        throw new Error("Failed pattern match at Prospero.Execution (line 58, column 9 - line 62, column 68): " + [  ]);
+                    })();
+                    return bind(value)(function (result) {
+                        return pure(new Data_Tuple.Tuple(v.value0.responseKey, result));
+                    });
+                };
+                if (v instanceof FieldWithArgs) {
+                    var value = (function () {
+                        if (v.value0.fieldName === "__typename") {
+                            return pure(new Prospero_ResponseValue.StringValue(typeName));
+                        };
+                        if (Data_Boolean.otherwise) {
+                            var v1 = lookup(v.value0.fieldName)(fields);
+                            if (v1 instanceof Data_Maybe.Nothing) {
+                                return pure(Prospero_ResponseValue.NullValue.value);
+                            };
+                            if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_Step.FunctionStep) {
+                                return executeStep(v.value2)(v1.value0.value0(v.value1));
+                            };
+                            if (v1 instanceof Data_Maybe.Just) {
+                                return executeStep(v.value2)(v1.value0);
+                            };
+                            throw new Error("Failed pattern match at Prospero.Execution (line 69, column 25 - line 72, column 68): " + [ v1.constructor.name ]);
+                        };
+                        throw new Error("Failed pattern match at Prospero.Execution (line 67, column 9 - line 72, column 68): " + [  ]);
+                    })();
+                    return bind(value)(function (result) {
+                        return pure(new Data_Tuple.Tuple(v.value0.responseKey, result));
+                    });
+                };
+                throw new Error("Failed pattern match at Prospero.Execution (line 55, column 22 - line 74, column 38): " + [ v.constructor.name ]);
             };
-            if (v instanceof FieldWithArgs) {
-                return bind((function () {
-                    var v1 = lookup(v.value0.fieldName)(fields);
-                    if (v1 instanceof Data_Maybe.Nothing) {
-                        return pure(Prospero_ResponseValue.NullValue.value);
-                    };
-                    if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_Step.FunctionStep) {
-                        return executeStep(v.value2)(v1.value0.value0(v.value1));
-                    };
-                    if (v1 instanceof Data_Maybe.Just) {
-                        return executeStep(v.value2)(v1.value0);
-                    };
-                    throw new Error("Failed pattern match at Prospero.Execution (line 62, column 16 - line 65, column 62): " + [ v1.constructor.name ]);
-                })())(function (value) {
-                    return pure(new Data_Tuple.Tuple(v.value0.responseKey, value));
-                });
-            };
-            throw new Error("Failed pattern match at Prospero.Execution (line 55, column 22 - line 66, column 37): " + [ v.constructor.name ]);
+            return bind(traverse(resolveSelection)(selections))(function (pairs) {
+                return pure(new Prospero_ResponseValue.ObjectValue(fromFoldable(pairs)));
+            });
         };
-        return bind(traverse(resolveSelection)(selections))(function (pairs) {
-            return pure(new Prospero_ResponseValue.ObjectValue(fromFoldable(pairs)));
-        });
     };
 };
 export {

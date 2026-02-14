@@ -38,7 +38,7 @@ fieldWithArgs name = FieldWithArgs { responseKey: name, fieldName: name }
 executeStep :: forall ctx errs. Array Selection -> Step ctx errs -> Om ctx errs ResponseValue
 executeStep selections step = case step of
   PureStep v -> applySelections selections v
-  ObjectStep _ fields -> executeObject selections fields
+  ObjectStep typeName fields -> executeObject typeName selections fields
   ListStep steps -> do
     values <- traverse (executeStep selections) steps
     pure (ListValue values)
@@ -47,23 +47,31 @@ executeStep selections step = case step of
     innerStep <- om
     executeStep selections innerStep
 
-executeObject :: forall ctx errs. Array Selection -> Map String (Step ctx errs) -> Om ctx errs ResponseValue
-executeObject selections fields = do
+executeObject :: forall ctx errs. String -> Array Selection -> Map String (Step ctx errs) -> Om ctx errs ResponseValue
+executeObject typeName selections fields = do
   pairs <- traverse resolveSelection selections
   pure (ObjectValue (Map.fromFoldable pairs))
   where
   resolveSelection = case _ of
     Field fi subSelections -> do
-      value <- case Map.lookup fi.fieldName fields of
-        Nothing -> pure NullValue
-        Just fieldStep -> executeStep subSelections fieldStep
-      pure (fi.responseKey /\ value)
+      let
+        value
+          | fi.fieldName == "__typename" = pure (StringValue typeName)
+          | otherwise = case Map.lookup fi.fieldName fields of
+              Nothing -> pure NullValue
+              Just fieldStep -> executeStep subSelections fieldStep
+      result <- value
+      pure (fi.responseKey /\ result)
     FieldWithArgs fi args subSelections -> do
-      value <- case Map.lookup fi.fieldName fields of
-        Nothing -> pure NullValue
-        Just (FunctionStep f) -> executeStep subSelections (f args)
-        Just fieldStep -> executeStep subSelections fieldStep
-      pure (fi.responseKey /\ value)
+      let
+        value
+          | fi.fieldName == "__typename" = pure (StringValue typeName)
+          | otherwise = case Map.lookup fi.fieldName fields of
+              Nothing -> pure NullValue
+              Just (FunctionStep f) -> executeStep subSelections (f args)
+              Just fieldStep -> executeStep subSelections fieldStep
+      result <- value
+      pure (fi.responseKey /\ result)
 
 applySelections :: forall ctx errs. Array Selection -> ResponseValue -> Om ctx errs ResponseValue
 applySelections selections value = case value of
