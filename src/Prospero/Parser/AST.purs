@@ -1,5 +1,7 @@
 module Prospero.Parser.AST where
 
+import Prelude
+
 import Data.Maybe (Maybe)
 import Data.Tuple.Nested (type (/\))
 import Prospero.Parser.Token (Name, SourceToken, Wrapped)
@@ -19,6 +21,14 @@ type Operation =
   }
 
 data OperationType = Query | Mutation | Subscription
+
+derive instance Eq OperationType
+derive instance Ord OperationType
+
+instance Show OperationType where
+  show Query = "Query"
+  show Mutation = "Mutation"
+  show Subscription = "Subscription"
 
 type Fragment =
   { keyword :: SourceToken

@@ -11,15 +11,16 @@ import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Data.Either (Either(..))
-import Prospero.Execution (executeStep, field, fieldWithArgs)
+import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
 import Prospero.InputValue (InputValue(..))
-import Prospero.Parser (parseQuery)
+import Prospero.Parser (parseQuery, parseOperation)
+import Prospero.Parser.AST (OperationType(..))
 import Prospero.Metadata (GqlName)
 import Prospero.SDL (toSDL)
 import Type.Function (type (#))
 import Unsafe.Coerce (unsafeCoerce)
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, mkSchema, executeQuery)
+import Prospero.RootResolver (Schema, mkSchema, mkSchemaWithMutations, executeQuery, executeOperation)
 import Prospero.Schema (resolve)
 import Prospero.Step (Step)
 import Test.Spec (describe, it)
@@ -209,6 +210,174 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           [ field "name" []
           , field "age" []
           ]
+
+    describe "Aliases" do
+      it "parses alias on field" do
+        parseQuery "{ n: name }" `shouldEqual` Right
+          [ Field { responseKey: "n", fieldName: "name" } []
+          ]
+
+      it "parses alias on field with arguments" do
+        parseQuery """{ a: character(name: "Alice") { name } }""" `shouldEqual` Right
+          [ FieldWithArgs { responseKey: "a", fieldName: "character" }
+              (Map.fromFoldable [ "name" /\ InputString "Alice" ])
+              [ field "name" [] ]
+          ]
+
+      it "executes alias with correct response key" do
+        case parseQuery """{ a: character(name: "Alice") { name } }""" of
+          Left err -> fail err
+          Right sels -> do
+            result <- runTestOm $ executeQuery testSchema sels
+            result `shouldEqual` ObjectValue
+              ( Map.fromFoldable
+                  [ "a" /\ ObjectValue
+                      (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  ]
+              )
+
+    describe "Fragments" do
+      it "inlines fragment spread" do
+        let q = "fragment CharFields on Character { name age } query { character(name: \"Alice\") { ...CharFields } }"
+        parseQuery q `shouldEqual` Right
+          [ fieldWithArgs "character"
+              (Map.fromFoldable [ "name" /\ InputString "Alice" ])
+              [ field "name" [], field "age" [] ]
+          ]
+
+      it "inlines inline fragment" do
+        parseQuery "{ characters { ... { name age } } }" `shouldEqual` Right
+          [ field "characters" [ field "name" [], field "age" [] ]
+          ]
+
+      it "inlines inline fragment with type condition" do
+        parseQuery "{ characters { ... on Character { name } } }" `shouldEqual` Right
+          [ field "characters" [ field "name" [] ]
+          ]
+
+      it "drops unknown fragment spread" do
+        parseQuery "{ ...Unknown }" `shouldEqual` Right []
+
+      it "executes fragment spread end-to-end" do
+        let q = "fragment F on Character { name } query { character(name: \"Alice\") { ...F } }"
+        case parseQuery q of
+          Left err -> fail err
+          Right sels -> do
+            result <- runTestOm $ executeQuery testSchema sels
+            result `shouldEqual` ObjectValue
+              ( Map.fromFoldable
+                  [ "character" /\ ObjectValue
+                      (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  ]
+              )
+
+    describe "Variables" do
+      it "substitutes variable in argument" do
+        let vars = Map.fromFoldable [ "n" /\ InputString "Alice" ]
+        let q = """query($n: String!) { character(name: $n) { name } }"""
+        parseOperation q vars `shouldEqual` Right
+          { operationType: Query
+          , selections:
+              [ fieldWithArgs "character"
+                  (Map.fromFoldable [ "name" /\ InputString "Alice" ])
+                  [ field "name" [] ]
+              ]
+          }
+
+      it "defaults missing variable to null" do
+        let q = """query($n: String) { character(name: $n) { name } }"""
+        parseOperation q Map.empty `shouldEqual` Right
+          { operationType: Query
+          , selections:
+              [ fieldWithArgs "character"
+                  (Map.fromFoldable [ "name" /\ InputNull ])
+                  [ field "name" [] ]
+              ]
+          }
+
+      it "executes query with variable substitution" do
+        let vars = Map.fromFoldable [ "n" /\ InputString "Alice" ]
+        case parseOperation """query($n: String!) { character(name: $n) { name age } }""" vars of
+          Left err -> fail err
+          Right op -> do
+            result <- runTestOm $ executeOperation testSchema op
+            result `shouldEqual` ObjectValue
+              ( Map.fromFoldable
+                  [ "character" /\ ObjectValue
+                      ( Map.fromFoldable
+                          [ "age" /\ IntValue 30
+                          , "name" /\ StringValue "Alice"
+                          ]
+                      )
+                  ]
+              )
+
+    describe "Directives" do
+      it "@skip(if: false) keeps field" do
+        parseQuery "{ name @skip(if: false) age }" `shouldEqual` Right
+          [ field "name" [], field "age" [] ]
+
+      it "@include(if: true) keeps field" do
+        parseQuery "{ name @include(if: true) age }" `shouldEqual` Right
+          [ field "name" [], field "age" [] ]
+
+      it "@include(if: false) removes field" do
+        parseQuery "{ name @include(if: false) age }" `shouldEqual` Right
+          [ field "age" [] ]
+
+      it "@skip with variable" do
+        let vars = Map.fromFoldable [ "s" /\ InputBoolean true ]
+        parseOperation "query($s: Boolean!) { name @skip(if: $s) age }" vars `shouldEqual` Right
+          { operationType: Query
+          , selections: [ field "age" [] ]
+          }
+
+      it "@include with variable" do
+        let vars = Map.fromFoldable [ "i" /\ InputBoolean false ]
+        parseOperation "query($i: Boolean!) { name @include(if: $i) age }" vars `shouldEqual` Right
+          { operationType: Query
+          , selections: [ field "age" [] ]
+          }
+
+      it "directive on fragment spread" do
+        let q = "fragment F on T { name } query { ...F @skip(if: true) age }"
+        parseQuery q `shouldEqual` Right
+          [ field "age" [] ]
+
+      it "directive on inline fragment" do
+        parseQuery "{ ... @skip(if: true) { name } age }" `shouldEqual` Right
+          [ field "age" [] ]
+
+    describe "Operation dispatch" do
+      it "returns Query operation type" do
+        case parseOperation "query { name }" Map.empty of
+          Left err -> fail err
+          Right op -> op.operationType `shouldEqual` Query
+
+      it "returns Mutation operation type" do
+        case parseOperation "mutation { doThing }" Map.empty of
+          Left err -> fail err
+          Right op -> op.operationType `shouldEqual` Mutation
+
+      it "returns Subscription operation type" do
+        case parseOperation "subscription { onEvent }" Map.empty of
+          Left err -> fail err
+          Right op -> op.operationType `shouldEqual` Subscription
+
+      it "shorthand defaults to Query" do
+        case parseOperation "{ name }" Map.empty of
+          Left err -> fail err
+          Right op -> op.operationType `shouldEqual` Query
+
+      it "executes mutation against mutation step" do
+        let mutations = { greet: pure "hello" :: Om Ctx Errs String }
+        let schema = mkSchemaWithMutations (queries :: Queries Ctx Errs) mutations
+        case parseOperation "mutation { greet }" Map.empty of
+          Left err -> fail err
+          Right op -> do
+            result <- runTestOm $ executeOperation schema op
+            result `shouldEqual` ObjectValue
+              (Map.fromFoldable [ "greet" /\ StringValue "hello" ])
 
     describe "End-to-end" do
       it "parses and executes a query" do
