@@ -27,6 +27,17 @@ data InputValue
 derive instance Eq InputValue
 derive instance Ord InputValue
 
+instance Show InputValue where
+  show = case _ of
+    InputString s -> "InputString " <> show s
+    InputInt i -> "InputInt " <> show i
+    InputNumber n -> "InputNumber " <> show n
+    InputBoolean b -> "InputBoolean " <> show b
+    InputEnum s -> "InputEnum " <> show s
+    InputObject m -> "InputObject " <> show m
+    InputList vs -> "InputList " <> show vs
+    InputNull -> "InputNull"
+
 class FromInputValue a where
   fromInputValue :: InputValue -> Maybe a
 

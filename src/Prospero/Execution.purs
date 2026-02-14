@@ -17,6 +17,13 @@ data Selection
   = Field String (Array Selection)
   | FieldWithArgs String (Map String InputValue) (Array Selection)
 
+derive instance Eq Selection
+derive instance Ord Selection
+
+instance Show Selection where
+  show (Field name sels) = "Field " <> show name <> " " <> show sels
+  show (FieldWithArgs name args sels) = "FieldWithArgs " <> show name <> " " <> show args <> " " <> show sels
+
 executeStep :: forall ctx errs. Array Selection -> Step ctx errs -> Om ctx errs ResponseValue
 executeStep selections step = case step of
   PureStep v -> applySelections selections v

@@ -6,10 +6,16 @@ import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Ordering from "../Data.Ordering/index.js";
+import * as Data_Show from "../Data.Show/index.js";
 import * as Data_Symbol from "../Data.Symbol/index.js";
 import * as Data_Traversable from "../Data.Traversable/index.js";
 import * as Record_Builder from "../Record.Builder/index.js";
 import * as Type_Proxy from "../Type.Proxy/index.js";
+var show = /* #__PURE__ */ Data_Show.show(Data_Show.showString);
+var show1 = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
+var show2 = /* #__PURE__ */ Data_Show.show(Data_Show.showNumber);
+var show3 = /* #__PURE__ */ Data_Show.show(Data_Show.showBoolean);
+var showMap = /* #__PURE__ */ Data_Map_Internal.showMap(Data_Show.showString);
 var eqMap = /* #__PURE__ */ Data_Map_Internal.eqMap(Data_Eq.eqString);
 var compare = /* #__PURE__ */ Data_Ord.compare(Data_Ord.ordString);
 var compare1 = /* #__PURE__ */ Data_Ord.compare(Data_Ord.ordInt);
@@ -91,6 +97,35 @@ var InputNull = /* #__PURE__ */ (function () {
     InputNull.value = new InputNull();
     return InputNull;
 })();
+var showInputValue = {
+    show: function (v) {
+        if (v instanceof InputString) {
+            return "InputString " + show(v.value0);
+        };
+        if (v instanceof InputInt) {
+            return "InputInt " + show1(v.value0);
+        };
+        if (v instanceof InputNumber) {
+            return "InputNumber " + show2(v.value0);
+        };
+        if (v instanceof InputBoolean) {
+            return "InputBoolean " + show3(v.value0);
+        };
+        if (v instanceof InputEnum) {
+            return "InputEnum " + show(v.value0);
+        };
+        if (v instanceof InputObject) {
+            return "InputObject " + Data_Show.show(showMap(showInputValue))(v.value0);
+        };
+        if (v instanceof InputList) {
+            return "InputList " + Data_Show.show(Data_Show.showArray(showInputValue))(v.value0);
+        };
+        if (v instanceof InputNull) {
+            return "InputNull";
+        };
+        throw new Error("Failed pattern match at Prospero.InputValue (line 31, column 10 - line 39, column 29): " + [ v.constructor.name ]);
+    }
+};
 var fromInputValueString = {
     fromInputValue: function (v) {
         if (v instanceof InputString) {
@@ -319,6 +354,7 @@ export {
     InputNull,
     eqInputValue,
     ordInputValue,
+    showInputValue,
     fromInputValueString,
     fromInputValueInt,
     fromInputValueNumber,

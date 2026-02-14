@@ -10,8 +10,10 @@ import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
+import Data.Either (Either(..))
 import Prospero.Execution (Selection(..), executeStep)
 import Prospero.InputValue (InputValue(..))
+import Prospero.Parser (parseQuery)
 import Prospero.Metadata (GqlName)
 import Prospero.SDL (toSDL)
 import Type.Function (type (#))
@@ -21,7 +23,7 @@ import Prospero.RootResolver (Schema, mkSchema, executeQuery)
 import Prospero.Schema (resolve)
 import Prospero.Step (Step)
 import Test.Spec (describe, it)
-import Test.Spec.Assertions (shouldEqual)
+import Test.Spec.Assertions (fail, shouldEqual)
 import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Yoga.Om (Om, runOm)
@@ -112,6 +114,82 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "renders the schema as GraphQL SDL" do
         let sdl = toSDL testSchema
         sdl `shouldEqual` expectedSDL
+
+    describe "Query parsing" do
+      it "parses simple fields" do
+        parseQuery "{ name age }" `shouldEqual` Right
+          [ Field "name" []
+          , Field "age" []
+          ]
+
+      it "parses nested selections" do
+        parseQuery "{ characters { name } }" `shouldEqual` Right
+          [ Field "characters" [ Field "name" [] ]
+          ]
+
+      it "parses fields with arguments" do
+        parseQuery """{ character(name: "Alice") { name age } }""" `shouldEqual` Right
+          [ FieldWithArgs "character"
+              (Map.fromFoldable [ "name" /\ InputString "Alice" ])
+              [ Field "name" [], Field "age" [] ]
+          ]
+
+      it "parses named queries" do
+        parseQuery "query GetCharacters { characters { name } }" `shouldEqual` Right
+          [ Field "characters" [ Field "name" [] ]
+          ]
+
+      it "parses integer arguments" do
+        parseQuery "{ user(age: 30) { name } }" `shouldEqual` Right
+          [ FieldWithArgs "user"
+              (Map.fromFoldable [ "age" /\ InputInt 30 ])
+              [ Field "name" [] ]
+          ]
+
+      it "parses boolean arguments" do
+        parseQuery "{ users(active: true) { name } }" `shouldEqual` Right
+          [ FieldWithArgs "users"
+              (Map.fromFoldable [ "active" /\ InputBoolean true ])
+              [ Field "name" [] ]
+          ]
+
+      it "parses null arguments" do
+        parseQuery "{ user(name: null) { age } }" `shouldEqual` Right
+          [ FieldWithArgs "user"
+              (Map.fromFoldable [ "name" /\ InputNull ])
+              [ Field "age" [] ]
+          ]
+
+    describe "End-to-end" do
+      it "parses and executes a query" do
+        case parseQuery """{ character(name: "Alice") { name age } }""" of
+          Left err -> fail err
+          Right sels -> do
+            result <- runTestOm $ executeQuery testSchema sels
+            result `shouldEqual` ObjectValue
+              ( Map.fromFoldable
+                  [ "character" /\ ObjectValue
+                      ( Map.fromFoldable
+                          [ "age" /\ IntValue 30
+                          , "name" /\ StringValue "Alice"
+                          ]
+                      )
+                  ]
+              )
+
+      it "parses and executes a list query" do
+        case parseQuery "{ characters { name } }" of
+          Left err -> fail err
+          Right sels -> do
+            result <- runTestOm $ executeQuery testSchema sels
+            result `shouldEqual` ObjectValue
+              ( Map.fromFoldable
+                  [ "characters" /\ ListValue
+                      [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+                      , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                      ]
+                  ]
+              )
 
 expectedSDL :: String
 expectedSDL = joinWith "\n\n"
