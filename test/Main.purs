@@ -11,7 +11,7 @@ import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Data.Either (Either(..))
-import Prospero.Execution (Selection(..), executeStep)
+import Prospero.Execution (executeStep, field, fieldWithArgs)
 import Prospero.InputValue (InputValue(..))
 import Prospero.Parser (parseQuery)
 import Prospero.Metadata (GqlName)
@@ -68,7 +68,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
     describe "Schema resolution" do
       it "resolves scalar fields" do
         let step = testResolve alice
-        result <- runTestOm $ executeStep [ Field "name" [], Field "age" [] ] step
+        result <- runTestOm $ executeStep [ field "name" [], field "age" [] ] step
         result `shouldEqual` ObjectValue
           ( Map.fromFoldable
               [ "age" /\ IntValue 30
@@ -78,7 +78,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
       it "resolves array fields" do
         result <- runTestOm $ executeQuery testSchema
-          [ Field "characters" [ Field "name" [] ] ]
+          [ field "characters" [ field "name" [] ] ]
         result `shouldEqual` ObjectValue
           ( Map.fromFoldable
               [ "characters" /\ ListValue
@@ -91,7 +91,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "resolves fields with arguments" do
         let args = Map.fromFoldable [ "name" /\ InputString "Alice" ]
         result <- runTestOm $ executeQuery testSchema
-          [ FieldWithArgs "character" args [ Field "name" [], Field "age" [] ] ]
+          [ fieldWithArgs "character" args [ field "name" [], field "age" [] ] ]
         result `shouldEqual` ObjectValue
           ( Map.fromFoldable
               [ "character" /\ ObjectValue
@@ -106,7 +106,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "resolves missing field arguments to null" do
         let args = Map.fromFoldable [ "name" /\ InputString "Nobody" ]
         result <- runTestOm $ executeQuery testSchema
-          [ FieldWithArgs "character" args [ Field "name" [] ] ]
+          [ fieldWithArgs "character" args [ field "name" [] ] ]
         result `shouldEqual` ObjectValue
           (Map.fromFoldable [ "character" /\ NullValue ])
 
@@ -118,97 +118,96 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
     describe "Query parsing" do
       it "parses simple fields" do
         parseQuery "{ name age }" `shouldEqual` Right
-          [ Field "name" []
-          , Field "age" []
+          [ field "name" []
+          , field "age" []
           ]
 
       it "parses nested selections" do
         parseQuery "{ characters { name } }" `shouldEqual` Right
-          [ Field "characters" [ Field "name" [] ]
+          [ field "characters" [ field "name" [] ]
           ]
 
       it "parses fields with arguments" do
         parseQuery """{ character(name: "Alice") { name age } }""" `shouldEqual` Right
-          [ FieldWithArgs "character"
+          [ fieldWithArgs "character"
               (Map.fromFoldable [ "name" /\ InputString "Alice" ])
-              [ Field "name" [], Field "age" [] ]
+              [ field "name" [], field "age" [] ]
           ]
 
       it "parses named queries" do
         parseQuery "query GetCharacters { characters { name } }" `shouldEqual` Right
-          [ Field "characters" [ Field "name" [] ]
+          [ field "characters" [ field "name" [] ]
           ]
 
       it "parses integer arguments" do
         parseQuery "{ user(age: 30) { name } }" `shouldEqual` Right
-          [ FieldWithArgs "user"
+          [ fieldWithArgs "user"
               (Map.fromFoldable [ "age" /\ InputInt 30 ])
-              [ Field "name" [] ]
+              [ field "name" [] ]
           ]
 
       it "parses boolean arguments" do
         parseQuery "{ users(active: true) { name } }" `shouldEqual` Right
-          [ FieldWithArgs "users"
+          [ fieldWithArgs "users"
               (Map.fromFoldable [ "active" /\ InputBoolean true ])
-              [ Field "name" [] ]
+              [ field "name" [] ]
           ]
 
       it "parses null arguments" do
         parseQuery "{ user(name: null) { age } }" `shouldEqual` Right
-          [ FieldWithArgs "user"
+          [ fieldWithArgs "user"
               (Map.fromFoldable [ "name" /\ InputNull ])
-              [ Field "age" [] ]
+              [ field "age" [] ]
           ]
 
       it "parses mutation operations" do
         parseQuery "mutation CreateUser { createUser { name } }" `shouldEqual` Right
-          [ Field "createUser" [ Field "name" [] ]
+          [ field "createUser" [ field "name" [] ]
           ]
 
       it "parses subscription operations" do
         parseQuery "subscription OnMessage { newMessage { text } }" `shouldEqual` Right
-          [ Field "newMessage" [ Field "text" [] ]
+          [ field "newMessage" [ field "text" [] ]
           ]
 
       it "parses variable definitions" do
         parseQuery """query GetChar($name: String!) { character(name: "x") { age } }""" `shouldEqual` Right
-          [ FieldWithArgs "character"
+          [ fieldWithArgs "character"
               (Map.fromFoldable [ "name" /\ InputString "x" ])
-              [ Field "age" [] ]
+              [ field "age" [] ]
           ]
 
-      it "parses directives on fields" do
+      it "applies @skip directive" do
         parseQuery "{ name @skip(if: true) age }" `shouldEqual` Right
-          [ Field "name" []
-          , Field "age" []
+          [ field "age" []
           ]
 
       it "parses block strings" do
         let q = "{ field(desc: \"\"\"hello world\"\"\") { name } }"
         parseQuery q `shouldEqual` Right
-          [ FieldWithArgs "field"
+          [ fieldWithArgs "field"
               (Map.fromFoldable [ "desc" /\ InputString "hello world" ])
-              [ Field "name" [] ]
+              [ field "name" [] ]
           ]
 
       it "parses enum values" do
         parseQuery "{ hero(episode: EMPIRE) { name } }" `shouldEqual` Right
-          [ FieldWithArgs "hero"
+          [ fieldWithArgs "hero"
               (Map.fromFoldable [ "episode" /\ InputEnum "EMPIRE" ])
-              [ Field "name" [] ]
+              [ field "name" [] ]
           ]
 
       it "parses multiple arguments" do
         parseQuery """{ user(name: "Alice", age: 30) { name } }""" `shouldEqual` Right
-          [ FieldWithArgs "user"
+          [ fieldWithArgs "user"
               (Map.fromFoldable [ "age" /\ InputInt 30, "name" /\ InputString "Alice" ])
-              [ Field "name" [] ]
+              [ field "name" [] ]
           ]
 
       it "parses comments" do
         parseQuery "{ # this is a comment\n  name\n  age\n}" `shouldEqual` Right
-          [ Field "name" []
-          , Field "age" []
+          [ field "name" []
+          , field "age" []
           ]
 
     describe "End-to-end" do

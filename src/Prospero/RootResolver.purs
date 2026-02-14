@@ -4,7 +4,8 @@ import Prelude
 
 import Data.Maybe (Maybe(..))
 import Prospero.Execution (Selection, executeStep)
-import Prospero.ResponseValue (ResponseValue)
+import Prospero.Parser.AST (OperationType(..))
+import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Schema (class GqlSchema, toGqlType, resolve)
 import Prospero.Step (Step)
 import Prospero.Types (GqlType)
@@ -53,3 +54,18 @@ mkSchemaWithMutations queries mutations =
 
 executeQuery :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> Array Selection -> Om ctx errs ResponseValue
 executeQuery schema selections = executeStep selections schema.queryStep
+
+type ParsedOperation =
+  { operationType :: OperationType
+  , selections :: Array Selection
+  }
+
+executeOperation :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> ParsedOperation -> Om ctx errs ResponseValue
+executeOperation schema op = case op.operationType of
+  Query -> executeStep op.selections schema.queryStep
+  Mutation -> case schema.mutationStep of
+    Just step -> executeStep op.selections step
+    Nothing -> pure NullValue
+  Subscription -> case schema.subscriptionStep of
+    Just step -> executeStep op.selections step
+    Nothing -> pure NullValue

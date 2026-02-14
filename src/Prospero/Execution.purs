@@ -13,16 +13,27 @@ import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Step (Step(..))
 import Yoga.Om (Om)
 
+type FieldInfo =
+  { responseKey :: String
+  , fieldName :: String
+  }
+
 data Selection
-  = Field String (Array Selection)
-  | FieldWithArgs String (Map String InputValue) (Array Selection)
+  = Field FieldInfo (Array Selection)
+  | FieldWithArgs FieldInfo (Map String InputValue) (Array Selection)
 
 derive instance Eq Selection
 derive instance Ord Selection
 
 instance Show Selection where
-  show (Field name sels) = "Field " <> show name <> " " <> show sels
-  show (FieldWithArgs name args sels) = "FieldWithArgs " <> show name <> " " <> show args <> " " <> show sels
+  show (Field fi sels) = "Field " <> show fi <> " " <> show sels
+  show (FieldWithArgs fi args sels) = "FieldWithArgs " <> show fi <> " " <> show args <> " " <> show sels
+
+field :: String -> Array Selection -> Selection
+field name = Field { responseKey: name, fieldName: name }
+
+fieldWithArgs :: String -> Map String InputValue -> Array Selection -> Selection
+fieldWithArgs name = FieldWithArgs { responseKey: name, fieldName: name }
 
 executeStep :: forall ctx errs. Array Selection -> Step ctx errs -> Om ctx errs ResponseValue
 executeStep selections step = case step of
@@ -42,17 +53,17 @@ executeObject selections fields = do
   pure (ObjectValue (Map.fromFoldable pairs))
   where
   resolveSelection = case _ of
-    Field name subSelections -> do
-      value <- case Map.lookup name fields of
+    Field fi subSelections -> do
+      value <- case Map.lookup fi.fieldName fields of
         Nothing -> pure NullValue
         Just fieldStep -> executeStep subSelections fieldStep
-      pure (name /\ value)
-    FieldWithArgs name args subSelections -> do
-      value <- case Map.lookup name fields of
+      pure (fi.responseKey /\ value)
+    FieldWithArgs fi args subSelections -> do
+      value <- case Map.lookup fi.fieldName fields of
         Nothing -> pure NullValue
         Just (FunctionStep f) -> executeStep subSelections (f args)
         Just fieldStep -> executeStep subSelections fieldStep
-      pure (name /\ value)
+      pure (fi.responseKey /\ value)
 
 applySelections :: forall ctx errs. Array Selection -> ResponseValue -> Om ctx errs ResponseValue
 applySelections selections value = case value of
@@ -65,8 +76,8 @@ applySelections selections value = case value of
   _ -> pure value
   where
   selectFrom m = case _ of
-    Field name _ -> pure (name /\ fromMaybe NullValue (Map.lookup name m))
-    FieldWithArgs name _ _ -> pure (name /\ fromMaybe NullValue (Map.lookup name m))
+    Field fi _ -> pure (fi.responseKey /\ fromMaybe NullValue (Map.lookup fi.fieldName m))
+    FieldWithArgs fi _ _ -> pure (fi.responseKey /\ fromMaybe NullValue (Map.lookup fi.fieldName m))
 
   fromMaybe def = case _ of
     Nothing -> def
