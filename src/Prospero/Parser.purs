@@ -19,7 +19,7 @@ import Prospero.Parser.AST (Argument, Definition(..), Directive, Document(..), F
 import Prospero.Parser.GraphQL (parseDocument)
 import Prospero.Parser.Lexer as Lexer
 import Prospero.Parser.Monad (ParseError, runParser)
-import Prospero.Parser.Token (Name(..), Separated(..), SourcePos, SourceRange, SourceToken, Token(..), Trivia(..), Wrapped(..))
+import Prospero.Parser.Token (Name(..), SourcePos, SourceRange, SourceToken, Token(..), Trivia(..), Wrapped(..))
 import Prospero.Parser.Monad as Monad
 
 parseQuery :: String -> Either String (Array Exec.Selection)
@@ -47,10 +47,9 @@ toExecSelection = case _ of
         Just ss -> map toExecSelection (unwrapSelections ss)
     case field.arguments of
       Nothing -> Exec.Field name subs
-      Just (Wrapped { value: Separated { head, tail } }) -> do
-        let allArgs = Array.cons head (map (\(_ /\ a) -> a) tail)
-        let args = Map.fromFoldable (map toExecArg allArgs)
-        Exec.FieldWithArgs name args subs
+      Just (Wrapped { value: args }) -> do
+        let argMap = Map.fromFoldable (map toExecArg args)
+        Exec.FieldWithArgs name argMap subs
   SelectionFragmentSpread _ -> Exec.Field "__fragmentSpread" []
   SelectionInlineFragment frag -> do
     let subs = map toExecSelection (unwrapSelections frag.selectionSet)
@@ -72,8 +71,8 @@ toInputValue = case _ of
   ValueNull _ -> IV.InputNull
   ValueEnum name -> IV.InputEnum (un Name name).name
   ValueList (Wrapped { value }) -> IV.InputList (map toInputValue value)
-  ValueObject (Wrapped { value: Separated { head, tail } }) ->
-    IV.InputObject (Map.fromFoldable (map objFieldToEntry (Array.cons head (map (\(_ /\ f) -> f) tail))))
+  ValueObject (Wrapped { value: fields }) ->
+    IV.InputObject (Map.fromFoldable (map objFieldToEntry fields))
 
 objFieldToEntry :: ObjectField -> String /\ IV.InputValue
 objFieldToEntry field = (un Name field.name).name /\ toInputValue field.value

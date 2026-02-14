@@ -125,7 +125,23 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                     return discard(it("parses named queries")(shouldEqual3(Prospero_Parser.parseQuery("query GetCharacters { characters { name } }"))(new Data_Either.Right([ new Prospero_Execution.Field("characters", [ new Prospero_Execution.Field("name", [  ]) ]) ]))))(function () {
                         return discard(it("parses integer arguments")(shouldEqual3(Prospero_Parser.parseQuery("{ user(age: 30) { name } }"))(new Data_Either.Right([ new Prospero_Execution.FieldWithArgs("user", fromFoldable([ new Data_Tuple.Tuple("age", new Prospero_InputValue.InputInt(30)) ]), [ new Prospero_Execution.Field("name", [  ]) ]) ]))))(function () {
                             return discard(it("parses boolean arguments")(shouldEqual3(Prospero_Parser.parseQuery("{ users(active: true) { name } }"))(new Data_Either.Right([ new Prospero_Execution.FieldWithArgs("users", fromFoldable([ new Data_Tuple.Tuple("active", new Prospero_InputValue.InputBoolean(true)) ]), [ new Prospero_Execution.Field("name", [  ]) ]) ]))))(function () {
-                                return it("parses null arguments")(shouldEqual3(Prospero_Parser.parseQuery("{ user(name: null) { age } }"))(new Data_Either.Right([ new Prospero_Execution.FieldWithArgs("user", fromFoldable([ new Data_Tuple.Tuple("name", Prospero_InputValue.InputNull.value) ]), [ new Prospero_Execution.Field("age", [  ]) ]) ])));
+                                return discard(it("parses null arguments")(shouldEqual3(Prospero_Parser.parseQuery("{ user(name: null) { age } }"))(new Data_Either.Right([ new Prospero_Execution.FieldWithArgs("user", fromFoldable([ new Data_Tuple.Tuple("name", Prospero_InputValue.InputNull.value) ]), [ new Prospero_Execution.Field("age", [  ]) ]) ]))))(function () {
+                                    return discard(it("parses mutation operations")(shouldEqual3(Prospero_Parser.parseQuery("mutation CreateUser { createUser { name } }"))(new Data_Either.Right([ new Prospero_Execution.Field("createUser", [ new Prospero_Execution.Field("name", [  ]) ]) ]))))(function () {
+                                        return discard(it("parses subscription operations")(shouldEqual3(Prospero_Parser.parseQuery("subscription OnMessage { newMessage { text } }"))(new Data_Either.Right([ new Prospero_Execution.Field("newMessage", [ new Prospero_Execution.Field("text", [  ]) ]) ]))))(function () {
+                                            return discard(it("parses variable definitions")(shouldEqual3(Prospero_Parser.parseQuery("query GetChar($name: String!) { character(name: \"x\") { age } }"))(new Data_Either.Right([ new Prospero_Execution.FieldWithArgs("character", fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_InputValue.InputString("x")) ]), [ new Prospero_Execution.Field("age", [  ]) ]) ]))))(function () {
+                                                return discard(it("parses directives on fields")(shouldEqual3(Prospero_Parser.parseQuery("{ name @skip(if: true) age }"))(new Data_Either.Right([ new Prospero_Execution.Field("name", [  ]), new Prospero_Execution.Field("age", [  ]) ]))))(function () {
+                                                    return discard(it("parses block strings")(shouldEqual3(Prospero_Parser.parseQuery("{ field(desc: \"\"\"hello world\"\"\") { name } }"))(new Data_Either.Right([ new Prospero_Execution.FieldWithArgs("field", fromFoldable([ new Data_Tuple.Tuple("desc", new Prospero_InputValue.InputString("hello world")) ]), [ new Prospero_Execution.Field("name", [  ]) ]) ]))))(function () {
+                                                        return discard(it("parses enum values")(shouldEqual3(Prospero_Parser.parseQuery("{ hero(episode: EMPIRE) { name } }"))(new Data_Either.Right([ new Prospero_Execution.FieldWithArgs("hero", fromFoldable([ new Data_Tuple.Tuple("episode", new Prospero_InputValue.InputEnum("EMPIRE")) ]), [ new Prospero_Execution.Field("name", [  ]) ]) ]))))(function () {
+                                                            return discard(it("parses multiple arguments")(shouldEqual3(Prospero_Parser.parseQuery("{ user(name: \"Alice\", age: 30) { name } }"))(new Data_Either.Right([ new Prospero_Execution.FieldWithArgs("user", fromFoldable([ new Data_Tuple.Tuple("age", new Prospero_InputValue.InputInt(30)), new Data_Tuple.Tuple("name", new Prospero_InputValue.InputString("Alice")) ]), [ new Prospero_Execution.Field("name", [  ]) ]) ]))))(function () {
+                                                                return it("parses comments")(shouldEqual3(Prospero_Parser.parseQuery("{ # this is a comment\x0a  name\x0a  age\x0a}"))(new Data_Either.Right([ new Prospero_Execution.Field("name", [  ]), new Prospero_Execution.Field("age", [  ]) ])));
+                                                            });
+                                                        });
+                                                    });
+                                                });
+                                            });
+                                        });
+                                    });
+                                });
                             });
                         });
                     });
@@ -142,7 +158,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                         return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("character", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("age", new Prospero_ResponseValue.IntValue(30)), new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ]))) ])));
                     });
                 };
-                throw new Error("Failed pattern match at Test.Main (line 165, column 9 - line 178, column 16): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Test.Main (line 216, column 9 - line 229, column 16): " + [ v.constructor.name ]);
             })()))(function () {
                 return it("parses and executes a list query")((function () {
                     var v = Prospero_Parser.parseQuery("{ characters { name } }");
@@ -154,7 +170,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                             return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ])));
                         });
                     };
-                    throw new Error("Failed pattern match at Test.Main (line 181, column 9 - line 192, column 16): " + [ v.constructor.name ]);
+                    throw new Error("Failed pattern match at Test.Main (line 232, column 9 - line 243, column 16): " + [ v.constructor.name ]);
                 })());
             }));
         });

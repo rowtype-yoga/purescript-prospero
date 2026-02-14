@@ -22,9 +22,9 @@ var $runtime_lazy = function (name, moduleName, init) {
         return val;
     };
 };
+var wrap = /* #__PURE__ */ Data_Newtype.wrap();
 var bind = /* #__PURE__ */ Control_Bind.bind(Prospero_Parser_Monad.bindParser);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Prospero_Parser_Monad.applicativeParser);
-var wrap = /* #__PURE__ */ Data_Newtype.wrap();
 var defer = /* #__PURE__ */ Control_Lazy.defer(Prospero_Parser_Monad.lazyParser);
 var alt = /* #__PURE__ */ Control_Alt.alt(Prospero_Parser_Monad.altParser);
 var parseStringValue = /* #__PURE__ */ Prospero_Parser_Monad.take(function (tok) {
@@ -33,20 +33,6 @@ var parseStringValue = /* #__PURE__ */ Prospero_Parser_Monad.take(function (tok)
     };
     return new Data_Either.Left("Expected string");
 });
-var parseSeparated = function (p) {
-    return bind(p)(function (hd) {
-        return bind(Prospero_Parser_Monad.many(bind(Prospero_Parser_Monad["try"](Prospero_Parser_Monad.expect(Prospero_Parser_Token.TokColon.value)))(function (sep) {
-            return bind(p)(function (item) {
-                return pure(new Data_Tuple.Tuple(sep, item));
-            });
-        })))(function (tl) {
-            return pure(wrap({
-                head: hd,
-                tail: tl
-            }));
-        });
-    });
-};
 var parseOperationType = /* #__PURE__ */ Prospero_Parser_Monad.take(function (tok) {
     if (tok.value instanceof Prospero_Parser_Token.TokName && tok.value.value0 === "query") {
         return new Data_Either.Right(new Data_Tuple.Tuple(tok, Prospero_Parser_AST.Query.value));
@@ -158,7 +144,7 @@ var $lazy_parseObjectField = /* #__PURE__ */ $runtime_lazy("parseObjectField", "
 var $lazy_parseObjectValue = /* #__PURE__ */ $runtime_lazy("parseObjectValue", "Prospero.Parser.GraphQL", function () {
     return defer(function (v) {
         return bind(Prospero_Parser_Monad.expect(Prospero_Parser_Token.TokLeftBrace.value))(function (open) {
-            return bind(parseSeparated($lazy_parseObjectField(215)))(function (fields) {
+            return bind(Prospero_Parser_Monad.many1($lazy_parseObjectField(215)))(function (fields) {
                 return bind(Prospero_Parser_Monad.expect(Prospero_Parser_Token.TokRightBrace.value))(function (close) {
                     return pure(new Prospero_Parser_AST.ValueObject(wrap({
                         open: open,
@@ -232,7 +218,7 @@ var parseArgument = /* #__PURE__ */ defer(function (v) {
 });
 var parseArguments = /* #__PURE__ */ defer(function (v) {
     return bind(Prospero_Parser_Monad.expect(Prospero_Parser_Token.TokLeftParen.value))(function (open) {
-        return bind(parseSeparated(parseArgument))(function (args) {
+        return bind(Prospero_Parser_Monad.many1(parseArgument))(function (args) {
             return bind(Prospero_Parser_Monad.expect(Prospero_Parser_Token.TokRightParen.value))(function (close) {
                 return pure(wrap({
                     open: open,
@@ -303,7 +289,7 @@ var parseVariableDef = /* #__PURE__ */ defer(function (v) {
 });
 var parseVariableDefinitions = /* #__PURE__ */ defer(function (v) {
     return bind(Prospero_Parser_Monad.expect(Prospero_Parser_Token.TokLeftParen.value))(function (open) {
-        return bind(parseSeparated(parseVariableDef))(function (vars) {
+        return bind(Prospero_Parser_Monad.many1(parseVariableDef))(function (vars) {
             return bind(Prospero_Parser_Monad.expect(Prospero_Parser_Token.TokRightParen.value))(function (close) {
                 return pure(wrap({
                     open: open,

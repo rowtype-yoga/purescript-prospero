@@ -2,7 +2,7 @@ module Prospero.Parser.AST where
 
 import Data.Maybe (Maybe)
 import Data.Tuple.Nested (type (/\))
-import Prospero.Parser.Token (Name, Separated, SourceToken, Wrapped)
+import Prospero.Parser.Token (Name, SourceToken, Wrapped)
 
 data Document = Document (Array Definition)
 
@@ -13,7 +13,7 @@ data Definition
 type Operation =
   { operationType :: Maybe (SourceToken /\ OperationType)
   , name :: Maybe Name
-  , variableDefinitions :: Maybe (Wrapped (Separated VariableDef))
+  , variableDefinitions :: Maybe (Wrapped (Array VariableDef))
   , directives :: Array Directive
   , selectionSet :: SelectionSet
   }
@@ -43,7 +43,7 @@ data Selection
 type FieldNode =
   { alias :: Maybe (Name /\ SourceToken)
   , name :: Name
-  , arguments :: Maybe (Wrapped (Separated Argument))
+  , arguments :: Maybe (Wrapped (Array Argument))
   , directives :: Array Directive
   , selectionSet :: Maybe SelectionSet
   }
@@ -77,7 +77,7 @@ data Value
   | ValueNull SourceToken
   | ValueEnum Name
   | ValueList (Wrapped (Array Value))
-  | ValueObject (Wrapped (Separated ObjectField))
+  | ValueObject (Wrapped (Array ObjectField))
 
 type ObjectField =
   { name :: Name
@@ -102,5 +102,5 @@ data TypeRef
 type Directive =
   { at :: SourceToken
   , name :: Name
-  , arguments :: Maybe (Wrapped (Separated Argument))
+  , arguments :: Maybe (Wrapped (Array Argument))
   }

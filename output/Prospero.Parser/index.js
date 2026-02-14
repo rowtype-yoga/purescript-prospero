@@ -52,11 +52,9 @@ var toInputValue = function (v) {
         return new Prospero_InputValue.InputList(map(toInputValue)(v.value0.value));
     };
     if (v instanceof Prospero_Parser_AST.ValueObject) {
-        return new Prospero_InputValue.InputObject(fromFoldable(map(objFieldToEntry)(Data_Array.cons(v.value0.value.head)(map(function (v1) {
-            return v1.value1;
-        })(v.value0.value.tail)))));
+        return new Prospero_InputValue.InputObject(fromFoldable(map(objFieldToEntry)(v.value0.value)));
     };
-    throw new Error("Failed pattern match at Prospero.Parser (line 65, column 16 - line 76, column 106): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Parser (line 64, column 16 - line 75, column 67): " + [ v.constructor.name ]);
 };
 var objFieldToEntry = function (field) {
     return new Data_Tuple.Tuple((un(Prospero_Parser_Token.Name)(field.name)).name, toInputValue(field.value));
@@ -80,13 +78,10 @@ var toExecSelection = function (v) {
             return new Prospero_Execution.Field(name, subs);
         };
         if (v["value0"]["arguments"] instanceof Data_Maybe.Just) {
-            var allArgs = Data_Array.cons(v["value0"]["arguments"].value0.value.head)(map(function (v1) {
-                return v1.value1;
-            })(v["value0"]["arguments"].value0.value.tail));
-            var args = fromFoldable(map(toExecArg)(allArgs));
-            return new Prospero_Execution.FieldWithArgs(name, args, subs);
+            var argMap = fromFoldable(map(toExecArg)(v["value0"]["arguments"].value0.value));
+            return new Prospero_Execution.FieldWithArgs(name, argMap, subs);
         };
-        throw new Error("Failed pattern match at Prospero.Parser (line 48, column 5 - line 53, column 42): " + [ v["value0"]["arguments"].constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Parser (line 48, column 5 - line 52, column 44): " + [ v["value0"]["arguments"].constructor.name ]);
     };
     if (v instanceof Prospero_Parser_AST.SelectionFragmentSpread) {
         return new Prospero_Execution.Field("__fragmentSpread", [  ]);
@@ -100,9 +95,9 @@ var toExecSelection = function (v) {
         if (v1 instanceof Data_Maybe.Nothing) {
             return new Prospero_Execution.Field("__inlineFragment", [  ]);
         };
-        throw new Error("Failed pattern match at Prospero.Parser (line 57, column 5 - line 59, column 50): " + [ v1.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Parser (line 56, column 5 - line 58, column 50): " + [ v1.constructor.name ]);
     };
-    throw new Error("Failed pattern match at Prospero.Parser (line 41, column 19 - line 59, column 50): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Parser (line 41, column 19 - line 58, column 50): " + [ v.constructor.name ]);
 };
 var formatParseError = function (err) {
     return "Parse error at " + (show(err.position.line) + (":" + (show(err.position.column) + (": " + err.message))));
@@ -168,7 +163,6 @@ export {
 } from "../Prospero.Parser.Monad/index.js";
 export {
     Name,
-    Separated,
     TokAt,
     TokBang,
     TokBlockString,

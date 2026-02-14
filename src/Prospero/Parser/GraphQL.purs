@@ -12,7 +12,7 @@ import Data.Newtype (wrap)
 import Data.Tuple.Nested (type (/\), (/\))
 import Prospero.Parser.AST (Argument, Definition(..), Directive, Document(..), FieldNode, Fragment, FragmentSpread, InlineFragment, ObjectField, OperationType(..), Selection(..), SelectionSet, TypeCondition, TypeRef(..), Value(..), VariableDef)
 import Prospero.Parser.Monad (Parser, eof, expect, many, many1, optional, take, try)
-import Prospero.Parser.Token (Name, Separated, SourceToken, Token(..), Wrapped)
+import Prospero.Parser.Token (Name, SourceToken, Token(..), Wrapped)
 
 parseDocument :: Parser Document
 parseDocument = do
@@ -133,10 +133,10 @@ parseInlineFragment = defer \_ -> do
   selSet <- parseSelectionSet
   pure { spread, typeCondition: tc, directives, selectionSet: selSet }
 
-parseArguments :: Parser (Wrapped (Separated Argument))
+parseArguments :: Parser (Wrapped (Array Argument))
 parseArguments = defer \_ -> do
   open <- expect TokLeftParen
-  args <- parseSeparated parseArgument
+  args <- many1 parseArgument
   close <- expect TokRightParen
   pure (wrap { open, value: args, close })
 
@@ -212,7 +212,7 @@ parseListValue = defer \_ -> do
 parseObjectValue :: Parser Value
 parseObjectValue = defer \_ -> do
   open <- expect TokLeftBrace
-  fields <- parseSeparated parseObjectField
+  fields <- many1 parseObjectField
   close <- expect TokRightBrace
   pure (ValueObject (wrap { open, value: fields, close }))
 
@@ -229,10 +229,10 @@ parseTypeCondition = do
   name <- parseName
   pure { on, name }
 
-parseVariableDefinitions :: Parser (Wrapped (Separated VariableDef))
+parseVariableDefinitions :: Parser (Wrapped (Array VariableDef))
 parseVariableDefinitions = defer \_ -> do
   open <- expect TokLeftParen
-  vars <- parseSeparated parseVariableDef
+  vars <- many1 parseVariableDef
   close <- expect TokRightParen
   pure (wrap { open, value: vars, close })
 
@@ -297,12 +297,3 @@ expectName :: String -> Parser SourceToken
 expectName s = take \tok -> case tok.value of
   TokName n | n == s -> Right tok
   _ -> Left ("Expected '" <> s <> "'")
-
-parseSeparated :: forall a. Parser a -> Parser (Separated a)
-parseSeparated p = do
-  hd <- p
-  tl <- many do
-    sep <- try (expect TokColon)
-    item <- p
-    pure (sep /\ item)
-  pure (wrap { head: hd, tail: tl })

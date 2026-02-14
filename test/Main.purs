@@ -160,6 +160,57 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               [ Field "age" [] ]
           ]
 
+      it "parses mutation operations" do
+        parseQuery "mutation CreateUser { createUser { name } }" `shouldEqual` Right
+          [ Field "createUser" [ Field "name" [] ]
+          ]
+
+      it "parses subscription operations" do
+        parseQuery "subscription OnMessage { newMessage { text } }" `shouldEqual` Right
+          [ Field "newMessage" [ Field "text" [] ]
+          ]
+
+      it "parses variable definitions" do
+        parseQuery """query GetChar($name: String!) { character(name: "x") { age } }""" `shouldEqual` Right
+          [ FieldWithArgs "character"
+              (Map.fromFoldable [ "name" /\ InputString "x" ])
+              [ Field "age" [] ]
+          ]
+
+      it "parses directives on fields" do
+        parseQuery "{ name @skip(if: true) age }" `shouldEqual` Right
+          [ Field "name" []
+          , Field "age" []
+          ]
+
+      it "parses block strings" do
+        let q = "{ field(desc: \"\"\"hello world\"\"\") { name } }"
+        parseQuery q `shouldEqual` Right
+          [ FieldWithArgs "field"
+              (Map.fromFoldable [ "desc" /\ InputString "hello world" ])
+              [ Field "name" [] ]
+          ]
+
+      it "parses enum values" do
+        parseQuery "{ hero(episode: EMPIRE) { name } }" `shouldEqual` Right
+          [ FieldWithArgs "hero"
+              (Map.fromFoldable [ "episode" /\ InputEnum "EMPIRE" ])
+              [ Field "name" [] ]
+          ]
+
+      it "parses multiple arguments" do
+        parseQuery """{ user(name: "Alice", age: 30) { name } }""" `shouldEqual` Right
+          [ FieldWithArgs "user"
+              (Map.fromFoldable [ "age" /\ InputInt 30, "name" /\ InputString "Alice" ])
+              [ Field "name" [] ]
+          ]
+
+      it "parses comments" do
+        parseQuery "{ # this is a comment\n  name\n  age\n}" `shouldEqual` Right
+          [ Field "name" []
+          , Field "age" []
+          ]
+
     describe "End-to-end" do
       it "parses and executes a query" do
         case parseQuery """{ character(name: "Alice") { name age } }""" of
