@@ -11,7 +11,8 @@ import Data.String.Common (joinWith)
 import Data.String as String
 import Data.Tuple.Nested ((/\))
 import Effect (Effect)
-import Effect.Aff (Aff, launchAff_)
+import Effect.Aff (Aff, launchAff_, delay)
+import Data.Time.Duration (Milliseconds(..))
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Effect.Ref as Ref
@@ -32,6 +33,8 @@ import Prospero.Wrapper as W
 import Prospero.Crypto as Crypto
 import Prospero.PersistedQueries as PQ
 import Prospero.Tracing as Tracing
+import Prospero.GraphQLWS as GQLWS
+import Test.MockWS as MockWS
 import Prospero.SchemaTransform as ST
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
@@ -42,6 +45,7 @@ import Test.Spec (describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
+import Yoga.JSON (readJSON_)
 import Yoga.Om (Om, runOm, fromAff, inParallel)
 import Test.Server (serverSpec)
 
@@ -1163,6 +1167,54 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             (Map.member "duration" m) `shouldEqual` true
           _ -> fail "Expected tracing object in extensions"
 
+    describe "graphql-ws protocol" do
+      it "responds to connection_init with connection_ack" do
+        ws <- MockWS.mkMockWS # liftEffect
+        let handler _ = pure (pure unit)
+        GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
+        MockWS.mockReceive ws """{"type":"connection_init"}""" # liftEffect
+        sent <- MockWS.mockSent ws # liftEffect
+        let parsed = map parseType sent
+        parsed `shouldEqual` [ Just "connection_ack" ]
+
+      it "executes query via subscribe message" do
+        ws <- MockWS.mkMockWS # liftEffect
+        let handler _ = pure (pure unit)
+        GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
+        MockWS.mockReceive ws """{"type":"subscribe","id":"1","payload":{"query":"{ characters { name } }"}}""" # liftEffect
+        delay (Milliseconds 100.0)
+        sent <- MockWS.mockSent ws # liftEffect
+        (Array.length sent >= 1) `shouldEqual` true
+        let types = Array.mapMaybe parseType sent
+        (Array.elem "next" types) `shouldEqual` true
+        (Array.elem "complete" types) `shouldEqual` true
+
+      it "handles subscription field" do
+        ws <- MockWS.mkMockWS # liftEffect
+        received <- Ref.new Nothing # liftEffect
+        let
+          handler info = do
+            Ref.write (Just info.fieldName) received
+            pure (pure unit)
+        source <- Sub.mkEventSource # liftEffect
+        let schema = mkSchemaWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
+        GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
+        MockWS.mockReceive ws """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
+        fieldName <- Ref.read received # liftEffect
+        fieldName `shouldEqual` Just "newMessage"
+
+      it "unsubscribes on complete message" do
+        ws <- MockWS.mkMockWS # liftEffect
+        unsubbed <- Ref.new false # liftEffect
+        let handler _ = pure (Ref.write true unsubbed)
+        source <- Sub.mkEventSource # liftEffect
+        let schema = mkSchemaWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
+        GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
+        MockWS.mockReceive ws """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
+        MockWS.mockReceive ws """{"type":"complete","id":"sub1"}""" # liftEffect
+        result <- Ref.read unsubbed # liftEffect
+        result `shouldEqual` true
+
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
@@ -1338,3 +1390,11 @@ extractDirectiveNames = case _ of
 
 runTestOm :: forall a. Om Ctx Errs a -> Aff a
 runTestOm = runOm {} { exception: \err -> liftEffect (throwException err) }
+
+runTestAff :: forall a. Om Ctx Errs a -> Aff a
+runTestAff = runTestOm
+
+parseType :: String -> Maybe String
+parseType str = do
+  let rv = readJSON_ str :: Maybe { "type" :: String }
+  rv <#> _."type"

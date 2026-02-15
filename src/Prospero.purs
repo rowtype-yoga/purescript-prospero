@@ -12,6 +12,8 @@ module Prospero
   , module Prospero.Subscription
   , module Prospero.PersistedQueries
   , module Prospero.Tracing
+  , module Prospero.GraphQLWS
+  , module Prospero.WebSocket
   ) where
 
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, described, deprecated, cost)
@@ -27,3 +29,5 @@ import Prospero.DataLoader (DataLoader, mkDataLoader, load)
 import Prospero.Subscription (EventSource, mkEventSource, emit, subscribe)
 import Prospero.PersistedQueries (PersistedQueryCache, mkCache, persistedQueries)
 import Prospero.Tracing (apolloTracing)
+import Prospero.GraphQLWS (handleGraphQLWS, SubscriptionHandler)
+import Prospero.WebSocket (WebSocketServer, WebSocket, createWsServer, onConnection, onMessage, onClose, send)
