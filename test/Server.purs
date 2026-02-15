@@ -12,9 +12,7 @@ import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Promise (Promise)
 import Promise.Aff (toAffE)
-import Prospero.Fastify as PF
-import Prospero.Metadata (class IsGql, GqlObjectKind)
-import Prospero.RootResolver (Schema, mkSchema)
+import Prospero (class IsGql, GqlObjectKind, Schema, mkSchema, serveGraphQL)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -66,7 +64,7 @@ runOm' = runOm {} { exception: \err -> liftEffect (throwException err) }
 startServer :: Effect F.Fastify
 startServer = do
   server <- F.fastify {}
-  PF.serveGraphQL schema runOm' server
+  serveGraphQL schema runOm' server
   pure server
 
 -- Integration tests

@@ -12,12 +12,7 @@ import Effect.Console (log)
 import Effect.Exception (throwException)
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Fastify as PF
-import Prospero.InputValue (class FromInputValue)
-import Prospero.Metadata (class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind)
-import Prospero.RootResolver (Schema, mkSchemaWithMutations)
-import Prospero.Scalars (ID(..))
-import Prospero.Schema (genericFromInputValue)
+import Prospero (class IsGql, class FromInputValue, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind, Schema, mkSchemaWithMutations, ID(..), genericFromInputValue, startGraphQL)
 import Yoga.Om (Om, ask, runOm)
 
 -- Enums
@@ -459,6 +454,6 @@ runOm' ref = runOm { requestCount: ref } { exception: \err -> liftEffect (throwE
 main :: Effect Unit
 main = launchAff_ do
   ref <- Ref.new 0 # liftEffect
-  _ <- PF.startGraphQL { port: 4000 } schema (runOm' ref)
+  _ <- startGraphQL { port: 4000 } schema (runOm' ref)
   liftEffect $ log "GraphQL running on http://localhost:4000/graphql"
   liftEffect $ log "Run 'bunx vite --config dev/vite.config.js' for GraphiQL"
