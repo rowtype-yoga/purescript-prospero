@@ -80,8 +80,23 @@ var extractGqlTypeGqlDescript = {};
 var extractGqlTypeGqlDeprecat = {};
 var extractGqlTypeGqlCustomSc = {};
 var extractGqlType = {};
+var gqlUnionName = function (dict) {
+    return dict.gqlUnionName;
+};
+var gqlScalarName = function (dict) {
+    return dict.gqlScalarName;
+};
+var gqlObjectName = function (dict) {
+    return dict.gqlObjectName;
+};
 var gqlName = function (dict) {
     return dict.gqlName;
+};
+var gqlInterfaceName = function (dict) {
+    return dict.gqlInterfaceName;
+};
+var gqlEnumName = function (dict) {
+    return dict.gqlEnumName;
 };
 var gqlDescription = function (dict) {
     return dict.gqlDescription;
@@ -92,7 +107,12 @@ var gqlDeprecationReason = function (dict) {
 export {
     gqlDeprecationReason,
     gqlDescription,
+    gqlEnumName,
+    gqlInterfaceName,
     gqlName,
+    gqlObjectName,
+    gqlScalarName,
+    gqlUnionName,
     hasGqlDescriptionGqlDescr,
     hasGqlDescriptionGqlDepre,
     hasGqlDescriptionGqlName,

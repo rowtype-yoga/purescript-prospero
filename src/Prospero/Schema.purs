@@ -33,7 +33,7 @@ import Prim.Row as Row
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
 import Data.Generic.Rep (class Generic, Constructor(..), NoArguments(..), Sum(..), Argument(..), from, to)
-import Data.Newtype (class Newtype, un)
+import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
@@ -57,27 +57,29 @@ class GqlSchema ctx errs a gql | a -> gql where
   toGqlType :: Proxy a -> GqlType
   resolve :: a -> Step ctx errs
 
+-- Concrete scalar instances
 instance GqlSchema ctx errs String (GqlNonNull GqlString) where
   toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "String", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
   resolve s = PureStep (StringValue s)
 
-instance GqlSchema ctx errs Int (GqlNonNull GqlInt) where
+else instance GqlSchema ctx errs Int (GqlNonNull GqlInt) where
   toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Int", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
   resolve i = PureStep (IntValue i)
 
-instance GqlSchema ctx errs Number (GqlNonNull GqlFloat) where
+else instance GqlSchema ctx errs Number (GqlNonNull GqlFloat) where
   toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Float", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
   resolve n = PureStep (NumberValue n)
 
-instance GqlSchema ctx errs Boolean (GqlNonNull GqlBoolean) where
+else instance GqlSchema ctx errs Boolean (GqlNonNull GqlBoolean) where
   toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Boolean", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
   resolve b = PureStep (BooleanValue b)
 
-instance GqlSchema ctx errs ID (GqlNonNull G.GqlID) where
+else instance GqlSchema ctx errs ID (GqlNonNull G.GqlID) where
   toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "ID", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
   resolve (ID s) = PureStep (StringValue s)
 
-instance
+-- Structural type instances
+else instance
   ( GqlSchema ctx errs a gql
   , StripNonNull gql inner
   ) =>
@@ -89,15 +91,15 @@ instance
     Nothing -> PureStep NullValue
     Just a -> resolve a
 
-instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Array a) (GqlNonNull (GqlList gql)) where
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Array a) (GqlNonNull (GqlList gql)) where
   toGqlType _ = NonNullType (ListType (toGqlType @ctx @errs (Proxy :: _ a)))
   resolve xs = ListStep (map (resolve @ctx @errs) xs)
 
-instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Om ctx errs a) gql where
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Om ctx errs a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve om = OmStep (map (resolve @ctx @errs) om)
 
-instance
+else instance
   ( RowToList args argsRL
   , FromInputRecord argsRL args
   , GqlSchemaArgs ctx errs argsRL
@@ -111,7 +113,8 @@ instance
       Nothing -> PureStep NullValue
       Just args -> resolve @ctx @errs (f args)
 
-instance
+-- Record instance (anonymous objects)
+else instance
   ( RowToList r rl
   , GqlSchemaFields ctx errs rl r fieldsGql
   ) =>
@@ -128,7 +131,8 @@ instance
     )
   resolve rec = ObjectStep "Object" (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
 
-instance
+-- Phantom wrapper instances (legacy)
+else instance
   ( IsSymbol name
   , RowToList r rl
   , GqlSchemaFields ctx errs rl r fieldsGql
@@ -148,7 +152,7 @@ instance
     let rec = unsafeCoerce named :: Record r
     ObjectStep (reflectSymbol (Proxy :: _ name)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
 
-instance
+else instance
   ( IsSymbol name
   , Generic a rep
   , GqlEnumValues rep
@@ -169,7 +173,7 @@ instance
     let a = unsafeCoerce named :: a
     PureStep (EnumValue (enumToString (from a)))
 
-instance
+else instance
   ( IsSymbol name
   , Generic a rep
   , GqlUnionMembers ctx errs rep
@@ -195,8 +199,7 @@ instance
     let a = unsafeCoerce named :: a
     resolveUnion @ctx @errs (from a)
 
--- Interface support: wraps a record that has shared fields, exposed as INTERFACE kind
-instance
+else instance
   ( IsSymbol name
   , RowToList r rl
   , GqlSchemaFields ctx errs rl r fieldsGql
@@ -216,8 +219,7 @@ instance
     let rec = unsafeCoerce named :: Record r
     ObjectStep (reflectSymbol (Proxy :: _ name)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
 
--- Custom scalar support: wraps a value with a named scalar type
-instance
+else instance
   ( IsSymbol name
   ) =>
   GqlSchema ctx errs (GqlCustomScalar name String) (GqlNonNull (G.GqlCustomScalar name)) where
@@ -237,7 +239,7 @@ instance
 
 -- Newtype-based instances (preferred over phantom wrappers)
 
-instance
+else instance
   ( IsGqlObject a
   , Newtype a (Record r)
   , RowToList r rl
@@ -255,10 +257,10 @@ instance
         }
     )
   resolve a = do
-    let rec = un (Proxy :: _ a) a
+    let rec = unwrap a
     ObjectStep (gqlObjectName (Proxy :: _ a)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
 
-instance
+else instance
   ( IsGqlEnum a
   , Generic a rep
   , GqlEnumValues rep
@@ -277,7 +279,7 @@ instance
     )
   resolve a = PureStep (EnumValue (enumToString (from a)))
 
-instance
+else instance
   ( IsGqlUnion a
   , Generic a rep
   , GqlUnionMembers ctx errs rep
@@ -301,7 +303,7 @@ instance
       _ -> Nothing
   resolve a = resolveUnion @ctx @errs (from a)
 
-instance
+else instance
   ( IsGqlInterface a
   , Newtype a (Record r)
   , RowToList r rl
@@ -319,10 +321,10 @@ instance
         }
     )
   resolve a = do
-    let rec = un (Proxy :: _ a) a
+    let rec = unwrap a
     ObjectStep (gqlInterfaceName (Proxy :: _ a)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
 
-instance
+else instance
   ( IsGqlScalar a
   , Newtype a String
   ) =>
@@ -337,7 +339,7 @@ instance
         , possibleTypes: []
         }
     )
-  resolve a = PureStep (StringValue (un (Proxy :: _ a) a))
+  resolve a = PureStep (StringValue (unwrap a))
 
 -- | Walks a record's RowList and produces both runtime GqlFields and a type-level row of field types.
 class GqlSchemaFields :: Type -> Row Type -> RL.RowList Type -> Row Type -> Row Type -> Constraint
