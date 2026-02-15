@@ -31,6 +31,7 @@ import Prospero.Validation as V
 import Prospero.Wrapper as W
 import Prospero.Crypto as Crypto
 import Prospero.PersistedQueries as PQ
+import Prospero.Tracing as Tracing
 import Prospero.SchemaTransform as ST
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
@@ -1147,6 +1148,20 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         cache <- PQ.mkCache # liftEffect
         resp <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: "{ characters { name } }", operationName: Nothing, variables: Nothing } NullValue
         resp.errors `shouldEqual` []
+
+    describe "Apollo Tracing" do
+      it "adds tracing extension to response" do
+        resp <- runTestOm $ Http.queryWith [ Tracing.apolloTracing ] testSchema "{ characters { name } }"
+        resp.errors `shouldEqual` []
+        (Map.member "tracing" resp.extensions) `shouldEqual` true
+
+      it "tracing contains version and duration" do
+        resp <- runTestOm $ Http.queryWith [ Tracing.apolloTracing ] testSchema "{ characters { name } }"
+        case Map.lookup "tracing" resp.extensions of
+          Just (ObjectValue m) -> do
+            (Map.lookup "version" m) `shouldEqual` Just (IntValue 1)
+            (Map.member "duration" m) `shouldEqual` true
+          _ -> fail "Expected tracing object in extensions"
 
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do

@@ -10,6 +10,7 @@ import * as Prospero_SDL from "../Prospero.SDL/index.js";
 import * as Prospero_Scalars from "../Prospero.Scalars/index.js";
 import * as Prospero_Schema from "../Prospero.Schema/index.js";
 import * as Prospero_Subscription from "../Prospero.Subscription/index.js";
+import * as Prospero_Tracing from "../Prospero.Tracing/index.js";
 import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
 
 export {
@@ -56,6 +57,9 @@ export {
     mkEventSource,
     subscribe
 } from "../Prospero.Subscription/index.js";
+export {
+    apolloTracing
+} from "../Prospero.Tracing/index.js";
 export {
     logSlowFields,
     maxCost,

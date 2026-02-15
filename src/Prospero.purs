@@ -11,6 +11,7 @@ module Prospero
   , module Prospero.DataLoader
   , module Prospero.Subscription
   , module Prospero.PersistedQueries
+  , module Prospero.Tracing
   ) where
 
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, described, deprecated, cost)
@@ -25,3 +26,4 @@ import Prospero.Wrapper (Wrapper, maxDepth, maxFields, maxCost, timeout, logSlow
 import Prospero.DataLoader (DataLoader, mkDataLoader, load)
 import Prospero.Subscription (EventSource, mkEventSource, emit, subscribe)
 import Prospero.PersistedQueries (PersistedQueryCache, mkCache, persistedQueries)
+import Prospero.Tracing (apolloTracing)
