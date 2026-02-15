@@ -1460,7 +1460,7 @@ uploadSchema = mkSchema
   )
 
 dummyType :: GqlType
-dummyType = NamedType { kind: Object, name: "Query", description: Nothing, fields: [], enumValues: [], possibleTypes: [] }
+dummyType = NamedType { kind: Object, name: "Query", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] }
 
 contains :: String -> String -> Boolean
 contains needle haystack = isJust (String.indexOf (String.Pattern needle) haystack)

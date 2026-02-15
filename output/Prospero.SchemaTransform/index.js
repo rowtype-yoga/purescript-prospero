@@ -89,6 +89,7 @@ var renameTypeInGqlType = function (old) {
                     kind: v.value0.kind,
                     description: v.value0.description,
                     enumValues: v.value0.enumValues,
+                    keys: v.value0.keys,
                     name: (function () {
                         var $37 = v.value0.name === old;
                         if ($37) {
@@ -205,6 +206,7 @@ var renameFieldInGqlType = function (typeName) {
                         description: v.value0.description,
                         enumValues: v.value0.enumValues,
                         possibleTypes: v.value0.possibleTypes,
+                        keys: v.value0.keys,
                         fields: map(doField(v.value0.name))(v.value0.fields)
                     });
                 };
@@ -258,6 +260,7 @@ var filterTypesInGqlType = function (pred) {
                 name: v.value0.name,
                 description: v.value0.description,
                 enumValues: v.value0.enumValues,
+                keys: v.value0.keys,
                 fields: Data_Array.filter(function (f) {
                     return keepFieldType(pred)(f.type);
                 })(v.value0.fields),
@@ -302,6 +305,7 @@ var excludeFieldInGqlType = function (typeName) {
                         description: v.value0.description,
                         enumValues: v.value0.enumValues,
                         possibleTypes: v.value0.possibleTypes,
+                        keys: v.value0.keys,
                         fields: Data_Array.filter(function (f) {
                             return f.name !== fieldName;
                         })(v.value0.fields)
@@ -314,6 +318,7 @@ var excludeFieldInGqlType = function (typeName) {
                         description: v.value0.description,
                         enumValues: v.value0.enumValues,
                         possibleTypes: v.value0.possibleTypes,
+                        keys: v.value0.keys,
                         fields: map(function (f) {
                             return {
                                 args: f.args,

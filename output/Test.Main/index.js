@@ -690,7 +690,8 @@ var dummyType = /* #__PURE__ */ (function () {
         description: Data_Maybe.Nothing.value,
         fields: [  ],
         enumValues: [  ],
-        possibleTypes: [  ]
+        possibleTypes: [  ],
+        keys: [  ]
     });
 })();
 var dateSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({

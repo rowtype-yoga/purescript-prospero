@@ -107,7 +107,7 @@ lookupFieldType fieldName = case _ of
   NonNullType inner -> lookupFieldType fieldName inner
   NamedType r -> case Array.find (\f -> f.name == fieldName) r.fields of
     Just f -> f."type"
-    Nothing -> NamedType { kind: Scalar, name: "String", description: Nothing, fields: [], enumValues: [], possibleTypes: [] }
+    Nothing -> NamedType { kind: Scalar, name: "String", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] }
   ListType inner -> lookupFieldType fieldName inner
 
 isList :: GqlType -> Boolean

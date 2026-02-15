@@ -36,6 +36,7 @@ data GqlType
       , fields :: Array GqlField
       , enumValues :: Array String
       , possibleTypes :: Array String
+      , keys :: Array String
       }
   | ListType GqlType
   | NonNullType GqlType

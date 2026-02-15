@@ -65,7 +65,7 @@ var typeToStep = function (typesMap) {
         if (v instanceof Prospero_Types.NamedType) {
             return namedTypeStep(typesMap)(v.value0);
         };
-        throw new Error("Failed pattern match at Prospero.Introspection (line 108, column 23 - line 111, column 42): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Introspection (line 109, column 23 - line 112, column 42): " + [ v.constructor.name ]);
     };
 };
 var possibleTypesStep = function (typesMap) {
@@ -78,7 +78,7 @@ var possibleTypesStep = function (typesMap) {
             if (v instanceof Data_Maybe.Nothing) {
                 return Data_Maybe.Nothing.value;
             };
-            throw new Error("Failed pattern match at Prospero.Introspection (line 175, column 21 - line 177, column 23): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Introspection (line 176, column 21 - line 178, column 23): " + [ v.constructor.name ]);
         };
         if (r.kind instanceof Prospero_Types.Union) {
             return new Prospero_Step.ListStep(Data_Array.mapMaybe(lookupType)(r.possibleTypes));
@@ -165,7 +165,7 @@ var typeByNameStep = function (typesMap) {
             if (v1 instanceof Data_Maybe.Nothing) {
                 return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
             };
-            throw new Error("Failed pattern match at Prospero.Introspection (line 101, column 35 - line 103, column 36): " + [ v1.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Introspection (line 102, column 35 - line 104, column 36): " + [ v1.constructor.name ]);
         };
         return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
     });
@@ -179,7 +179,8 @@ var directiveStep = function (name) {
                 description: Data_Maybe.Nothing.value,
                 fields: [  ],
                 enumValues: [  ],
-                possibleTypes: [  ]
+                possibleTypes: [  ],
+                keys: [  ]
             })))), new Data_Tuple.Tuple("defaultValue", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)), new Data_Tuple.Tuple("isDeprecated", new Prospero_Step.PureStep(new Prospero_ResponseValue.BooleanValue(false))), new Data_Tuple.Tuple("deprecationReason", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)) ]));
             return new Prospero_Step.ObjectStep("__Directive", fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_Step.PureStep(new Prospero_ResponseValue.StringValue(name))), new Data_Tuple.Tuple("description", new Prospero_Step.PureStep(Data_Maybe.maybe(Prospero_ResponseValue.NullValue.value)(Prospero_ResponseValue.StringValue.create)(description))), new Data_Tuple.Tuple("locations", new Prospero_Step.ListStep(map(function (l) {
                 return new Prospero_Step.PureStep(new Prospero_ResponseValue.EnumValue(l));
@@ -233,7 +234,8 @@ var builtinScalars = /* #__PURE__ */ (function () {
             description: Data_Maybe.Nothing.value,
             fields: [  ],
             enumValues: [  ],
-            possibleTypes: [  ]
+            possibleTypes: [  ],
+            keys: [  ]
         }));
     };
     return fromFoldable([ mkScalar("String"), mkScalar("Int"), mkScalar("Float"), mkScalar("Boolean"), mkScalar("ID") ]);

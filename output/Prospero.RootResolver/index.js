@@ -47,6 +47,7 @@ var renameGqlType = function (name) {
                 fields: v.value0.value0.fields,
                 enumValues: v.value0.value0.enumValues,
                 possibleTypes: v.value0.value0.possibleTypes,
+                keys: v.value0.value0.keys,
                 name: name
             }));
         };
@@ -57,6 +58,7 @@ var renameGqlType = function (name) {
                 fields: v.value0.fields,
                 enumValues: v.value0.enumValues,
                 possibleTypes: v.value0.possibleTypes,
+                keys: v.value0.keys,
                 name: name
             });
         };

@@ -65,23 +65,23 @@ class GqlSchema ctx errs a gql | a -> gql where
 
 -- Concrete scalar instances
 instance GqlSchema ctx errs String (GqlNonNull GqlString) where
-  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "String", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
+  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "String", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] })
   resolve s = PureStep (StringValue s)
 
 else instance GqlSchema ctx errs Int (GqlNonNull GqlInt) where
-  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Int", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
+  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Int", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] })
   resolve i = PureStep (IntValue i)
 
 else instance GqlSchema ctx errs Number (GqlNonNull GqlFloat) where
-  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Float", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
+  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Float", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] })
   resolve n = PureStep (NumberValue n)
 
 else instance GqlSchema ctx errs Boolean (GqlNonNull GqlBoolean) where
-  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Boolean", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
+  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Boolean", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] })
   resolve b = PureStep (BooleanValue b)
 
 else instance GqlSchema ctx errs ID (GqlNonNull G.GqlID) where
-  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "ID", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
+  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "ID", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] })
   resolve (ID s) = PureStep (StringValue s)
 
 -- Structural type instances
@@ -157,6 +157,7 @@ else instance
         , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
         , enumValues: []
         , possibleTypes: []
+        , keys: []
         }
     )
   resolve rec = ObjectStep "Object" (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
@@ -193,6 +194,7 @@ instance
         , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
         , enumValues: []
         , possibleTypes: []
+        , keys: []
         }
     )
   resolveByKind a = do
@@ -214,6 +216,7 @@ instance
         , fields: []
         , enumValues: gqlEnumValues @rep
         , possibleTypes: []
+        , keys: []
         }
     )
   resolveByKind a = PureStep (EnumValue (enumToString (from a)))
@@ -232,6 +235,7 @@ instance
         , fields: []
         , enumValues: []
         , possibleTypes: memberTypeNames
+        , keys: []
         }
     )
     where
@@ -257,6 +261,7 @@ instance
         , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
         , enumValues: []
         , possibleTypes: []
+        , keys: []
         }
     )
   resolveByKind a = do
@@ -278,6 +283,7 @@ instance
         , fields: map inputValueToField (toGqlInputValues @ctx @errs (Proxy :: _ rl))
         , enumValues: []
         , possibleTypes: []
+        , keys: []
         }
     )
   resolveByKind _ = PureStep NullValue
@@ -295,6 +301,7 @@ instance
         , fields: []
         , enumValues: []
         , possibleTypes: []
+        , keys: []
         }
     )
   resolveByKind a = PureStep (StringValue (unwrap a))

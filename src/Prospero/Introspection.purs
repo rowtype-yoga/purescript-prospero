@@ -74,6 +74,7 @@ builtinScalars = Map.fromFoldable
     , fields: []
     , enumValues: []
     , possibleTypes: []
+    , keys: []
     }
 
 unwrapNonNull :: GqlType -> GqlType
@@ -144,7 +145,7 @@ namedTypeStep typesMap r = ObjectStep "__Type"
       ]
   )
 
-type NamedTypeRecord = { kind :: GqlTypeKind, name :: String, description :: Maybe String, fields :: Array T.GqlField, enumValues :: Array String, possibleTypes :: Array String }
+type NamedTypeRecord = { kind :: GqlTypeKind, name :: String, description :: Maybe String, fields :: Array T.GqlField, enumValues :: Array String, possibleTypes :: Array String, keys :: Array String }
 
 fieldsStep :: forall ctx errs. Map.Map String GqlType -> NamedTypeRecord -> Step ctx errs
 fieldsStep typesMap r = case r.kind of
@@ -253,7 +254,7 @@ directiveStep name description locations = ObjectStep "__Directive"
     ( Map.fromFoldable
         [ "name" /\ PureStep (StringValue "if")
         , "description" /\ PureStep NullValue
-        , "type" /\ typeToStep Map.empty (NonNullType (NamedType { kind: Scalar, name: "Boolean", description: Nothing, fields: [], enumValues: [], possibleTypes: [] }))
+        , "type" /\ typeToStep Map.empty (NonNullType (NamedType { kind: Scalar, name: "Boolean", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] }))
         , "defaultValue" /\ PureStep NullValue
         , "isDeprecated" /\ PureStep (BooleanValue false)
         , "deprecationReason" /\ PureStep NullValue

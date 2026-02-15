@@ -197,10 +197,11 @@ var lookupFieldType = function ($copy_fieldName) {
                         description: Data_Maybe.Nothing.value,
                         fields: [  ],
                         enumValues: [  ],
-                        possibleTypes: [  ]
+                        possibleTypes: [  ],
+                        keys: [  ]
                     });
                 };
-                throw new Error("Failed pattern match at Prospero.Validation (line 108, column 18 - line 110, column 127): " + [ v1.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Validation (line 108, column 18 - line 110, column 137): " + [ v1.constructor.name ]);
             };
             if (v instanceof Prospero_Types.ListType) {
                 $tco_var_fieldName = fieldName;
