@@ -2,18 +2,11 @@
 import * as $foreign from "./foreign.js";
 import * as Control_Applicative from "../Control.Applicative/index.js";
 import * as Control_Bind from "../Control.Bind/index.js";
-import * as Data_Boolean from "../Data.Boolean/index.js";
 import * as Data_Either from "../Data.Either/index.js";
 import * as Data_Eq from "../Data.Eq/index.js";
-import * as Data_Foldable from "../Data.Foldable/index.js";
-import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Identity from "../Data.Identity/index.js";
-import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
-import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Show from "../Data.Show/index.js";
-import * as Data_Tuple from "../Data.Tuple/index.js";
-import * as Data_Unfoldable from "../Data.Unfoldable/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Exception from "../Effect.Exception/index.js";
@@ -30,9 +23,6 @@ import * as Test_Spec_Assertions from "../Test.Spec.Assertions/index.js";
 import * as Yoga_Fastify_Fastify from "../Yoga.Fastify.Fastify/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
-var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
-var toUnfoldable = /* #__PURE__ */ Data_Map_Internal.toUnfoldable(Data_Unfoldable.unfoldableArray);
-var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var nameIsSymbol = {
     reflectSymbol: function () {
@@ -61,76 +51,10 @@ var runServerOm = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
         return liftEffect(Effect_Exception.throwException(err));
     }
 });
-var responseValueToForeign = function (v) {
-    if (v instanceof Prospero_ResponseValue.StringValue) {
-        return Foreign.unsafeToForeign(v.value0);
-    };
-    if (v instanceof Prospero_ResponseValue.IntValue) {
-        return Foreign.unsafeToForeign(v.value0);
-    };
-    if (v instanceof Prospero_ResponseValue.NumberValue) {
-        return Foreign.unsafeToForeign(v.value0);
-    };
-    if (v instanceof Prospero_ResponseValue.BooleanValue) {
-        return Foreign.unsafeToForeign(v.value0);
-    };
-    if (v instanceof Prospero_ResponseValue.EnumValue) {
-        return Foreign.unsafeToForeign(v.value0);
-    };
-    if (v instanceof Prospero_ResponseValue.NullValue) {
-        return $foreign.jsNull;
-    };
-    if (v instanceof Prospero_ResponseValue.ListValue) {
-        return Foreign.unsafeToForeign(map(responseValueToForeign)(v.value0));
-    };
-    if (v instanceof Prospero_ResponseValue.ObjectValue) {
-        var entries = toUnfoldable(v.value0);
-        var pairs = map(function (v1) {
-            return {
-                key: v1.value0,
-                value: responseValueToForeign(v1.value1)
-            };
-        })(entries);
-        return $foreign.jsFromEntries(pairs);
-    };
-    throw new Error("Failed pattern match at Test.Server (line 105, column 26 - line 116, column 24): " + [ v.constructor.name ]);
-};
 var httpPost = function (url) {
     return function (body) {
         return Promise_Aff.toAffE($foreign.httpPostImpl(url)(body));
     };
-};
-var foreignToResponseValue = function (f) {
-    if ($foreign.jsIsNull(f)) {
-        return Prospero_ResponseValue.NullValue.value;
-    };
-    if ($foreign.jsTypeOf(f) === "string") {
-        return new Prospero_ResponseValue.StringValue($foreign.jsToString(f));
-    };
-    if ($foreign.jsTypeOf(f) === "number") {
-        var $116 = $foreign.jsIsInteger(f);
-        if ($116) {
-            return new Prospero_ResponseValue.IntValue($foreign.jsToInt(f));
-        };
-        return new Prospero_ResponseValue.NumberValue($foreign.jsToNumber(f));
-    };
-    if ($foreign.jsTypeOf(f) === "boolean") {
-        return new Prospero_ResponseValue.BooleanValue($foreign.jsToBoolean(f));
-    };
-    if ($foreign.jsIsArray(f)) {
-        return new Prospero_ResponseValue.ListValue(map(foreignToResponseValue)($foreign.jsToArray(f)));
-    };
-    if ($foreign.jsTypeOf(f) === "object") {
-        var ks = $foreign.jsKeys(f);
-        var entries = map(function (k) {
-            return new Data_Tuple.Tuple(k, foreignToResponseValue($foreign.jsIndex(k)(f)));
-        })(ks);
-        return new Prospero_ResponseValue.ObjectValue(fromFoldable(entries));
-    };
-    if (Data_Boolean.otherwise) {
-        return Prospero_ResponseValue.NullValue.value;
-    };
-    throw new Error("Failed pattern match at Test.Server (line 122, column 1 - line 122, column 51): " + [ f.constructor.name ]);
 };
 var bob = {
     name: "Bob",
@@ -187,7 +111,7 @@ var startServer = /* #__PURE__ */ (function () {
                     });
                 };
                 if (bodyForeign instanceof Data_Maybe.Just) {
-                    var decoded = Prospero_Http.decodeRequest(foreignToResponseValue(bodyForeign.value0));
+                    var decoded = Prospero_Http.decodeRequest(Prospero_ResponseValue.foreignToResponseValue(bodyForeign.value0));
                     if (decoded instanceof Data_Either.Left) {
                         return bind(liftEffect(Yoga_Fastify_Fastify.status(400)(reply)))(function () {
                             return Yoga_Fastify_Fastify.sendJson(Foreign.unsafeToForeign({
@@ -199,12 +123,12 @@ var startServer = /* #__PURE__ */ (function () {
                     };
                     if (decoded instanceof Data_Either.Right) {
                         return bind(runServerOm(Prospero_Http.executeRequest(schema)(decoded.value0)))(function (resp) {
-                            return Yoga_Fastify_Fastify.sendJson(responseValueToForeign(Prospero_GraphQLError.responseToResponseValue(resp)))(reply);
+                            return Yoga_Fastify_Fastify.sendJson(Prospero_ResponseValue.responseValueToForeign(Prospero_GraphQLError.responseToResponseValue(resp)))(reply);
                         });
                     };
-                    throw new Error("Failed pattern match at Test.Server (line 89, column 9 - line 95, column 88): " + [ decoded.constructor.name ]);
+                    throw new Error("Failed pattern match at Test.Server (line 87, column 9 - line 93, column 88): " + [ decoded.constructor.name ]);
                 };
-                throw new Error("Failed pattern match at Test.Server (line 83, column 5 - line 95, column 88): " + [ bodyForeign.constructor.name ]);
+                throw new Error("Failed pattern match at Test.Server (line 81, column 5 - line 93, column 88): " + [ bodyForeign.constructor.name ]);
             });
         };
     };

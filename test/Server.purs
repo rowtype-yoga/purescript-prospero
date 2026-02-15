@@ -5,20 +5,18 @@ module Test.Server
 import Prelude
 
 import Data.Either (Either(..))
-import Data.Map as Map
 import Data.Maybe (Maybe(..))
-import Data.Tuple.Nested ((/\), type (/\))
 import Effect (Effect)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
-import Foreign (Foreign, unsafeToForeign)
+import Foreign (unsafeToForeign)
 import Promise (Promise)
 import Promise.Aff (toAffE)
 import Prospero.GraphQLError as GE
 import Prospero.Http as Http
 import Prospero.Metadata (GqlName)
-import Prospero.ResponseValue (ResponseValue(..))
+import Prospero.ResponseValue (ResponseValue(..), foreignToResponseValue, responseValueToForeign)
 import Prospero.RootResolver (Schema, mkSchema)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -96,55 +94,6 @@ startServer = do
 
 runServerOm :: forall a. Om Ctx Errs a -> Aff a
 runServerOm = runOm {} { exception: \err -> liftEffect (throwException err) }
-
--- ============================================================
--- ResponseValue <-> Foreign conversion
--- ============================================================
-
-responseValueToForeign :: ResponseValue -> Foreign
-responseValueToForeign = case _ of
-  StringValue s -> unsafeToForeign s
-  IntValue i -> unsafeToForeign i
-  NumberValue n -> unsafeToForeign n
-  BooleanValue b -> unsafeToForeign b
-  EnumValue s -> unsafeToForeign s
-  NullValue -> jsNull
-  ListValue arr -> unsafeToForeign (map responseValueToForeign arr)
-  ObjectValue m -> do
-    let entries = Map.toUnfoldable m :: Array (String /\ ResponseValue)
-    let pairs = map (\(k /\ v) -> { key: k, value: responseValueToForeign v }) entries
-    jsFromEntries pairs
-
-foreign import jsFromEntries :: Array { key :: String, value :: Foreign } -> Foreign
-
-foreign import jsNull :: Foreign
-
-foreignToResponseValue :: Foreign -> ResponseValue
-foreignToResponseValue f
-  | jsIsNull f = NullValue
-  | jsTypeOf f == "string" = StringValue (jsToString f)
-  | jsTypeOf f == "number" =
-      if jsIsInteger f then IntValue (jsToInt f)
-      else NumberValue (jsToNumber f)
-  | jsTypeOf f == "boolean" = BooleanValue (jsToBoolean f)
-  | jsIsArray f = ListValue (map foreignToResponseValue (jsToArray f))
-  | jsTypeOf f == "object" = do
-      let ks = jsKeys f
-      let entries = map (\k -> k /\ foreignToResponseValue (jsIndex k f)) ks
-      ObjectValue (Map.fromFoldable entries)
-  | otherwise = NullValue
-
-foreign import jsTypeOf :: Foreign -> String
-foreign import jsIsArray :: Foreign -> Boolean
-foreign import jsIsNull :: Foreign -> Boolean
-foreign import jsIsInteger :: Foreign -> Boolean
-foreign import jsKeys :: Foreign -> Array String
-foreign import jsIndex :: String -> Foreign -> Foreign
-foreign import jsToString :: Foreign -> String
-foreign import jsToNumber :: Foreign -> Number
-foreign import jsToInt :: Foreign -> Int
-foreign import jsToBoolean :: Foreign -> Boolean
-foreign import jsToArray :: Foreign -> Array Foreign
 
 -- ============================================================
 -- Integration tests
