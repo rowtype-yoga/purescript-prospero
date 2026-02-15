@@ -3,6 +3,7 @@ module Prospero.Http
   , decodeRequest
   , encodeResponse
   , executeRequest
+  , query
   ) where
 
 import Prelude
@@ -61,6 +62,11 @@ executeRequest schema req = do
     Right op -> do
       result <- executeOperation schema op
       pure (mkResponse result)
+
+-- | Execute a GraphQL query string against a schema
+query :: forall ctx errs gql. Schema ctx errs gql -> String -> Om ctx errs GraphQLResponse
+query schema queryStr = executeRequest schema
+  { query: queryStr, operationName: Nothing, variables: Nothing }
 
 -- Convert ResponseValue back to InputValue for variable handling
 responseToInput :: ResponseValue -> InputValue

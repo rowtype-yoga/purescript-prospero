@@ -1136,11 +1136,17 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         return shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("character", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("age", new Prospero_ResponseValue.IntValue(30)), new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ]))) ])));
                                                                                                     });
                                                                                                 })()))(function () {
-                                                                                                    return it("encodes response to value")((function () {
+                                                                                                    return discard1(it("encodes response to value")((function () {
                                                                                                         var resp = Prospero_GraphQLError.mkResponse(new Prospero_ResponseValue.IntValue(42));
                                                                                                         var encoded = Prospero_Http.encodeResponse(resp);
                                                                                                         return shouldEqual1(encoded)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("data", new Prospero_ResponseValue.IntValue(42)) ])));
-                                                                                                    })());
+                                                                                                    })()))(function () {
+                                                                                                        return it("executes query string via helper")(bind(runTestOm(Prospero_Http.query(testSchema)("{ characters { name } }")))(function (resp) {
+                                                                                                            return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ]))))(function () {
+                                                                                                                return shouldEqual10(resp.errors)([  ]);
+                                                                                                            });
+                                                                                                        }));
+                                                                                                    });
                                                                                                 });
                                                                                             });
                                                                                         });

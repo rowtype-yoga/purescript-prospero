@@ -43,7 +43,7 @@ var responseToInput = function (v) {
     if (v instanceof Prospero_ResponseValue.ObjectValue) {
         return new Prospero_InputValue.InputObject(map1(responseToInput)(v.value0));
     };
-    throw new Error("Failed pattern match at Prospero.Http (line 67, column 19 - line 75, column 55): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Http (line 73, column 19 - line 81, column 55): " + [ v.constructor.name ]);
 };
 var executeRequest = function (schema) {
     return function (req) {
@@ -54,7 +54,7 @@ var executeRequest = function (schema) {
             if (req.variables instanceof Data_Maybe.Just) {
                 return req.variables.value0;
             };
-            throw new Error("Failed pattern match at Prospero.Http (line 56, column 12 - line 58, column 18): " + [ req.variables.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Http (line 57, column 12 - line 59, column 18): " + [ req.variables.constructor.name ]);
         })();
         var v = Prospero_Parser.parseOperation(req.query)(vars);
         if (v instanceof Data_Either.Left) {
@@ -65,7 +65,16 @@ var executeRequest = function (schema) {
                 return pure(Prospero_GraphQLError.mkResponse(result));
             });
         };
-        throw new Error("Failed pattern match at Prospero.Http (line 59, column 3 - line 63, column 31): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Http (line 60, column 3 - line 64, column 31): " + [ v.constructor.name ]);
+    };
+};
+var query = function (schema) {
+    return function (queryStr) {
+        return executeRequest(schema)({
+            query: queryStr,
+            operationName: Data_Maybe.Nothing.value,
+            variables: Data_Maybe.Nothing.value
+        });
     };
 };
 var encodeResponse = Prospero_GraphQLError.responseToResponseValue;
@@ -77,7 +86,7 @@ var decodeRequest = function (v) {
                 return new Data_Either.Right(v1.value0.value0);
             };
             return new Data_Either.Left("Missing 'query' field");
-        })())(function (query) {
+        })())(function (query1) {
             var operationName = (function () {
                 var v1 = lookup("operationName")(v.value0);
                 if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_ResponseValue.StringValue) {
@@ -93,7 +102,7 @@ var decodeRequest = function (v) {
                 return Data_Maybe.Nothing.value;
             })();
             return new Data_Either.Right({
-                query: query,
+                query: query1,
                 operationName: operationName,
                 variables: variables
             });
@@ -104,6 +113,7 @@ var decodeRequest = function (v) {
 export {
     decodeRequest,
     encodeResponse,
-    executeRequest
+    executeRequest,
+    query
 };
 //# sourceMappingURL=index.js.map

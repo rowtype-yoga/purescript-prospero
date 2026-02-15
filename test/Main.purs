@@ -922,6 +922,18 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let encoded = Http.encodeResponse resp
         encoded `shouldEqual` ObjectValue (Map.fromFoldable [ "data" /\ IntValue 42 ])
 
+      it "executes query string via helper" do
+        resp <- runTestOm $ Http.query testSchema "{ characters { name } }"
+        resp."data" `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "characters" /\ ListValue
+                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  ]
+              ]
+          )
+        resp.errors `shouldEqual` []
+
     describe "SDL improvements" do
       it "renders interface type in SDL" do
         let sdl = toSDL nodeSchema
