@@ -3,6 +3,8 @@ module Prospero.RootResolver
   , mkSchema
   , mkSchema'
   , mkSchemaWithMutations
+  , mkSchemaWithSubscriptions
+  , mkSchemaFull
   , executeQuery
   , executeOperation
   ) where
@@ -69,6 +71,40 @@ mkSchemaWithMutations queries mutations = injectIntrospection
   , queryStep: renameStep "Query" (resolve @ctx @errs queries)
   , mutationStep: Just (renameStep "Mutation" (resolve @ctx @errs mutations))
   , subscriptionStep: Nothing
+  }
+
+mkSchemaWithSubscriptions
+  :: forall ctx errs q s qGql sGql
+   . GqlSchema ctx errs (Record q) qGql
+  => GqlSchema ctx errs (Record s) sGql
+  => Record q
+  -> Record s
+  -> Schema ctx errs qGql
+mkSchemaWithSubscriptions queries subscriptions = injectIntrospection
+  { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
+  , mutation: Nothing
+  , subscription: Just (renameGqlType "Subscription" (toGqlType @ctx @errs (Proxy :: _ (Record s))))
+  , queryStep: renameStep "Query" (resolve @ctx @errs queries)
+  , mutationStep: Nothing
+  , subscriptionStep: Just (renameStep "Subscription" (resolve @ctx @errs subscriptions))
+  }
+
+mkSchemaFull
+  :: forall ctx errs q m s qGql mGql sGql
+   . GqlSchema ctx errs (Record q) qGql
+  => GqlSchema ctx errs (Record m) mGql
+  => GqlSchema ctx errs (Record s) sGql
+  => Record q
+  -> Record m
+  -> Record s
+  -> Schema ctx errs qGql
+mkSchemaFull queries mutations subscriptions = injectIntrospection
+  { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
+  , mutation: Just (renameGqlType "Mutation" (toGqlType @ctx @errs (Proxy :: _ (Record m))))
+  , subscription: Just (renameGqlType "Subscription" (toGqlType @ctx @errs (Proxy :: _ (Record s))))
+  , queryStep: renameStep "Query" (resolve @ctx @errs queries)
+  , mutationStep: Just (renameStep "Mutation" (resolve @ctx @errs mutations))
+  , subscriptionStep: Just (renameStep "Subscription" (resolve @ctx @errs subscriptions))
   }
 
 executeQuery :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> Array Selection -> Om ctx errs ResponseValue

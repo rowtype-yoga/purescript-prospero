@@ -45,6 +45,7 @@ import Prospero.Metadata as Gql
 import Prospero.Scalars (ID(..))
 
 import Prospero.ResponseValue (ResponseValue(..))
+import Prospero.Subscription (EventSource)
 import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.Types as T
@@ -102,6 +103,10 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Array a) (GqlNonNu
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Om ctx errs a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve om = OmStep (map (resolve @ctx @errs) om)
+
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (EventSource a) gql where
+  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
+  resolve _ = PureStep NullValue
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Described desc a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)

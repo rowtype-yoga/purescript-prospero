@@ -22,6 +22,7 @@ import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.DataLoader as DL
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, described, deprecated)
+import Prospero.Subscription as Sub
 import Prospero.SDL (toSDL)
 import Prospero.Schema (resolve, genericFromInputValue)
 import Prospero.Scalars (ID(..))
@@ -32,7 +33,7 @@ import Prospero.SchemaTransform as ST
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, executeQuery, executeOperation)
+import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, executeQuery, executeOperation)
 import Prospero.Step (Step)
 import Test.Spec (describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -1070,6 +1071,32 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp."data" `shouldEqual` ObjectValue
           (Map.fromFoldable [ "createUser" /\ StringValue "Created: Alice" ])
 
+    describe "Subscriptions" do
+      it "renders subscription type in SDL" do
+        source <- Sub.mkEventSource # liftEffect
+        let sdl = toSDL (subscriptionSchema source)
+        (sdl # contains "type Subscription") `shouldEqual` true
+        (sdl # contains "newMessage: Message!") `shouldEqual` true
+
+      it "EventSource emits to subscribers" do
+        source <- Sub.mkEventSource # liftEffect
+        received <- Ref.new [] # liftEffect
+        _ <- Sub.subscribe source (\msg -> Ref.modify_ (_ <> [ msg ]) received) # liftEffect
+        Sub.emit source "hello" # liftEffect
+        Sub.emit source "world" # liftEffect
+        msgs <- Ref.read received # liftEffect
+        msgs `shouldEqual` [ "hello", "world" ]
+
+      it "unsubscribe stops delivery" do
+        source <- Sub.mkEventSource # liftEffect
+        received <- Ref.new [] # liftEffect
+        unsub <- Sub.subscribe source (\msg -> Ref.modify_ (_ <> [ msg ]) received) # liftEffect
+        Sub.emit source "before" # liftEffect
+        unsub # liftEffect
+        Sub.emit source "after" # liftEffect
+        msgs <- Ref.read received # liftEffect
+        msgs `shouldEqual` [ "before" ]
+
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
@@ -1152,6 +1179,18 @@ inputObjectSchema = mkSchema
         pure ("Created: " <> u.name)
     } :: { createUser :: { input :: CreateUserInput } -> Om Ctx Errs String }
   )
+
+-- Subscription test types
+
+newtype Message = Message { text :: String, from :: String }
+
+derive instance Newtype Message _
+instance IsGql Object "Message" Message
+
+subscriptionSchema :: forall gql. Sub.EventSource Message -> Schema Ctx Errs gql
+subscriptionSchema source = mkSchemaWithSubscriptions
+  (queries :: Queries Ctx Errs)
+  ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
 
 dummyType :: GqlType
 dummyType = NamedType { kind: Object, name: "Query", description: Nothing, fields: [], enumValues: [], possibleTypes: [] }

@@ -183,7 +183,7 @@ var gqlEnumResolveConstructor = function (dictIsSymbol) {
             if (Data_Boolean.otherwise) {
                 return Data_Maybe.Nothing.value;
             };
-            throw new Error("Failed pattern match at Prospero.Schema (line 446, column 1 - line 450, column 26): " + [ s.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Schema (line 451, column 1 - line 455, column 26): " + [ s.constructor.name ]);
         }
     };
 };
@@ -216,6 +216,17 @@ var toGqlTypeByKind = function (dict) {
 };
 var toGqlType = function (dict) {
     return dict.toGqlType;
+};
+var gqlSchemaEventSource = function (dictGqlSchema) {
+    var toGqlType1 = toGqlType(dictGqlSchema);
+    return {
+        toGqlType: function (v) {
+            return toGqlType1(Type_Proxy["Proxy"].value);
+        },
+        resolve: function (v) {
+            return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
+        }
+    };
 };
 var toGqlInputValues = function (dict) {
     return dict.toGqlInputValues;
@@ -320,7 +331,7 @@ var gqlUnionMembersSum = function (dictGqlUnionMembers) {
                 if (v instanceof Data_Generic_Rep.Inr) {
                     return resolveUnion2(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 487, column 18 - line 489, column 39): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 492, column 18 - line 494, column 39): " + [ v.constructor.name ]);
             }
         };
     };
@@ -529,7 +540,7 @@ var gqlSchemaMaybeGqlNullable = function (dictGqlSchema) {
                 if (v instanceof Data_Maybe.Just) {
                     return resolve1(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 94, column 13 - line 96, column 24): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 95, column 13 - line 97, column 24): " + [ v.constructor.name ]);
             }
         };
     };
@@ -567,7 +578,7 @@ var gqlSchemaRecordFunction = function () {
                                 if (v instanceof Data_Maybe.Just) {
                                     return resolve1(f(v.value0));
                                 };
-                                throw new Error("Failed pattern match at Prospero.Schema (line 124, column 5 - line 126, column 47): " + [ v.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Schema (line 129, column 5 - line 131, column 47): " + [ v.constructor.name ]);
                             });
                         }
                     };
@@ -695,7 +706,7 @@ var gqlEnumResolveSum = function (dictGqlEnumResolve) {
                 if (v instanceof Data_Generic_Rep.Inr) {
                     return enumToString2(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 453, column 18 - line 455, column 28): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 458, column 18 - line 460, column 28): " + [ v.constructor.name ]);
             },
             enumFromString: function (s) {
                 var v = enumFromString1(s);
@@ -705,7 +716,7 @@ var gqlEnumResolveSum = function (dictGqlEnumResolve) {
                 if (v instanceof Data_Maybe.Nothing) {
                     return map2(Data_Generic_Rep.Inr.create)(enumFromString2(s));
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 456, column 22 - line 458, column 43): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 461, column 22 - line 463, column 43): " + [ v.constructor.name ]);
             }
         };
     };
@@ -733,6 +744,7 @@ export {
     gqlSchemaMaybeGqlNullable,
     gqlSchemaArrayGqlNonNullG,
     gqlSchemaOm,
+    gqlSchemaEventSource,
     gqlSchemaDescribed,
     gqlSchemaDeprecated,
     gqlSchemaRecordFunction,
