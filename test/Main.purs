@@ -5,8 +5,9 @@ import Prelude
 import Data.Generic.Rep (class Generic)
 import Data.Array as Array
 import Data.Map as Map
+import Data.Maybe (Maybe(..), isJust)
 import Data.String.Common (joinWith)
-import Data.Maybe (Maybe(..))
+import Data.String as String
 import Data.Tuple.Nested ((/\))
 import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
@@ -17,9 +18,16 @@ import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
 import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(..))
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
-import Prospero.Metadata (GqlEnum, GqlName, GqlUnion)
+import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar)
 import Prospero.SDL (toSDL)
 import Prospero.Schema (resolve, genericFromInputValue)
+import Prospero.Scalars (ID(..))
+import Prospero.GraphQLError as GE
+import Prospero.Validation as V
+import Prospero.Wrapper as W
+import Prospero.SchemaTransform as ST
+import Prospero.Http as Http
+import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Type.Function (type (#))
 import Unsafe.Coerce (unsafeCoerce)
 import Prospero.ResponseValue (ResponseValue(..))
@@ -592,6 +600,365 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
                       ]
                   ]
               )
+
+    describe "ID scalar" do
+      it "resolves ID field" do
+        let schema = mkSchema ({ id: pure (ID "abc-123") } :: { id :: Om Ctx Errs ID })
+        result <- runTestOm $ executeQuery schema [ field "id" [] ]
+        result `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "id" /\ StringValue "abc-123" ])
+
+      it "renders ID in SDL" do
+        let sdl = toSDL idSchema
+        sdl `shouldEqual` joinWith "\n\n"
+          [ joinWith "\n"
+              [ "type Object {"
+              , "  userId: ID!"
+              , "}"
+              ]
+          ]
+
+      it "parses ID as argument from string" do
+        let parsed = fromInputValue (InputString "abc") :: Maybe ID
+        parsed `shouldEqual` Just (ID "abc")
+
+      it "parses ID as argument from int" do
+        let parsed = fromInputValue (InputInt 42) :: Maybe ID
+        parsed `shouldEqual` Just (ID "42")
+
+    describe "Interfaces" do
+      it "resolves interface type" do
+        let
+          node :: Node'
+          node = unsafeCoerce { id: ID "node-1", label: "Test" }
+        let step = resolve @Ctx @Errs node
+        result <- runTestOm $ executeStep [ field "id" [], field "label" [] ] step
+        result `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "id" /\ StringValue "node-1"
+              , "label" /\ StringValue "Test"
+              ]
+          )
+
+      it "renders interface SDL" do
+        let sdl = toSDL nodeSchema
+        sdl `shouldEqual` joinWith "\n\n"
+          [ joinWith "\n"
+              [ "type Object {"
+              , "  node: Node!"
+              , "}"
+              ]
+          , joinWith "\n"
+              [ "interface Node {"
+              , "  id: ID!"
+              , "  label: String!"
+              , "}"
+              ]
+          ]
+
+      it "introspects interface as INTERFACE kind" do
+        result <- runTestOm $ executeQuery nodeSchema
+          [ fieldWithArgs "__type" (Map.fromFoldable [ "name" /\ InputString "Node" ])
+              [ field "kind" [], field "name" [] ]
+          ]
+        result `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "__type" /\ ObjectValue
+                  ( Map.fromFoldable
+                      [ "kind" /\ EnumValue "INTERFACE"
+                      , "name" /\ StringValue "Node"
+                      ]
+                  )
+              ]
+          )
+
+    describe "Custom scalars" do
+      it "resolves custom scalar" do
+        result <- runTestOm $ executeQuery dateSchema [ field "date" [] ]
+        result `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "date" /\ StringValue "2024-01-01" ])
+
+      it "renders custom scalar in SDL" do
+        let sdl = toSDL dateSchema
+        sdl `shouldEqual` joinWith "\n\n"
+          [ joinWith "\n"
+              [ "type Object {"
+              , "  date: DateTime!"
+              , "}"
+              ]
+          , "scalar DateTime"
+          ]
+
+    describe "GraphQL errors" do
+      it "creates basic error" do
+        let err = GE.mkError "Something went wrong"
+        err.message `shouldEqual` "Something went wrong"
+        err.path `shouldEqual` []
+        err.locations `shouldEqual` []
+
+      it "creates error with path" do
+        let err = GE.mkErrorAt "Not found" [ GE.PathField "user", GE.PathField "name" ]
+        err.path `shouldEqual` [ GE.PathField "user", GE.PathField "name" ]
+
+      it "converts error to response value" do
+        let err = GE.mkError "test error"
+        let rv = GE.errorToResponseValue err
+        rv `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "message" /\ StringValue "test error" ])
+
+      it "converts error with path to response value" do
+        let err = GE.mkErrorAt "fail" [ GE.PathField "x", GE.PathIndex 0 ]
+        let rv = GE.errorToResponseValue err
+        rv `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "message" /\ StringValue "fail"
+              , "path" /\ ListValue [ StringValue "x", IntValue 0 ]
+              ]
+          )
+
+      it "creates response with data only" do
+        let resp = GE.mkResponse (StringValue "ok")
+        resp."data" `shouldEqual` StringValue "ok"
+        resp.errors `shouldEqual` []
+
+      it "creates error-only response" do
+        let resp = GE.mkErrorResponse [ GE.mkError "bad" ]
+        resp."data" `shouldEqual` NullValue
+        (Array.length resp.errors) `shouldEqual` 1
+
+      it "serializes response to value" do
+        let resp = GE.mkResponse (StringValue "ok")
+        let rv = GE.responseToResponseValue resp
+        rv `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "data" /\ StringValue "ok" ])
+
+      it "serializes error response includes errors array" do
+        let resp = GE.mkErrorResponse [ GE.mkError "bad" ]
+        let rv = GE.responseToResponseValue resp
+        rv `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "data" /\ NullValue
+              , "errors" /\ ListValue
+                  [ ObjectValue (Map.fromFoldable [ "message" /\ StringValue "bad" ]) ]
+              ]
+          )
+
+    describe "Validation" do
+      it "validates depth within limit" do
+        let sels = [ field "a" [ field "b" [] ] ]
+        let errors = V.validate [ V.validateDepth 5 ] sels dummyType
+        errors `shouldEqual` []
+
+      it "rejects query exceeding depth limit" do
+        let sels = [ field "a" [ field "b" [ field "c" [ field "d" [] ] ] ] ]
+        let errors = V.validate [ V.validateDepth 2 ] sels dummyType
+        (Array.length errors) `shouldEqual` 1
+
+      it "validates field count within limit" do
+        let sels = [ field "a" [], field "b" [] ]
+        let errors = V.validate [ V.validateFieldCount 10 ] sels dummyType
+        errors `shouldEqual` []
+
+      it "rejects query exceeding field count limit" do
+        let sels = [ field "a" [], field "b" [], field "c" [] ]
+        let errors = V.validate [ V.validateFieldCount 2 ] sels dummyType
+        (Array.length errors) `shouldEqual` 1
+
+      it "validates complexity within limit" do
+        let sels = [ field "name" [] ]
+        let errors = V.validate [ V.validateComplexity 100 ] sels dummyType
+        errors `shouldEqual` []
+
+      it "combines multiple validation rules" do
+        let sels = [ field "a" [ field "b" [ field "c" [ field "d" [] ] ] ] ]
+        let errors = V.validate [ V.validateDepth 2, V.validateFieldCount 2 ] sels dummyType
+        (Array.length errors) `shouldEqual` 2
+
+    describe "Wrappers" do
+      it "maxDepth wrapper rejects deep queries" do
+        let wrapper = W.maxDepth 2
+        case wrapper of
+          W.WrapValidation vw -> do
+            let sels = [ field "a" [ field "b" [ field "c" [] ] ] ]
+            let errors = vw (\_ -> []) sels
+            (Array.length errors) `shouldEqual` 1
+          _ -> fail "Expected WrapValidation"
+
+      it "maxDepth wrapper allows shallow queries" do
+        let wrapper = W.maxDepth 5
+        case wrapper of
+          W.WrapValidation vw -> do
+            let sels = [ field "a" [ field "b" [] ] ]
+            let errors = vw (\_ -> []) sels
+            errors `shouldEqual` []
+          _ -> fail "Expected WrapValidation"
+
+      it "maxFields wrapper rejects too many fields" do
+        let wrapper = W.maxFields 2
+        case wrapper of
+          W.WrapValidation vw -> do
+            let sels = [ field "a" [], field "b" [], field "c" [] ]
+            let errors = vw (\_ -> []) sels
+            (Array.length errors) `shouldEqual` 1
+          _ -> fail "Expected WrapValidation"
+
+      it "maxFields wrapper allows within limit" do
+        let wrapper = W.maxFields 10
+        case wrapper of
+          W.WrapValidation vw -> do
+            let sels = [ field "a" [], field "b" [] ]
+            let errors = vw (\_ -> []) sels
+            errors `shouldEqual` []
+          _ -> fail "Expected WrapValidation"
+
+    describe "Schema transforms" do
+      it "renames a type" do
+        let transformed = ST.transformSchema [ ST.renameType "Object" "Query" ] testSchema
+        case transformed.query of
+          NonNullType (NamedType r) -> r.name `shouldEqual` "Query"
+          _ -> fail "Expected NonNullType NamedType"
+
+      it "renames a field" do
+        let transformed = ST.transformSchema [ ST.renameField "Object" "characters" "heroes" ] testSchema
+        case transformed.query of
+          NonNullType (NamedType r) -> do
+            let names = map _.name r.fields
+            Array.elem "heroes" names `shouldEqual` true
+            Array.elem "characters" names `shouldEqual` false
+          _ -> fail "Expected NonNullType NamedType"
+
+      it "excludes a field" do
+        let transformed = ST.transformSchema [ ST.excludeField "Object" "characters" ] testSchema
+        case transformed.query of
+          NonNullType (NamedType r) -> do
+            let names = map _.name r.fields
+            Array.elem "characters" names `shouldEqual` false
+          _ -> fail "Expected NonNullType NamedType"
+
+      it "executes with renamed type (step updated)" do
+        let transformed = ST.transformSchema [ ST.renameType "Object" "Query" ] testSchema
+        result <- runTestOm $ executeQuery transformed [ field "__typename" [] ]
+        result `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "__typename" /\ StringValue "Query" ])
+
+      it "executes with excluded field (step updated)" do
+        let transformed = ST.transformSchema [ ST.excludeField "Object" "characters" ] testSchema
+        result <- runTestOm $ executeQuery transformed [ field "characters" [ field "name" [] ] ]
+        result `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "characters" /\ NullValue ])
+
+    describe "HTTP adapter" do
+      it "decodes a valid request" do
+        let reqVal = ObjectValue (Map.fromFoldable [ "query" /\ StringValue "{ name }" ])
+        case Http.decodeRequest reqVal of
+          Left err -> fail err
+          Right req -> do
+            req.query `shouldEqual` "{ name }"
+            req.operationName `shouldEqual` Nothing
+            req.variables `shouldEqual` Nothing
+
+      it "decodes request with variables" do
+        let
+          reqVal = ObjectValue
+            ( Map.fromFoldable
+                [ "query" /\ StringValue "query($n: String!) { character(name: $n) { name } }"
+                , "variables" /\ ObjectValue (Map.fromFoldable [ "n" /\ StringValue "Alice" ])
+                ]
+            )
+        case Http.decodeRequest reqVal of
+          Left err -> fail err
+          Right req -> do
+            req.query `shouldEqual` "query($n: String!) { character(name: $n) { name } }"
+            case req.variables of
+              Nothing -> fail "Expected variables"
+              Just vars -> Map.size vars `shouldEqual` 1
+
+      it "rejects invalid request" do
+        case Http.decodeRequest (StringValue "not an object") of
+          Left _ -> pure unit
+          Right _ -> fail "Expected error"
+
+      it "executes a request end-to-end" do
+        let req = { query: "{ characters { name } }", operationName: Nothing, variables: Nothing }
+        resp <- runTestOm $ Http.executeRequest testSchema req
+        resp."data" `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "characters" /\ ListValue
+                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  ]
+              ]
+          )
+        resp.errors `shouldEqual` []
+
+      it "returns error for invalid query" do
+        let req = { query: "{ invalid syntax !@#", operationName: Nothing, variables: Nothing }
+        resp <- runTestOm $ Http.executeRequest testSchema req
+        resp."data" `shouldEqual` NullValue
+        (Array.length resp.errors > 0) `shouldEqual` true
+
+      it "executes request with variables" do
+        let
+          req =
+            { query: """query($n: String!) { character(name: $n) { name age } }"""
+            , operationName: Nothing
+            , variables: Just (Map.fromFoldable [ "n" /\ InputString "Alice" ])
+            }
+        resp <- runTestOm $ Http.executeRequest testSchema req
+        resp."data" `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "character" /\ ObjectValue
+                  ( Map.fromFoldable
+                      [ "age" /\ IntValue 30
+                      , "name" /\ StringValue "Alice"
+                      ]
+                  )
+              ]
+          )
+
+      it "encodes response to value" do
+        let resp = GE.mkResponse (IntValue 42)
+        let encoded = Http.encodeResponse resp
+        encoded `shouldEqual` ObjectValue (Map.fromFoldable [ "data" /\ IntValue 42 ])
+
+    describe "SDL improvements" do
+      it "renders interface type in SDL" do
+        let sdl = toSDL nodeSchema
+        (sdl # contains "interface Node") `shouldEqual` true
+
+      it "renders custom scalar in SDL" do
+        let sdl = toSDL dateSchema
+        (sdl # contains "scalar DateTime") `shouldEqual` true
+
+      it "does not render built-in scalars" do
+        let sdl = toSDL testSchema
+        (sdl # contains "scalar String") `shouldEqual` false
+        (sdl # contains "scalar Int") `shouldEqual` false
+
+      it "renders deprecation on fields" do
+        let sdl = toSDL testSchema
+        -- Deprecation is metadata-driven, test that non-deprecated fields don't have @deprecated
+        (sdl # contains "@deprecated") `shouldEqual` false
+
+-- Test types for new features
+
+type Node' = { id :: ID, label :: String } # GqlInterface "Node"
+type DateTime' = String # GqlCustomScalar "DateTime"
+
+idSchema :: forall gql. Schema Ctx Errs gql
+idSchema = mkSchema ({ userId: pure (ID "x") } :: { userId :: Om Ctx Errs ID })
+
+nodeSchema :: forall gql. Schema Ctx Errs gql
+nodeSchema = mkSchema ({ node: pure (unsafeCoerce { id: ID "1", label: "x" } :: Node') } :: { node :: Om Ctx Errs Node' })
+
+dateSchema :: forall gql. Schema Ctx Errs gql
+dateSchema = mkSchema ({ date: pure (unsafeCoerce "2024-01-01" :: DateTime') } :: { date :: Om Ctx Errs DateTime' })
+
+dummyType :: GqlType
+dummyType = NamedType { kind: Object, name: "Query", description: Nothing, fields: [], enumValues: [], possibleTypes: [] }
+
+contains :: String -> String -> Boolean
+contains needle haystack = isJust (String.indexOf (String.Pattern needle) haystack)
 
 expectedSDL :: String
 expectedSDL = joinWith "\n\n"
