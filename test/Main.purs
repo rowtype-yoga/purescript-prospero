@@ -38,6 +38,7 @@ import Test.Spec.Assertions (fail, shouldEqual)
 import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Yoga.Om (Om, runOm)
+import Test.Server (serverSpec)
 
 type Character = { name :: String, age :: Int } # GqlName "Character"
 
@@ -939,6 +940,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let sdl = toSDL testSchema
         -- Deprecation is metadata-driven, test that non-deprecated fields don't have @deprecated
         (sdl # contains "@deprecated") `shouldEqual` false
+
+    serverSpec
 
 -- Test types for new features
 

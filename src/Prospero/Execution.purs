@@ -55,22 +55,22 @@ executeObject typeName selections fields = do
   resolveSelection = case _ of
     Field fi subSelections -> do
       let
-        value
-          | fi.fieldName == "__typename" = pure (StringValue typeName)
-          | otherwise = case Map.lookup fi.fieldName fields of
-              Nothing -> pure NullValue
-              Just (FunctionStep f) -> executeStep subSelections (f Map.empty)
-              Just fieldStep -> executeStep subSelections fieldStep
+        value = case fi.fieldName of
+          "__typename" -> pure (StringValue typeName)
+          _ -> case Map.lookup fi.fieldName fields of
+            Nothing -> pure NullValue
+            Just (FunctionStep f) -> executeStep subSelections (f Map.empty)
+            Just fieldStep -> executeStep subSelections fieldStep
       result <- value
       pure (fi.responseKey /\ result)
     FieldWithArgs fi args subSelections -> do
       let
-        value
-          | fi.fieldName == "__typename" = pure (StringValue typeName)
-          | otherwise = case Map.lookup fi.fieldName fields of
-              Nothing -> pure NullValue
-              Just (FunctionStep f) -> executeStep subSelections (f args)
-              Just fieldStep -> executeStep subSelections fieldStep
+        value = case fi.fieldName of
+          "__typename" -> pure (StringValue typeName)
+          _ -> case Map.lookup fi.fieldName fields of
+            Nothing -> pure NullValue
+            Just (FunctionStep f) -> executeStep subSelections (f args)
+            Just fieldStep -> executeStep subSelections fieldStep
       result <- value
       pure (fi.responseKey /\ result)
 

@@ -62,8 +62,13 @@
               "exceptions": ">=6.0.0 <7.0.0"
             },
             {
+              "foreign": ">=7.0.0 <8.0.0"
+            },
+            {
               "spec": ">=7.0.0 <8.0.0"
-            }
+            },
+            "yoga-fastify",
+            "yoga-json"
           ]
         }
       }
@@ -660,6 +665,81 @@
       }
     },
     "extra_packages": {
+      "yoga-fastify": {
+        "git": "https://github.com/rowtype-yoga/purescript-yoga-fastify.git",
+        "ref": "v0.2.3",
+        "dependencies": [
+          "aff",
+          "arrays",
+          "bifunctors",
+          "effect",
+          "either",
+          "foldable-traversable",
+          "foreign",
+          "foreign-object",
+          "js-promise",
+          "js-promise-aff",
+          "maybe",
+          "newtype",
+          "nullable",
+          "prelude",
+          "record",
+          "strings",
+          "unsafe-coerce",
+          "variant",
+          "yoga-http-api",
+          "yoga-json"
+        ]
+      },
+      "yoga-fastify-om": {
+        "git": "https://github.com/rowtype-yoga/purescript-yoga-fastify-om.git",
+        "ref": "v0.2.0",
+        "dependencies": [
+          "aff",
+          "arrays",
+          "console",
+          "effect",
+          "either",
+          "exceptions",
+          "foreign",
+          "foreign-object",
+          "maybe",
+          "newtype",
+          "prelude",
+          "record",
+          "strings",
+          "transformers",
+          "tuples",
+          "typelevel-prelude",
+          "unsafe-coerce",
+          "variant",
+          "yoga-fastify",
+          "yoga-json",
+          "yoga-om"
+        ]
+      },
+      "yoga-http-api": {
+        "git": "https://github.com/rowtype-yoga/purescript-yoga-http-api.git",
+        "ref": "v0.1.6",
+        "dependencies": [
+          "arrays",
+          "bifunctors",
+          "either",
+          "foreign",
+          "foreign-object",
+          "maybe",
+          "newtype",
+          "prelude",
+          "record",
+          "strings",
+          "typelevel-prelude",
+          "undefined-is-not-a-problem",
+          "unsafe-coerce",
+          "variant",
+          "yoga-json",
+          "yoga-options"
+        ]
+      },
       "yoga-om": {
         "git": "https://github.com/rowtype-yoga/purescript-yoga-om.git",
         "ref": "v1.2.2",
@@ -686,6 +766,16 @@
           "uncurried-transformers",
           "unsafe-coerce",
           "variant"
+        ]
+      },
+      "yoga-options": {
+        "git": "https://github.com/rowtype-yoga/purescript-yoga-options.git",
+        "ref": "v0.1.0",
+        "dependencies": [
+          "identity",
+          "literals",
+          "unsafe-coerce",
+          "untagged-union"
         ]
       }
     }
@@ -931,6 +1021,42 @@
         "tuples"
       ]
     },
+    "foreign": {
+      "type": "registry",
+      "version": "7.0.0",
+      "integrity": "sha256-jiDRMVQfovGsbbA/FzbzYf6iWk9i2b5gNrIjz+gFfsI=",
+      "dependencies": [
+        "either",
+        "functions",
+        "integers",
+        "lists",
+        "maybe",
+        "prelude",
+        "strings",
+        "transformers",
+        "unsafe-coerce"
+      ]
+    },
+    "foreign-object": {
+      "type": "registry",
+      "version": "4.1.0",
+      "integrity": "sha256-x/Q7r80z/vmHRKvPwhYmHP/DnJciPtsyGfRTMzayKIU=",
+      "dependencies": [
+        "arrays",
+        "foldable-traversable",
+        "functions",
+        "gen",
+        "lists",
+        "maybe",
+        "prelude",
+        "st",
+        "tailrec",
+        "tuples",
+        "typelevel-prelude",
+        "unfoldable",
+        "unsafe-coerce"
+      ]
+    },
     "fork": {
       "type": "registry",
       "version": "6.0.0",
@@ -1051,6 +1177,62 @@
         "prelude"
       ]
     },
+    "js-bigints": {
+      "type": "registry",
+      "version": "2.2.1",
+      "integrity": "sha256-r1rE6Olv5b3JrP32lY2uKJ+eBRTsrVnC983K8VWwqe4=",
+      "dependencies": [
+        "integers",
+        "maybe",
+        "prelude"
+      ]
+    },
+    "js-date": {
+      "type": "registry",
+      "version": "8.0.0",
+      "integrity": "sha256-DNQrp4xYc8o80jtxo0aOkUeXGi6h0Xidkk2ZQ8Y4l5Y=",
+      "dependencies": [
+        "datetime",
+        "effect",
+        "enums",
+        "foreign",
+        "functions",
+        "integers",
+        "maybe",
+        "prelude"
+      ]
+    },
+    "js-promise": {
+      "type": "registry",
+      "version": "1.0.0",
+      "integrity": "sha256-u+6+ofIwT5XhT2fbMu4dShwkyWGfPRt9642Cnzw/Wvk=",
+      "dependencies": [
+        "effect",
+        "exceptions",
+        "foldable-traversable",
+        "functions",
+        "maybe",
+        "newtype",
+        "prelude"
+      ]
+    },
+    "js-promise-aff": {
+      "type": "registry",
+      "version": "1.0.0",
+      "integrity": "sha256-gEKAdNnTWjXS+tTp/AhYl/ezloKfuoQFcBKrdOx2USo=",
+      "dependencies": [
+        "aff",
+        "control",
+        "effect",
+        "either",
+        "exceptions",
+        "foreign",
+        "js-promise",
+        "maybe",
+        "prelude",
+        "transformers"
+      ]
+    },
     "lazy": {
       "type": "registry",
       "version": "6.0.0",
@@ -1079,6 +1261,20 @@
         "tailrec",
         "tuples",
         "unfoldable"
+      ]
+    },
+    "literals": {
+      "type": "registry",
+      "version": "1.0.2",
+      "integrity": "sha256-ZkGRFD6gb8etYvyMYpX1Z7lx1Tql7R1VGnD1Dzinup8=",
+      "dependencies": [
+        "integers",
+        "maybe",
+        "numbers",
+        "partial",
+        "prelude",
+        "typelevel-prelude",
+        "unsafe-coerce"
       ]
     },
     "maybe": {
@@ -1138,6 +1334,16 @@
       "dependencies": [
         "datetime",
         "effect",
+        "prelude"
+      ]
+    },
+    "nullable": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-CDAZk+L9Sc0GCFTkE8n+qdp4Ys8avvnkU+m2hVALt7M=",
+      "dependencies": [
+        "functions",
+        "maybe",
         "prelude"
       ]
     },
@@ -1435,6 +1641,22 @@
         "tuples"
       ]
     },
+    "undefined-is-not-a-problem": {
+      "type": "registry",
+      "version": "1.1.0",
+      "integrity": "sha256-0YkVzpcKi40T43go7/f8uLVIYgir6lGzOytL6LPfiog=",
+      "dependencies": [
+        "effect",
+        "either",
+        "foreign",
+        "maybe",
+        "newtype",
+        "prelude",
+        "tuples",
+        "type-equality",
+        "unsafe-coerce"
+      ]
+    },
     "unfoldable": {
       "type": "registry",
       "version": "6.0.0",
@@ -1453,6 +1675,22 @@
       "integrity": "sha256-0L1QsaY20OILjfU5TV72d3U/tSjhmL9hJ32WMp857Lk=",
       "dependencies": []
     },
+    "untagged-union": {
+      "type": "registry",
+      "version": "1.0.0",
+      "integrity": "sha256-MQvpb13TZEBoi9n/AoQ7ugniSQqbN6XQmAjii9pqJRk=",
+      "dependencies": [
+        "either",
+        "foreign",
+        "foreign-object",
+        "literals",
+        "maybe",
+        "newtype",
+        "prelude",
+        "tuples",
+        "unsafe-coerce"
+      ]
+    },
     "variant": {
       "type": "registry",
       "version": "8.0.0",
@@ -1467,6 +1705,94 @@
         "prelude",
         "type-equality",
         "unsafe-coerce"
+      ]
+    },
+    "yoga-fastify": {
+      "type": "git",
+      "url": "https://github.com/rowtype-yoga/purescript-yoga-fastify.git",
+      "rev": "0b81fc21ae8afb102bd25b6efaa59d0556bc29b8",
+      "dependencies": [
+        "aff",
+        "arrays",
+        "bifunctors",
+        "effect",
+        "either",
+        "foldable-traversable",
+        "foreign",
+        "foreign-object",
+        "js-promise",
+        "js-promise-aff",
+        "maybe",
+        "newtype",
+        "nullable",
+        "prelude",
+        "record",
+        "strings",
+        "unsafe-coerce",
+        "variant",
+        "yoga-http-api",
+        "yoga-json"
+      ]
+    },
+    "yoga-http-api": {
+      "type": "git",
+      "url": "https://github.com/rowtype-yoga/purescript-yoga-http-api.git",
+      "rev": "3af6cf6fef5a96a9404f46d35265b3696f6f3b78",
+      "dependencies": [
+        "arrays",
+        "bifunctors",
+        "either",
+        "foreign",
+        "foreign-object",
+        "maybe",
+        "newtype",
+        "prelude",
+        "record",
+        "strings",
+        "typelevel-prelude",
+        "undefined-is-not-a-problem",
+        "unsafe-coerce",
+        "variant",
+        "yoga-json",
+        "yoga-options"
+      ]
+    },
+    "yoga-json": {
+      "type": "registry",
+      "version": "5.1.0",
+      "integrity": "sha256-DK+KyaQ7YyWo8p3SuZPPEMoVKy6HF1iV4rGFPXgBygw=",
+      "dependencies": [
+        "arrays",
+        "bifunctors",
+        "control",
+        "datetime",
+        "effect",
+        "either",
+        "exceptions",
+        "foldable-traversable",
+        "foreign",
+        "foreign-object",
+        "free",
+        "identity",
+        "integers",
+        "js-bigints",
+        "js-date",
+        "lists",
+        "maybe",
+        "newtype",
+        "nullable",
+        "numbers",
+        "ordered-collections",
+        "partial",
+        "prelude",
+        "record",
+        "strings",
+        "transformers",
+        "tuples",
+        "typelevel-prelude",
+        "unsafe-coerce",
+        "variant",
+        "yoga-tree"
       ]
     },
     "yoga-om": {
@@ -1496,6 +1822,31 @@
         "uncurried-transformers",
         "unsafe-coerce",
         "variant"
+      ]
+    },
+    "yoga-options": {
+      "type": "git",
+      "url": "https://github.com/rowtype-yoga/purescript-yoga-options.git",
+      "rev": "c92bd2b903763f79deb33c001f80d2f1f016d149",
+      "dependencies": [
+        "identity",
+        "literals",
+        "unsafe-coerce",
+        "untagged-union"
+      ]
+    },
+    "yoga-tree": {
+      "type": "registry",
+      "version": "1.0.0",
+      "integrity": "sha256-s8rIVEQkRi1VrMc92T9ceXcY0X6r5A4QqT6f7GgmDQI=",
+      "dependencies": [
+        "arrays",
+        "control",
+        "foldable-traversable",
+        "free",
+        "maybe",
+        "prelude",
+        "tailrec"
       ]
     }
   }
