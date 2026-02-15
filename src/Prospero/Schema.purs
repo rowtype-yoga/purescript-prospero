@@ -40,7 +40,8 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind, Described, Deprecated, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason)
+import Prospero.Metadata (class IsGql, Described, Deprecated, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason)
+import Prospero.Metadata as Gql
 import Prospero.Scalars (ID(..))
 
 import Prospero.ResponseValue (ResponseValue(..))
@@ -165,7 +166,7 @@ instance
   , RowToList r rl
   , GqlSchemaFields ctx errs rl r fieldsGql
   ) =>
-  GqlSchemaByKind ctx errs GqlObjectKind name a (GqlNonNull (GqlObject "Object" fieldsGql)) where
+  GqlSchemaByKind ctx errs Gql.Object name a (GqlNonNull (GqlObject "Object" fieldsGql)) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Object
@@ -186,7 +187,7 @@ instance
   , GqlEnumValues rep
   , GqlEnumResolve rep
   ) =>
-  GqlSchemaByKind ctx errs GqlEnumKind name a (GqlNonNull (G.GqlEnum "Enum")) where
+  GqlSchemaByKind ctx errs Gql.Enum name a (GqlNonNull (G.GqlEnum "Enum")) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Enum
@@ -204,7 +205,7 @@ instance
   , Generic a rep
   , GqlUnionMembers ctx errs rep
   ) =>
-  GqlSchemaByKind ctx errs GqlUnionKind name a (GqlNonNull (G.GqlUnion "Union" ())) where
+  GqlSchemaByKind ctx errs Gql.Union name a (GqlNonNull (G.GqlUnion "Union" ())) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Union
@@ -229,7 +230,7 @@ instance
   , RowToList r rl
   , GqlSchemaFields ctx errs rl r fieldsGql
   ) =>
-  GqlSchemaByKind ctx errs GqlInterfaceKind name a (GqlNonNull (G.GqlInterface "Interface" fieldsGql)) where
+  GqlSchemaByKind ctx errs Gql.Interface name a (GqlNonNull (G.GqlInterface "Interface" fieldsGql)) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Interface
@@ -248,7 +249,7 @@ instance
   ( IsSymbol name
   , Newtype a String
   ) =>
-  GqlSchemaByKind ctx errs GqlScalarKind name a (GqlNonNull (G.GqlCustomScalar "Scalar")) where
+  GqlSchemaByKind ctx errs Gql.Scalar name a (GqlNonNull (G.GqlCustomScalar "Scalar")) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Scalar

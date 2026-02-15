@@ -32,7 +32,7 @@ var CharacterIsSymbol = {
         return "Character";
     }
 };
-var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema()(CharacterIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlObjectK(CharacterIsSymbol)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema()(CharacterIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindObjectGqlN(CharacterIsSymbol)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "age";
     }
@@ -52,7 +52,7 @@ var newtypeCharacter_ = {
         return undefined;
     }
 };
-var isGqlGqlObjectKind$34Charac = {};
+var isGqlObject$34Character$34Cha = {};
 var runOm$prime = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
     exception: function (err) {
         return liftEffect(Effect_Exception.throwException(err));

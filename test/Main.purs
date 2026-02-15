@@ -19,7 +19,7 @@ import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
 import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(..))
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
-import Prospero.Metadata (class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind, Described, Deprecated, described, deprecated)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, Described, Deprecated, described, deprecated)
 import Prospero.SDL (toSDL)
 import Prospero.Schema (resolve, genericFromInputValue)
 import Prospero.Scalars (ID(..))
@@ -42,7 +42,7 @@ import Test.Server (serverSpec)
 newtype Character = Character { name :: String, age :: Int }
 
 derive instance Newtype Character _
-instance IsGql GqlObjectKind "Character" Character
+instance IsGql Object "Character" Character
 
 alice :: Character
 alice = Character { name: "Alice", age: 30 }
@@ -63,13 +63,13 @@ instance Show Episode where
 instance FromInputValue Episode where
   fromInputValue = genericFromInputValue
 
-instance IsGql GqlEnumKind "Episode" Episode
+instance IsGql Enum "Episode" Episode
 
 data SearchResult = AsHuman Character | AsDroid Character
 
 derive instance Generic SearchResult _
 
-instance IsGql GqlUnionKind "SearchResult" SearchResult
+instance IsGql Union "SearchResult" SearchResult
 
 type Queries ctx errs =
   { characters :: Om ctx errs (Array Character)
@@ -1035,12 +1035,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 newtype Node = Node { id :: ID, label :: String }
 
 derive instance Newtype Node _
-instance IsGql GqlInterfaceKind "Node" Node
+instance IsGql Interface "Node" Node
 
 newtype DateTime = DateTime String
 
 derive instance Newtype DateTime _
-instance IsGql GqlScalarKind "DateTime" DateTime
+instance IsGql Scalar "DateTime" DateTime
 
 idSchema :: forall gql. Schema Ctx Errs gql
 idSchema = mkSchema ({ userId: pure (ID "x") } :: { userId :: Om Ctx Errs ID })
@@ -1061,7 +1061,7 @@ newtype Profile = Profile
   }
 
 derive instance Newtype Profile _
-instance IsGql GqlObjectKind "Profile" Profile
+instance IsGql Object "Profile" Profile
 
 profileSchema :: forall gql. Schema Ctx Errs gql
 profileSchema = mkSchema

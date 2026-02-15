@@ -25,11 +25,11 @@ else instance HasGqlDeprecated ty where
 
 -- Kind tags for IsGql
 
-foreign import data GqlObjectKind :: Type
-foreign import data GqlEnumKind :: Type
-foreign import data GqlUnionKind :: Type
-foreign import data GqlInterfaceKind :: Type
-foreign import data GqlScalarKind :: Type
+foreign import data Object :: Type
+foreign import data Enum :: Type
+foreign import data Union :: Type
+foreign import data Interface :: Type
+foreign import data Scalar :: Type
 
 class IsGql :: Type -> Symbol -> Type -> Constraint
 class IsGql kind name a | a -> kind name

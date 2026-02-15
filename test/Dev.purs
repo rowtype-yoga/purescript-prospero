@@ -12,7 +12,7 @@ import Effect.Console (log)
 import Effect.Exception (throwException)
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero (class IsGql, class FromInputValue, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind, Schema, mkSchemaWithMutations, ID(..), genericFromInputValue, startGraphQL)
+import Prospero (class IsGql, class FromInputValue, Object, Enum, Union, Interface, Scalar, Schema, mkSchemaWithMutations, ID(..), genericFromInputValue, startGraphQL)
 import Yoga.Om (Om, ask, runOm)
 
 -- Enums
@@ -24,7 +24,7 @@ derive instance Eq Status
 instance FromInputValue Status where
   fromInputValue = genericFromInputValue
 
-instance IsGql GqlEnumKind "Status" Status
+instance IsGql Enum "Status" Status
 
 data Role = Admin | Editor | Viewer
 
@@ -33,7 +33,7 @@ derive instance Eq Role
 instance FromInputValue Role where
   fromInputValue = genericFromInputValue
 
-instance IsGql GqlEnumKind "Role" Role
+instance IsGql Enum "Role" Role
 
 data Episode = NewHope | Empire | Jedi
 
@@ -42,26 +42,26 @@ derive instance Eq Episode
 instance FromInputValue Episode where
   fromInputValue = genericFromInputValue
 
-instance IsGql GqlEnumKind "Episode" Episode
+instance IsGql Enum "Episode" Episode
 
 -- Custom scalars
 
 newtype DateTime = DateTime String
 
 derive instance Newtype DateTime _
-instance IsGql GqlScalarKind "DateTime" DateTime
+instance IsGql Scalar "DateTime" DateTime
 
 newtype Email = Email String
 
 derive instance Newtype Email _
-instance IsGql GqlScalarKind "Email" Email
+instance IsGql Scalar "Email" Email
 
 -- Interfaces
 
 newtype Node = Node { id :: ID, label :: String }
 
 derive instance Newtype Node _
-instance IsGql GqlInterfaceKind "Node" Node
+instance IsGql Interface "Node" Node
 
 -- Named object types
 
@@ -78,7 +78,7 @@ newtype User = User
   }
 
 derive instance Newtype User _
-instance IsGql GqlObjectKind "User" User
+instance IsGql Object "User" User
 
 newtype Post = Post
   { id :: ID
@@ -91,7 +91,7 @@ newtype Post = Post
   }
 
 derive instance Newtype Post _
-instance IsGql GqlObjectKind "Post" Post
+instance IsGql Object "Post" Post
 
 newtype Comment = Comment
   { id :: ID
@@ -102,14 +102,14 @@ newtype Comment = Comment
   }
 
 derive instance Newtype Comment _
-instance IsGql GqlObjectKind "Comment" Comment
+instance IsGql Object "Comment" Comment
 
 -- Unions
 
 data SearchResult = UserResult User | PostResult Post | CommentResult Comment
 
 derive instance Generic SearchResult _
-instance IsGql GqlUnionKind "SearchResult" SearchResult
+instance IsGql Union "SearchResult" SearchResult
 
 -- Data
 

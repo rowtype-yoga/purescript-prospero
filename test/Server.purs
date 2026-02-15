@@ -12,7 +12,7 @@ import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Promise (Promise)
 import Promise.Aff (toAffE)
-import Prospero (class IsGql, GqlObjectKind, Schema, mkSchema, serveGraphQL)
+import Prospero (class IsGql, Object, Schema, mkSchema, serveGraphQL)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 
@@ -24,7 +24,7 @@ import Yoga.Om (Om, runOm)
 newtype Character = Character { name :: String, age :: Int }
 
 derive instance Newtype Character _
-instance IsGql GqlObjectKind "Character" Character
+instance IsGql Object "Character" Character
 
 alice :: Character
 alice = Character { name: "Alice", age: 30 }
