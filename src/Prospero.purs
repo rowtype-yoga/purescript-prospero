@@ -12,7 +12,7 @@ module Prospero
   , module Prospero.Subscription
   ) where
 
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, described, deprecated)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, described, deprecated, cost)
 import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, mkSchemaFull)
 import Prospero.Scalars (ID(..))
 import Prospero.Schema (class GqlSchema, genericFromInputValue)
@@ -20,6 +20,6 @@ import Prospero.InputValue (class FromInputValue)
 import Prospero.SDL (toSDL)
 import Prospero.Http (query, queryWith, executeRequest, executeRequestWith)
 import Prospero.Fastify (serveGraphQL, startGraphQL)
-import Prospero.Wrapper (Wrapper, maxDepth, maxFields, timeout, logSlowFields)
+import Prospero.Wrapper (Wrapper, maxDepth, maxFields, maxCost, timeout, logSlowFields)
 import Prospero.DataLoader (DataLoader, mkDataLoader, load)
 import Prospero.Subscription (EventSource, mkEventSource, emit, subscribe)

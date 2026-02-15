@@ -6,6 +6,7 @@ import * as Data_Boolean from "../Data.Boolean/index.js";
 import * as Data_DateTime_Instant from "../Data.DateTime.Instant/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Int from "../Data.Int/index.js";
+import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Newtype from "../Data.Newtype/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Show from "../Data.Show/index.js";
@@ -15,6 +16,7 @@ import * as Effect_Console from "../Effect.Console/index.js";
 import * as Effect_Now from "../Effect.Now/index.js";
 import * as Prospero_Execution from "../Prospero.Execution/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
+import * as Prospero_Types from "../Prospero.Types/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 var $runtime_lazy = function (name, moduleName, init) {
     var state = 0;
@@ -141,23 +143,53 @@ var measureDepth = function (selections) {
             if (v instanceof Prospero_Execution.FieldWithArgs) {
                 return measureDepth(v.value2);
             };
-            throw new Error("Failed pattern match at Prospero.Wrapper (line 130, column 20 - line 132, column 52): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Wrapper (line 184, column 20 - line 186, column 52): " + [ v.constructor.name ]);
         };
         return 1 + Data_Array.foldl(max)(0)(map(childDepth)(selections)) | 0;
     };
-    throw new Error("Failed pattern match at Prospero.Wrapper (line 125, column 1 - line 125, column 39): " + [ selections.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Wrapper (line 179, column 1 - line 179, column 39): " + [ selections.constructor.name ]);
 };
 var maxDepth = function (limit) {
     return new WrapValidation(function (inner) {
         return function (selections) {
             var depth = measureDepth(selections);
-            var $27 = depth > limit;
-            if ($27) {
+            var $32 = depth > limit;
+            if ($32) {
                 return [ Prospero_GraphQLError.mkError("Query depth " + (show(depth) + (" exceeds maximum " + show(limit)))) ];
             };
             return inner(selections);
         };
     });
+};
+var lookupField = function ($copy_name) {
+    return function ($copy_v) {
+        var $tco_var_name = $copy_name;
+        var $tco_done = false;
+        var $tco_result;
+        function $tco_loop(name, v) {
+            if (v instanceof Prospero_Types.NonNullType) {
+                $tco_var_name = name;
+                $copy_v = v.value0;
+                return;
+            };
+            if (v instanceof Prospero_Types.NamedType) {
+                $tco_done = true;
+                return Data_Array.find(function (f) {
+                    return f.name === name;
+                })(v.value0.fields);
+            };
+            if (v instanceof Prospero_Types.ListType) {
+                $tco_var_name = name;
+                $copy_v = v.value0;
+                return;
+            };
+            throw new Error("Failed pattern match at Prospero.Wrapper (line 168, column 20 - line 171, column 43): " + [ v.constructor.name ]);
+        };
+        while (!$tco_done) {
+            $tco_result = $tco_loop($tco_var_name, $copy_v);
+        };
+        return $tco_result;
+    };
 };
 var logSlowFields = function (thresholdMs) {
     return new WrapField(new FieldWrapper(function (typeName) {
@@ -177,15 +209,119 @@ var logSlowFields = function (thresholdMs) {
         };
     }));
 };
+var isList = function ($copy_v) {
+    var $tco_done = false;
+    var $tco_result;
+    function $tco_loop(v) {
+        if (v instanceof Prospero_Types.NonNullType) {
+            $copy_v = v.value0;
+            return;
+        };
+        if (v instanceof Prospero_Types.ListType) {
+            $tco_done = true;
+            return true;
+        };
+        $tco_done = true;
+        return false;
+    };
+    while (!$tco_done) {
+        $tco_result = $tco_loop($copy_v);
+    };
+    return $tco_result;
+};
+var estimateCost = function (schemaType) {
+    return function (selections) {
+        var selCost = function (v) {
+            if (v instanceof Prospero_Execution.Field) {
+                var field = lookupField(v.value0.fieldName)(schemaType);
+                var fieldCost = (function () {
+                    if (field instanceof Data_Maybe.Just) {
+                        return field.value0.cost;
+                    };
+                    if (field instanceof Data_Maybe.Nothing) {
+                        return 1;
+                    };
+                    throw new Error("Failed pattern match at Prospero.Wrapper (line 145, column 21 - line 147, column 23): " + [ field.constructor.name ]);
+                })();
+                var fieldType = (function () {
+                    if (field instanceof Data_Maybe.Just) {
+                        return field.value0.type;
+                    };
+                    if (field instanceof Data_Maybe.Nothing) {
+                        return schemaType;
+                    };
+                    throw new Error("Failed pattern match at Prospero.Wrapper (line 149, column 21 - line 151, column 32): " + [ field.constructor.name ]);
+                })();
+                var multiplier = (function () {
+                    var $45 = isList(fieldType);
+                    if ($45) {
+                        return 10;
+                    };
+                    return 1;
+                })();
+                return fieldCost + (multiplier * estimateCost(fieldType)(v.value1) | 0) | 0;
+            };
+            if (v instanceof Prospero_Execution.FieldWithArgs) {
+                var field = lookupField(v.value0.fieldName)(schemaType);
+                var fieldCost = (function () {
+                    if (field instanceof Data_Maybe.Just) {
+                        return field.value0.cost;
+                    };
+                    if (field instanceof Data_Maybe.Nothing) {
+                        return 1;
+                    };
+                    throw new Error("Failed pattern match at Prospero.Wrapper (line 157, column 21 - line 159, column 23): " + [ field.constructor.name ]);
+                })();
+                var fieldType = (function () {
+                    if (field instanceof Data_Maybe.Just) {
+                        return field.value0.type;
+                    };
+                    if (field instanceof Data_Maybe.Nothing) {
+                        return schemaType;
+                    };
+                    throw new Error("Failed pattern match at Prospero.Wrapper (line 161, column 21 - line 163, column 32): " + [ field.constructor.name ]);
+                })();
+                var multiplier = (function () {
+                    var $52 = isList(fieldType);
+                    if ($52) {
+                        return 10;
+                    };
+                    return 1;
+                })();
+                return fieldCost + (multiplier * estimateCost(fieldType)(v.value2) | 0) | 0;
+            };
+            throw new Error("Failed pattern match at Prospero.Wrapper (line 141, column 13 - line 165, column 59): " + [ v.constructor.name ]);
+        };
+        return Data_Array.foldl(function (acc) {
+            return function (sel) {
+                return acc + selCost(sel) | 0;
+            };
+        })(0)(selections);
+    };
+};
+var maxCost = function (schemaType) {
+    return function (limit) {
+        return new WrapValidation(function (inner) {
+            return function (selections) {
+                var totalCost = estimateCost(schemaType)(selections);
+                var $56 = totalCost > limit;
+                if ($56) {
+                    return [ Prospero_GraphQLError.mkError("Query cost " + (show(totalCost) + (" exceeds maximum " + show(limit)))) ];
+                };
+                return inner(selections);
+            };
+        });
+    };
+};
 var $lazy_countFields = /* #__PURE__ */ $runtime_lazy("countFields", "Prospero.Wrapper", function () {
     var countSel = function (v) {
         if (v instanceof Prospero_Execution.Field) {
-            return 1 + $lazy_countFields(138)(v.value1) | 0;
+            return 1 + $lazy_countFields(192)(v.value1) | 0;
         };
         if (v instanceof Prospero_Execution.FieldWithArgs) {
-            return 1 + $lazy_countFields(139)(v.value2) | 0;
+            return 1 + $lazy_countFields(193)(v.value2) | 0;
         };
-        throw new Error("Failed pattern match at Prospero.Wrapper (line 137, column 14 - line 139, column 51): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Wrapper (line 191, column 14 - line 193, column 51): " + [ v.constructor.name ]);
     };
     return Data_Array.foldl(function (acc) {
         return function (sel) {
@@ -193,13 +329,13 @@ var $lazy_countFields = /* #__PURE__ */ $runtime_lazy("countFields", "Prospero.W
         };
     })(0);
 });
-var countFields = /* #__PURE__ */ $lazy_countFields(134);
+var countFields = /* #__PURE__ */ $lazy_countFields(188);
 var maxFields = function (limit) {
     return new WrapValidation(function (inner) {
         return function (selections) {
             var count = countFields(selections);
-            var $34 = count > limit;
-            if ($34) {
+            var $63 = count > limit;
+            if ($63) {
                 return [ Prospero_GraphQLError.mkError("Field count " + (show(count) + (" exceeds maximum " + show(limit)))) ];
             };
             return inner(selections);
@@ -222,6 +358,7 @@ export {
     wrapIntrospection,
     maxDepth,
     maxFields,
+    maxCost,
     timeout,
     logSlowFields
 };

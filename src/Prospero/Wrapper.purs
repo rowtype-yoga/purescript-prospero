@@ -14,6 +14,7 @@ module Prospero.Wrapper
   , wrapIntrospection
   , maxDepth
   , maxFields
+  , maxCost
   , timeout
   , logSlowFields
   ) where
@@ -29,8 +30,11 @@ import Data.Time.Duration (Milliseconds(..))
 import Effect.Class (liftEffect)
 import Effect.Console as Console
 import Effect.Now as Now
+import Data.Maybe (Maybe(..))
 import Prospero.Execution (Selection(..))
 import Prospero.GraphQLError (GraphQLError, GraphQLResponse, mkError, mkErrorResponse)
+import Prospero.Types (GqlType(..))
+import Prospero.Types as T
 import Prospero.ResponseValue (ResponseValue)
 import Yoga.Om (Om, delay, race)
 
@@ -121,6 +125,56 @@ logSlowFields thresholdMs = WrapField
         liftEffect $ Console.warn ("Slow field: " <> typeName <> "." <> fieldName <> " took " <> show elapsed <> "ms")
       pure result
   )
+
+-- | Pre-built wrapper: reject queries exceeding a cost budget
+-- | Uses the `cost` field on GqlField (populated via the Cost metadata wrapper)
+-- | List fields multiply their child cost by 10
+maxCost :: forall ctx errs. GqlType -> Int -> Wrapper ctx errs
+maxCost schemaType limit = WrapValidation \inner selections -> do
+  let totalCost = estimateCost schemaType selections
+  if totalCost > limit then [ mkError ("Query cost " <> show totalCost <> " exceeds maximum " <> show limit) ]
+  else inner selections
+
+estimateCost :: GqlType -> Array Selection -> Int
+estimateCost schemaType selections = Array.foldl (\acc sel -> acc + selCost sel) 0 selections
+  where
+  selCost = case _ of
+    Field fi subs -> do
+      let field = lookupField fi.fieldName schemaType
+      let
+        fieldCost = case field of
+          Just f -> f.cost
+          Nothing -> 1
+      let
+        fieldType = case field of
+          Just f -> f."type"
+          Nothing -> schemaType
+      let multiplier = if isList fieldType then 10 else 1
+      fieldCost + multiplier * estimateCost fieldType subs
+    FieldWithArgs fi _ subs -> do
+      let field = lookupField fi.fieldName schemaType
+      let
+        fieldCost = case field of
+          Just f -> f.cost
+          Nothing -> 1
+      let
+        fieldType = case field of
+          Just f -> f."type"
+          Nothing -> schemaType
+      let multiplier = if isList fieldType then 10 else 1
+      fieldCost + multiplier * estimateCost fieldType subs
+
+lookupField :: String -> GqlType -> Maybe T.GqlField
+lookupField name = case _ of
+  NonNullType inner -> lookupField name inner
+  NamedType r -> Array.find (\f -> f.name == name) r.fields
+  ListType inner -> lookupField name inner
+
+isList :: GqlType -> Boolean
+isList = case _ of
+  NonNullType inner -> isList inner
+  ListType _ -> true
+  _ -> false
 
 measureDepth :: Array Selection -> Int
 measureDepth selections

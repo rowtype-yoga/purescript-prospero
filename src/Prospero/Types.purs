@@ -47,6 +47,7 @@ type GqlField =
   , args :: Array GqlInputValue
   , isDeprecated :: Boolean
   , deprecationReason :: Maybe String
+  , cost :: Int
   }
 
 type GqlInputValue =

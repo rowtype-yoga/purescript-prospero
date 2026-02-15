@@ -40,7 +40,7 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (class IsGql, Described, Deprecated, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason)
+import Prospero.Metadata (class IsGql, Described, Deprecated, Cost, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlCost, gqlCost)
 import Prospero.Metadata as Gql
 import Prospero.Scalars (ID(..))
 
@@ -115,6 +115,10 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Described desc a) 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Deprecated reason a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve deprecated = resolve @ctx @errs (unsafeCoerce deprecated :: a)
+
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Cost cost a) gql where
+  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
+  resolve c = resolve @ctx @errs (unsafeCoerce c :: a)
 
 else instance
   ( RowToList args argsRL
@@ -294,6 +298,7 @@ inputValueToField iv =
   , args: []
   , isDeprecated: false
   , deprecationReason: Nothing
+  , cost: 0
   }
 
 -- | Walks a record's RowList and produces both runtime GqlFields and a type-level row of field types.
@@ -313,6 +318,7 @@ instance
   , GqlFieldArgs ctx errs ty
   , HasGqlDescription ty
   , HasGqlDeprecated ty
+  , HasGqlCost ty
   , GqlSchemaFields ctx errs tail r tailFieldsGql
   , Row.Cons name fieldGql tailFieldsGql fieldsGql
   , Row.Lacks name tailFieldsGql
@@ -330,6 +336,7 @@ instance
         , args: toFieldArgs @ctx @errs (Proxy :: _ ty)
         , isDeprecated: isJust deprecation
         , deprecationReason: deprecation
+        , cost: gqlCost (Proxy :: _ ty)
         }
     Array.cons field (toGqlFields @ctx @errs @tail @r (Proxy :: _ tail))
   resolveFields rec _ = do

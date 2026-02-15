@@ -26,6 +26,7 @@ export {
     queryWith
 } from "../Prospero.Http/index.js";
 export {
+    cost,
     deprecated,
     described
 } from "../Prospero.Metadata/index.js";
@@ -52,6 +53,7 @@ export {
 } from "../Prospero.Subscription/index.js";
 export {
     logSlowFields,
+    maxCost,
     maxDepth,
     maxFields,
     timeout

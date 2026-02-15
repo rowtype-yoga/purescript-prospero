@@ -119,6 +119,7 @@ var renameTypeInField = function (old) {
                 args: f.args,
                 isDeprecated: f.isDeprecated,
                 deprecationReason: f.deprecationReason,
+                cost: f.cost,
                 type: renameTypeInGqlType(old)($$new)(f.type)
             };
         };
@@ -160,6 +161,7 @@ var renameFieldInGqlType = function (typeName) {
                         return {
                             type: f.type,
                             args: f.args,
+                            cost: f.cost,
                             deprecationReason: f.deprecationReason,
                             description: f.description,
                             isDeprecated: f.isDeprecated,
@@ -170,6 +172,7 @@ var renameFieldInGqlType = function (typeName) {
                         return {
                             name: f.name,
                             args: f.args,
+                            cost: f.cost,
                             deprecationReason: f.deprecationReason,
                             description: f.description,
                             isDeprecated: f.isDeprecated,
@@ -308,6 +311,7 @@ var excludeFieldInGqlType = function (typeName) {
                         fields: map(function (f) {
                             return {
                                 args: f.args,
+                                cost: f.cost,
                                 deprecationReason: f.deprecationReason,
                                 description: f.description,
                                 isDeprecated: f.isDeprecated,

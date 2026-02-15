@@ -21,7 +21,7 @@ import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(..)
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.DataLoader as DL
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, described, deprecated)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, described, deprecated, cost)
 import Prospero.Subscription as Sub
 import Prospero.SDL (toSDL)
 import Prospero.Schema (resolve, genericFromInputValue)
@@ -1097,6 +1097,25 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         msgs <- Ref.read received # liftEffect
         msgs `shouldEqual` [ "before" ]
 
+    describe "Cost analysis" do
+      it "maxCost rejects expensive queries" do
+        resp <- runTestOm $ Http.queryWith [ W.maxCost costSchema.query 5 ] costSchema "{ users { name posts { title } } }"
+        resp."data" `shouldEqual` NullValue
+        (Array.length resp.errors > 0) `shouldEqual` true
+
+      it "maxCost allows cheap queries" do
+        resp <- runTestOm $ Http.queryWith [ W.maxCost costSchema.query 100 ] costSchema "{ users { name } }"
+        resp.errors `shouldEqual` []
+
+      it "maxCost allows single cheap field" do
+        resp <- runTestOm $ Http.queryWith [ W.maxCost costSchema.query 3 ] costSchema "{ health }"
+        resp.errors `shouldEqual` []
+
+      it "maxCost includes list multiplier" do
+        resp <- runTestOm $ Http.queryWith [ W.maxCost costSchema.query 3 ] costSchema "{ users { name } }"
+        resp."data" `shouldEqual` NullValue
+        (Array.length resp.errors > 0) `shouldEqual` true
+
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
@@ -1161,6 +1180,32 @@ profileSchema = mkSchema
             }
         )
     } :: { profile :: Om Ctx Errs Profile }
+  )
+
+-- Input object test types
+
+-- Cost test types
+
+newtype CostPost = CostPost { title :: String }
+
+derive instance Newtype CostPost _
+instance IsGql Object "CostPost" CostPost
+
+newtype CostUser = CostUser
+  { name :: String
+  , posts :: Cost 5 (Array CostPost)
+  }
+
+derive instance Newtype CostUser _
+instance IsGql Object "CostUser" CostUser
+
+costSchema :: forall gql. Schema Ctx Errs gql
+costSchema = mkSchema
+  ( { users: pure
+        [ CostUser { name: "Alice", posts: cost @5 [ CostPost { title: "Hello" } ] }
+        ]
+    , health: pure "ok"
+    } :: { users :: Om Ctx Errs (Array CostUser), health :: Om Ctx Errs String }
   )
 
 -- Input object test types

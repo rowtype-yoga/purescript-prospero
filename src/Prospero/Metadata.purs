@@ -1,6 +1,7 @@
 module Prospero.Metadata where
 
 import Data.Maybe (Maybe(..))
+import Data.Reflectable (class Reflectable, reflectType)
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Type.Proxy (Proxy(..))
 import Unsafe.Coerce (unsafeCoerce)
@@ -35,6 +36,19 @@ foreign import data InputObject :: Type
 class IsGql :: Type -> Symbol -> Type -> Constraint
 class IsGql kind name a | a -> kind name
 
+class HasGqlCost :: Type -> Constraint
+class HasGqlCost ty where
+  gqlCost :: Proxy ty -> Int
+
+instance Reflectable cost Int => HasGqlCost (Cost cost a) where
+  gqlCost _ = reflectType (Proxy :: _ cost)
+else instance HasGqlCost a => HasGqlCost (Described desc a) where
+  gqlCost _ = gqlCost (Proxy :: _ a)
+else instance HasGqlCost a => HasGqlCost (Deprecated reason a) where
+  gqlCost _ = gqlCost (Proxy :: _ a)
+else instance HasGqlCost ty where
+  gqlCost _ = 1
+
 -- Field-level metadata wrappers
 
 data Described :: Symbol -> Type -> Type
@@ -48,3 +62,9 @@ data Deprecated reason a
 
 deprecated :: forall @reason a. a -> Deprecated reason a
 deprecated = unsafeCoerce
+
+data Cost :: Int -> Type -> Type
+data Cost cost a
+
+cost :: forall @cost a. a -> Cost cost a
+cost = unsafeCoerce
