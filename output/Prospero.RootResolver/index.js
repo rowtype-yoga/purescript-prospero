@@ -101,7 +101,6 @@ var withSubscriptions = function (dictGqlSchema) {
         };
     };
 };
-var noIntrospection = stripIntrospection;
 var mkSchemaWithSubscriptions = function (dictGqlSchema) {
     var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
     var resolve = Prospero_Schema.resolve(dictGqlSchema);
@@ -210,7 +209,7 @@ var executeOperation = function (schema) {
             if (schema.mutationStep instanceof Data_Maybe.Nothing) {
                 return pure(Prospero_ResponseValue.NullValue.value);
             };
-            throw new Error("Failed pattern match at Prospero.RootResolver (line 157, column 15 - line 159, column 30): " + [ schema.mutationStep.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.RootResolver (line 153, column 15 - line 155, column 30): " + [ schema.mutationStep.constructor.name ]);
         };
         if (op.operationType instanceof Prospero_Parser_AST.Subscription) {
             if (schema.subscriptionStep instanceof Data_Maybe.Just) {
@@ -219,9 +218,9 @@ var executeOperation = function (schema) {
             if (schema.subscriptionStep instanceof Data_Maybe.Nothing) {
                 return pure(Prospero_ResponseValue.NullValue.value);
             };
-            throw new Error("Failed pattern match at Prospero.RootResolver (line 160, column 19 - line 162, column 30): " + [ schema.subscriptionStep.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.RootResolver (line 156, column 19 - line 158, column 30): " + [ schema.subscriptionStep.constructor.name ]);
         };
-        throw new Error("Failed pattern match at Prospero.RootResolver (line 155, column 30 - line 162, column 30): " + [ op.operationType.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.RootResolver (line 151, column 30 - line 158, column 30): " + [ op.operationType.constructor.name ]);
     };
 };
 export {
@@ -232,7 +231,6 @@ export {
     mkSchemaFull,
     withMutations,
     withSubscriptions,
-    noIntrospection,
     executeQuery,
     executeOperation
 };

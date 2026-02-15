@@ -94,7 +94,6 @@ export {
     mkSchemaFull,
     mkSchemaWithMutations,
     mkSchemaWithSubscriptions,
-    noIntrospection,
     withMutations,
     withSubscriptions
 } from "../Prospero.RootResolver/index.js";

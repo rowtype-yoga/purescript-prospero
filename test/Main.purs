@@ -42,7 +42,7 @@ import Prospero.SchemaTransform as ST
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, withMutations, noIntrospection, executeQuery, executeOperation)
+import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, withMutations, executeQuery, executeOperation)
 import Prospero.Step (Step)
 import Test.Spec (describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -1305,22 +1305,6 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
                   )
               ]
           )
-
-      it "noIntrospection removes __schema and __type" do
-        let schema = mkSchema (queries :: Queries Ctx Errs) # noIntrospection
-        resp <- runTestOm $ Http.query schema "{ __schema { queryType { name } } }"
-        resp.data `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "__schema" /\ NullValue ])
-
-      it "chainable API composes" do
-        let
-          schema = mkSchema (queries :: Queries Ctx Errs)
-            # withMutations { greet: pure "hello" :: Om Ctx Errs String }
-            # noIntrospection
-        resp <- runTestOm $ Http.query schema "mutation { greet }"
-        resp.errors `shouldEqual` []
-        resp."data" `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "greet" /\ StringValue "hello" ])
 
     describe "Convenience wrappers" do
       it "maxCostFor takes a schema instead of GqlType" do

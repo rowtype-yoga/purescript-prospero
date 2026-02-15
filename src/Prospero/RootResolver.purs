@@ -7,7 +7,6 @@ module Prospero.RootResolver
   , mkSchemaFull
   , withMutations
   , withSubscriptions
-  , noIntrospection
   , executeQuery
   , executeOperation
   ) where
@@ -132,9 +131,6 @@ withSubscriptions subscriptions schema = injectIntrospection (stripIntrospection
   { subscription = Just (renameGqlType "Subscription" (toGqlType @ctx @errs (Proxy :: _ (Record s))))
   , subscriptionStep = Just (renameStep "Subscription" (resolve @ctx @errs subscriptions))
   }
-
-noIntrospection :: forall ctx errs gql. Schema ctx errs gql -> Schema ctx errs gql
-noIntrospection = stripIntrospection
 
 stripIntrospection :: forall ctx errs gql. Schema ctx errs gql -> Schema ctx errs gql
 stripIntrospection schema = schema { queryStep = stripped }

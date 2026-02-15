@@ -604,11 +604,11 @@ var parseStatus = function (v) {
     return Active.value;
 };
 var findById = function (targetId) {
-    var $935 = Data_Array.filter(function (u) {
+    var $937 = Data_Array.filter(function (u) {
         return eq((un(User)(u)).id)(targetId);
     });
-    return function ($936) {
-        return Data_Array.head($935($936));
+    return function ($938) {
+        return Data_Array.head($937($938));
     };
 };
 var eve = /* #__PURE__ */ (function () {
@@ -833,8 +833,8 @@ var queries = {
         return findUserById(v.id);
     },
     usersByRole: function (v) {
-        return pure(Data_Array.filter(function (u) {
-            return showRole((un(User)(u)).role) === v.role;
+        return pure(Data_Array.filter(function (v1) {
+            return showRole(v1.role) === v.role;
         })(users));
     },
     usersByStatus: function (v) {

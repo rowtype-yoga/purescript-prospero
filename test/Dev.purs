@@ -348,7 +348,7 @@ queries :: Queries
 queries =
   { users: pure users
   , user: \{ id } -> findUserById id
-  , usersByRole: \{ role } -> pure (filter (\u -> showRole (un User u).role == role) users)
+  , usersByRole: \{ role } -> pure (filter (\(User u) -> showRole u.role == role) users)
   , usersByStatus: \{ status } -> pure (filter (\u -> showStatus (un User u).status == status) users)
   , posts: pure posts
   , post: \{ id } -> pure (findPostById id)
