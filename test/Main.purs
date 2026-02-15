@@ -14,7 +14,7 @@ import Effect (Effect)
 import Effect.Aff (Aff, launchAff_, delay)
 import Data.Time.Duration (Milliseconds(..))
 import Effect.Class (liftEffect)
-import Effect.Exception (throwException)
+import Prospero.Fastify (runSimple)
 import Effect.Ref as Ref
 import Data.Either (Either(..))
 import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
@@ -49,7 +49,7 @@ import Test.Spec.Assertions (fail, shouldEqual)
 import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Yoga.JSON (readJSON_)
-import Yoga.Om (Om, runOm, fromAff, inParallel)
+import Yoga.Om (Om, fromAff, inParallel)
 import Test.Server (serverSpec)
 
 newtype Character = Character { name :: String, age :: Int }
@@ -1528,10 +1528,10 @@ extractDirectiveNames = case _ of
     _ -> Nothing
 
 runTestOm :: forall a. Om Ctx Errs a -> Aff a
-runTestOm = runOm {} { exception: \err -> liftEffect (throwException err) }
+runTestOm = runSimple
 
 runTestAff :: forall a. Om Ctx Errs a -> Aff a
-runTestAff = runTestOm
+runTestAff = runSimple
 
 parseType :: String -> Maybe String
 parseType str = do

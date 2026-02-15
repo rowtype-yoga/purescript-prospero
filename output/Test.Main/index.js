@@ -20,13 +20,13 @@ import * as Data_Unit from "../Data.Unit/index.js";
 import * as Effect from "../Effect/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
-import * as Effect_Exception from "../Effect.Exception/index.js";
 import * as Effect_Ref from "../Effect.Ref/index.js";
 import * as Prospero_CacheControl from "../Prospero.CacheControl/index.js";
 import * as Prospero_Crypto from "../Prospero.Crypto/index.js";
 import * as Prospero_DataLoader from "../Prospero.DataLoader/index.js";
 import * as Prospero_Defer from "../Prospero.Defer/index.js";
 import * as Prospero_Execution from "../Prospero.Execution/index.js";
+import * as Prospero_Fastify from "../Prospero.Fastify/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
 import * as Prospero_GraphQLWS from "../Prospero.GraphQLWS/index.js";
 import * as Prospero_Http from "../Prospero.Http/index.js";
@@ -112,7 +112,6 @@ var gqlSchema1 = /* #__PURE__ */ gqlSchema(CharacterIsSymbol)(/* #__PURE__ */ Pr
         return "age";
     }
 })(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(/* #__PURE__ */ gqlSchemaFieldsCons(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
-var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var ProfileIsSymbol = {
     reflectSymbol: function () {
         return "Profile";
@@ -312,6 +311,7 @@ var eqMaybe = /* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqString);
 var shouldEqual12 = /* #__PURE__ */ shouldEqual(showMaybe)(eqMaybe);
 var shouldEqual13 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(/* #__PURE__ */ showMap(Prospero_InputValue.showInputValue)))(/* #__PURE__ */ Data_Maybe.eqMaybe(/* #__PURE__ */ eqMap(Prospero_InputValue.eqInputValue)));
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
+var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var mkDataLoader = /* #__PURE__ */ Prospero_DataLoader.mkDataLoader(Data_Ord.ordString);
 var load = /* #__PURE__ */ Prospero_DataLoader.load(Data_Ord.ordString);
 var shouldEqual14 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(Data_Show.showString))(/* #__PURE__ */ Data_Eq.eqArray(Data_Eq.eqString));
@@ -552,12 +552,8 @@ var uploadSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ *
     }
 });
 var testResolve = /* #__PURE__ */ Prospero_Schema.resolve(gqlSchema1);
-var runTestOm = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
-    exception: function (err) {
-        return liftEffect(Effect_Exception.throwException(err));
-    }
-});
-var runTestAff = runTestOm;
+var runTestOm = Prospero_Fastify.runSimple;
+var runTestAff = Prospero_Fastify.runSimple;
 var profileSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "profile";
