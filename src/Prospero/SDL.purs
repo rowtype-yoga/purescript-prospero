@@ -1,5 +1,6 @@
 module Prospero.SDL
   ( toSDL
+  , federationSDL
   ) where
 
 import Prelude
@@ -7,12 +8,24 @@ import Prelude
 import Data.Array as Array
 import Data.Maybe (Maybe(..))
 import Data.String.Common (joinWith)
+import Data.String as String
 import Prospero.RootResolver (Schema)
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.Types as T
 
 toSDL :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> String
 toSDL schema = do
+  let allDecls = Array.nub (allDeclarations schema)
+  joinWith "\n\n" allDecls
+
+federationSDL :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> String
+federationSDL schema = do
+  let header = "extend schema @link(url: \"https://specs.apollo.dev/federation/v2.0\", import: [\"@key\"])"
+  let allDecls = Array.filter (not <<< isFederationType) (Array.nub (allDeclarations schema))
+  joinWith "\n\n" (Array.cons header allDecls)
+
+allDeclarations :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> Array String
+allDeclarations schema = do
   let queryDecls = collectDeclarations schema.query
   let
     mutationDecls = case schema.mutation of
@@ -22,16 +35,25 @@ toSDL schema = do
     subscriptionDecls = case schema.subscription of
       Nothing -> []
       Just s -> collectDeclarations s
-  let allDecls = Array.nub (queryDecls <> mutationDecls <> subscriptionDecls)
-  joinWith "\n\n" allDecls
+  queryDecls <> mutationDecls <> subscriptionDecls
+
+isFederationType :: String -> Boolean
+isFederationType decl =
+  startsWith "type _Service" decl
+    || startsWith "type _Entity" decl
+    || startsWith "scalar _Any" decl
+    || startsWith "type _entities" decl
+
+startsWith :: String -> String -> Boolean
+startsWith prefix str = String.take (String.length prefix) str == prefix
 
 collectDeclarations :: GqlType -> Array String
 collectDeclarations = case _ of
   NonNullType inner -> collectDeclarations inner
   ListType inner -> collectDeclarations inner
-  NamedType { kind: Object, name, description, fields } -> do
+  NamedType { kind: Object, name, description, fields, keys } -> do
     let fieldDecls = Array.concatMap collectFieldDeclarations fields
-    let rendered = renderObjectType name description fields
+    let rendered = renderObjectType name description fields keys
     Array.cons rendered fieldDecls
   NamedType { kind: Interface, name, description, fields } -> do
     let fieldDecls = Array.concatMap collectFieldDeclarations fields
@@ -63,10 +85,11 @@ renderDescription = case _ of
   Nothing -> ""
   Just desc -> "\"\"\"" <> desc <> "\"\"\"\n"
 
-renderObjectType :: String -> Maybe String -> Array T.GqlField -> String
-renderObjectType name description fields = do
+renderObjectType :: String -> Maybe String -> Array T.GqlField -> Array String -> String
+renderObjectType name description fields keys = do
   let renderedFields = map renderField fields
-  renderDescription description <> "type " <> name <> " {\n" <> joinWith "\n" renderedFields <> "\n}"
+  let keyDirectives = map (\k -> " @key(fields: \"" <> k <> "\")") keys
+  renderDescription description <> "type " <> name <> joinWith "" keyDirectives <> " {\n" <> joinWith "\n" renderedFields <> "\n}"
 
 renderInterfaceType :: String -> Maybe String -> Array T.GqlField -> String
 renderInterfaceType name description fields = do

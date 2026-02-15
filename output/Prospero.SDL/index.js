@@ -6,12 +6,18 @@ import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Semigroup from "../Data.Semigroup/index.js";
+import * as Data_String_CodePoints from "../Data.String.CodePoints/index.js";
 import * as Data_String_Common from "../Data.String.Common/index.js";
 import * as Prospero_Types from "../Prospero.Types/index.js";
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var elem = /* #__PURE__ */ Data_Array.elem(Data_Eq.eqString);
 var append1 = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var nub = /* #__PURE__ */ Data_Array.nub(Data_Ord.ordString);
+var startsWith = function (prefix) {
+    return function (str) {
+        return Data_String_CodePoints.take(Data_String_CodePoints.length(prefix))(str) === prefix;
+    };
+};
 var renderTypeRefInner = function (v) {
     if (v instanceof Prospero_Types.NamedType) {
         return v.value0.name;
@@ -22,7 +28,7 @@ var renderTypeRefInner = function (v) {
     if (v instanceof Prospero_Types.NonNullType) {
         return renderTypeRefInner(v.value0) + "!";
     };
-    throw new Error("Failed pattern match at Prospero.SDL (line 136, column 22 - line 139, column 55): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.SDL (line 159, column 22 - line 162, column 55): " + [ v.constructor.name ]);
 };
 var renderTypeRef = function (v) {
     if (v instanceof Prospero_Types.NonNullType) {
@@ -38,7 +44,7 @@ var renderInputField = function (field) {
         if (field.description instanceof Data_Maybe.Just) {
             return "  \"\"\"" + (field.description.value0 + "\"\"\"\x0a");
         };
-        throw new Error("Failed pattern match at Prospero.SDL (line 106, column 12 - line 108, column 46): " + [ field.description.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.SDL (line 129, column 12 - line 131, column 46): " + [ field.description.constructor.name ]);
     })();
     return desc + ("  " + (field.name + (": " + renderTypeRef(field.type))));
 };
@@ -49,7 +55,7 @@ var renderDescription = function (v) {
     if (v instanceof Data_Maybe.Just) {
         return "\"\"\"" + (v.value0 + "\"\"\"\x0a");
     };
-    throw new Error("Failed pattern match at Prospero.SDL (line 62, column 21 - line 64, column 46): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.SDL (line 84, column 21 - line 86, column 46): " + [ v.constructor.name ]);
 };
 var renderEnumType = function (name) {
     return function (description) {
@@ -86,9 +92,9 @@ var renderDeprecation = function (field) {
         if (field.deprecationReason instanceof Data_Maybe.Just) {
             return " @deprecated(reason: \"" + (field.deprecationReason.value0 + "\")");
         };
-        throw new Error("Failed pattern match at Prospero.SDL (line 114, column 17 - line 116, column 66): " + [ field.deprecationReason.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.SDL (line 137, column 17 - line 139, column 66): " + [ field.deprecationReason.constructor.name ]);
     };
-    throw new Error("Failed pattern match at Prospero.SDL (line 111, column 1 - line 111, column 42): " + [ field.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.SDL (line 134, column 1 - line 134, column 42): " + [ field.constructor.name ]);
 };
 var renderCustomScalar = function (name) {
     return function (description) {
@@ -103,7 +109,7 @@ var renderArg = function (arg) {
     if (arg.defaultValue instanceof Data_Maybe.Just) {
         return base + (" = " + arg.defaultValue.value0);
     };
-    throw new Error("Failed pattern match at Prospero.SDL (line 126, column 3 - line 128, column 35): " + [ arg.defaultValue.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.SDL (line 149, column 3 - line 151, column 35): " + [ arg.defaultValue.constructor.name ]);
 };
 var renderArgs = function (args) {
     if (Data_Array["null"](args)) {
@@ -112,7 +118,7 @@ var renderArgs = function (args) {
     if (Data_Boolean.otherwise) {
         return "(" + (Data_String_Common.joinWith(", ")(map(renderArg)(args)) + ")");
     };
-    throw new Error("Failed pattern match at Prospero.SDL (line 118, column 1 - line 118, column 46): " + [ args.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.SDL (line 141, column 1 - line 141, column 46): " + [ args.constructor.name ]);
 };
 var renderField = function (field) {
     var args = renderArgs(field.args);
@@ -124,7 +130,7 @@ var renderField = function (field) {
         if (field.description instanceof Data_Maybe.Just) {
             return "  \"\"\"" + (field.description.value0 + "\"\"\"\x0a");
         };
-        throw new Error("Failed pattern match at Prospero.SDL (line 98, column 12 - line 100, column 46): " + [ field.description.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.SDL (line 121, column 12 - line 123, column 46): " + [ field.description.constructor.name ]);
     })();
     return desc + ("  " + (field.name + (args + (": " + (renderTypeRef(field.type) + deprecation)))));
 };
@@ -139,10 +145,18 @@ var renderInterfaceType = function (name) {
 var renderObjectType = function (name) {
     return function (description) {
         return function (fields) {
-            var renderedFields = map(renderField)(fields);
-            return renderDescription(description) + ("type " + (name + (" {\x0a" + (Data_String_Common.joinWith("\x0a")(renderedFields) + "\x0a}"))));
+            return function (keys) {
+                var renderedFields = map(renderField)(fields);
+                var keyDirectives = map(function (k) {
+                    return " @key(fields: \"" + (k + "\")");
+                })(keys);
+                return renderDescription(description) + ("type " + (name + (Data_String_Common.joinWith("")(keyDirectives) + (" {\x0a" + (Data_String_Common.joinWith("\x0a")(renderedFields) + "\x0a}")))));
+            };
         };
     };
+};
+var isFederationType = function (decl) {
+    return startsWith("type _Service")(decl) || (startsWith("type _Entity")(decl) || (startsWith("scalar _Any")(decl) || startsWith("type _entities")(decl)));
 };
 var isBuiltinScalar = function (name) {
     return elem(name)([ "String", "Int", "Float", "Boolean", "ID" ]);
@@ -166,7 +180,7 @@ var collectDeclarations = function ($copy_v) {
         };
         if (v instanceof Prospero_Types.NamedType && v.value0.kind instanceof Prospero_Types["Object"]) {
             var fieldDecls = Data_Array.concatMap(collectFieldDeclarations)(v.value0.fields);
-            var rendered = renderObjectType(v.value0.name)(v.value0.description)(v.value0.fields);
+            var rendered = renderObjectType(v.value0.name)(v.value0.description)(v.value0.fields)(v.value0.keys);
             $tco_done = true;
             return Data_Array.cons(rendered)(fieldDecls);
         };
@@ -204,14 +218,14 @@ var collectDeclarations = function ($copy_v) {
             $tco_done = true;
             return [  ];
         };
-        throw new Error("Failed pattern match at Prospero.SDL (line 29, column 23 - line 51, column 20): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.SDL (line 51, column 23 - line 73, column 20): " + [ v.constructor.name ]);
     };
     while (!$tco_done) {
         $tco_result = $tco_loop($copy_v);
     };
     return $tco_result;
 };
-var toSDL = function (schema) {
+var allDeclarations = function (schema) {
     var queryDecls = collectDeclarations(schema.query);
     var mutationDecls = (function () {
         if (schema.mutation instanceof Data_Maybe.Nothing) {
@@ -220,7 +234,7 @@ var toSDL = function (schema) {
         if (schema.mutation instanceof Data_Maybe.Just) {
             return collectDeclarations(schema.mutation.value0);
         };
-        throw new Error("Failed pattern match at Prospero.SDL (line 18, column 21 - line 20, column 38): " + [ schema.mutation.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.SDL (line 31, column 21 - line 33, column 38): " + [ schema.mutation.constructor.name ]);
     })();
     var subscriptionDecls = (function () {
         if (schema.subscription instanceof Data_Maybe.Nothing) {
@@ -229,12 +243,22 @@ var toSDL = function (schema) {
         if (schema.subscription instanceof Data_Maybe.Just) {
             return collectDeclarations(schema.subscription.value0);
         };
-        throw new Error("Failed pattern match at Prospero.SDL (line 22, column 25 - line 24, column 38): " + [ schema.subscription.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.SDL (line 35, column 25 - line 37, column 38): " + [ schema.subscription.constructor.name ]);
     })();
-    var allDecls = nub(append1(queryDecls)(append1(mutationDecls)(subscriptionDecls)));
+    return append1(queryDecls)(append1(mutationDecls)(subscriptionDecls));
+};
+var federationSDL = function (schema) {
+    var allDecls = Data_Array.filter(function ($70) {
+        return !isFederationType($70);
+    })(nub(allDeclarations(schema)));
+    return Data_String_Common.joinWith("\x0a\x0a")(Data_Array.cons("extend schema @link(url: \"https://specs.apollo.dev/federation/v2.0\", import: [\"@key\"])")(allDecls));
+};
+var toSDL = function (schema) {
+    var allDecls = nub(allDeclarations(schema));
     return Data_String_Common.joinWith("\x0a\x0a")(allDecls);
 };
 export {
-    toSDL
+    toSDL,
+    federationSDL
 };
 //# sourceMappingURL=index.js.map
