@@ -11,7 +11,7 @@ import Data.Tuple.Nested ((/\))
 import Prospero.InputValue (InputValue)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Step (Step(..))
-import Yoga.Om (Om)
+import Yoga.Om (Om, inParallel)
 
 type FieldInfo =
   { responseKey :: String
@@ -40,7 +40,7 @@ executeStep selections step = case step of
   PureStep v -> applySelections selections v
   ObjectStep typeName fields -> executeObject typeName selections fields
   ListStep steps -> do
-    values <- traverse (executeStep selections) steps
+    values <- inParallel (map (executeStep selections) steps)
     pure (ListValue values)
   FunctionStep _ -> pure NullValue
   OmStep om -> do
@@ -49,7 +49,7 @@ executeStep selections step = case step of
 
 executeObject :: forall ctx errs. String -> Array Selection -> Map String (Step ctx errs) -> Om ctx errs ResponseValue
 executeObject typeName selections fields = do
-  pairs <- traverse resolveSelection selections
+  pairs <- inParallel (map resolveSelection selections)
   pure (ObjectValue (Map.fromFoldable pairs))
   where
   resolveSelection = case _ of

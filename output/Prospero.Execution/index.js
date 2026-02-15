@@ -4,6 +4,7 @@ import * as Control_Bind from "../Control.Bind/index.js";
 import * as Data_Array from "../Data.Array/index.js";
 import * as Data_Eq from "../Data.Eq/index.js";
 import * as Data_Foldable from "../Data.Foldable/index.js";
+import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
@@ -33,6 +34,7 @@ var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var traverse = /* #__PURE__ */ Data_Traversable.traverse(Data_Traversable.traversableArray)(Yoga_Om.applicativeOm);
 var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
+var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var Field = /* #__PURE__ */ (function () {
     function Field(value0, value1) {
         this.value0 = value0;
@@ -203,7 +205,7 @@ var executeStep = function (selections) {
             return executeObject(step.value0)(selections)(step.value1);
         };
         if (step instanceof Prospero_Step.ListStep) {
-            return bind(traverse(executeStep(selections))(step.value0))(function (values) {
+            return bind(Yoga_Om.inParallel(map(executeStep(selections))(step.value0)))(function (values) {
                 return pure(new Prospero_ResponseValue.ListValue(values));
             });
         };
@@ -266,7 +268,7 @@ var executeObject = function (typeName) {
                 };
                 throw new Error("Failed pattern match at Prospero.Execution (line 55, column 22 - line 75, column 38): " + [ v.constructor.name ]);
             };
-            return bind(traverse(resolveSelection)(selections))(function (pairs) {
+            return bind(Yoga_Om.inParallel(map(resolveSelection)(selections)))(function (pairs) {
                 return pure(new Prospero_ResponseValue.ObjectValue(fromFoldable(pairs)));
             });
         };

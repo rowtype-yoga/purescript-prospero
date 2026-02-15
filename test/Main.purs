@@ -14,11 +14,13 @@ import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
+import Effect.Ref as Ref
 import Data.Either (Either(..))
 import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
 import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(..))
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
+import Prospero.DataLoader as DL
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, described, deprecated)
 import Prospero.SDL (toSDL)
 import Prospero.Schema (resolve, genericFromInputValue)
@@ -36,7 +38,7 @@ import Test.Spec (describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
-import Yoga.Om (Om, runOm)
+import Yoga.Om (Om, runOm, fromAff, inParallel)
 import Test.Server (serverSpec)
 
 newtype Character = Character { name :: String, age :: Int }
@@ -1021,6 +1023,34 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               ]
           )
         resp.errors `shouldEqual` []
+
+    describe "DataLoader" do
+      it "batches concurrent loads into one call" do
+        batchCount <- Ref.new 0 # liftEffect
+        loader <- DL.mkDataLoader \keys -> do
+          Ref.modify_ (_ + 1) batchCount # liftEffect
+          pure (Map.fromFoldable (map (\k -> k /\ ("val-" <> k)) keys))
+        let toOm aff = fromAff aff :: Om Ctx Errs _
+        results <- runTestOm $ inParallel
+          [ toOm $ DL.load loader "a"
+          , toOm $ DL.load loader "b"
+          , toOm $ DL.load loader "c"
+          ]
+        results `shouldEqual` [ "val-a", "val-b", "val-c" ]
+        count <- Ref.read batchCount # liftEffect
+        count `shouldEqual` 1
+
+      it "caches repeated loads" do
+        batchCount <- Ref.new 0 # liftEffect
+        loader <- DL.mkDataLoader \keys -> do
+          Ref.modify_ (_ + 1) batchCount # liftEffect
+          pure (Map.fromFoldable (map (\k -> k /\ ("val-" <> k)) keys))
+        r1 <- DL.load loader "x"
+        r2 <- DL.load loader "x"
+        r1 `shouldEqual` "val-x"
+        r2 `shouldEqual` "val-x"
+        count <- Ref.read batchCount # liftEffect
+        count `shouldEqual` 1
 
     describe "Input objects" do
       it "renders input type in SDL" do

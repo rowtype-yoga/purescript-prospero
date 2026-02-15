@@ -8,6 +8,7 @@ module Prospero
   , module Prospero.Http
   , module Prospero.Fastify
   , module Prospero.Wrapper
+  , module Prospero.DataLoader
   ) where
 
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, described, deprecated)
@@ -19,3 +20,4 @@ import Prospero.SDL (toSDL)
 import Prospero.Http (query, queryWith, executeRequest, executeRequestWith)
 import Prospero.Fastify (serveGraphQL, startGraphQL)
 import Prospero.Wrapper (Wrapper, maxDepth, maxFields, timeout, logSlowFields)
+import Prospero.DataLoader (DataLoader, mkDataLoader, load)
