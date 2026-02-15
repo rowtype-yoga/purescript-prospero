@@ -812,6 +812,34 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             errors `shouldEqual` []
           _ -> fail "Expected WrapValidation"
 
+    describe "Wrapper integration" do
+      it "maxDepth rejects deep query via queryWith" do
+        resp <- runTestOm $ Http.queryWith [ W.maxDepth 1 ] testSchema "{ characters { name } }"
+        resp."data" `shouldEqual` NullValue
+        (Array.length resp.errors > 0) `shouldEqual` true
+
+      it "maxDepth allows shallow query via queryWith" do
+        resp <- runTestOm $ Http.queryWith [ W.maxDepth 5 ] testSchema "{ characters { name } }"
+        resp.errors `shouldEqual` []
+        resp."data" `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "characters" /\ ListValue
+                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  ]
+              ]
+          )
+
+      it "maxFields rejects query with too many fields" do
+        resp <- runTestOm $ Http.queryWith [ W.maxFields 1 ] testSchema "{ characters { name age } }"
+        resp."data" `shouldEqual` NullValue
+        (Array.length resp.errors > 0) `shouldEqual` true
+
+      it "multiple wrappers compose" do
+        resp <- runTestOm $ Http.queryWith [ W.maxDepth 10, W.maxFields 1 ] testSchema "{ characters { name age } }"
+        resp."data" `shouldEqual` NullValue
+        (Array.length resp.errors > 0) `shouldEqual` true
+
     describe "Schema transforms" do
       it "renames a type" do
         let transformed = ST.transformSchema [ ST.renameType "Query" "RootQuery" ] testSchema

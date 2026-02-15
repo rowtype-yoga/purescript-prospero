@@ -3,7 +3,9 @@ module Prospero.Http
   , decodeRequest
   , encodeResponse
   , executeRequest
+  , executeRequestWith
   , query
+  , queryWith
   ) where
 
 import Prelude
@@ -12,14 +14,14 @@ import Data.Array as Array
 import Data.Either (Either(..))
 import Data.Map as Map
 import Data.Maybe (Maybe(..))
-import Data.Tuple.Nested ((/\))
 import Prospero.Execution (Selection)
-import Prospero.GraphQLError (GraphQLError, GraphQLResponse, mkError, mkErrorResponse, mkResponse, mkResponseWithErrors, responseToResponseValue)
+import Prospero.GraphQLError as GE
+import Prospero.GraphQLError (GraphQLResponse, mkError, mkErrorResponse, mkResponse, responseToResponseValue)
 import Prospero.InputValue (InputValue(..))
 import Prospero.Parser (parseOperation)
-import Prospero.Parser.AST (OperationType(..))
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.RootResolver (Schema, executeOperation)
+import Prospero.Wrapper (Wrapper(..), OverallWrapper, ValidationWrapper, ExecutionWrapper)
 import Yoga.Om (Om)
 
 type GraphQLRequest =
@@ -52,20 +54,75 @@ encodeResponse = responseToResponseValue
 
 -- | Execute a GraphQL request against a schema, returning a structured response
 executeRequest :: forall ctx errs gql. Schema ctx errs gql -> GraphQLRequest -> Om ctx errs GraphQLResponse
-executeRequest schema req = do
-  let
-    vars = case req.variables of
-      Nothing -> Map.empty
-      Just v -> v
-  case parseOperation req.query vars of
+executeRequest = executeRequestWith []
+
+-- | Execute a GraphQL request with wrappers applied
+executeRequestWith
+  :: forall ctx errs gql
+   . Array (Wrapper ctx errs)
+  -> Schema ctx errs gql
+  -> GraphQLRequest
+  -> Om ctx errs GraphQLResponse
+executeRequestWith wrappers schema req = applyOverallWrappers overallWrappers inner req.query
+  where
+  vars = case req.variables of
+    Nothing -> Map.empty
+    Just v -> v
+
+  overallWrappers = Array.mapMaybe extractOverall wrappers
+  validationWrappers = Array.mapMaybe extractValidation wrappers
+  executionWrappers = Array.mapMaybe extractExecution wrappers
+
+  inner queryStr = case parseOperation queryStr vars of
     Left err -> pure (mkErrorResponse [ mkError err ])
     Right op -> do
-      result <- executeOperation schema op
-      pure (mkResponse result)
+      let validationErrors = applyValidationWrappers validationWrappers op.selections
+      if not (Array.null validationErrors) then pure (mkErrorResponse validationErrors)
+      else do
+        let execute sels = executeOperation schema (op { selections = sels })
+        result <- applyExecutionWrappers executionWrappers execute op.selections
+        pure (mkResponse result)
+
+  extractOverall = case _ of
+    WrapOverall f -> Just f
+    _ -> Nothing
+  extractValidation = case _ of
+    WrapValidation f -> Just f
+    _ -> Nothing
+  extractExecution = case _ of
+    WrapExecution f -> Just f
+    _ -> Nothing
+
+applyOverallWrappers
+  :: forall ctx errs
+   . Array (OverallWrapper ctx errs)
+  -> (String -> Om ctx errs GraphQLResponse)
+  -> String
+  -> Om ctx errs GraphQLResponse
+applyOverallWrappers ws inner = Array.foldl (\acc w -> w acc) inner ws
+
+applyValidationWrappers
+  :: Array ValidationWrapper
+  -> Array Selection
+  -> Array GE.GraphQLError
+applyValidationWrappers ws sels = Array.foldl (\acc w -> acc <> w (\_ -> []) sels) [] ws
+
+applyExecutionWrappers
+  :: forall ctx errs
+   . Array (ExecutionWrapper ctx errs)
+  -> (Array Selection -> Om ctx errs ResponseValue)
+  -> Array Selection
+  -> Om ctx errs ResponseValue
+applyExecutionWrappers ws inner = Array.foldl (\acc w -> w acc) inner ws
 
 -- | Execute a GraphQL query string against a schema
 query :: forall ctx errs gql. Schema ctx errs gql -> String -> Om ctx errs GraphQLResponse
 query schema queryStr = executeRequest schema
+  { query: queryStr, operationName: Nothing, variables: Nothing }
+
+-- | Execute a GraphQL query string with wrappers
+queryWith :: forall ctx errs gql. Array (Wrapper ctx errs) -> Schema ctx errs gql -> String -> Om ctx errs GraphQLResponse
+queryWith wrappers schema queryStr = executeRequestWith wrappers schema
   { query: queryStr, operationName: Nothing, variables: Nothing }
 
 -- Convert ResponseValue back to InputValue for variable handling
