@@ -2,9 +2,11 @@ module Test.Dev where
 
 import Prelude
 
+import Data.Array (elem, filter, head)
 import Data.Generic.Rep (class Generic)
 import Data.Maybe (Maybe(..))
 import Data.Newtype (class Newtype, un)
+import Data.String (Pattern(..), contains, toLower)
 import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
@@ -307,29 +309,11 @@ parseStatus = case _ of
   "Banned" -> Banned
   _ -> Active
 
-foreign import filterArray :: forall a. (a -> Boolean) -> Array a -> Array a
-foreign import includes :: forall a. a -> Array a -> Boolean
-foreign import containsStr :: String -> String -> Boolean
-foreign import toLower :: String -> String
-foreign import arrayIdx :: forall a. Array a -> Int -> Maybe a
-
 findById :: ID -> Array User -> Maybe User
-findById (ID targetId) arr = go 0
-  where
-  go i = case arrayIdx arr i of
-    Nothing -> Nothing
-    Just u
-      | let (ID s) = (un User u).id in s == targetId -> Just u
-      | otherwise -> go (i + 1)
+findById targetId = filter (\u -> (un User u).id == targetId) >>> head
 
 findPostById :: ID -> Maybe Post
-findPostById (ID targetId) = go 0
-  where
-  go i = case arrayIdx posts i of
-    Nothing -> Nothing
-    Just p
-      | let (ID s) = (un Post p).id in s == targetId -> Just p
-      | otherwise -> go (i + 1)
+findPostById targetId = filter (\p -> (un Post p).id == targetId) posts # head
 
 findUserById :: forall ctx errs. ID -> Om ctx errs (Maybe User)
 findUserById id = pure (findById id users)
@@ -364,30 +348,26 @@ queries :: Queries
 queries =
   { users: pure users
   , user: \{ id } -> findUserById id
-  , usersByRole: \{ role } -> pure (filterArray (\u -> showRole (un User u).role == role) users)
-  , usersByStatus: \{ status } -> pure (filterArray (\u -> showStatus (un User u).status == status) users)
+  , usersByRole: \{ role } -> pure (filter (\u -> showRole (un User u).role == role) users)
+  , usersByStatus: \{ status } -> pure (filter (\u -> showStatus (un User u).status == status) users)
   , posts: pure posts
   , post: \{ id } -> pure (findPostById id)
-  , publishedPosts: pure (filterArray (\p -> (un Post p).published) posts)
-  , postsByTag: \{ tag } -> pure (filterArray (\p -> includes tag (un Post p).tags) posts)
+  , publishedPosts: pure (filter (\p -> (un Post p).published) posts)
+  , postsByTag: \{ tag } -> pure (filter (\p -> elem tag (un Post p).tags) posts)
   , comments: pure allComments
   , search: \{ term } -> do
       let t = toLower term
-      let
-        matchingUsers = filterArray (\u -> containsStr t (toLower (un User u).name)) users
-          # map UserResult
-      let
-        matchingPosts = filterArray (\p -> containsStr t (toLower (un Post p).title)) posts
-          # map PostResult
+      let matchingUsers = filter (\u -> contains (Pattern t) (toLower (un User u).name)) users # map UserResult
+      let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) posts # map PostResult
       pure (matchingUsers <> matchingPosts)
-  , node: \{ id: ID targetId } -> do
+  , node: \{ id: targetId } -> do
       let
-        found = filterArray (\u -> let (ID s) = (un User u).id in s == targetId) users
+        found = filter (\u -> (un User u).id == targetId) users
           # map (\u -> Node { id: (un User u).id, label: (un User u).name })
       let
-        foundPosts = filterArray (\p -> let (ID s) = (un Post p).id in s == targetId) posts
+        foundPosts = filter (\p -> (un Post p).id == targetId) posts
           # map (\p -> Node { id: (un Post p).id, label: (un Post p).title })
-      pure (arrayIdx (found <> foundPosts) 0)
+      pure (head (found <> foundPosts))
   , serverTime: pure (DateTime "2024-08-15T12:00:00Z")
   , version: pure "1.0.0"
   , stats: do
