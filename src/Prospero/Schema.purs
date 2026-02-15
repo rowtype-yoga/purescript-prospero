@@ -41,7 +41,7 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (class IsGql, Described, Deprecated, Cost, MaxAge, Private, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlCost, gqlCost, class HasGqlCacheControl, gqlCacheControl, class HasFederationKeys, federationKeys)
+import Prospero.Metadata (class IsGql, Described, Deprecated, Cost, MaxAge, Private, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlCost, gqlCost, class HasGqlCacheControl, gqlCacheControl)
 import Prospero.Metadata as Gql
 import Prospero.Scalars (ID(..))
 
@@ -184,7 +184,6 @@ instance
   , Newtype a (Record r)
   , RowToList r rl
   , GqlSchemaFields ctx errs rl r fieldsGql
-  , HasFederationKeys a
   ) =>
   GqlSchemaByKind ctx errs Gql.Object name a (GqlNonNull (GqlObject "Object" fieldsGql)) where
   toGqlTypeByKind _ = NonNullType
@@ -195,7 +194,7 @@ instance
         , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
         , enumValues: []
         , possibleTypes: []
-        , keys: federationKeys (Proxy :: _ a)
+        , keys: []
         }
     )
   resolveByKind a = do

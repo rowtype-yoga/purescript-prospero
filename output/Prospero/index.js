@@ -3,6 +3,7 @@ import * as Prospero_CacheControl from "../Prospero.CacheControl/index.js";
 import * as Prospero_DataLoader from "../Prospero.DataLoader/index.js";
 import * as Prospero_Defer from "../Prospero.Defer/index.js";
 import * as Prospero_Fastify from "../Prospero.Fastify/index.js";
+import * as Prospero_Federation from "../Prospero.Federation/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
 import * as Prospero_GraphQLWS from "../Prospero.GraphQLWS/index.js";
 import * as Prospero_Http from "../Prospero.Http/index.js";
@@ -94,10 +95,12 @@ export {
     mkSchemaFull,
     mkSchemaWithMutations,
     mkSchemaWithSubscriptions,
+    withFederation,
     withMutations,
     withSubscriptions
 } from "../Prospero.RootResolver/index.js";
 export {
+    federationSDL,
     toSDL
 } from "../Prospero.SDL/index.js";
 export {

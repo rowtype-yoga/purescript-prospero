@@ -9,22 +9,21 @@ import Data.Array as Array
 import Data.Maybe (Maybe(..))
 import Data.String.Common (joinWith)
 import Data.String as String
-import Prospero.RootResolver (Schema)
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.Types as T
 
-toSDL :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> String
+toSDL :: forall r. { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType | r } -> String
 toSDL schema = do
   let allDecls = Array.nub (allDeclarations schema)
   joinWith "\n\n" allDecls
 
-federationSDL :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> String
+federationSDL :: forall r. { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType | r } -> String
 federationSDL schema = do
   let header = "extend schema @link(url: \"https://specs.apollo.dev/federation/v2.0\", import: [\"@key\"])"
   let allDecls = Array.filter (not <<< isFederationType) (Array.nub (allDeclarations schema))
   joinWith "\n\n" (Array.cons header allDecls)
 
-allDeclarations :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> Array String
+allDeclarations :: forall r. { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType | r } -> Array String
 allDeclarations schema = do
   let queryDecls = collectDeclarations schema.query
   let

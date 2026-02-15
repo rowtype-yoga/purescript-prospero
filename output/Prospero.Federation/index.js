@@ -11,8 +11,29 @@ import * as Prospero_Step from "../Prospero.Step/index.js";
 import * as Prospero_Types from "../Prospero.Types/index.js";
 var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
-var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
+var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
+var serviceFields = /* #__PURE__ */ (function () {
+    return [ {
+        name: "sdl",
+        description: Data_Maybe.Nothing.value,
+        type: new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
+            kind: Prospero_Types.Scalar.value,
+            name: "String",
+            description: Data_Maybe.Nothing.value,
+            fields: [  ],
+            enumValues: [  ],
+            possibleTypes: [  ],
+            keys: [  ]
+        })),
+        args: [  ],
+        isDeprecated: false,
+        deprecationReason: Data_Maybe.Nothing.value,
+        cost: 1,
+        maxAge: Data_Maybe.Nothing.value,
+        isPrivate: false
+    } ];
+})();
 var resolveEntity = function (resolvers) {
     return function (v) {
         if (v instanceof Prospero_InputValue.InputObject) {
@@ -20,17 +41,159 @@ var resolveEntity = function (resolvers) {
             if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_InputValue.InputString) {
                 var v2 = lookup(v1.value0.value0)(resolvers);
                 if (v2 instanceof Data_Maybe.Just) {
-                    return v2.value0(v.value0);
+                    return v2.value0.resolver(v.value0);
                 };
                 if (v2 instanceof Data_Maybe.Nothing) {
                     return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
                 };
-                throw new Error("Failed pattern match at Prospero.Federation (line 105, column 39 - line 107, column 36): " + [ v2.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Federation (line 132, column 39 - line 134, column 36): " + [ v2.constructor.name ]);
             };
             return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
         };
         return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
     };
+};
+var representationsArg = /* #__PURE__ */ (function () {
+    return [ {
+        name: "representations",
+        description: Data_Maybe.Nothing.value,
+        type: new Prospero_Types.NonNullType(new Prospero_Types.ListType(new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
+            kind: Prospero_Types.Scalar.value,
+            name: "_Any",
+            description: Data_Maybe.Nothing.value,
+            fields: [  ],
+            enumValues: [  ],
+            possibleTypes: [  ],
+            keys: [  ]
+        })))),
+        defaultValue: Data_Maybe.Nothing.value
+    } ];
+})();
+var patchKeys = function (resolvers) {
+    var patchType = function (v) {
+        if (v instanceof Prospero_Types.NonNullType) {
+            return new Prospero_Types.NonNullType(patchType(v.value0));
+        };
+        if (v instanceof Prospero_Types.ListType) {
+            return new Prospero_Types.ListType(patchType(v.value0));
+        };
+        if (v instanceof Prospero_Types.NamedType && v.value0.kind instanceof Prospero_Types["Object"]) {
+            var v1 = lookup(v.value0.name)(resolvers);
+            if (v1 instanceof Data_Maybe.Just) {
+                return new Prospero_Types.NamedType({
+                    kind: v.value0.kind,
+                    name: v.value0.name,
+                    description: v.value0.description,
+                    enumValues: v.value0.enumValues,
+                    possibleTypes: v.value0.possibleTypes,
+                    keys: v1.value0.keys,
+                    fields: map(patchField)(v.value0.fields)
+                });
+            };
+            if (v1 instanceof Data_Maybe.Nothing) {
+                return new Prospero_Types.NamedType({
+                    kind: v.value0.kind,
+                    name: v.value0.name,
+                    description: v.value0.description,
+                    enumValues: v.value0.enumValues,
+                    possibleTypes: v.value0.possibleTypes,
+                    keys: v.value0.keys,
+                    fields: map(patchField)(v.value0.fields)
+                });
+            };
+            throw new Error("Failed pattern match at Prospero.Federation (line 69, column 37 - line 71, column 68): " + [ v1.constructor.name ]);
+        };
+        if (v instanceof Prospero_Types.NamedType) {
+            return new Prospero_Types.NamedType({
+                kind: v.value0.kind,
+                name: v.value0.name,
+                description: v.value0.description,
+                enumValues: v.value0.enumValues,
+                possibleTypes: v.value0.possibleTypes,
+                keys: v.value0.keys,
+                fields: map(patchField)(v.value0.fields)
+            });
+        };
+        throw new Error("Failed pattern match at Prospero.Federation (line 66, column 15 - line 72, column 70): " + [ v.constructor.name ]);
+    };
+    var patchField = function (f) {
+        return {
+            args: f.args,
+            cost: f.cost,
+            deprecationReason: f.deprecationReason,
+            description: f.description,
+            isDeprecated: f.isDeprecated,
+            isPrivate: f.isPrivate,
+            maxAge: f.maxAge,
+            name: f.name,
+            type: patchType(f.type)
+        };
+    };
+    return patchType;
+};
+var federationFields = /* #__PURE__ */ (function () {
+    return [ {
+        name: "_service",
+        description: new Data_Maybe.Just("Federation service metadata"),
+        type: new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
+            kind: Prospero_Types["Object"].value,
+            name: "_Service",
+            description: Data_Maybe.Nothing.value,
+            fields: serviceFields,
+            enumValues: [  ],
+            possibleTypes: [  ],
+            keys: [  ]
+        })),
+        args: [  ],
+        isDeprecated: false,
+        deprecationReason: Data_Maybe.Nothing.value,
+        cost: 1,
+        maxAge: Data_Maybe.Nothing.value,
+        isPrivate: false
+    }, {
+        name: "_entities",
+        description: new Data_Maybe.Just("Federation entity resolution"),
+        type: new Prospero_Types.NonNullType(new Prospero_Types.ListType(new Prospero_Types.NamedType({
+            kind: Prospero_Types.Scalar.value,
+            name: "_Any",
+            description: Data_Maybe.Nothing.value,
+            fields: [  ],
+            enumValues: [  ],
+            possibleTypes: [  ],
+            keys: [  ]
+        }))),
+        args: representationsArg,
+        isDeprecated: false,
+        deprecationReason: Data_Maybe.Nothing.value,
+        cost: 1,
+        maxAge: Data_Maybe.Nothing.value,
+        isPrivate: false
+    } ];
+})();
+var injectedQuery = function (v) {
+    if (v instanceof Prospero_Types.NonNullType && v.value0 instanceof Prospero_Types.NamedType) {
+        return new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
+            kind: v.value0.value0.kind,
+            name: v.value0.value0.name,
+            description: v.value0.value0.description,
+            enumValues: v.value0.value0.enumValues,
+            possibleTypes: v.value0.value0.possibleTypes,
+            keys: v.value0.value0.keys,
+            fields: append(v.value0.value0.fields)(federationFields)
+        }));
+    };
+    if (v instanceof Prospero_Types.NamedType) {
+        return new Prospero_Types.NamedType({
+            kind: v.value0.kind,
+            name: v.value0.name,
+            description: v.value0.description,
+            enumValues: v.value0.enumValues,
+            possibleTypes: v.value0.possibleTypes,
+            keys: v.value0.keys,
+            fields: append(v.value0.fields)(federationFields)
+        });
+    };
+    return v;
 };
 var entitiesStep = function (resolvers) {
     return new Prospero_Step.FunctionStep(function (args) {
@@ -41,118 +204,35 @@ var entitiesStep = function (resolvers) {
         return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
     });
 };
+var injectedStep = function (step) {
+    return function (sdl) {
+        return function (resolvers) {
+            var serviceStep = new Prospero_Step.ObjectStep("_Service", Data_Map_Internal.singleton("sdl")(new Prospero_Step.PureStep(new Prospero_ResponseValue.StringValue(sdl))));
+            if (step instanceof Prospero_Step.ObjectStep) {
+                return new Prospero_Step.ObjectStep(step.value0, insert("_service")(serviceStep)(insert("_entities")(entitiesStep(resolvers))(step.value1)));
+            };
+            return step;
+        };
+    };
+};
 var injectFederation = function (resolvers) {
     return function (schema) {
-        var serviceFields = [ {
-            name: "sdl",
-            description: Data_Maybe.Nothing.value,
-            type: new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
-                kind: Prospero_Types.Scalar.value,
-                name: "String",
-                description: Data_Maybe.Nothing.value,
-                fields: [  ],
-                enumValues: [  ],
-                possibleTypes: [  ],
-                keys: [  ]
-            })),
-            args: [  ],
-            isDeprecated: false,
-            deprecationReason: Data_Maybe.Nothing.value,
-            cost: 1,
-            maxAge: Data_Maybe.Nothing.value,
-            isPrivate: false
-        } ];
-        var sdl = Prospero_SDL.federationSDL(schema);
-        var serviceStep = new Prospero_Step.ObjectStep("_Service", Data_Map_Internal.singleton("sdl")(new Prospero_Step.PureStep(new Prospero_ResponseValue.StringValue(sdl))));
-        var representationsArg = [ {
-            name: "representations",
-            description: Data_Maybe.Nothing.value,
-            type: new Prospero_Types.NonNullType(new Prospero_Types.ListType(new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
-                kind: Prospero_Types.Scalar.value,
-                name: "_Any",
-                description: Data_Maybe.Nothing.value,
-                fields: [  ],
-                enumValues: [  ],
-                possibleTypes: [  ],
-                keys: [  ]
-            })))),
-            defaultValue: Data_Maybe.Nothing.value
-        } ];
-        var injectedStep = (function () {
-            if (schema.queryStep instanceof Prospero_Step.ObjectStep) {
-                return new Prospero_Step.ObjectStep(schema.queryStep.value0, insert("_service")(serviceStep)(insert("_entities")(entitiesStep(resolvers))(schema.queryStep.value1)));
-            };
-            return schema.queryStep;
-        })();
-        var federationFields = [ {
-            name: "_service",
-            description: new Data_Maybe.Just("Federation service metadata"),
-            type: new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
-                kind: Prospero_Types["Object"].value,
-                name: "_Service",
-                description: Data_Maybe.Nothing.value,
-                fields: serviceFields,
-                enumValues: [  ],
-                possibleTypes: [  ],
-                keys: [  ]
-            })),
-            args: [  ],
-            isDeprecated: false,
-            deprecationReason: Data_Maybe.Nothing.value,
-            cost: 1,
-            maxAge: Data_Maybe.Nothing.value,
-            isPrivate: false
-        }, {
-            name: "_entities",
-            description: new Data_Maybe.Just("Federation entity resolution"),
-            type: new Prospero_Types.NonNullType(new Prospero_Types.ListType(new Prospero_Types.NamedType({
-                kind: Prospero_Types.Scalar.value,
-                name: "_Any",
-                description: Data_Maybe.Nothing.value,
-                fields: [  ],
-                enumValues: [  ],
-                possibleTypes: [  ],
-                keys: [  ]
-            }))),
-            args: representationsArg,
-            isDeprecated: false,
-            deprecationReason: Data_Maybe.Nothing.value,
-            cost: 1,
-            maxAge: Data_Maybe.Nothing.value,
-            isPrivate: false
-        } ];
-        var injectedQuery = (function () {
-            if (schema.query instanceof Prospero_Types.NonNullType && schema.query.value0 instanceof Prospero_Types.NamedType) {
-                return new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
-                    kind: schema.query.value0.value0.kind,
-                    name: schema.query.value0.value0.name,
-                    description: schema.query.value0.value0.description,
-                    enumValues: schema.query.value0.value0.enumValues,
-                    possibleTypes: schema.query.value0.value0.possibleTypes,
-                    keys: schema.query.value0.value0.keys,
-                    fields: append(schema.query.value0.value0.fields)(federationFields)
-                }));
-            };
-            if (schema.query instanceof Prospero_Types.NamedType) {
-                return new Prospero_Types.NamedType({
-                    kind: schema.query.value0.kind,
-                    name: schema.query.value0.name,
-                    description: schema.query.value0.description,
-                    enumValues: schema.query.value0.enumValues,
-                    possibleTypes: schema.query.value0.possibleTypes,
-                    keys: schema.query.value0.keys,
-                    fields: append(schema.query.value0.fields)(federationFields)
-                });
-            };
-            return schema.query;
-        })();
-        return {
+        var keyed = {
             mutation: schema.mutation,
-            subscription: schema.subscription,
             mutationStep: schema.mutationStep,
+            queryStep: schema.queryStep,
+            subscription: schema.subscription,
             subscriptionStep: schema.subscriptionStep,
-            queryStep: injectedStep,
-            query: injectedQuery
+            query: patchKeys(resolvers)(schema.query)
+        };
+        var sdl = Prospero_SDL.federationSDL(keyed);
+        return {
+            mutation: keyed.mutation,
+            subscription: keyed.subscription,
+            mutationStep: keyed.mutationStep,
+            subscriptionStep: keyed.subscriptionStep,
+            queryStep: injectedStep(keyed.queryStep)(sdl)(resolvers),
+            query: injectedQuery(keyed.query)
         };
     };
 };

@@ -18,14 +18,15 @@ import Prospero.Fastify (runSimple)
 import Effect.Ref as Ref
 import Data.Either (Either(..))
 import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
-import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(..))
+import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(InputString, InputInt, InputNumber, InputBoolean, InputEnum, InputList, InputNull))
+import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.DataLoader as DL
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, described, deprecated, cost, maxAge, private)
 import Prospero.CacheControl as CC
 import Prospero.Subscription as Sub
-import Prospero.SDL (toSDL)
+import Prospero.SDL (toSDL, federationSDL)
 import Prospero.Schema (resolve, genericFromInputValue)
 import Prospero.Scalars (ID(..))
 import Prospero.GraphQLError as GE
@@ -42,8 +43,9 @@ import Prospero.SchemaTransform as ST
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, withMutations, executeQuery, executeOperation)
-import Prospero.Step (Step)
+import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, withMutations, withFederation, executeQuery, executeOperation)
+import Prospero.Federation (EntityResolvers)
+import Prospero.Step (Step(..))
 import Test.Spec (describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 import Test.Spec.Reporter.Console (consoleReporter)
@@ -1316,6 +1318,91 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm $ Http.queryWith [ CC.cacheControlFor cacheControlSchema ] cacheControlSchema "{ posts { title } }"
         (Map.member "cacheControl" resp.extensions) `shouldEqual` true
 
+    describe "Apollo Federation" do
+      it "renders @key in SDL" do
+        let sdl = toSDL federatedSchema
+        (contains "@key(fields: \"upc\")" sdl) `shouldEqual` true
+
+      it "federationSDL includes extend schema directive" do
+        let sdl = federationSDL federatedSchema
+        (contains "extend schema @link" sdl) `shouldEqual` true
+        (contains "@key(fields: \"upc\")" sdl) `shouldEqual` true
+
+      it "_service returns federation SDL" do
+        resp <- runTestOm $ Http.query federatedSchema "{ _service { sdl } }"
+        case resp.data of
+          ObjectValue m -> case Map.lookup "_service" m of
+            Just (ObjectValue svc) -> case Map.lookup "sdl" svc of
+              Just (StringValue sdl) -> do
+                (contains "extend schema @link" sdl) `shouldEqual` true
+                (contains "@key(fields: \"upc\")" sdl) `shouldEqual` true
+              _ -> fail "expected sdl string"
+            _ -> fail "expected _service object"
+          _ -> fail "expected data object"
+
+      it "_entities resolves entities by __typename and key" do
+        _ <- runTestOm $ Http.queryWith [] federatedSchema
+          "query($reps: [_Any!]!) { _entities(representations: $reps) { ... on Product { upc name price } } }"
+        pure unit
+
+      it "_entities returns null for unknown typename" do
+        let
+          schema = federatedSchema
+        result <- runTestOm $ executeQuery schema
+          [ fieldWithArgs "_entities"
+              ( Map.singleton "representations"
+                  (IV.InputList [ IV.InputObject (Map.fromFoldable [ "__typename" /\ IV.InputString "Unknown", "id" /\ IV.InputString "1" ]) ])
+              )
+              []
+          ]
+        result `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "_entities" /\ ListValue [ NullValue ] ])
+
+      it "_entities resolves a known entity" do
+        let
+          schema = federatedSchema
+        result <- runTestOm $ executeQuery schema
+          [ fieldWithArgs "_entities"
+              ( Map.singleton "representations"
+                  (IV.InputList [ IV.InputObject (Map.fromFoldable [ "__typename" /\ IV.InputString "Product", "upc" /\ IV.InputString "xyz" ]) ])
+              )
+              [ field "upc" [], field "name" [] ]
+          ]
+        result `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "_entities" /\ ListValue
+                  [ ObjectValue (Map.fromFoldable [ "upc" /\ StringValue "xyz", "name" /\ StringValue "Widget" ])
+                  ]
+              ]
+          )
+
+      it "_entities preserves order" do
+        let
+          schema = federatedSchema
+        result <- runTestOm $ executeQuery schema
+          [ fieldWithArgs "_entities"
+              ( Map.singleton "representations"
+                  ( IV.InputList
+                      [ IV.InputObject (Map.fromFoldable [ "__typename" /\ IV.InputString "Unknown", "id" /\ IV.InputString "1" ])
+                      , IV.InputObject (Map.fromFoldable [ "__typename" /\ IV.InputString "Product", "upc" /\ IV.InputString "abc" ])
+                      , IV.InputObject (Map.fromFoldable [ "__typename" /\ IV.InputString "Unknown", "id" /\ IV.InputString "2" ])
+                      ]
+                  )
+              )
+              [ field "upc" [], field "name" [] ]
+          ]
+        case result of
+          ObjectValue m -> case Map.lookup "_entities" m of
+            Just (ListValue items) -> do
+              Array.length items `shouldEqual` 3
+              (Array.index items 0) `shouldEqual` Just NullValue
+              case Array.index items 1 of
+                Just (ObjectValue p) -> Map.lookup "upc" p `shouldEqual` Just (StringValue "abc")
+                _ -> fail "expected product object"
+              (Array.index items 2) `shouldEqual` Just NullValue
+            _ -> fail "expected _entities list"
+          _ -> fail "expected result object"
+
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
@@ -1458,6 +1545,31 @@ uploadSchema = mkSchema
         pure ("Uploaded: " <> filename)
     } :: { uploadFile :: { file :: Upload } -> Om Ctx Errs String }
   )
+
+-- Federation test types
+
+newtype Product = Product { upc :: String, name :: String, price :: Int }
+
+derive instance Newtype Product _
+instance IsGql Object "Product" Product
+
+federatedSchema :: forall gql. Schema Ctx Errs gql
+federatedSchema = do
+  let
+    entityResolvers :: EntityResolvers Ctx Errs
+    entityResolvers = Map.fromFoldable
+      [ "Product" /\
+          { keys: [ "upc" ]
+          , resolver: \rep -> case Map.lookup "upc" rep of
+              Just (IV.InputString upc) -> resolve @Ctx @Errs (Product { upc, name: "Widget", price: 100 })
+              _ -> PureStep NullValue
+          }
+      ]
+  mkSchema
+    ( { product: pure (Product { upc: "abc", name: "Widget", price: 100 })
+      } :: { product :: Om Ctx Errs Product }
+    )
+    # withFederation entityResolvers
 
 dummyType :: GqlType
 dummyType = NamedType { kind: Object, name: "Query", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] }

@@ -7,6 +7,7 @@ module Prospero.RootResolver
   , mkSchemaFull
   , withMutations
   , withSubscriptions
+  , withFederation
   , executeQuery
   , executeOperation
   ) where
@@ -18,6 +19,7 @@ import Data.Maybe (Maybe(..))
 import Prospero.Execution (Selection, executeStep)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.ResponseValue (ResponseValue(..))
+import Prospero.Federation (EntityResolvers, injectFederation)
 import Prospero.Introspection (injectIntrospection)
 import Prospero.Schema (class GqlSchema, toGqlType, resolve)
 import Prospero.Step (Step(..))
@@ -167,3 +169,6 @@ renameStep :: forall ctx errs. String -> Step ctx errs -> Step ctx errs
 renameStep name = case _ of
   ObjectStep _ fields -> ObjectStep name fields
   s -> s
+
+withFederation :: forall ctx errs gql. EntityResolvers ctx errs -> Schema ctx errs gql -> Schema ctx errs gql
+withFederation resolvers schema = injectIntrospection (stripIntrospection (injectFederation resolvers schema))

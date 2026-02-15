@@ -4,6 +4,7 @@ import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Prospero_Execution from "../Prospero.Execution/index.js";
+import * as Prospero_Federation from "../Prospero.Federation/index.js";
 import * as Prospero_Introspection from "../Prospero.Introspection/index.js";
 import * as Prospero_Parser_AST from "../Prospero.Parser.AST/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
@@ -28,6 +29,11 @@ var stripIntrospection = function (schema) {
         mutationStep: schema.mutationStep,
         subscriptionStep: schema.subscriptionStep,
         queryStep: stripped
+    };
+};
+var withFederation = function (resolvers) {
+    return function (schema) {
+        return Prospero_Introspection.injectIntrospection(stripIntrospection(Prospero_Federation.injectFederation(resolvers)(schema)));
     };
 };
 var renameStep = function (name) {
@@ -211,7 +217,7 @@ var executeOperation = function (schema) {
             if (schema.mutationStep instanceof Data_Maybe.Nothing) {
                 return pure(Prospero_ResponseValue.NullValue.value);
             };
-            throw new Error("Failed pattern match at Prospero.RootResolver (line 153, column 15 - line 155, column 30): " + [ schema.mutationStep.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.RootResolver (line 155, column 15 - line 157, column 30): " + [ schema.mutationStep.constructor.name ]);
         };
         if (op.operationType instanceof Prospero_Parser_AST.Subscription) {
             if (schema.subscriptionStep instanceof Data_Maybe.Just) {
@@ -220,9 +226,9 @@ var executeOperation = function (schema) {
             if (schema.subscriptionStep instanceof Data_Maybe.Nothing) {
                 return pure(Prospero_ResponseValue.NullValue.value);
             };
-            throw new Error("Failed pattern match at Prospero.RootResolver (line 156, column 19 - line 158, column 30): " + [ schema.subscriptionStep.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.RootResolver (line 158, column 19 - line 160, column 30): " + [ schema.subscriptionStep.constructor.name ]);
         };
-        throw new Error("Failed pattern match at Prospero.RootResolver (line 151, column 30 - line 158, column 30): " + [ op.operationType.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.RootResolver (line 153, column 30 - line 160, column 30): " + [ op.operationType.constructor.name ]);
     };
 };
 export {
@@ -233,6 +239,7 @@ export {
     mkSchemaFull,
     withMutations,
     withSubscriptions,
+    withFederation,
     executeQuery,
     executeOperation
 };

@@ -20,18 +20,19 @@ module Prospero
   , module Prospero.Defer
   , module Prospero.Upload
   , module Prospero.CacheControl
+  , module Prospero.Federation
   , module Yoga.Om
   ) where
 
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, described, deprecated, cost, maxAge, private)
-import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, mkSchemaFull, withMutations, withSubscriptions, executeQuery, executeOperation)
+import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, mkSchemaFull, withMutations, withSubscriptions, withFederation, executeQuery, executeOperation)
 import Prospero.Scalars (ID(..))
 import Prospero.Schema (class GqlSchema, genericFromInputValue)
 import Prospero.InputValue (class FromInputValue, InputValue(InputString, InputInt, InputNumber, InputBoolean, InputEnum, InputList, InputNull))
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.GraphQLError (GraphQLResponse, GraphQLError, mkError, mkErrorAt, mkResponse, mkErrorResponse, mkResponseWithErrors, responseToResponseValue)
 import Prospero.Types (GqlType(..), GqlTypeKind(Scalar, Object, Interface, Union, Enum, List, NonNull), GqlField, GqlInputValue)
-import Prospero.SDL (toSDL)
+import Prospero.SDL (toSDL, federationSDL)
 import Prospero.Http (query, queryWith, executeRequest, executeRequestWith)
 import Prospero.Fastify (serveGraphQL, startGraphQL, startSimple, runSimple)
 import Prospero.Wrapper (Wrapper, maxDepth, maxFields, maxCost, maxCostFor, timeout, logSlowFields)
@@ -44,4 +45,5 @@ import Prospero.WebSocket (WebSocketServer, WebSocket, createWsServer, onConnect
 import Prospero.Defer (DeferPatch, DeferredResponse, executeWithDefer)
 import Prospero.Upload (Upload(..), registerMultipart)
 import Prospero.CacheControl (cacheControl, cacheControlFor)
+import Prospero.Federation (EntityResolver, EntityResolvers, EntityDef)
 import Yoga.Om (Om, runOm, ask, fromAff, inParallel)
