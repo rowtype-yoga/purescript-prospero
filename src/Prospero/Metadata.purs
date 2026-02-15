@@ -93,6 +93,12 @@ data Named gqlName a
 named :: forall @gqlName a. a -> Named gqlName a
 named = unsafeCoerce
 
+data Name :: Symbol -> Type -> Type
+data Name name a
+
+nameType :: forall @name a. a -> Name name a
+nameType = unsafeCoerce
+
 data Excluded :: Type -> Type
 data Excluded a
 

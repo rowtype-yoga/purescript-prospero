@@ -24,7 +24,7 @@ module Prospero
   , module Yoga.Om
   ) where
 
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Excluded, described, deprecated, cost, maxAge, private, named, excluded)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, described, deprecated, cost, maxAge, private, named, nameType, excluded)
 import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, mkSchemaFull, withMutations, withSubscriptions, withFederation, executeQuery, executeOperation)
 import Prospero.Scalars (ID(..))
 import Prospero.Schema (class GqlSchema, genericFromInputValue)

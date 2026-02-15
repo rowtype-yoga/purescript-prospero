@@ -23,7 +23,7 @@ import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.DataLoader as DL
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Excluded, described, deprecated, cost, maxAge, private, named, excluded)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, described, deprecated, cost, maxAge, private, named, nameType, excluded)
 import Prospero.CacheControl as CC
 import Prospero.Subscription as Sub
 import Prospero.SDL (toSDL, federationSDL)
@@ -1403,6 +1403,20 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             _ -> fail "expected _entities list"
           _ -> fail "expected result object"
 
+    describe "Named records (zero-boilerplate types)" do
+      it "Name gives a record type a GraphQL name in SDL" do
+        let sdl = toSDL namedRecordSchema
+        (contains "type Author" sdl) `shouldEqual` true
+
+      it "Named record fields are queryable" do
+        resp <- runTestOm $ Http.query namedRecordSchema "{ author { name age } }"
+        resp.data `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "author" /\ ObjectValue
+                  (Map.fromFoldable [ "age" /\ IntValue 42, "name" /\ StringValue "Bob" ])
+              ]
+          )
+
     describe "Field renaming" do
       it "Named overrides field name in SDL" do
         let sdl = toSDL renamedSchema
@@ -1604,6 +1618,13 @@ federatedSchema = do
       } :: { product :: Om Ctx Errs Product }
     )
     # withFederation entityResolvers
+
+-- Zero-boilerplate: no newtype, no IsGql, no derive
+namedRecordSchema :: forall gql. Schema Ctx Errs gql
+namedRecordSchema = mkSchema
+  ( { author: nameType @"Author" (pure { name: "Bob", age: 42 })
+    } :: { author :: Name "Author" (Om Ctx Errs { name :: String, age :: Int }) }
+  )
 
 excludedSchema :: forall gql. Schema Ctx Errs gql
 excludedSchema = mkSchema

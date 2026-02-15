@@ -41,7 +41,7 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (class IsGql, Described, Deprecated, Cost, MaxAge, Private, Named, Excluded, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlCost, gqlCost, class HasGqlCacheControl, gqlCacheControl, class HasGqlName, gqlFieldName, class HasGqlExcluded, gqlExcluded)
+import Prospero.Metadata (class IsGql, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlCost, gqlCost, class HasGqlCacheControl, gqlCacheControl, class HasGqlName, gqlFieldName, class HasGqlExcluded, gqlExcluded)
 import Prospero.Metadata as Gql
 import Prospero.Scalars (ID(..))
 
@@ -128,6 +128,10 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (MaxAge seconds a) 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Named gqlName a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve n = resolve @ctx @errs (unsafeCoerce n :: a)
+
+else instance (IsSymbol name, GqlSchema ctx errs a gql) => GqlSchema ctx errs (Name name a) gql where
+  toGqlType _ = renameType (reflectSymbol (Proxy :: _ name)) (toGqlType @ctx @errs (Proxy :: _ a))
+  resolve n = renameObjectStep (reflectSymbol (Proxy :: _ name)) (resolve @ctx @errs (unsafeCoerce n :: a))
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Excluded a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
@@ -549,3 +553,16 @@ instance
   resolveUnion = case _ of
     Inl a -> resolveUnion @ctx @errs a
     Inr b -> resolveUnion @ctx @errs b
+
+-- Helpers for Name type renaming
+
+renameType :: String -> GqlType -> GqlType
+renameType n = case _ of
+  NonNullType (NamedType r) -> NonNullType (NamedType (r { name = n }))
+  NamedType r -> NamedType (r { name = n })
+  t -> t
+
+renameObjectStep :: forall ctx errs. String -> Step ctx errs -> Step ctx errs
+renameObjectStep n = case _ of
+  ObjectStep _ fields -> ObjectStep n fields
+  s -> s

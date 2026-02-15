@@ -75,6 +75,7 @@ export {
     described,
     excluded,
     maxAge,
+    nameType,
     named,
     private
 } from "../Prospero.Metadata/index.js";

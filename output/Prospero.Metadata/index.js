@@ -87,6 +87,7 @@ var hasGqlCacheControl = {
 };
 var $$private = Unsafe_Coerce.unsafeCoerce;
 var named = Unsafe_Coerce.unsafeCoerce;
+var nameType = Unsafe_Coerce.unsafeCoerce;
 var maxAge = Unsafe_Coerce.unsafeCoerce;
 var gqlFieldName = function (dict) {
     return dict.gqlFieldName;
@@ -247,6 +248,7 @@ export {
     maxAge,
     $$private as private,
     named,
+    nameType,
     excluded,
     hasGqlDescriptionDescribe,
     hasGqlDescriptionNamed,
