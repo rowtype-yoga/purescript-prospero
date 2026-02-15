@@ -29,6 +29,8 @@ import Prospero.Scalars (ID(..))
 import Prospero.GraphQLError as GE
 import Prospero.Validation as V
 import Prospero.Wrapper as W
+import Prospero.Crypto as Crypto
+import Prospero.PersistedQueries as PQ
 import Prospero.SchemaTransform as ST
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
@@ -1115,6 +1117,36 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm $ Http.queryWith [ W.maxCost costSchema.query 3 ] costSchema "{ users { name } }"
         resp."data" `shouldEqual` NullValue
         (Array.length resp.errors > 0) `shouldEqual` true
+
+    describe "Persisted queries" do
+      it "caches and serves query by hash" do
+        cache <- PQ.mkCache # liftEffect
+        let queryStr = "{ characters { name } }"
+        let hash = Crypto.sha256 queryStr
+        let ext = ObjectValue (Map.fromFoldable [ "persistedQuery" /\ ObjectValue (Map.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue hash ]) ])
+        resp1 <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: queryStr, operationName: Nothing, variables: Nothing } ext
+        resp1.errors `shouldEqual` []
+        resp2 <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: "", operationName: Nothing, variables: Nothing } ext
+        resp2.errors `shouldEqual` []
+        resp2."data" `shouldEqual` resp1."data"
+
+      it "returns PersistedQueryNotFound for unknown hash" do
+        cache <- PQ.mkCache # liftEffect
+        let ext = ObjectValue (Map.fromFoldable [ "persistedQuery" /\ ObjectValue (Map.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue "deadbeef" ]) ])
+        resp <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: "", operationName: Nothing, variables: Nothing } ext
+        (Array.length resp.errors) `shouldEqual` 1
+        (Array.head resp.errors <#> _.message) `shouldEqual` Just "PersistedQueryNotFound"
+
+      it "rejects query with wrong hash" do
+        cache <- PQ.mkCache # liftEffect
+        let ext = ObjectValue (Map.fromFoldable [ "persistedQuery" /\ ObjectValue (Map.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue "wronghash" ]) ])
+        resp <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: "{ characters { name } }", operationName: Nothing, variables: Nothing } ext
+        (Array.length resp.errors) `shouldEqual` 1
+
+      it "passes through when no extensions" do
+        cache <- PQ.mkCache # liftEffect
+        resp <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: "{ characters { name } }", operationName: Nothing, variables: Nothing } NullValue
+        resp.errors `shouldEqual` []
 
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do

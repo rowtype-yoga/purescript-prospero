@@ -10,6 +10,7 @@ module Prospero
   , module Prospero.Wrapper
   , module Prospero.DataLoader
   , module Prospero.Subscription
+  , module Prospero.PersistedQueries
   ) where
 
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, described, deprecated, cost)
@@ -23,3 +24,4 @@ import Prospero.Fastify (serveGraphQL, startGraphQL)
 import Prospero.Wrapper (Wrapper, maxDepth, maxFields, maxCost, timeout, logSlowFields)
 import Prospero.DataLoader (DataLoader, mkDataLoader, load)
 import Prospero.Subscription (EventSource, mkEventSource, emit, subscribe)
+import Prospero.PersistedQueries (PersistedQueryCache, mkCache, persistedQueries)

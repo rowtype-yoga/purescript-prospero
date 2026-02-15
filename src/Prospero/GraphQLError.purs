@@ -52,16 +52,17 @@ mkErrorAt message path =
 type GraphQLResponse =
   { data :: ResponseValue
   , errors :: Array GraphQLError
+  , extensions :: Map String ResponseValue
   }
 
 mkResponse :: ResponseValue -> GraphQLResponse
-mkResponse d = { "data": d, errors: [] }
+mkResponse d = { "data": d, errors: [], extensions: Map.empty }
 
 mkErrorResponse :: Array GraphQLError -> GraphQLResponse
-mkErrorResponse errs = { "data": NullValue, errors: errs }
+mkErrorResponse errs = { "data": NullValue, errors: errs, extensions: Map.empty }
 
 mkResponseWithErrors :: ResponseValue -> Array GraphQLError -> GraphQLResponse
-mkResponseWithErrors d errs = { "data": d, errors: errs }
+mkResponseWithErrors d errs = { "data": d, errors: errs, extensions: Map.empty }
 
 errorToResponseValue :: GraphQLError -> ResponseValue
 errorToResponseValue err = ObjectValue (Map.fromFoldable fields)
@@ -108,6 +109,10 @@ responseToResponseValue resp = ObjectValue (Map.fromFoldable fields)
   fields =
     [ "data" /\ resp."data" ]
       <> errorField
+      <> extensionsField
   errorField
     | [] <- resp.errors = []
     | otherwise = [ "errors" /\ ListValue (map errorToResponseValue resp.errors) ]
+  extensionsField
+    | Map.isEmpty resp.extensions = []
+    | otherwise = [ "extensions" /\ ObjectValue resp.extensions ]

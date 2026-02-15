@@ -4,6 +4,7 @@ import * as Prospero_Fastify from "../Prospero.Fastify/index.js";
 import * as Prospero_Http from "../Prospero.Http/index.js";
 import * as Prospero_InputValue from "../Prospero.InputValue/index.js";
 import * as Prospero_Metadata from "../Prospero.Metadata/index.js";
+import * as Prospero_PersistedQueries from "../Prospero.PersistedQueries/index.js";
 import * as Prospero_RootResolver from "../Prospero.RootResolver/index.js";
 import * as Prospero_SDL from "../Prospero.SDL/index.js";
 import * as Prospero_Scalars from "../Prospero.Scalars/index.js";
@@ -30,6 +31,10 @@ export {
     deprecated,
     described
 } from "../Prospero.Metadata/index.js";
+export {
+    mkCache,
+    persistedQueries
+} from "../Prospero.PersistedQueries/index.js";
 export {
     mkSchema,
     mkSchema$prime,
