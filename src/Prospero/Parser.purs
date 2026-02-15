@@ -1,7 +1,9 @@
 module Prospero.Parser
   ( parseQuery
   , parseOperation
+  , parseOperationWithDefer
   , ParsedOperation
+  , DeferredFragment
   , module Prospero.Parser.AST
   , module Prospero.Parser.Monad
   , module Prospero.Parser.Token
@@ -30,6 +32,11 @@ type ParsedOperation =
   , selections :: Array Exec.Selection
   }
 
+type DeferredFragment =
+  { label :: Maybe String
+  , selections :: Array Exec.Selection
+  }
+
 type Env =
   { fragments :: Map String Fragment
   , variables :: Map String IV.InputValue
@@ -46,6 +53,47 @@ parseOperation input variables = do
       { operationType: operationType op
       , selections: resolveSelections env (unwrapSelections op.selectionSet)
       }
+
+-- | Parse with @defer support, separating deferred fragments from immediate selections.
+parseOperationWithDefer
+  :: String
+  -> Map String IV.InputValue
+  -> Either String { operationType :: OperationType, selections :: Array Exec.Selection, deferred :: Array DeferredFragment }
+parseOperationWithDefer input variables = do
+  doc <- parseDoc input
+  let env = { fragments: collectFragments doc, variables }
+  case findOperation doc of
+    Nothing -> Left "No operation found"
+    Just op -> do
+      let astSels = unwrapSelections op.selectionSet
+      let { immediate, deferred: defs } = splitDeferred env astSels
+      Right
+        { operationType: operationType op
+        , selections: immediate
+        , deferred: defs
+        }
+
+splitDeferred :: Env -> Array Selection -> { immediate :: Array Exec.Selection, deferred :: Array DeferredFragment }
+splitDeferred env sels = Array.foldl go { immediate: [], deferred: [] } sels
+  where
+  go acc = case _ of
+    SelectionInlineFragment frag
+      | hasDefer frag.directives -> do
+          let label = getDeferLabel env frag.directives
+          let resolved = resolveSelections env (unwrapSelections frag.selectionSet)
+          acc { deferred = acc.deferred <> [ { label, selections: resolved } ] }
+    sel -> acc { immediate = acc.immediate <> resolveSelection env sel }
+
+hasDefer :: Array Directive -> Boolean
+hasDefer = Array.any \d -> (un Name d.name).name == "defer"
+
+getDeferLabel :: Env -> Array Directive -> Maybe String
+getDeferLabel _ directives = do
+  d <- Array.find (\d -> (un Name d.name).name == "defer") directives
+  let args = directiveArgs d
+  case Map.lookup "label" args of
+    Just (ValueString _ s) -> Just s
+    _ -> Nothing
 
 -- | Convenience wrapper: no variables, assumes query operation.
 parseQuery :: String -> Either String (Array Exec.Selection)

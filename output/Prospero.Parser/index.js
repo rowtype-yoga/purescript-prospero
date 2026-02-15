@@ -9,6 +9,7 @@ import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Newtype from "../Data.Newtype/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
+import * as Data_Semigroup from "../Data.Semigroup/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_Tuple from "../Data.Tuple/index.js";
 import * as Prospero_Execution from "../Prospero.Execution/index.js";
@@ -23,7 +24,9 @@ var un = /* #__PURE__ */ Data_Newtype.un();
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
 var show = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
-var bind = /* #__PURE__ */ Control_Bind.bind(Data_Either.bindEither);
+var bind = /* #__PURE__ */ Control_Bind.bind(Data_Maybe.bindMaybe);
+var append1 = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
+var bind1 = /* #__PURE__ */ Control_Bind.bind(Data_Either.bindEither);
 var unwrapSelections = function (v) {
     return v.value;
 };
@@ -34,7 +37,7 @@ var operationType = function (op) {
     if (op.operationType instanceof Data_Maybe.Just) {
         return op.operationType.value0.value1;
     };
-    throw new Error("Failed pattern match at Prospero.Parser (line 83, column 20 - line 85, column 23): " + [ op.operationType.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Parser (line 131, column 20 - line 133, column 23): " + [ op.operationType.constructor.name ]);
 };
 var toInputValue = function (env) {
     return function (v) {
@@ -46,7 +49,7 @@ var toInputValue = function (env) {
             if (v1 instanceof Data_Maybe.Nothing) {
                 return Prospero_InputValue.InputNull.value;
             };
-            throw new Error("Failed pattern match at Prospero.Parser (line 169, column 30 - line 171, column 28): " + [ v1.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Parser (line 217, column 30 - line 219, column 28): " + [ v1.constructor.name ]);
         };
         if (v instanceof Prospero_Parser_AST.ValueInt) {
             return new Prospero_InputValue.InputInt(v.value1);
@@ -75,7 +78,7 @@ var toInputValue = function (env) {
         if (v instanceof Prospero_Parser_AST.ValueObject) {
             return new Prospero_InputValue.InputObject(fromFoldable(map(objFieldToEntry(env))(v.value0.value)));
         };
-        throw new Error("Failed pattern match at Prospero.Parser (line 168, column 20 - line 181, column 73): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Parser (line 216, column 20 - line 229, column 73): " + [ v.constructor.name ]);
     };
 };
 var objFieldToEntry = function (env) {
@@ -88,6 +91,9 @@ var toExecArg = function (env) {
         return new Data_Tuple.Tuple((un(Prospero_Parser_Token.Name)(arg.name)).name, toInputValue(env)(arg.value));
     };
 };
+var hasDefer = /* #__PURE__ */ Data_Array.any(function (d) {
+    return (un(Prospero_Parser_Token.Name)(d.name)).name === "defer";
+});
 var getBoolArg = function (env) {
     return function (key) {
         return function (args) {
@@ -125,9 +131,9 @@ var parseDoc = function (input) {
         if (v1 instanceof Data_Either.Right) {
             return new Data_Either.Right(v1.value0);
         };
-        throw new Error("Failed pattern match at Prospero.Parser (line 64, column 19 - line 66, column 27): " + [ v1.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Parser (line 112, column 19 - line 114, column 27): " + [ v1.constructor.name ]);
     };
-    throw new Error("Failed pattern match at Prospero.Parser (line 62, column 18 - line 66, column 27): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Parser (line 110, column 18 - line 114, column 27): " + [ v.constructor.name ]);
 };
 var findOperation = function (v) {
     var toOperation = function (v1) {
@@ -147,7 +153,21 @@ var directiveArgs = function (d) {
             return new Data_Tuple.Tuple((un(Prospero_Parser_Token.Name)(a.name)).name, a.value);
         })(d["arguments"].value0.value));
     };
-    throw new Error("Failed pattern match at Prospero.Parser (line 149, column 19 - line 152, column 73): " + [ d["arguments"].constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Parser (line 197, column 19 - line 200, column 73): " + [ d["arguments"].constructor.name ]);
+};
+var getDeferLabel = function (v) {
+    return function (directives) {
+        return bind(Data_Array.find(function (d) {
+            return (un(Prospero_Parser_Token.Name)(d.name)).name === "defer";
+        })(directives))(function (d) {
+            var args = directiveArgs(d);
+            var v1 = lookup("label")(args);
+            if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_Parser_AST.ValueString) {
+                return new Data_Maybe.Just(v1.value0.value1);
+            };
+            return Data_Maybe.Nothing.value;
+        });
+    };
 };
 var shouldInclude = function (env) {
     return function (directives) {
@@ -179,7 +199,7 @@ var resolveSelection = function (env) {
         if (v instanceof Prospero_Parser_AST.SelectionInlineFragment) {
             return resolveInlineFragment(env)(v.value0);
         };
-        throw new Error("Failed pattern match at Prospero.Parser (line 96, column 24 - line 99, column 65): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Parser (line 144, column 24 - line 147, column 65): " + [ v.constructor.name ]);
     };
 };
 var resolveInlineFragment = function (env) {
@@ -190,7 +210,7 @@ var resolveInlineFragment = function (env) {
         if (Data_Boolean.otherwise) {
             return resolveSelections(env)(unwrapSelections(frag.selectionSet));
         };
-        throw new Error("Failed pattern match at Prospero.Parser (line 130, column 1 - line 130, column 71): " + [ env.constructor.name, frag.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Parser (line 178, column 1 - line 178, column 71): " + [ env.constructor.name, frag.constructor.name ]);
     };
 };
 var resolveFragmentSpread = function (env) {
@@ -206,9 +226,9 @@ var resolveFragmentSpread = function (env) {
             if (v instanceof Data_Maybe.Just) {
                 return resolveSelections(env)(unwrapSelections(v.value0.selectionSet));
             };
-            throw new Error("Failed pattern match at Prospero.Parser (line 126, column 17 - line 128, column 78): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Parser (line 174, column 17 - line 176, column 78): " + [ v.constructor.name ]);
         };
-        throw new Error("Failed pattern match at Prospero.Parser (line 123, column 1 - line 123, column 71): " + [ env.constructor.name, spread.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Parser (line 171, column 1 - line 171, column 71): " + [ env.constructor.name, spread.constructor.name ]);
     };
 };
 var resolveField = function (env) {
@@ -226,7 +246,7 @@ var resolveField = function (env) {
                     if (f.alias instanceof Data_Maybe.Nothing) {
                         return fieldName;
                     };
-                    throw new Error("Failed pattern match at Prospero.Parser (line 109, column 25 - line 111, column 33): " + [ f.alias.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Parser (line 157, column 25 - line 159, column 33): " + [ f.alias.constructor.name ]);
                 })();
                 var fi = {
                     responseKey: responseKey,
@@ -239,7 +259,7 @@ var resolveField = function (env) {
                     if (f.selectionSet instanceof Data_Maybe.Just) {
                         return resolveSelections(env)(unwrapSelections(f.selectionSet.value0));
                     };
-                    throw new Error("Failed pattern match at Prospero.Parser (line 114, column 18 - line 116, column 67): " + [ f.selectionSet.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Parser (line 162, column 18 - line 164, column 67): " + [ f.selectionSet.constructor.name ]);
                 })();
                 if (f["arguments"] instanceof Data_Maybe.Nothing) {
                     return new Prospero_Execution.Field(fi, subs);
@@ -248,11 +268,38 @@ var resolveField = function (env) {
                     var argMap = fromFoldable(map(toExecArg(env))(f["arguments"].value0.value));
                     return new Prospero_Execution.FieldWithArgs(fi, argMap, subs);
                 };
-                throw new Error("Failed pattern match at Prospero.Parser (line 117, column 9 - line 121, column 46): " + [ f["arguments"].constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Parser (line 165, column 9 - line 169, column 46): " + [ f["arguments"].constructor.name ]);
             })();
             return [ toExecField ];
         };
-        throw new Error("Failed pattern match at Prospero.Parser (line 101, column 1 - line 101, column 57): " + [ env.constructor.name, f.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Parser (line 149, column 1 - line 149, column 57): " + [ env.constructor.name, f.constructor.name ]);
+    };
+};
+var splitDeferred = function (env) {
+    return function (sels) {
+        var go = function (acc) {
+            return function (v) {
+                if (v instanceof Prospero_Parser_AST.SelectionInlineFragment && hasDefer(v.value0.directives)) {
+                    var label = getDeferLabel(env)(v.value0.directives);
+                    var resolved = resolveSelections(env)(unwrapSelections(v.value0.selectionSet));
+                    return {
+                        immediate: acc.immediate,
+                        deferred: append1(acc.deferred)([ {
+                            label: label,
+                            selections: resolved
+                        } ])
+                    };
+                };
+                return {
+                    deferred: acc.deferred,
+                    immediate: append1(acc.immediate)(resolveSelection(env)(v))
+                };
+            };
+        };
+        return Data_Array.foldl(go)({
+            immediate: [  ],
+            deferred: [  ]
+        })(sels);
     };
 };
 var collectFragments = function (v) {
@@ -266,7 +313,7 @@ var collectFragments = function (v) {
 };
 var parseOperation = function (input) {
     return function (variables) {
-        return bind(parseDoc(input))(function (doc) {
+        return bind1(parseDoc(input))(function (doc) {
             var env = {
                 fragments: collectFragments(doc),
                 variables: variables
@@ -281,12 +328,36 @@ var parseOperation = function (input) {
                     selections: resolveSelections(env)(unwrapSelections(v.value0.selectionSet))
                 });
             };
-            throw new Error("Failed pattern match at Prospero.Parser (line 43, column 3 - line 48, column 8): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Parser (line 50, column 3 - line 55, column 8): " + [ v.constructor.name ]);
+        });
+    };
+};
+var parseOperationWithDefer = function (input) {
+    return function (variables) {
+        return bind1(parseDoc(input))(function (doc) {
+            var env = {
+                fragments: collectFragments(doc),
+                variables: variables
+            };
+            var v = findOperation(doc);
+            if (v instanceof Data_Maybe.Nothing) {
+                return new Data_Either.Left("No operation found");
+            };
+            if (v instanceof Data_Maybe.Just) {
+                var astSels = unwrapSelections(v.value0.selectionSet);
+                var v1 = splitDeferred(env)(astSels);
+                return new Data_Either.Right({
+                    operationType: operationType(v.value0),
+                    selections: v1.immediate,
+                    deferred: v1.deferred
+                });
+            };
+            throw new Error("Failed pattern match at Prospero.Parser (line 65, column 3 - line 74, column 10): " + [ v.constructor.name ]);
         });
     };
 };
 var parseQuery = function (input) {
-    return bind(parseDoc(input))(function (doc) {
+    return bind1(parseDoc(input))(function (doc) {
         var env = {
             fragments: collectFragments(doc),
             variables: Data_Map_Internal.empty
@@ -298,12 +369,13 @@ var parseQuery = function (input) {
         if (v instanceof Data_Maybe.Just) {
             return new Data_Either.Right(resolveSelections(env)(unwrapSelections(v.value0.selectionSet)));
         };
-        throw new Error("Failed pattern match at Prospero.Parser (line 55, column 3 - line 57, column 80): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Parser (line 103, column 3 - line 105, column 80): " + [ v.constructor.name ]);
     });
 };
 export {
     parseQuery,
-    parseOperation
+    parseOperation,
+    parseOperationWithDefer
 };
 export {
     FragmentDefinition,

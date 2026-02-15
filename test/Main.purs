@@ -35,6 +35,7 @@ import Prospero.PersistedQueries as PQ
 import Prospero.Tracing as Tracing
 import Prospero.GraphQLWS as GQLWS
 import Test.MockWS as MockWS
+import Prospero.Defer as Defer
 import Prospero.SchemaTransform as ST
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
@@ -1214,6 +1215,38 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         MockWS.mockReceive ws """{"type":"complete","id":"sub1"}""" # liftEffect
         result <- Ref.read unsubbed # liftEffect
         result `shouldEqual` true
+
+    describe "@defer directive" do
+      it "separates deferred inline fragments" do
+        let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer { characters { name age } } }" Map.empty
+        (Array.length result.deferred) `shouldEqual` 1
+
+      it "executes immediate part without deferred fields" do
+        let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer { characters { name age } } }" Map.empty
+        resp <- runTestOm result.initial
+        resp.errors `shouldEqual` []
+        resp."data" `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "characters" /\ ListValue
+                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  ]
+              ]
+          )
+
+      it "executes deferred patch separately" do
+        let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer { characters { name age } } }" Map.empty
+        case Array.head result.deferred of
+          Nothing -> fail "Expected deferred patch"
+          Just patch -> do
+            resp <- runTestOm patch.execute
+            resp.errors `shouldEqual` []
+
+      it "handles query without @defer normally" do
+        let result = Defer.executeWithDefer testSchema "{ characters { name } }" Map.empty
+        (Array.length result.deferred) `shouldEqual` 0
+        resp <- runTestOm result.initial
+        resp.errors `shouldEqual` []
 
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
