@@ -120,6 +120,8 @@ var renameTypeInField = function (old) {
                 isDeprecated: f.isDeprecated,
                 deprecationReason: f.deprecationReason,
                 cost: f.cost,
+                maxAge: f.maxAge,
+                isPrivate: f.isPrivate,
                 type: renameTypeInGqlType(old)($$new)(f.type)
             };
         };
@@ -165,6 +167,8 @@ var renameFieldInGqlType = function (typeName) {
                             deprecationReason: f.deprecationReason,
                             description: f.description,
                             isDeprecated: f.isDeprecated,
+                            isPrivate: f.isPrivate,
+                            maxAge: f.maxAge,
                             name: newField
                         };
                     };
@@ -176,6 +180,8 @@ var renameFieldInGqlType = function (typeName) {
                             deprecationReason: f.deprecationReason,
                             description: f.description,
                             isDeprecated: f.isDeprecated,
+                            isPrivate: f.isPrivate,
+                            maxAge: f.maxAge,
                             type: renameFieldInGqlType(typeName)(oldField)(newField)(f.type)
                         };
                     };
@@ -315,6 +321,8 @@ var excludeFieldInGqlType = function (typeName) {
                                 deprecationReason: f.deprecationReason,
                                 description: f.description,
                                 isDeprecated: f.isDeprecated,
+                                isPrivate: f.isPrivate,
+                                maxAge: f.maxAge,
                                 name: f.name,
                                 type: excludeFieldInGqlType(typeName)(fieldName)(f.type)
                             };

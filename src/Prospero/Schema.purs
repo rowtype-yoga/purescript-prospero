@@ -41,7 +41,7 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (class IsGql, Described, Deprecated, Cost, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlCost, gqlCost)
+import Prospero.Metadata (class IsGql, Described, Deprecated, Cost, MaxAge, Private, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlCost, gqlCost, class HasGqlCacheControl, gqlCacheControl, CacheHint)
 import Prospero.Metadata as Gql
 import Prospero.Scalars (ID(..))
 
@@ -120,6 +120,14 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Deprecated reason 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Cost cost a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve c = resolve @ctx @errs (unsafeCoerce c :: a)
+
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (MaxAge seconds a) gql where
+  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
+  resolve m = resolve @ctx @errs (unsafeCoerce m :: a)
+
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Private a) gql where
+  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
+  resolve p = resolve @ctx @errs (unsafeCoerce p :: a)
 
 else instance
   ( RowToList args argsRL
@@ -300,6 +308,8 @@ inputValueToField iv =
   , isDeprecated: false
   , deprecationReason: Nothing
   , cost: 0
+  , maxAge: Nothing
+  , isPrivate: false
   }
 
 -- | Walks a record's RowList and produces both runtime GqlFields and a type-level row of field types.
@@ -320,6 +330,7 @@ instance
   , HasGqlDescription ty
   , HasGqlDeprecated ty
   , HasGqlCost ty
+  , HasGqlCacheControl ty
   , GqlSchemaFields ctx errs tail r tailFieldsGql
   , Row.Cons name fieldGql tailFieldsGql fieldsGql
   , Row.Lacks name tailFieldsGql
@@ -338,6 +349,8 @@ instance
         , isDeprecated: isJust deprecation
         , deprecationReason: deprecation
         , cost: gqlCost (Proxy :: _ ty)
+        , maxAge: (gqlCacheControl (Proxy :: _ ty)).maxAge
+        , isPrivate: (gqlCacheControl (Proxy :: _ ty)).isPrivate
         }
     Array.cons field (toGqlFields @ctx @errs @tail @r (Proxy :: _ tail))
   resolveFields rec _ = do

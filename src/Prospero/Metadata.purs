@@ -68,3 +68,36 @@ data Cost cost a
 
 cost :: forall @cost a. a -> Cost cost a
 cost = unsafeCoerce
+
+data MaxAge :: Int -> Type -> Type
+data MaxAge seconds a
+
+maxAge :: forall @seconds a. a -> MaxAge seconds a
+maxAge = unsafeCoerce
+
+data Private :: Type -> Type
+data Private a
+
+private :: forall a. a -> Private a
+private = unsafeCoerce
+
+-- Cache control extraction
+
+type CacheHint = { maxAge :: Maybe Int, isPrivate :: Boolean }
+
+class HasGqlCacheControl :: Type -> Constraint
+class HasGqlCacheControl ty where
+  gqlCacheControl :: Proxy ty -> CacheHint
+
+instance Reflectable seconds Int => HasGqlCacheControl (MaxAge seconds a) where
+  gqlCacheControl _ = { maxAge: Just (reflectType (Proxy :: _ seconds)), isPrivate: false }
+else instance HasGqlCacheControl a => HasGqlCacheControl (Private a) where
+  gqlCacheControl _ = (gqlCacheControl (Proxy :: _ a)) { isPrivate = true }
+else instance HasGqlCacheControl a => HasGqlCacheControl (Described desc a) where
+  gqlCacheControl _ = gqlCacheControl (Proxy :: _ a)
+else instance HasGqlCacheControl a => HasGqlCacheControl (Deprecated reason a) where
+  gqlCacheControl _ = gqlCacheControl (Proxy :: _ a)
+else instance HasGqlCacheControl a => HasGqlCacheControl (Cost cost a) where
+  gqlCacheControl _ = gqlCacheControl (Proxy :: _ a)
+else instance HasGqlCacheControl ty where
+  gqlCacheControl _ = { maxAge: Nothing, isPrivate: false }

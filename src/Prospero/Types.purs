@@ -48,6 +48,8 @@ type GqlField =
   , isDeprecated :: Boolean
   , deprecationReason :: Maybe String
   , cost :: Int
+  , maxAge :: Maybe Int
+  , isPrivate :: Boolean
   }
 
 type GqlInputValue =

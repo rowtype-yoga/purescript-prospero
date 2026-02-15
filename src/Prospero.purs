@@ -16,9 +16,10 @@ module Prospero
   , module Prospero.WebSocket
   , module Prospero.Defer
   , module Prospero.Upload
+  , module Prospero.CacheControl
   ) where
 
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, described, deprecated, cost)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, described, deprecated, cost, maxAge, private)
 import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, mkSchemaFull)
 import Prospero.Scalars (ID(..))
 import Prospero.Schema (class GqlSchema, genericFromInputValue)
@@ -35,3 +36,4 @@ import Prospero.GraphQLWS (handleGraphQLWS, SubscriptionHandler)
 import Prospero.WebSocket (WebSocketServer, WebSocket, createWsServer, onConnection, onMessage, onClose, send)
 import Prospero.Defer (DeferPatch, DeferredResponse, executeWithDefer)
 import Prospero.Upload (Upload(..), registerMultipart)
+import Prospero.CacheControl (cacheControl)

@@ -22,7 +22,8 @@ import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(..)
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.DataLoader as DL
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, described, deprecated, cost)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, described, deprecated, cost, maxAge, private)
+import Prospero.CacheControl as CC
 import Prospero.Subscription as Sub
 import Prospero.SDL (toSDL)
 import Prospero.Schema (resolve, genericFromInputValue)
@@ -1255,6 +1256,27 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         (sdl # contains "scalar Upload") `shouldEqual` true
         (sdl # contains "uploadFile(file: Upload!): String!") `shouldEqual` true
 
+    describe "Cache control" do
+      it "adds cacheControl extension when fields have MaxAge" do
+        resp <- runTestOm $ Http.queryWith [ CC.cacheControl cacheControlSchema.query ] cacheControlSchema "{ posts { title } }"
+        (Map.member "cacheControl" resp.extensions) `shouldEqual` true
+
+      it "computes minimum maxAge across queried fields" do
+        resp <- runTestOm $ Http.queryWith [ CC.cacheControl cacheControlSchema.query ] cacheControlSchema "{ posts { title } }"
+        case Map.lookup "cacheControl" resp.extensions of
+          Just (ObjectValue m) -> (Map.lookup "maxAge" m) `shouldEqual` Just (IntValue 60)
+          _ -> fail "Expected cacheControl object in extensions"
+
+      it "sets scope to PRIVATE when field is Private" do
+        resp <- runTestOm $ Http.queryWith [ CC.cacheControl cacheControlSchema.query ] cacheControlSchema "{ me }"
+        case Map.lookup "cacheControl" resp.extensions of
+          Just (ObjectValue m) -> (Map.lookup "scope" m) `shouldEqual` Just (StringValue "PRIVATE")
+          _ -> fail "Expected cacheControl object in extensions"
+
+      it "does not add extension when no cache hints present" do
+        resp <- runTestOm $ Http.queryWith [ CC.cacheControl testSchema.query ] testSchema "{ characters { name } }"
+        (Map.member "cacheControl" resp.extensions) `shouldEqual` false
+
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
@@ -1375,6 +1397,20 @@ subscriptionSchema :: forall gql. Sub.EventSource Message -> Schema Ctx Errs gql
 subscriptionSchema source = mkSchemaWithSubscriptions
   (queries :: Queries Ctx Errs)
   ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
+
+-- Cache control test types
+
+newtype CachedPost = CachedPost { title :: String }
+
+derive instance Newtype CachedPost _
+instance IsGql Object "CachedPost" CachedPost
+
+cacheControlSchema :: forall gql. Schema Ctx Errs gql
+cacheControlSchema = mkSchema
+  ( { posts: maxAge @60 (pure [ CachedPost { title: "Hello" } ] :: Om Ctx Errs (Array CachedPost))
+    , me: private (pure "Alice" :: Om Ctx Errs String)
+    } :: { posts :: MaxAge 60 (Om Ctx Errs (Array CachedPost)), me :: Private (Om Ctx Errs String) }
+  )
 
 uploadSchema :: forall gql. Schema Ctx Errs gql
 uploadSchema = mkSchema

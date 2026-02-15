@@ -183,7 +183,7 @@ var gqlEnumResolveConstructor = function (dictIsSymbol) {
             if (Data_Boolean.otherwise) {
                 return Data_Maybe.Nothing.value;
             };
-            throw new Error("Failed pattern match at Prospero.Schema (line 465, column 1 - line 469, column 26): " + [ s.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Schema (line 478, column 1 - line 482, column 26): " + [ s.constructor.name ]);
         }
     };
 };
@@ -337,7 +337,7 @@ var gqlUnionMembersSum = function (dictGqlUnionMembers) {
                 if (v instanceof Data_Generic_Rep.Inr) {
                     return resolveUnion2(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 506, column 18 - line 508, column 39): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 519, column 18 - line 521, column 39): " + [ v.constructor.name ]);
             }
         };
     };
@@ -502,35 +502,40 @@ var gqlSchemaFieldsCons = function (dictIsSymbol) {
                         var gqlDeprecationReason = Prospero_Metadata.gqlDeprecationReason(dictHasGqlDeprecated);
                         return function (dictHasGqlCost) {
                             var gqlCost = Prospero_Metadata.gqlCost(dictHasGqlCost);
-                            return function (dictGqlSchemaFields) {
-                                var toGqlFields1 = toGqlFields(dictGqlSchemaFields);
-                                var resolveFields1 = resolveFields(dictGqlSchemaFields);
-                                return function () {
+                            return function (dictHasGqlCacheControl) {
+                                var gqlCacheControl = Prospero_Metadata.gqlCacheControl(dictHasGqlCacheControl);
+                                return function (dictGqlSchemaFields) {
+                                    var toGqlFields1 = toGqlFields(dictGqlSchemaFields);
+                                    var resolveFields1 = resolveFields(dictGqlSchemaFields);
                                     return function () {
                                         return function () {
-                                            return {
-                                                toGqlFields: function (v) {
-                                                    var fieldName = reflectSymbol(Type_Proxy["Proxy"].value);
-                                                    var deprecation = gqlDeprecationReason(Type_Proxy["Proxy"].value);
-                                                    var field = {
-                                                        name: fieldName,
-                                                        description: gqlDescription(Type_Proxy["Proxy"].value),
-                                                        type: toGqlType1(Type_Proxy["Proxy"].value),
-                                                        args: toFieldArgs1(Type_Proxy["Proxy"].value),
-                                                        isDeprecated: Data_Maybe.isJust(deprecation),
-                                                        deprecationReason: deprecation,
-                                                        cost: gqlCost(Type_Proxy["Proxy"].value)
-                                                    };
-                                                    return Data_Array.cons(field)(toGqlFields1(Type_Proxy["Proxy"].value));
-                                                },
-                                                resolveFields: function (rec) {
-                                                    return function (v) {
+                                            return function () {
+                                                return {
+                                                    toGqlFields: function (v) {
                                                         var fieldName = reflectSymbol(Type_Proxy["Proxy"].value);
-                                                        var value = get(Type_Proxy["Proxy"].value)(rec);
-                                                        var step = resolve1(value);
-                                                        return insert(fieldName)(step)(resolveFields1(rec)(Type_Proxy["Proxy"].value));
-                                                    };
-                                                }
+                                                        var deprecation = gqlDeprecationReason(Type_Proxy["Proxy"].value);
+                                                        var field = {
+                                                            name: fieldName,
+                                                            description: gqlDescription(Type_Proxy["Proxy"].value),
+                                                            type: toGqlType1(Type_Proxy["Proxy"].value),
+                                                            args: toFieldArgs1(Type_Proxy["Proxy"].value),
+                                                            isDeprecated: Data_Maybe.isJust(deprecation),
+                                                            deprecationReason: deprecation,
+                                                            cost: gqlCost(Type_Proxy["Proxy"].value),
+                                                            maxAge: (gqlCacheControl(Type_Proxy["Proxy"].value)).maxAge,
+                                                            isPrivate: (gqlCacheControl(Type_Proxy["Proxy"].value)).isPrivate
+                                                        };
+                                                        return Data_Array.cons(field)(toGqlFields1(Type_Proxy["Proxy"].value));
+                                                    },
+                                                    resolveFields: function (rec) {
+                                                        return function (v) {
+                                                            var fieldName = reflectSymbol(Type_Proxy["Proxy"].value);
+                                                            var value = get(Type_Proxy["Proxy"].value)(rec);
+                                                            var step = resolve1(value);
+                                                            return insert(fieldName)(step)(resolveFields1(rec)(Type_Proxy["Proxy"].value));
+                                                        };
+                                                    }
+                                                };
                                             };
                                         };
                                     };
@@ -541,6 +546,18 @@ var gqlSchemaFieldsCons = function (dictIsSymbol) {
                 };
             };
         };
+    };
+};
+var gqlSchemaMaxAge = function (dictGqlSchema) {
+    var toGqlType1 = toGqlType(dictGqlSchema);
+    var resolve1 = resolve(dictGqlSchema);
+    return {
+        toGqlType: function (v) {
+            return toGqlType1(Type_Proxy["Proxy"].value);
+        },
+        resolve: function (m) {
+            return resolve1(m);
+        }
     };
 };
 var gqlSchemaMaybeGqlNullable = function (dictGqlSchema) {
@@ -579,6 +596,18 @@ var gqlSchemaOm = function (dictGqlSchema) {
         }
     };
 };
+var gqlSchemaPrivate = function (dictGqlSchema) {
+    var toGqlType1 = toGqlType(dictGqlSchema);
+    var resolve1 = resolve(dictGqlSchema);
+    return {
+        toGqlType: function (v) {
+            return toGqlType1(Type_Proxy["Proxy"].value);
+        },
+        resolve: function (p) {
+            return resolve1(p);
+        }
+    };
+};
 var gqlSchemaRecordFunction = function () {
     return function (dictFromInputRecord) {
         var fromInputRecord = Prospero_InputValue.fromInputRecord(dictFromInputRecord);
@@ -600,7 +629,7 @@ var gqlSchemaRecordFunction = function () {
                                 if (v instanceof Data_Maybe.Just) {
                                     return resolve1(f(v.value0));
                                 };
-                                throw new Error("Failed pattern match at Prospero.Schema (line 134, column 5 - line 136, column 47): " + [ v.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Schema (line 142, column 5 - line 144, column 47): " + [ v.constructor.name ]);
                             });
                         }
                     };
@@ -628,7 +657,9 @@ var inputValueToField = function (iv) {
         args: [  ],
         isDeprecated: false,
         deprecationReason: Data_Maybe.Nothing.value,
-        cost: 0
+        cost: 0,
+        maxAge: Data_Maybe.Nothing.value,
+        isPrivate: false
     };
 };
 var gqlSchemaByKindInputObjec = function (dictIsSymbol) {
@@ -729,7 +760,7 @@ var gqlEnumResolveSum = function (dictGqlEnumResolve) {
                 if (v instanceof Data_Generic_Rep.Inr) {
                     return enumToString2(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 472, column 18 - line 474, column 28): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 485, column 18 - line 487, column 28): " + [ v.constructor.name ]);
             },
             enumFromString: function (s) {
                 var v = enumFromString1(s);
@@ -739,7 +770,7 @@ var gqlEnumResolveSum = function (dictGqlEnumResolve) {
                 if (v instanceof Data_Maybe.Nothing) {
                     return map2(Data_Generic_Rep.Inr.create)(enumFromString2(s));
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 475, column 22 - line 477, column 43): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 488, column 22 - line 490, column 43): " + [ v.constructor.name ]);
             }
         };
     };
@@ -771,6 +802,8 @@ export {
     gqlSchemaDescribed,
     gqlSchemaDeprecated,
     gqlSchemaCost,
+    gqlSchemaMaxAge,
+    gqlSchemaPrivate,
     gqlSchemaRecordFunction,
     gqlSchemaRecordGqlNonNull,
     gqlSchema,

@@ -43,6 +43,27 @@ var hasGqlCost = {
         return 1;
     }
 };
+var hasGqlCacheControlMaxAge = function (dictReflectable) {
+    var reflectType = Data_Reflectable.reflectType(dictReflectable);
+    return {
+        gqlCacheControl: function (v) {
+            return {
+                maxAge: new Data_Maybe.Just(reflectType(Type_Proxy["Proxy"].value)),
+                isPrivate: false
+            };
+        }
+    };
+};
+var hasGqlCacheControl = {
+    gqlCacheControl: function (v) {
+        return {
+            maxAge: Data_Maybe.Nothing.value,
+            isPrivate: false
+        };
+    }
+};
+var $$private = Unsafe_Coerce.unsafeCoerce;
+var maxAge = Unsafe_Coerce.unsafeCoerce;
 var gqlDescription = function (dict) {
     return dict.gqlDescription;
 };
@@ -68,16 +89,58 @@ var hasGqlCostDescribed = function (dictHasGqlCost) {
         }
     };
 };
+var gqlCacheControl = function (dict) {
+    return dict.gqlCacheControl;
+};
+var hasGqlCacheControlCost = function (dictHasGqlCacheControl) {
+    var gqlCacheControl1 = gqlCacheControl(dictHasGqlCacheControl);
+    return {
+        gqlCacheControl: function (v) {
+            return gqlCacheControl1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
+var hasGqlCacheControlDepreca = function (dictHasGqlCacheControl) {
+    var gqlCacheControl1 = gqlCacheControl(dictHasGqlCacheControl);
+    return {
+        gqlCacheControl: function (v) {
+            return gqlCacheControl1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
+var hasGqlCacheControlDescrib = function (dictHasGqlCacheControl) {
+    var gqlCacheControl1 = gqlCacheControl(dictHasGqlCacheControl);
+    return {
+        gqlCacheControl: function (v) {
+            return gqlCacheControl1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
+var hasGqlCacheControlPrivate = function (dictHasGqlCacheControl) {
+    var gqlCacheControl1 = gqlCacheControl(dictHasGqlCacheControl);
+    return {
+        gqlCacheControl: function (v) {
+            var v1 = gqlCacheControl1(Type_Proxy["Proxy"].value);
+            return {
+                maxAge: v1.maxAge,
+                isPrivate: true
+            };
+        }
+    };
+};
 var described = Unsafe_Coerce.unsafeCoerce;
 var deprecated = Unsafe_Coerce.unsafeCoerce;
 var cost = Unsafe_Coerce.unsafeCoerce;
 export {
+    gqlCacheControl,
     gqlCost,
     gqlDeprecationReason,
     gqlDescription,
     described,
     deprecated,
     cost,
+    maxAge,
+    $$private as private,
     hasGqlDescriptionDescribe,
     hasGqlDescription,
     hasGqlDeprecatedDeprecate,
@@ -85,6 +148,12 @@ export {
     hasGqlCostCost,
     hasGqlCostDescribed,
     hasGqlCostDeprecated,
-    hasGqlCost
+    hasGqlCost,
+    hasGqlCacheControlMaxAge,
+    hasGqlCacheControlPrivate,
+    hasGqlCacheControlDescrib,
+    hasGqlCacheControlDepreca,
+    hasGqlCacheControlCost,
+    hasGqlCacheControl
 };
 //# sourceMappingURL=index.js.map
