@@ -33,8 +33,10 @@ export {
     executeWithDefer
 } from "../Prospero.Defer/index.js";
 export {
+    runSimple,
     serveGraphQL,
-    startGraphQL
+    startGraphQL,
+    startSimple
 } from "../Prospero.Fastify/index.js";
 export {
     mkError,

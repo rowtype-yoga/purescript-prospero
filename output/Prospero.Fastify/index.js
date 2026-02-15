@@ -7,21 +7,28 @@ import * as Data_Identity from "../Data.Identity/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
+import * as Effect_Exception from "../Effect.Exception/index.js";
 import * as Foreign from "../Foreign/index.js";
 import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
 import * as Prospero_Http from "../Prospero.Http/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Yoga_Fastify_Fastify from "../Yoga.Fastify.Fastify/index.js";
+import * as Yoga_Om from "../Yoga.Om/index.js";
+var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var readString = /* #__PURE__ */ Foreign.readString(Data_Identity.monadIdentity);
 var bind = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
-var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var bindFlipped = /* #__PURE__ */ Control_Bind.bindFlipped(Data_Maybe.bindMaybe);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard2 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
 var pure = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
+var runSimple = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
+    exception: function (err) {
+        return liftEffect(Effect_Exception.throwException(err));
+    }
+});
 var readForeignString = function (f) {
     var v = Control_Monad_Except.runExcept(readString(f));
     if (v instanceof Data_Either.Left) {
@@ -30,7 +37,7 @@ var readForeignString = function (f) {
     if (v instanceof Data_Either.Right) {
         return new Data_Maybe.Just(v.value0);
     };
-    throw new Error("Failed pattern match at Prospero.Fastify (line 62, column 23 - line 64, column 20): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Fastify (line 65, column 23 - line 67, column 20): " + [ v.constructor.name ]);
 };
 var graphqlHandler = function (schema) {
     return function (run) {
@@ -62,9 +69,9 @@ var graphqlHandler = function (schema) {
                                 return Yoga_Fastify_Fastify.sendJson(Prospero_ResponseValue.responseValueToForeign(Prospero_GraphQLError.responseToResponseValue(resp)))(reply);
                             });
                         };
-                        throw new Error("Failed pattern match at Prospero.Fastify (line 36, column 15 - line 42, column 84): " + [ v.constructor.name ]);
+                        throw new Error("Failed pattern match at Prospero.Fastify (line 39, column 15 - line 45, column 84): " + [ v.constructor.name ]);
                     };
-                    throw new Error("Failed pattern match at Prospero.Fastify (line 32, column 3 - line 42, column 84): " + [ bodyForeign.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Fastify (line 35, column 3 - line 45, column 84): " + [ bodyForeign.constructor.name ]);
                 });
             };
         };
@@ -96,7 +103,7 @@ var graphqlGetHandler = function (schema) {
                             return Yoga_Fastify_Fastify.sendJson(Prospero_ResponseValue.responseValueToForeign(Prospero_GraphQLError.responseToResponseValue(resp)))(reply);
                         });
                     };
-                    throw new Error("Failed pattern match at Prospero.Fastify (line 51, column 3 - line 59, column 82): " + [ v.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Fastify (line 54, column 3 - line 62, column 82): " + [ v.constructor.name ]);
                 });
             };
         };
@@ -128,10 +135,17 @@ var startGraphQL = function (v) {
         };
     };
 };
+var startSimple = function (opts) {
+    return function (schema) {
+        return startGraphQL(opts)(schema)(runSimple);
+    };
+};
 export {
     graphqlHandler,
     graphqlGetHandler,
     serveGraphQL,
-    startGraphQL
+    startGraphQL,
+    startSimple,
+    runSimple
 };
 //# sourceMappingURL=index.js.map

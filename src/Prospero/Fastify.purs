@@ -3,6 +3,8 @@ module Prospero.Fastify
   , graphqlGetHandler
   , serveGraphQL
   , startGraphQL
+  , startSimple
+  , runSimple
   ) where
 
 import Prelude
@@ -12,6 +14,7 @@ import Data.Maybe (Maybe(..))
 import Effect (Effect)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
+import Effect.Exception (throwException)
 import Control.Monad.Except (runExcept)
 import Foreign (Foreign, unsafeToForeign, readString)
 import Foreign.Object as FO
@@ -20,7 +23,7 @@ import Prospero.Http as Http
 import Prospero.ResponseValue (foreignToResponseValue, responseValueToForeign)
 import Prospero.RootResolver (Schema)
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om)
+import Yoga.Om (Om, runOm)
 
 graphqlHandler
   :: forall ctx errs gql
@@ -84,3 +87,13 @@ startGraphQL { port } schema run = do
   serveGraphQL schema run server # liftEffect
   _ <- F.listen { port: F.Port port, host: F.Host "0.0.0.0" } server
   pure server
+
+runSimple :: forall a. Om {} () a -> Aff a
+runSimple = runOm {} { exception: \err -> liftEffect (throwException err) }
+
+startSimple
+  :: forall gql
+   . { port :: Int }
+  -> Schema {} () gql
+  -> Aff F.Fastify
+startSimple opts schema = startGraphQL opts schema runSimple
