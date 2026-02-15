@@ -189,7 +189,7 @@ var gqlEnumResolveConstructor = function (dictIsSymbol) {
             if (Data_Boolean.otherwise) {
                 return Data_Maybe.Nothing.value;
             };
-            throw new Error("Failed pattern match at Prospero.Schema (line 485, column 1 - line 489, column 26): " + [ s.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Schema (line 498, column 1 - line 502, column 26): " + [ s.constructor.name ]);
         }
     };
 };
@@ -344,7 +344,7 @@ var gqlUnionMembersSum = function (dictGqlUnionMembers) {
                 if (v instanceof Data_Generic_Rep.Inr) {
                     return resolveUnion2(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 526, column 18 - line 528, column 39): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 539, column 18 - line 541, column 39): " + [ v.constructor.name ]);
             }
         };
     };
@@ -514,37 +514,60 @@ var gqlSchemaFieldsCons = function (dictIsSymbol) {
                             var gqlCost = Prospero_Metadata.gqlCost(dictHasGqlCost);
                             return function (dictHasGqlCacheControl) {
                                 var gqlCacheControl = Prospero_Metadata.gqlCacheControl(dictHasGqlCacheControl);
-                                return function (dictGqlSchemaFields) {
-                                    var toGqlFields1 = toGqlFields(dictGqlSchemaFields);
-                                    var resolveFields1 = resolveFields(dictGqlSchemaFields);
-                                    return function () {
+                                return function (dictHasGqlName) {
+                                    var gqlFieldName = Prospero_Metadata.gqlFieldName(dictHasGqlName);
+                                    return function (dictGqlSchemaFields) {
+                                        var toGqlFields1 = toGqlFields(dictGqlSchemaFields);
+                                        var resolveFields1 = resolveFields(dictGqlSchemaFields);
                                         return function () {
                                             return function () {
-                                                return {
-                                                    toGqlFields: function (v) {
-                                                        var fieldName = reflectSymbol(Type_Proxy["Proxy"].value);
-                                                        var deprecation = gqlDeprecationReason(Type_Proxy["Proxy"].value);
-                                                        var field = {
-                                                            name: fieldName,
-                                                            description: gqlDescription(Type_Proxy["Proxy"].value),
-                                                            type: toGqlType1(Type_Proxy["Proxy"].value),
-                                                            args: toFieldArgs1(Type_Proxy["Proxy"].value),
-                                                            isDeprecated: Data_Maybe.isJust(deprecation),
-                                                            deprecationReason: deprecation,
-                                                            cost: gqlCost(Type_Proxy["Proxy"].value),
-                                                            maxAge: (gqlCacheControl(Type_Proxy["Proxy"].value)).maxAge,
-                                                            isPrivate: (gqlCacheControl(Type_Proxy["Proxy"].value)).isPrivate
-                                                        };
-                                                        return Data_Array.cons(field)(toGqlFields1(Type_Proxy["Proxy"].value));
-                                                    },
-                                                    resolveFields: function (rec) {
-                                                        return function (v) {
-                                                            var fieldName = reflectSymbol(Type_Proxy["Proxy"].value);
-                                                            var value = get(Type_Proxy["Proxy"].value)(rec);
-                                                            var step = resolve1(value);
-                                                            return insert(fieldName)(step)(resolveFields1(rec)(Type_Proxy["Proxy"].value));
-                                                        };
-                                                    }
+                                                return function () {
+                                                    return {
+                                                        toGqlFields: function (v) {
+                                                            var recordLabel = reflectSymbol(Type_Proxy["Proxy"].value);
+                                                            var fieldName = (function () {
+                                                                var v1 = gqlFieldName(Type_Proxy["Proxy"].value);
+                                                                if (v1 instanceof Data_Maybe.Just) {
+                                                                    return v1.value0;
+                                                                };
+                                                                if (v1 instanceof Data_Maybe.Nothing) {
+                                                                    return recordLabel;
+                                                                };
+                                                                throw new Error("Failed pattern match at Prospero.Schema (line 355, column 19 - line 357, column 31): " + [ v1.constructor.name ]);
+                                                            })();
+                                                            var deprecation = gqlDeprecationReason(Type_Proxy["Proxy"].value);
+                                                            var field = {
+                                                                name: fieldName,
+                                                                description: gqlDescription(Type_Proxy["Proxy"].value),
+                                                                type: toGqlType1(Type_Proxy["Proxy"].value),
+                                                                args: toFieldArgs1(Type_Proxy["Proxy"].value),
+                                                                isDeprecated: Data_Maybe.isJust(deprecation),
+                                                                deprecationReason: deprecation,
+                                                                cost: gqlCost(Type_Proxy["Proxy"].value),
+                                                                maxAge: (gqlCacheControl(Type_Proxy["Proxy"].value)).maxAge,
+                                                                isPrivate: (gqlCacheControl(Type_Proxy["Proxy"].value)).isPrivate
+                                                            };
+                                                            return Data_Array.cons(field)(toGqlFields1(Type_Proxy["Proxy"].value));
+                                                        },
+                                                        resolveFields: function (rec) {
+                                                            return function (v) {
+                                                                var recordLabel = reflectSymbol(Type_Proxy["Proxy"].value);
+                                                                var fieldName = (function () {
+                                                                    var v1 = gqlFieldName(Type_Proxy["Proxy"].value);
+                                                                    if (v1 instanceof Data_Maybe.Just) {
+                                                                        return v1.value0;
+                                                                    };
+                                                                    if (v1 instanceof Data_Maybe.Nothing) {
+                                                                        return recordLabel;
+                                                                    };
+                                                                    throw new Error("Failed pattern match at Prospero.Schema (line 375, column 19 - line 377, column 31): " + [ v1.constructor.name ]);
+                                                                })();
+                                                                var value = get(Type_Proxy["Proxy"].value)(rec);
+                                                                var step = resolve1(value);
+                                                                return insert(fieldName)(step)(resolveFields1(rec)(Type_Proxy["Proxy"].value));
+                                                            };
+                                                        }
+                                                    };
                                                 };
                                             };
                                         };
@@ -594,6 +617,18 @@ var gqlSchemaMaybeGqlNullable = function (dictGqlSchema) {
         };
     };
 };
+var gqlSchemaNamed = function (dictGqlSchema) {
+    var toGqlType1 = toGqlType(dictGqlSchema);
+    var resolve1 = resolve(dictGqlSchema);
+    return {
+        toGqlType: function (v) {
+            return toGqlType1(Type_Proxy["Proxy"].value);
+        },
+        resolve: function (n) {
+            return resolve1(n);
+        }
+    };
+};
 var gqlSchemaOm = function (dictGqlSchema) {
     var toGqlType1 = toGqlType(dictGqlSchema);
     var resolve1 = resolve(dictGqlSchema);
@@ -639,7 +674,7 @@ var gqlSchemaRecordFunction = function () {
                                 if (v instanceof Data_Maybe.Just) {
                                     return resolve1(f(v.value0));
                                 };
-                                throw new Error("Failed pattern match at Prospero.Schema (line 142, column 5 - line 144, column 47): " + [ v.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Schema (line 146, column 5 - line 148, column 47): " + [ v.constructor.name ]);
                             });
                         }
                     };
@@ -772,7 +807,7 @@ var gqlEnumResolveSum = function (dictGqlEnumResolve) {
                 if (v instanceof Data_Generic_Rep.Inr) {
                     return enumToString2(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 492, column 18 - line 494, column 28): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 505, column 18 - line 507, column 28): " + [ v.constructor.name ]);
             },
             enumFromString: function (s) {
                 var v = enumFromString1(s);
@@ -782,7 +817,7 @@ var gqlEnumResolveSum = function (dictGqlEnumResolve) {
                 if (v instanceof Data_Maybe.Nothing) {
                     return map2(Data_Generic_Rep.Inr.create)(enumFromString2(s));
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 495, column 22 - line 497, column 43): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 508, column 22 - line 510, column 43): " + [ v.constructor.name ]);
             }
         };
     };
@@ -815,6 +850,7 @@ export {
     gqlSchemaDeprecated,
     gqlSchemaCost,
     gqlSchemaMaxAge,
+    gqlSchemaNamed,
     gqlSchemaPrivate,
     gqlSchemaRecordFunction,
     gqlSchemaRecordGqlNonNull,

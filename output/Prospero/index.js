@@ -72,6 +72,7 @@ export {
     deprecated,
     described,
     maxAge,
+    named,
     private
 } from "../Prospero.Metadata/index.js";
 export {

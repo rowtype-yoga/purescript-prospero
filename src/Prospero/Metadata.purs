@@ -12,6 +12,8 @@ class HasGqlDescription ty where
 
 instance IsSymbol desc => HasGqlDescription (Described desc a) where
   gqlDescription _ = Just (reflectSymbol (Proxy :: _ desc))
+else instance HasGqlDescription a => HasGqlDescription (Named gqlName a) where
+  gqlDescription _ = gqlDescription (Proxy :: _ a)
 else instance HasGqlDescription ty where
   gqlDescription _ = Nothing
 
@@ -21,6 +23,8 @@ class HasGqlDeprecated ty where
 
 instance IsSymbol reason => HasGqlDeprecated (Deprecated reason a) where
   gqlDeprecationReason _ = Just (reflectSymbol (Proxy :: _ reason))
+else instance HasGqlDeprecated a => HasGqlDeprecated (Named gqlName a) where
+  gqlDeprecationReason _ = gqlDeprecationReason (Proxy :: _ a)
 else instance HasGqlDeprecated ty where
   gqlDeprecationReason _ = Nothing
 
@@ -45,6 +49,8 @@ instance Reflectable cost Int => HasGqlCost (Cost cost a) where
 else instance HasGqlCost a => HasGqlCost (Described desc a) where
   gqlCost _ = gqlCost (Proxy :: _ a)
 else instance HasGqlCost a => HasGqlCost (Deprecated reason a) where
+  gqlCost _ = gqlCost (Proxy :: _ a)
+else instance HasGqlCost a => HasGqlCost (Named gqlName a) where
   gqlCost _ = gqlCost (Proxy :: _ a)
 else instance HasGqlCost ty where
   gqlCost _ = 1
@@ -81,6 +87,33 @@ data Private a
 private :: forall a. a -> Private a
 private = unsafeCoerce
 
+data Named :: Symbol -> Type -> Type
+data Named gqlName a
+
+named :: forall @gqlName a. a -> Named gqlName a
+named = unsafeCoerce
+
+-- Field name override
+
+class HasGqlName :: Type -> Constraint
+class HasGqlName ty where
+  gqlFieldName :: Proxy ty -> Maybe String
+
+instance IsSymbol gqlName => HasGqlName (Named gqlName a) where
+  gqlFieldName _ = Just (reflectSymbol (Proxy :: _ gqlName))
+else instance HasGqlName a => HasGqlName (Described desc a) where
+  gqlFieldName _ = gqlFieldName (Proxy :: _ a)
+else instance HasGqlName a => HasGqlName (Deprecated reason a) where
+  gqlFieldName _ = gqlFieldName (Proxy :: _ a)
+else instance HasGqlName a => HasGqlName (Cost cost a) where
+  gqlFieldName _ = gqlFieldName (Proxy :: _ a)
+else instance HasGqlName a => HasGqlName (MaxAge seconds a) where
+  gqlFieldName _ = gqlFieldName (Proxy :: _ a)
+else instance HasGqlName a => HasGqlName (Private a) where
+  gqlFieldName _ = gqlFieldName (Proxy :: _ a)
+else instance HasGqlName ty where
+  gqlFieldName _ = Nothing
+
 -- Cache control extraction
 
 type CacheHint = { maxAge :: Maybe Int, isPrivate :: Boolean }
@@ -98,6 +131,8 @@ else instance HasGqlCacheControl a => HasGqlCacheControl (Described desc a) wher
 else instance HasGqlCacheControl a => HasGqlCacheControl (Deprecated reason a) where
   gqlCacheControl _ = gqlCacheControl (Proxy :: _ a)
 else instance HasGqlCacheControl a => HasGqlCacheControl (Cost cost a) where
+  gqlCacheControl _ = gqlCacheControl (Proxy :: _ a)
+else instance HasGqlCacheControl a => HasGqlCacheControl (Named gqlName a) where
   gqlCacheControl _ = gqlCacheControl (Proxy :: _ a)
 else instance HasGqlCacheControl ty where
   gqlCacheControl _ = { maxAge: Nothing, isPrivate: false }

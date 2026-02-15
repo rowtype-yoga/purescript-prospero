@@ -4,6 +4,19 @@ import * as Data_Reflectable from "../Data.Reflectable/index.js";
 import * as Data_Symbol from "../Data.Symbol/index.js";
 import * as Type_Proxy from "../Type.Proxy/index.js";
 import * as Unsafe_Coerce from "../Unsafe.Coerce/index.js";
+var hasGqlNameNamed = function (dictIsSymbol) {
+    var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
+    return {
+        gqlFieldName: function (v) {
+            return new Data_Maybe.Just(reflectSymbol(Type_Proxy["Proxy"].value));
+        }
+    };
+};
+var hasGqlName = {
+    gqlFieldName: function (v) {
+        return Data_Maybe.Nothing.value;
+    }
+};
 var hasGqlDescriptionDescribe = function (dictIsSymbol) {
     var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
     return {
@@ -63,12 +76,72 @@ var hasGqlCacheControl = {
     }
 };
 var $$private = Unsafe_Coerce.unsafeCoerce;
+var named = Unsafe_Coerce.unsafeCoerce;
 var maxAge = Unsafe_Coerce.unsafeCoerce;
+var gqlFieldName = function (dict) {
+    return dict.gqlFieldName;
+};
+var hasGqlNameCost = function (dictHasGqlName) {
+    var gqlFieldName1 = gqlFieldName(dictHasGqlName);
+    return {
+        gqlFieldName: function (v) {
+            return gqlFieldName1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
+var hasGqlNameDeprecated = function (dictHasGqlName) {
+    var gqlFieldName1 = gqlFieldName(dictHasGqlName);
+    return {
+        gqlFieldName: function (v) {
+            return gqlFieldName1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
+var hasGqlNameDescribed = function (dictHasGqlName) {
+    var gqlFieldName1 = gqlFieldName(dictHasGqlName);
+    return {
+        gqlFieldName: function (v) {
+            return gqlFieldName1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
+var hasGqlNameMaxAge = function (dictHasGqlName) {
+    var gqlFieldName1 = gqlFieldName(dictHasGqlName);
+    return {
+        gqlFieldName: function (v) {
+            return gqlFieldName1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
+var hasGqlNamePrivate = function (dictHasGqlName) {
+    var gqlFieldName1 = gqlFieldName(dictHasGqlName);
+    return {
+        gqlFieldName: function (v) {
+            return gqlFieldName1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
 var gqlDescription = function (dict) {
     return dict.gqlDescription;
 };
+var hasGqlDescriptionNamed = function (dictHasGqlDescription) {
+    var gqlDescription1 = gqlDescription(dictHasGqlDescription);
+    return {
+        gqlDescription: function (v) {
+            return gqlDescription1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
 var gqlDeprecationReason = function (dict) {
     return dict.gqlDeprecationReason;
+};
+var hasGqlDeprecatedNamed = function (dictHasGqlDeprecated) {
+    var gqlDeprecationReason1 = gqlDeprecationReason(dictHasGqlDeprecated);
+    return {
+        gqlDeprecationReason: function (v) {
+            return gqlDeprecationReason1(Type_Proxy["Proxy"].value);
+        }
+    };
 };
 var gqlCost = function (dict) {
     return dict.gqlCost;
@@ -82,6 +155,14 @@ var hasGqlCostDeprecated = function (dictHasGqlCost) {
     };
 };
 var hasGqlCostDescribed = function (dictHasGqlCost) {
+    var gqlCost1 = gqlCost(dictHasGqlCost);
+    return {
+        gqlCost: function (v) {
+            return gqlCost1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
+var hasGqlCostNamed = function (dictHasGqlCost) {
     var gqlCost1 = gqlCost(dictHasGqlCost);
     return {
         gqlCost: function (v) {
@@ -116,6 +197,14 @@ var hasGqlCacheControlDescrib = function (dictHasGqlCacheControl) {
         }
     };
 };
+var hasGqlCacheControlNamed = function (dictHasGqlCacheControl) {
+    var gqlCacheControl1 = gqlCacheControl(dictHasGqlCacheControl);
+    return {
+        gqlCacheControl: function (v) {
+            return gqlCacheControl1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
 var hasGqlCacheControlPrivate = function (dictHasGqlCacheControl) {
     var gqlCacheControl1 = gqlCacheControl(dictHasGqlCacheControl);
     return {
@@ -136,24 +225,37 @@ export {
     gqlCost,
     gqlDeprecationReason,
     gqlDescription,
+    gqlFieldName,
     described,
     deprecated,
     cost,
     maxAge,
     $$private as private,
+    named,
     hasGqlDescriptionDescribe,
+    hasGqlDescriptionNamed,
     hasGqlDescription,
     hasGqlDeprecatedDeprecate,
+    hasGqlDeprecatedNamed,
     hasGqlDeprecated,
     hasGqlCostCost,
     hasGqlCostDescribed,
     hasGqlCostDeprecated,
+    hasGqlCostNamed,
     hasGqlCost,
+    hasGqlNameNamed,
+    hasGqlNameDescribed,
+    hasGqlNameDeprecated,
+    hasGqlNameCost,
+    hasGqlNameMaxAge,
+    hasGqlNamePrivate,
+    hasGqlName,
     hasGqlCacheControlMaxAge,
     hasGqlCacheControlPrivate,
     hasGqlCacheControlDescrib,
     hasGqlCacheControlDepreca,
     hasGqlCacheControlCost,
+    hasGqlCacheControlNamed,
     hasGqlCacheControl
 };
 //# sourceMappingURL=index.js.map

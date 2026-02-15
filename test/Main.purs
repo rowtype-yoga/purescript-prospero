@@ -23,7 +23,7 @@ import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.DataLoader as DL
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, described, deprecated, cost, maxAge, private)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, described, deprecated, cost, maxAge, private, named)
 import Prospero.CacheControl as CC
 import Prospero.Subscription as Sub
 import Prospero.SDL (toSDL, federationSDL)
@@ -1403,6 +1403,17 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             _ -> fail "expected _entities list"
           _ -> fail "expected result object"
 
+    describe "Field renaming" do
+      it "Named overrides field name in SDL" do
+        let sdl = toSDL renamedSchema
+        (contains "display_name" sdl) `shouldEqual` true
+        (contains "displayName" sdl) `shouldEqual` false
+
+      it "Named field is queryable by renamed name" do
+        resp <- runTestOm $ Http.query renamedSchema "{ display_name }"
+        resp.data `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "display_name" /\ StringValue "Alice" ])
+
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
@@ -1570,6 +1581,12 @@ federatedSchema = do
       } :: { product :: Om Ctx Errs Product }
     )
     # withFederation entityResolvers
+
+renamedSchema :: forall gql. Schema Ctx Errs gql
+renamedSchema = mkSchema
+  ( { displayName: named @"display_name" (pure "Alice" :: Om Ctx Errs String)
+    } :: { displayName :: Named "display_name" (Om Ctx Errs String) }
+  )
 
 dummyType :: GqlType
 dummyType = NamedType { kind: Object, name: "Query", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] }
