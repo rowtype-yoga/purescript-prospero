@@ -3,20 +3,24 @@ import * as Prospero_CacheControl from "../Prospero.CacheControl/index.js";
 import * as Prospero_DataLoader from "../Prospero.DataLoader/index.js";
 import * as Prospero_Defer from "../Prospero.Defer/index.js";
 import * as Prospero_Fastify from "../Prospero.Fastify/index.js";
+import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
 import * as Prospero_GraphQLWS from "../Prospero.GraphQLWS/index.js";
 import * as Prospero_Http from "../Prospero.Http/index.js";
 import * as Prospero_InputValue from "../Prospero.InputValue/index.js";
 import * as Prospero_Metadata from "../Prospero.Metadata/index.js";
 import * as Prospero_PersistedQueries from "../Prospero.PersistedQueries/index.js";
+import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Prospero_RootResolver from "../Prospero.RootResolver/index.js";
 import * as Prospero_SDL from "../Prospero.SDL/index.js";
 import * as Prospero_Scalars from "../Prospero.Scalars/index.js";
 import * as Prospero_Schema from "../Prospero.Schema/index.js";
 import * as Prospero_Subscription from "../Prospero.Subscription/index.js";
 import * as Prospero_Tracing from "../Prospero.Tracing/index.js";
+import * as Prospero_Types from "../Prospero.Types/index.js";
 import * as Prospero_Upload from "../Prospero.Upload/index.js";
 import * as Prospero_WebSocket from "../Prospero.WebSocket/index.js";
 import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
+import * as Yoga_Om from "../Yoga.Om/index.js";
 
 export {
     cacheControl
@@ -33,6 +37,14 @@ export {
     startGraphQL
 } from "../Prospero.Fastify/index.js";
 export {
+    mkError,
+    mkErrorAt,
+    mkErrorResponse,
+    mkResponse,
+    mkResponseWithErrors,
+    responseToResponseValue
+} from "../Prospero.GraphQLError/index.js";
+export {
     handleGraphQLWS
 } from "../Prospero.GraphQLWS/index.js";
 export {
@@ -41,6 +53,15 @@ export {
     query,
     queryWith
 } from "../Prospero.Http/index.js";
+export {
+    InputBoolean,
+    InputEnum,
+    InputInt,
+    InputList,
+    InputNull,
+    InputNumber,
+    InputString
+} from "../Prospero.InputValue/index.js";
 export {
     cost,
     deprecated,
@@ -53,6 +74,18 @@ export {
     persistedQueries
 } from "../Prospero.PersistedQueries/index.js";
 export {
+    BooleanValue,
+    EnumValue,
+    IntValue,
+    ListValue,
+    NullValue,
+    NumberValue,
+    ObjectValue,
+    StringValue
+} from "../Prospero.ResponseValue/index.js";
+export {
+    executeOperation,
+    executeQuery,
     mkSchema,
     mkSchema$prime,
     mkSchemaFull,
@@ -77,6 +110,18 @@ export {
     apolloTracing
 } from "../Prospero.Tracing/index.js";
 export {
+    ListType,
+    NamedType,
+    NonNullType,
+    Enum,
+    Interface,
+    List,
+    NonNull,
+    Object,
+    Scalar,
+    Union
+} from "../Prospero.Types/index.js";
+export {
     Upload,
     registerMultipart
 } from "../Prospero.Upload/index.js";
@@ -94,4 +139,10 @@ export {
     maxFields,
     timeout
 } from "../Prospero.Wrapper/index.js";
+export {
+    ask,
+    fromAff,
+    inParallel,
+    runOm
+} from "../Yoga.Om/index.js";
 //# sourceMappingURL=index.js.map
