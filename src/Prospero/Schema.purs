@@ -40,7 +40,7 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar, class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind, Described, Deprecated, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason)
+import Prospero.Metadata (class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind, Described, Deprecated, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason)
 import Prospero.Scalars (ID(..))
 
 import Prospero.ResponseValue (ResponseValue(..))
@@ -141,112 +141,6 @@ else instance
         }
     )
   resolve rec = ObjectStep "Object" (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
-
--- Phantom wrapper instances (legacy)
-else instance
-  ( IsSymbol name
-  , RowToList r rl
-  , GqlSchemaFields ctx errs rl r fieldsGql
-  ) =>
-  GqlSchema ctx errs (GqlName name (Record r)) (GqlNonNull (GqlObject name fieldsGql)) where
-  toGqlType _ = NonNullType
-    ( NamedType
-        { kind: Object
-        , name: reflectSymbol (Proxy :: _ name)
-        , description: Nothing
-        , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
-        , enumValues: []
-        , possibleTypes: []
-        }
-    )
-  resolve named = do
-    let rec = unsafeCoerce named :: Record r
-    ObjectStep (reflectSymbol (Proxy :: _ name)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
-
-else instance
-  ( IsSymbol name
-  , Generic a rep
-  , GqlEnumValues rep
-  , GqlEnumResolve rep
-  ) =>
-  GqlSchema ctx errs (GqlEnum name a) (GqlNonNull (G.GqlEnum name)) where
-  toGqlType _ = NonNullType
-    ( NamedType
-        { kind: Enum
-        , name: reflectSymbol (Proxy :: _ name)
-        , description: Nothing
-        , fields: []
-        , enumValues: gqlEnumValues @rep
-        , possibleTypes: []
-        }
-    )
-  resolve named = do
-    let a = unsafeCoerce named :: a
-    PureStep (EnumValue (enumToString (from a)))
-
-else instance
-  ( IsSymbol name
-  , Generic a rep
-  , GqlUnionMembers ctx errs rep
-  ) =>
-  GqlSchema ctx errs (GqlUnion name a) (GqlNonNull (G.GqlUnion name ())) where
-  toGqlType _ = NonNullType
-    ( NamedType
-        { kind: Union
-        , name: reflectSymbol (Proxy :: _ name)
-        , description: Nothing
-        , fields: []
-        , enumValues: []
-        , possibleTypes: memberTypeNames
-        }
-    )
-    where
-    memberTypeNames = Array.mapMaybe extractTypeName (unionMemberTypes @ctx @errs @rep)
-    extractTypeName = case _ of
-      NonNullType (NamedType { name: n }) -> Just n
-      NamedType { name: n } -> Just n
-      _ -> Nothing
-  resolve named = do
-    let a = unsafeCoerce named :: a
-    resolveUnion @ctx @errs (from a)
-
-else instance
-  ( IsSymbol name
-  , RowToList r rl
-  , GqlSchemaFields ctx errs rl r fieldsGql
-  ) =>
-  GqlSchema ctx errs (GqlInterface name (Record r)) (GqlNonNull (G.GqlInterface name fieldsGql)) where
-  toGqlType _ = NonNullType
-    ( NamedType
-        { kind: Interface
-        , name: reflectSymbol (Proxy :: _ name)
-        , description: Nothing
-        , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
-        , enumValues: []
-        , possibleTypes: []
-        }
-    )
-  resolve named = do
-    let rec = unsafeCoerce named :: Record r
-    ObjectStep (reflectSymbol (Proxy :: _ name)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
-
-else instance
-  ( IsSymbol name
-  ) =>
-  GqlSchema ctx errs (GqlCustomScalar name String) (GqlNonNull (G.GqlCustomScalar name)) where
-  toGqlType _ = NonNullType
-    ( NamedType
-        { kind: Scalar
-        , name: reflectSymbol (Proxy :: _ name)
-        , description: Nothing
-        , fields: []
-        , enumValues: []
-        , possibleTypes: []
-        }
-    )
-  resolve named = do
-    let s = unsafeCoerce named :: String
-    PureStep (StringValue s)
 
 -- Newtype-based instance: single catch-all that dispatches via IsGql fundep
 

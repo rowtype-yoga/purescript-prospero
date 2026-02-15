@@ -3,47 +3,6 @@ import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Symbol from "../Data.Symbol/index.js";
 import * as Type_Proxy from "../Type.Proxy/index.js";
 import * as Unsafe_Coerce from "../Unsafe.Coerce/index.js";
-var hasGqlNameGqlName = function (dictIsSymbol) {
-    var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
-    return {
-        gqlName: function (v) {
-            return new Data_Maybe.Just(reflectSymbol(Type_Proxy["Proxy"].value));
-        }
-    };
-};
-var hasGqlNameGqlDescription = {
-    gqlName: function (v) {
-        return Data_Maybe.Nothing.value;
-    }
-};
-var hasGqlNameGqlDeprecated = {
-    gqlName: function (v) {
-        return Data_Maybe.Nothing.value;
-    }
-};
-var hasGqlName = {
-    gqlName: function (v) {
-        return Data_Maybe.Nothing.value;
-    }
-};
-var hasGqlDescriptionGqlName = {
-    gqlDescription: function (v) {
-        return Data_Maybe.Nothing.value;
-    }
-};
-var hasGqlDescriptionGqlDescr = function (dictIsSymbol) {
-    var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
-    return {
-        gqlDescription: function (v) {
-            return new Data_Maybe.Just(reflectSymbol(Type_Proxy["Proxy"].value));
-        }
-    };
-};
-var hasGqlDescriptionGqlDepre = {
-    gqlDescription: function (v) {
-        return Data_Maybe.Nothing.value;
-    }
-};
 var hasGqlDescriptionDescribe = function (dictIsSymbol) {
     var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
     return {
@@ -52,36 +11,8 @@ var hasGqlDescriptionDescribe = function (dictIsSymbol) {
         }
     };
 };
-var hasGqlDescriptionDeprecat = {
-    gqlDescription: function (v) {
-        return Data_Maybe.Nothing.value;
-    }
-};
 var hasGqlDescription = {
     gqlDescription: function (v) {
-        return Data_Maybe.Nothing.value;
-    }
-};
-var hasGqlDeprecatedGqlName = {
-    gqlDeprecationReason: function (v) {
-        return Data_Maybe.Nothing.value;
-    }
-};
-var hasGqlDeprecatedGqlDescri = {
-    gqlDeprecationReason: function (v) {
-        return Data_Maybe.Nothing.value;
-    }
-};
-var hasGqlDeprecatedGqlDeprec = function (dictIsSymbol) {
-    var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
-    return {
-        gqlDeprecationReason: function (v) {
-            return new Data_Maybe.Just(reflectSymbol(Type_Proxy["Proxy"].value));
-        }
-    };
-};
-var hasGqlDeprecatedDescribed = {
-    gqlDeprecationReason: function (v) {
         return Data_Maybe.Nothing.value;
     }
 };
@@ -98,18 +29,6 @@ var hasGqlDeprecated = {
         return Data_Maybe.Nothing.value;
     }
 };
-var extractGqlTypeGqlUnion = {};
-var extractGqlTypeGqlName = {};
-var extractGqlTypeGqlInterfac = {};
-var extractGqlTypeGqlInputObj = {};
-var extractGqlTypeGqlEnum = {};
-var extractGqlTypeGqlDescript = {};
-var extractGqlTypeGqlDeprecat = {};
-var extractGqlTypeGqlCustomSc = {};
-var extractGqlType = {};
-var gqlName = function (dict) {
-    return dict.gqlName;
-};
 var gqlDescription = function (dict) {
     return dict.gqlDescription;
 };
@@ -121,33 +40,11 @@ var deprecated = Unsafe_Coerce.unsafeCoerce;
 export {
     gqlDeprecationReason,
     gqlDescription,
-    gqlName,
     described,
     deprecated,
-    hasGqlDescriptionGqlDescr,
     hasGqlDescriptionDescribe,
-    hasGqlDescriptionGqlDepre,
-    hasGqlDescriptionDeprecat,
-    hasGqlDescriptionGqlName,
     hasGqlDescription,
-    hasGqlDeprecatedGqlDeprec,
     hasGqlDeprecatedDeprecate,
-    hasGqlDeprecatedGqlDescri,
-    hasGqlDeprecatedDescribed,
-    hasGqlDeprecatedGqlName,
-    hasGqlDeprecated,
-    hasGqlNameGqlName,
-    hasGqlNameGqlDescription,
-    hasGqlNameGqlDeprecated,
-    hasGqlName,
-    extractGqlTypeGqlDescript,
-    extractGqlTypeGqlDeprecat,
-    extractGqlTypeGqlName,
-    extractGqlTypeGqlEnum,
-    extractGqlTypeGqlUnion,
-    extractGqlTypeGqlInterfac,
-    extractGqlTypeGqlInputObj,
-    extractGqlTypeGqlCustomSc,
-    extractGqlType
+    hasGqlDeprecated
 };
 //# sourceMappingURL=index.js.map

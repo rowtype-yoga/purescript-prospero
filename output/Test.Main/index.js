@@ -398,7 +398,7 @@ var profileSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ 
     reflectSymbol: function () {
         return "A short biography";
     }
-}))(Prospero_Metadata.hasGqlDeprecatedDescribed)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+}))(Prospero_Metadata.hasGqlDeprecated)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "displayName";
     }
@@ -406,11 +406,11 @@ var profileSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ 
     reflectSymbol: function () {
         return "The user's display name";
     }
-}))(Prospero_Metadata.hasGqlDeprecatedDescribed)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+}))(Prospero_Metadata.hasGqlDeprecated)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "oldField";
     }
-})(gqlSchemaDeprecated)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescriptionDeprecat)(/* #__PURE__ */ Prospero_Metadata.hasGqlDeprecatedDeprecate({
+})(gqlSchemaDeprecated)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(/* #__PURE__ */ Prospero_Metadata.hasGqlDeprecatedDeprecate({
     reflectSymbol: function () {
         return "Use displayName instead";
     }
