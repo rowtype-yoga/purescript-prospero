@@ -63,6 +63,9 @@ var httpPost = function (url) {
         return Promise_Aff.toAffE($foreign.httpPostImpl(url)(body));
     };
 };
+var httpGet = function (url) {
+    return Promise_Aff.toAffE($foreign.httpGetImpl(url));
+};
 var bob = {
     name: "Bob",
     age: 25
@@ -164,7 +167,7 @@ var serverSpec = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIdentity)
                         });
                     });
                 })))(function () {
-                    return it("serves introspection __typename")(bind(liftEffect(startServer))(function (server) {
+                    return discard2(it("serves introspection __typename")(bind(liftEffect(startServer))(function (server) {
                         return bind(listen({
                             port: 0
                         })(server))(function (address) {
@@ -174,7 +177,19 @@ var serverSpec = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIdentity)
                                 });
                             });
                         });
-                    }));
+                    })))(function () {
+                        return it("serves a GET query")(bind(liftEffect(startServer))(function (server) {
+                            return bind(listen({
+                                port: 0
+                            })(server))(function (address) {
+                                return bind(httpGet(address + "/graphql?query=%7B%20hello%20%7D"))(function (resp) {
+                                    return discard3(Yoga_Fastify_Fastify.close(server))(function () {
+                                        return shouldEqual(resp)("{\"data\":{\"hello\":\"world\"}}");
+                                    });
+                                });
+                            });
+                        }));
+                    });
                 });
             });
         });

@@ -116,11 +116,22 @@ serverSpec =
       F.close server
       resp `shouldEqual` """{"data":{"__typename":"Query"}}"""
 
+    it "serves a GET query" do
+      server <- liftEffect startServer
+      address <- F.listen { port: F.Port 0 } server
+      resp <- httpGet (address <> "/graphql?query=%7B%20hello%20%7D")
+      F.close server
+      resp `shouldEqual` """{"data":{"hello":"world"}}"""
+
 httpPost :: String -> String -> Aff String
 httpPost url body = httpPostImpl url body # toAffE
+
+httpGet :: String -> Aff String
+httpGet url = httpGetImpl url # toAffE
 
 assertContains :: String -> String -> Aff Unit
 assertContains needle haystack = assertContainsImpl needle haystack # toAffE
 
 foreign import httpPostImpl :: String -> String -> Effect (Promise String)
+foreign import httpGetImpl :: String -> Effect (Promise String)
 foreign import assertContainsImpl :: String -> String -> Effect (Promise Unit)
