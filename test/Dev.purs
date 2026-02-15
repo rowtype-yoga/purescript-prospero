@@ -12,7 +12,7 @@ import Effect.Console (log)
 import Effect.Exception (throwException)
 import Prospero.Fastify as PF
 import Prospero.InputValue (class FromInputValue)
-import Prospero.Metadata (class IsGql, class GqlTypeName, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind)
+import Prospero.Metadata (class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind)
 import Prospero.RootResolver (Schema, mkSchemaWithMutations)
 import Prospero.Scalars (ID(..))
 import Prospero.Schema (genericFromInputValue)
@@ -28,9 +28,7 @@ derive instance Eq Status
 instance FromInputValue Status where
   fromInputValue = genericFromInputValue
 
-instance IsGql GqlEnumKind Status
-instance GqlTypeName Status where
-  gqlTypeName _ = "Status"
+instance IsGql GqlEnumKind "Status" Status
 
 data Role = Admin | Editor | Viewer
 
@@ -39,9 +37,7 @@ derive instance Eq Role
 instance FromInputValue Role where
   fromInputValue = genericFromInputValue
 
-instance IsGql GqlEnumKind Role
-instance GqlTypeName Role where
-  gqlTypeName _ = "Role"
+instance IsGql GqlEnumKind "Role" Role
 
 data Episode = NewHope | Empire | Jedi
 
@@ -50,31 +46,26 @@ derive instance Eq Episode
 instance FromInputValue Episode where
   fromInputValue = genericFromInputValue
 
-instance IsGql GqlEnumKind Episode
-instance GqlTypeName Episode where
-  gqlTypeName _ = "Episode"
+instance IsGql GqlEnumKind "Episode" Episode
 
 -- Custom scalars
 
 newtype DateTime = DateTime String
 
 derive instance Newtype DateTime _
-derive instance Generic DateTime _
-instance IsGql GqlScalarKind DateTime
+instance IsGql GqlScalarKind "DateTime" DateTime
 
 newtype Email = Email String
 
 derive instance Newtype Email _
-derive instance Generic Email _
-instance IsGql GqlScalarKind Email
+instance IsGql GqlScalarKind "Email" Email
 
 -- Interfaces
 
 newtype Node = Node { id :: ID, label :: String }
 
 derive instance Newtype Node _
-derive instance Generic Node _
-instance IsGql GqlInterfaceKind Node
+instance IsGql GqlInterfaceKind "Node" Node
 
 -- Named object types
 
@@ -91,8 +82,7 @@ newtype User = User
   }
 
 derive instance Newtype User _
-derive instance Generic User _
-instance IsGql GqlObjectKind User
+instance IsGql GqlObjectKind "User" User
 
 newtype Post = Post
   { id :: ID
@@ -105,8 +95,7 @@ newtype Post = Post
   }
 
 derive instance Newtype Post _
-derive instance Generic Post _
-instance IsGql GqlObjectKind Post
+instance IsGql GqlObjectKind "Post" Post
 
 newtype Comment = Comment
   { id :: ID
@@ -117,17 +106,14 @@ newtype Comment = Comment
   }
 
 derive instance Newtype Comment _
-derive instance Generic Comment _
-instance IsGql GqlObjectKind Comment
+instance IsGql GqlObjectKind "Comment" Comment
 
 -- Unions
 
 data SearchResult = UserResult User | PostResult Post | CommentResult Comment
 
 derive instance Generic SearchResult _
-instance IsGql GqlUnionKind SearchResult
-instance GqlTypeName SearchResult where
-  gqlTypeName _ = "SearchResult"
+instance IsGql GqlUnionKind "SearchResult" SearchResult
 
 -- Data
 

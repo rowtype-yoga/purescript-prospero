@@ -19,7 +19,7 @@ import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
 import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(..))
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
-import Prospero.Metadata (class IsGql, class GqlTypeName, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind)
+import Prospero.Metadata (class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind)
 import Prospero.SDL (toSDL)
 import Prospero.Schema (resolve, genericFromInputValue)
 import Prospero.Scalars (ID(..))
@@ -42,8 +42,7 @@ import Test.Server (serverSpec)
 newtype Character = Character { name :: String, age :: Int }
 
 derive instance Newtype Character _
-derive instance Generic Character _
-instance IsGql GqlObjectKind Character
+instance IsGql GqlObjectKind "Character" Character
 
 alice :: Character
 alice = Character { name: "Alice", age: 30 }
@@ -64,17 +63,13 @@ instance Show Episode where
 instance FromInputValue Episode where
   fromInputValue = genericFromInputValue
 
-instance IsGql GqlEnumKind Episode
-instance GqlTypeName Episode where
-  gqlTypeName _ = "Episode"
+instance IsGql GqlEnumKind "Episode" Episode
 
 data SearchResult = AsHuman Character | AsDroid Character
 
 derive instance Generic SearchResult _
 
-instance IsGql GqlUnionKind SearchResult
-instance GqlTypeName SearchResult where
-  gqlTypeName _ = "SearchResult"
+instance IsGql GqlUnionKind "SearchResult" SearchResult
 
 type Queries ctx errs =
   { characters :: Om ctx errs (Array Character)
@@ -953,14 +948,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 newtype Node = Node { id :: ID, label :: String }
 
 derive instance Newtype Node _
-derive instance Generic Node _
-instance IsGql GqlInterfaceKind Node
+instance IsGql GqlInterfaceKind "Node" Node
 
 newtype DateTime = DateTime String
 
 derive instance Newtype DateTime _
-derive instance Generic DateTime _
-instance IsGql GqlScalarKind DateTime
+instance IsGql GqlScalarKind "DateTime" DateTime
 
 idSchema :: forall gql. Schema Ctx Errs gql
 idSchema = mkSchema ({ userId: pure (ID "x") } :: { userId :: Om Ctx Errs ID })

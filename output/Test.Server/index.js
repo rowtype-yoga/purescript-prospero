@@ -26,6 +26,16 @@ var nameIsSymbol = {
     }
 };
 var gqlSchemaArgsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
+var CharacterIsSymbol = {
+    reflectSymbol: function () {
+        return "Character";
+    }
+};
+var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema()(CharacterIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlObjectK(CharacterIsSymbol)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "age";
+    }
+})(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var discard2 = /* #__PURE__ */ discard(/* #__PURE__ */ Test_Spec.bindSpecT(Data_Identity.bindIdentity));
 var it = /* #__PURE__ */ Test_Spec.it(Data_Identity.monadIdentity)(Test_Spec.exampleMUnit);
@@ -41,24 +51,7 @@ var newtypeCharacter_ = {
         return undefined;
     }
 };
-var isGqlGqlObjectKindCharact = {};
-var genericCharacter_ = {
-    to: function (x) {
-        return x;
-    },
-    from: function (x) {
-        return x;
-    }
-};
-var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema()(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlObjectK()()(genericCharacter_)()({
-    reflectSymbol: function () {
-        return "Character";
-    }
-})()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
-    reflectSymbol: function () {
-        return "age";
-    }
-})(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
+var isGqlGqlObjectKind$34Charac = {};
 var runOm$prime = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
     exception: function (err) {
         return liftEffect(Effect_Exception.throwException(err));

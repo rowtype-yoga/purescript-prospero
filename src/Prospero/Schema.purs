@@ -40,7 +40,7 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar, class IsGql, class GqlTypeName, gqlTypeName, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind, class GqlConstructorName)
+import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar, class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind)
 import Prospero.Scalars (ID(..))
 
 import Prospero.ResponseValue (ResponseValue(..))
@@ -243,29 +243,27 @@ else instance
 -- Newtype-based instance: single catch-all that dispatches via IsGql fundep
 
 else instance
-  ( IsGql kind a
-  , GqlSchemaByKind ctx errs kind a gql
+  ( IsGql kind name a
+  , IsSymbol name
+  , GqlSchemaByKind ctx errs kind name a gql
   ) =>
   GqlSchema ctx errs a gql where
-  toGqlType _ = toGqlTypeByKind @ctx @errs @kind (Proxy :: _ a)
-  resolve = resolveByKind @ctx @errs @kind
+  toGqlType _ = toGqlTypeByKind @ctx @errs @kind @name (Proxy :: _ a)
+  resolve = resolveByKind @ctx @errs @kind @name
 
 -- | Dispatch GqlSchema behavior based on the GqlKind tag
-class GqlSchemaByKind :: Type -> Row Type -> Type -> Type -> Type -> Constraint
-class GqlSchemaByKind ctx errs kind a gql | kind a -> gql where
+class GqlSchemaByKind :: Type -> Row Type -> Type -> Symbol -> Type -> Type -> Constraint
+class GqlSchemaByKind ctx errs kind name a gql | kind a -> gql where
   toGqlTypeByKind :: Proxy a -> GqlType
   resolveByKind :: a -> Step ctx errs
 
 instance
-  ( IsGql GqlObjectKind a
+  ( IsSymbol name
   , Newtype a (Record r)
-  , Generic a rep
-  , GqlConstructorName rep name
-  , IsSymbol name
   , RowToList r rl
   , GqlSchemaFields ctx errs rl r fieldsGql
   ) =>
-  GqlSchemaByKind ctx errs GqlObjectKind a (GqlNonNull (GqlObject "Object" fieldsGql)) where
+  GqlSchemaByKind ctx errs GqlObjectKind name a (GqlNonNull (GqlObject "Object" fieldsGql)) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Object
@@ -281,17 +279,16 @@ instance
     ObjectStep name (resolveFields @ctx @errs @rl @r (unwrap a) (Proxy :: _ rl))
 
 instance
-  ( IsGql GqlEnumKind a
-  , GqlTypeName a
+  ( IsSymbol name
   , Generic a rep
   , GqlEnumValues rep
   , GqlEnumResolve rep
   ) =>
-  GqlSchemaByKind ctx errs GqlEnumKind a (GqlNonNull (G.GqlEnum "Enum")) where
+  GqlSchemaByKind ctx errs GqlEnumKind name a (GqlNonNull (G.GqlEnum "Enum")) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Enum
-        , name: gqlTypeName (Proxy :: _ a)
+        , name: reflectSymbol (Proxy :: _ name)
         , description: Nothing
         , fields: []
         , enumValues: gqlEnumValues @rep
@@ -301,16 +298,15 @@ instance
   resolveByKind a = PureStep (EnumValue (enumToString (from a)))
 
 instance
-  ( IsGql GqlUnionKind a
-  , GqlTypeName a
+  ( IsSymbol name
   , Generic a rep
   , GqlUnionMembers ctx errs rep
   ) =>
-  GqlSchemaByKind ctx errs GqlUnionKind a (GqlNonNull (G.GqlUnion "Union" ())) where
+  GqlSchemaByKind ctx errs GqlUnionKind name a (GqlNonNull (G.GqlUnion "Union" ())) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Union
-        , name: gqlTypeName (Proxy :: _ a)
+        , name: reflectSymbol (Proxy :: _ name)
         , description: Nothing
         , fields: []
         , enumValues: []
@@ -326,15 +322,12 @@ instance
   resolveByKind a = resolveUnion @ctx @errs (from a)
 
 instance
-  ( IsGql GqlInterfaceKind a
+  ( IsSymbol name
   , Newtype a (Record r)
-  , Generic a rep
-  , GqlConstructorName rep name
-  , IsSymbol name
   , RowToList r rl
   , GqlSchemaFields ctx errs rl r fieldsGql
   ) =>
-  GqlSchemaByKind ctx errs GqlInterfaceKind a (GqlNonNull (G.GqlInterface "Interface" fieldsGql)) where
+  GqlSchemaByKind ctx errs GqlInterfaceKind name a (GqlNonNull (G.GqlInterface "Interface" fieldsGql)) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Interface
@@ -350,13 +343,10 @@ instance
     ObjectStep name (resolveFields @ctx @errs @rl @r (unwrap a) (Proxy :: _ rl))
 
 instance
-  ( IsGql GqlScalarKind a
+  ( IsSymbol name
   , Newtype a String
-  , Generic a rep
-  , GqlConstructorName rep name
-  , IsSymbol name
   ) =>
-  GqlSchemaByKind ctx errs GqlScalarKind a (GqlNonNull (G.GqlCustomScalar "Scalar")) where
+  GqlSchemaByKind ctx errs GqlScalarKind name a (GqlNonNull (G.GqlCustomScalar "Scalar")) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Scalar

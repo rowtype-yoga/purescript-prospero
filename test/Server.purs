@@ -4,7 +4,6 @@ module Test.Server
 
 import Prelude
 
-import Data.Generic.Rep (class Generic)
 import Data.Maybe (Maybe(..))
 import Data.Newtype (class Newtype)
 import Effect (Effect)
@@ -27,8 +26,7 @@ import Yoga.Om (Om, runOm)
 newtype Character = Character { name :: String, age :: Int }
 
 derive instance Newtype Character _
-derive instance Generic Character _
-instance IsGql GqlObjectKind Character
+instance IsGql GqlObjectKind "Character" Character
 
 alice :: Character
 alice = Character { name: "Alice", age: 30 }

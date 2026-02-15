@@ -1,6 +1,5 @@
 module Prospero.Metadata where
 
-import Data.Generic.Rep (Constructor)
 import Data.Maybe (Maybe(..))
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Type.Proxy (Proxy(..))
@@ -89,14 +88,5 @@ foreign import data GqlUnionKind :: Type
 foreign import data GqlInterfaceKind :: Type
 foreign import data GqlScalarKind :: Type
 
-class IsGql :: Type -> Type -> Constraint
-class IsGql kind a | a -> kind
-
-class GqlTypeName :: Type -> Constraint
-class GqlTypeName a where
-  gqlTypeName :: Proxy a -> String
-
-class GqlConstructorName :: Type -> Symbol -> Constraint
-class GqlConstructorName rep name | rep -> name
-
-instance GqlConstructorName (Constructor name arg) name
+class IsGql :: Type -> Symbol -> Type -> Constraint
+class IsGql kind name a | a -> kind name

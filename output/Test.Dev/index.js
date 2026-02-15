@@ -76,20 +76,48 @@ var map1 = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var gqlSchemaRecordGqlNonNull = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull();
 var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema();
-var gqlSchemaByKindGqlObjectK = /* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlObjectK()();
-var gqlSchemaByKindGqlScalarK = /* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlScalarK()();
+var CommentIsSymbol = {
+    reflectSymbol: function () {
+        return "Comment";
+    }
+};
+var UserIsSymbol = {
+    reflectSymbol: function () {
+        return "User";
+    }
+};
+var DateTimeIsSymbol = {
+    reflectSymbol: function () {
+        return "DateTime";
+    }
+};
+var gqlSchema1 = /* #__PURE__ */ gqlSchema(DateTimeIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlScalarK(DateTimeIsSymbol)());
+var gqlSchemaFieldsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "createdAt";
+    }
+})(gqlSchema1)()(Prospero_Schema.gqlFieldArgs);
 var emailIsSymbol = {
     reflectSymbol: function () {
         return "email";
     }
 };
-var gqlSchemaByKindGqlEnumKin = /* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlEnumKin();
+var EmailIsSymbol = {
+    reflectSymbol: function () {
+        return "Email";
+    }
+};
+var EpisodeIsSymbol = {
+    reflectSymbol: function () {
+        return "Episode";
+    }
+};
 var idIsSymbol = {
     reflectSymbol: function () {
         return "id";
     }
 };
-var gqlSchemaFieldsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(idIsSymbol)(Prospero_Schema.gqlSchemaIDGqlNonNullGqlI)()(Prospero_Schema.gqlFieldArgs);
+var gqlSchemaFieldsCons1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(idIsSymbol)(Prospero_Schema.gqlSchemaIDGqlNonNullGqlI)()(Prospero_Schema.gqlFieldArgs);
 var nameIsSymbol = {
     reflectSymbol: function () {
         return "name";
@@ -100,16 +128,31 @@ var roleIsSymbol = {
         return "role";
     }
 };
+var RoleIsSymbol = {
+    reflectSymbol: function () {
+        return "Role";
+    }
+};
 var statusIsSymbol = {
     reflectSymbol: function () {
         return "status";
     }
 };
-var gqlSchemaFieldsCons1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var StatusIsSymbol = {
+    reflectSymbol: function () {
+        return "Status";
+    }
+};
+var gqlSchemaFieldsCons2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "post";
     }
 });
+var PostIsSymbol = {
+    reflectSymbol: function () {
+        return "Post";
+    }
+};
 var bodyIsSymbol = {
     reflectSymbol: function () {
         return "body";
@@ -125,6 +168,11 @@ var fromInputRecordCons = /* #__PURE__ */ Prospero_InputValue.fromInputRecordCon
 var gqlSchemaArgsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(idIsSymbol)(Prospero_Scalars.fromInputValueID)(Prospero_Schema.gqlSchemaIDGqlNonNullGqlI);
 var gqlSchemaArgsCons1 = /* #__PURE__ */ gqlSchemaArgsCons(Prospero_Schema.gqlSchemaArgsNil);
 var gqlSchemaRecordFunction1 = /* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ fromInputRecordCons(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons1);
+var NodeIsSymbol = {
+    reflectSymbol: function () {
+        return "Node";
+    }
+};
 var gqlFieldArgsRecordFunctio = /* #__PURE__ */ Prospero_Schema.gqlFieldArgsRecordFunctio();
 var gqlFieldArgsRecordFunctio1 = /* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons1);
 var tagIsSymbol = {
@@ -139,6 +187,11 @@ var termIsSymbol = {
     }
 };
 var gqlSchemaArgsCons3 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(termIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
+var SearchResultIsSymbol = {
+    reflectSymbol: function () {
+        return "SearchResult";
+    }
+};
 var gqlSchemaArgsCons4 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(roleIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
 var fromInputRecordCons1 = /* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(statusIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()();
 var gqlSchemaArgsCons5 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(statusIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
@@ -292,44 +345,16 @@ var newtypeComment_ = {
         return undefined;
     }
 };
-var isGqlGqlUnionKindSearchRe = {};
-var isGqlGqlScalarKindEmail = {};
-var isGqlGqlScalarKindDateTim = {};
-var isGqlGqlObjectKindUser = {};
-var isGqlGqlObjectKindPost = {};
-var isGqlGqlObjectKindComment = {};
-var isGqlGqlInterfaceKindNode = {};
-var isGqlGqlEnumKindStatus = {};
-var isGqlGqlEnumKindRole = {};
-var isGqlGqlEnumKindEpisode = {};
-var gqlTypeNameStatus = {
-    gqlTypeName: function (v) {
-        return "Status";
-    }
-};
-var gqlTypeNameSearchResult = {
-    gqlTypeName: function (v) {
-        return "SearchResult";
-    }
-};
-var gqlTypeNameRole = {
-    gqlTypeName: function (v) {
-        return "Role";
-    }
-};
-var gqlTypeNameEpisode = {
-    gqlTypeName: function (v) {
-        return "Episode";
-    }
-};
-var genericUser_ = {
-    to: function (x) {
-        return x;
-    },
-    from: function (x) {
-        return x;
-    }
-};
+var isGqlGqlUnionKind$34SearchR = {};
+var isGqlGqlScalarKind$34Email$34 = {};
+var isGqlGqlScalarKind$34DateTi = {};
+var isGqlGqlObjectKind$34User$34U = {};
+var isGqlGqlObjectKind$34Post$34P = {};
+var isGqlGqlObjectKind$34Commen = {};
+var isGqlGqlInterfaceKind$34Nod = {};
+var isGqlGqlEnumKind$34Status$34S = {};
+var isGqlGqlEnumKind$34Role$34Rol = {};
+var isGqlGqlEnumKind$34Episode$34 = {};
 var genericStatus_ = {
     to: function (x) {
         if (x instanceof Data_Generic_Rep.Inl) {
@@ -367,7 +392,7 @@ var genericSearchResult_ = {
         if (x instanceof Data_Generic_Rep.Inr && x.value0 instanceof Data_Generic_Rep.Inr) {
             return new CommentResult(x.value0.value0);
         };
-        throw new Error("Failed pattern match at Test.Dev (line 127, column 1 - line 127, column 39): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 115, column 1 - line 115, column 39): " + [ x.constructor.name ]);
     },
     from: function (x) {
         if (x instanceof UserResult) {
@@ -379,7 +404,7 @@ var genericSearchResult_ = {
         if (x instanceof CommentResult) {
             return new Data_Generic_Rep.Inr(new Data_Generic_Rep.Inr(x.value0));
         };
-        throw new Error("Failed pattern match at Test.Dev (line 127, column 1 - line 127, column 39): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 115, column 1 - line 115, column 39): " + [ x.constructor.name ]);
     }
 };
 var genericRole_ = {
@@ -393,7 +418,7 @@ var genericRole_ = {
         if (x instanceof Data_Generic_Rep.Inr && x.value0 instanceof Data_Generic_Rep.Inr) {
             return Viewer.value;
         };
-        throw new Error("Failed pattern match at Test.Dev (line 37, column 1 - line 37, column 31): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 35, column 1 - line 35, column 31): " + [ x.constructor.name ]);
     },
     from: function (x) {
         if (x instanceof Admin) {
@@ -405,23 +430,7 @@ var genericRole_ = {
         if (x instanceof Viewer) {
             return new Data_Generic_Rep.Inr(new Data_Generic_Rep.Inr(Data_Generic_Rep.NoArguments.value));
         };
-        throw new Error("Failed pattern match at Test.Dev (line 37, column 1 - line 37, column 31): " + [ x.constructor.name ]);
-    }
-};
-var genericPost_ = {
-    to: function (x) {
-        return x;
-    },
-    from: function (x) {
-        return x;
-    }
-};
-var genericNode_ = {
-    to: function (x) {
-        return x;
-    },
-    from: function (x) {
-        return x;
+        throw new Error("Failed pattern match at Test.Dev (line 35, column 1 - line 35, column 31): " + [ x.constructor.name ]);
     }
 };
 var genericEpisode_ = {
@@ -435,7 +444,7 @@ var genericEpisode_ = {
         if (x instanceof Data_Generic_Rep.Inr && x.value0 instanceof Data_Generic_Rep.Inr) {
             return Jedi.value;
         };
-        throw new Error("Failed pattern match at Test.Dev (line 48, column 1 - line 48, column 34): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 44, column 1 - line 44, column 34): " + [ x.constructor.name ]);
     },
     from: function (x) {
         if (x instanceof NewHope) {
@@ -447,66 +456,28 @@ var genericEpisode_ = {
         if (x instanceof Jedi) {
             return new Data_Generic_Rep.Inr(new Data_Generic_Rep.Inr(Data_Generic_Rep.NoArguments.value));
         };
-        throw new Error("Failed pattern match at Test.Dev (line 48, column 1 - line 48, column 34): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 44, column 1 - line 44, column 34): " + [ x.constructor.name ]);
     }
 };
-var genericEmail_ = {
-    to: function (x) {
-        return x;
-    },
-    from: function (x) {
-        return x;
-    }
-};
-var genericDateTime_ = {
-    to: function (x) {
-        return x;
-    },
-    from: function (x) {
-        return x;
-    }
-};
-var gqlSchema1 = /* #__PURE__ */ gqlSchema(/* #__PURE__ */ gqlSchemaByKindGqlScalarK(genericDateTime_)()({
-    reflectSymbol: function () {
-        return "DateTime";
-    }
-}));
-var gqlSchemaFieldsCons2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
-    reflectSymbol: function () {
-        return "createdAt";
-    }
-})(gqlSchema1)()(Prospero_Schema.gqlFieldArgs);
-var gqlSchema2 = /* #__PURE__ */ gqlSchema(/* #__PURE__ */ gqlSchemaByKindGqlObjectK(genericUser_)()({
-    reflectSymbol: function () {
-        return "User";
-    }
-})()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var gqlSchema2 = /* #__PURE__ */ gqlSchema(UserIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlObjectK(UserIsSymbol)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "age";
     }
-})(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ gqlSchemaFieldsCons2(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(emailIsSymbol)(/* #__PURE__ */ gqlSchema(/* #__PURE__ */ gqlSchemaByKindGqlScalarK(genericEmail_)()({
-    reflectSymbol: function () {
-        return "Email";
-    }
-})))()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+})(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ gqlSchemaFieldsCons(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(emailIsSymbol)(/* #__PURE__ */ gqlSchema(EmailIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlScalarK(EmailIsSymbol)()))()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "favoriteEpisode";
     }
-})(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(/* #__PURE__ */ gqlSchema(/* #__PURE__ */ gqlSchemaByKindGqlEnumKin(gqlTypeNameEpisode)(genericEpisode_)(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(NewHopeIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(EmpireIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(JediIsSymbol))))(gqlEnumResolveSum2)))())()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ gqlSchemaFieldsCons(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(roleIsSymbol)(/* #__PURE__ */ gqlSchema(/* #__PURE__ */ gqlSchemaByKindGqlEnumKin(gqlTypeNameRole)(genericRole_)(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(AdminIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(EditorIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(ViewerIsSymbol))))(gqlEnumResolveSum1)))()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(/* #__PURE__ */ gqlSchema(EpisodeIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlEnumKin(EpisodeIsSymbol)(genericEpisode_)(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(NewHopeIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(EmpireIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(JediIsSymbol))))(gqlEnumResolveSum2)))())()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ gqlSchemaFieldsCons1(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(roleIsSymbol)(/* #__PURE__ */ gqlSchema(RoleIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlEnumKin(RoleIsSymbol)(genericRole_)(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(AdminIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(EditorIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(ViewerIsSymbol))))(gqlEnumResolveSum1)))()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "score";
     }
-})(Prospero_Schema.gqlSchemaNumberGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(statusIsSymbol)(/* #__PURE__ */ gqlSchema(/* #__PURE__ */ gqlSchemaByKindGqlEnumKin(gqlTypeNameStatus)(genericStatus_)(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(ActiveIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(InactiveIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(BannedIsSymbol))))(gqlEnumResolveSum)))()(Prospero_Schema.gqlFieldArgs)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()())()()())()()())()()())()()())()()()));
+})(Prospero_Schema.gqlSchemaNumberGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(statusIsSymbol)(/* #__PURE__ */ gqlSchema(StatusIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlEnumKin(StatusIsSymbol)(genericStatus_)(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(ActiveIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(InactiveIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(BannedIsSymbol))))(gqlEnumResolveSum)))()(Prospero_Schema.gqlFieldArgs)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()())()()())()()())()()())()()())()()()));
 var gqlSchemaFieldsCons3 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "author";
     }
 })(gqlSchema2)()(Prospero_Schema.gqlFieldArgs);
-var gqlSchema3 = /* #__PURE__ */ gqlSchema(/* #__PURE__ */ gqlSchemaByKindGqlObjectK(genericPost_)()({
-    reflectSymbol: function () {
-        return "Post";
-    }
-})()(/* #__PURE__ */ gqlSchemaFieldsCons3(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(bodyIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ gqlSchemaFieldsCons2(/* #__PURE__ */ gqlSchemaFieldsCons(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var gqlSchema3 = /* #__PURE__ */ gqlSchema(PostIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlObjectK(PostIsSymbol)()()(/* #__PURE__ */ gqlSchemaFieldsCons3(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(bodyIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ gqlSchemaFieldsCons(/* #__PURE__ */ gqlSchemaFieldsCons1(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "published";
     }
@@ -515,27 +486,15 @@ var gqlSchema3 = /* #__PURE__ */ gqlSchema(/* #__PURE__ */ gqlSchemaByKindGqlObj
         return "tags";
     }
 })(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(titleIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()())()()())()()())()()()));
-var gqlSchemaOm = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema3)());
-var gqlSchemaOm1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema3));
-var gqlSchemaOm2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema2)());
-var gqlSchemaOm3 = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema2));
-var genericComment_ = {
-    to: function (x) {
-        return x;
-    },
-    from: function (x) {
-        return x;
-    }
-};
-var gqlSchema4 = /* #__PURE__ */ gqlSchema(/* #__PURE__ */ gqlSchemaByKindGqlObjectK(genericComment_)()({
-    reflectSymbol: function () {
-        return "Comment";
-    }
-})()(/* #__PURE__ */ gqlSchemaFieldsCons3(/* #__PURE__ */ gqlSchemaFieldsCons2(/* #__PURE__ */ gqlSchemaFieldsCons(/* #__PURE__ */ gqlSchemaFieldsCons1(gqlSchema3)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var gqlSchema4 = /* #__PURE__ */ gqlSchema(CommentIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlObjectK(CommentIsSymbol)()()(/* #__PURE__ */ gqlSchemaFieldsCons3(/* #__PURE__ */ gqlSchemaFieldsCons(/* #__PURE__ */ gqlSchemaFieldsCons1(/* #__PURE__ */ gqlSchemaFieldsCons2(gqlSchema3)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "text";
     }
 })(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()())()()()));
+var gqlSchemaOm = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema3)());
+var gqlSchemaOm1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema3));
+var gqlSchemaOm2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema2)());
+var gqlSchemaOm3 = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema2));
 var fromInputValueStatus = {
     fromInputValue: /* #__PURE__ */ Prospero_Schema.genericFromInputValue(genericStatus_)(gqlEnumResolveSum)
 };
@@ -603,7 +562,7 @@ var showStatus = function (v) {
     if (v instanceof Banned) {
         return "Banned";
     };
-    throw new Error("Failed pattern match at Test.Dev (line 317, column 14 - line 320, column 21): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Test.Dev (line 303, column 14 - line 306, column 21): " + [ v.constructor.name ]);
 };
 var showRole = function (v) {
     if (v instanceof Admin) {
@@ -615,7 +574,7 @@ var showRole = function (v) {
     if (v instanceof Viewer) {
         return "Viewer";
     };
-    throw new Error("Failed pattern match at Test.Dev (line 311, column 12 - line 314, column 21): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Test.Dev (line 297, column 12 - line 300, column 21): " + [ v.constructor.name ]);
 };
 var runOm$prime = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
     exception: function (err) {
@@ -655,7 +614,7 @@ var findById = function (v) {
                         return;
                     };
                 };
-                throw new Error("Failed pattern match at Test.Dev (line 337, column 10 - line 341, column 32): " + [ v1.constructor.name ]);
+                throw new Error("Failed pattern match at Test.Dev (line 323, column 10 - line 327, column 32): " + [ v1.constructor.name ]);
             };
             while (!$tco_done) {
                 $tco_result = $tco_loop($copy_i);
@@ -835,7 +794,7 @@ var findPostById = function (v) {
                     return;
                 };
             };
-            throw new Error("Failed pattern match at Test.Dev (line 346, column 10 - line 350, column 32): " + [ v1.constructor.name ]);
+            throw new Error("Failed pattern match at Test.Dev (line 332, column 10 - line 336, column 32): " + [ v1.constructor.name ]);
         };
         while (!$tco_done) {
             $tco_result = $tco_loop($copy_i);
@@ -904,7 +863,7 @@ var mutations = {
             if (v1 instanceof Data_Maybe.Just) {
                 return true;
             };
-            throw new Error("Failed pattern match at Test.Dev (line 445, column 33 - line 447, column 21): " + [ v1.constructor.name ]);
+            throw new Error("Failed pattern match at Test.Dev (line 431, column 33 - line 433, column 21): " + [ v1.constructor.name ]);
         })());
     }
 };
@@ -978,15 +937,11 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.mkSchemaWithMutations(/* #__P
     reflectSymbol: function () {
         return "node";
     }
-})(/* #__PURE__ */ gqlSchemaRecordFunction1(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(/* #__PURE__ */ gqlSchema(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlInterfa()()(genericNode_)()({
-    reflectSymbol: function () {
-        return "Node";
-    }
-})()(/* #__PURE__ */ gqlSchemaFieldsCons(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+})(/* #__PURE__ */ gqlSchemaRecordFunction1(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(/* #__PURE__ */ gqlSchema(NodeIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlInterfa(NodeIsSymbol)()()(/* #__PURE__ */ gqlSchemaFieldsCons1(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "label";
     }
-})(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())))()))())()(gqlFieldArgsRecordFunctio1)(/* #__PURE__ */ gqlSchemaFieldsCons1(/* #__PURE__ */ gqlSchemaRecordFunction1(gqlSchemaOm)())()(gqlFieldArgsRecordFunctio1)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+})(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())))()))())()(gqlFieldArgsRecordFunctio1)(/* #__PURE__ */ gqlSchemaFieldsCons2(/* #__PURE__ */ gqlSchemaRecordFunction1(gqlSchemaOm)())()(gqlFieldArgsRecordFunctio1)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "posts";
     }
@@ -1002,7 +957,7 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.mkSchemaWithMutations(/* #__P
     reflectSymbol: function () {
         return "search";
     }
-})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(termIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons3)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(/* #__PURE__ */ gqlSchema(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlUnionKi()(gqlTypeNameSearchResult)(genericSearchResult_)(/* #__PURE__ */ Prospero_Schema.gqlUnionMembersSum(/* #__PURE__ */ Prospero_Schema.gqlUnionMembersConstructo({
+})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(termIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons3)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(/* #__PURE__ */ gqlSchema(SearchResultIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlUnionKi(SearchResultIsSymbol)(genericSearchResult_)(/* #__PURE__ */ Prospero_Schema.gqlUnionMembersSum(/* #__PURE__ */ Prospero_Schema.gqlUnionMembersConstructo({
     reflectSymbol: function () {
         return "UserResult";
     }
@@ -1127,38 +1082,28 @@ export {
     genericStatus_,
     eqStatus,
     fromInputValueStatus,
-    isGqlGqlEnumKindStatus,
-    gqlTypeNameStatus,
+    isGqlGqlEnumKind$34Status$34S,
     genericRole_,
     eqRole,
     fromInputValueRole,
-    isGqlGqlEnumKindRole,
-    gqlTypeNameRole,
+    isGqlGqlEnumKind$34Role$34Rol,
     genericEpisode_,
     eqEpisode,
     fromInputValueEpisode,
-    isGqlGqlEnumKindEpisode,
-    gqlTypeNameEpisode,
+    isGqlGqlEnumKind$34Episode$34,
     newtypeDateTime_,
-    genericDateTime_,
-    isGqlGqlScalarKindDateTim,
+    isGqlGqlScalarKind$34DateTi,
     newtypeEmail_,
-    genericEmail_,
-    isGqlGqlScalarKindEmail,
+    isGqlGqlScalarKind$34Email$34,
     newtypeNode_,
-    genericNode_,
-    isGqlGqlInterfaceKindNode,
+    isGqlGqlInterfaceKind$34Nod,
     newtypeUser_,
-    genericUser_,
-    isGqlGqlObjectKindUser,
+    isGqlGqlObjectKind$34User$34U,
     newtypePost_,
-    genericPost_,
-    isGqlGqlObjectKindPost,
+    isGqlGqlObjectKind$34Post$34P,
     newtypeComment_,
-    genericComment_,
-    isGqlGqlObjectKindComment,
+    isGqlGqlObjectKind$34Commen,
     genericSearchResult_,
-    isGqlGqlUnionKindSearchRe,
-    gqlTypeNameSearchResult
+    isGqlGqlUnionKind$34SearchR
 };
 //# sourceMappingURL=index.js.map
