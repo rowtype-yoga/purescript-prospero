@@ -2,6 +2,7 @@
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Symbol from "../Data.Symbol/index.js";
 import * as Type_Proxy from "../Type.Proxy/index.js";
+import * as Unsafe_Coerce from "../Unsafe.Coerce/index.js";
 var hasGqlNameGqlName = function (dictIsSymbol) {
     var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
     return {
@@ -43,6 +44,19 @@ var hasGqlDescriptionGqlDepre = {
         return Data_Maybe.Nothing.value;
     }
 };
+var hasGqlDescriptionDescribe = function (dictIsSymbol) {
+    var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
+    return {
+        gqlDescription: function (v) {
+            return new Data_Maybe.Just(reflectSymbol(Type_Proxy["Proxy"].value));
+        }
+    };
+};
+var hasGqlDescriptionDeprecat = {
+    gqlDescription: function (v) {
+        return Data_Maybe.Nothing.value;
+    }
+};
 var hasGqlDescription = {
     gqlDescription: function (v) {
         return Data_Maybe.Nothing.value;
@@ -59,6 +73,19 @@ var hasGqlDeprecatedGqlDescri = {
     }
 };
 var hasGqlDeprecatedGqlDeprec = function (dictIsSymbol) {
+    var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
+    return {
+        gqlDeprecationReason: function (v) {
+            return new Data_Maybe.Just(reflectSymbol(Type_Proxy["Proxy"].value));
+        }
+    };
+};
+var hasGqlDeprecatedDescribed = {
+    gqlDeprecationReason: function (v) {
+        return Data_Maybe.Nothing.value;
+    }
+};
+var hasGqlDeprecatedDeprecate = function (dictIsSymbol) {
     var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
     return {
         gqlDeprecationReason: function (v) {
@@ -89,16 +116,24 @@ var gqlDescription = function (dict) {
 var gqlDeprecationReason = function (dict) {
     return dict.gqlDeprecationReason;
 };
+var described = Unsafe_Coerce.unsafeCoerce;
+var deprecated = Unsafe_Coerce.unsafeCoerce;
 export {
     gqlDeprecationReason,
     gqlDescription,
     gqlName,
+    described,
+    deprecated,
     hasGqlDescriptionGqlDescr,
+    hasGqlDescriptionDescribe,
     hasGqlDescriptionGqlDepre,
+    hasGqlDescriptionDeprecat,
     hasGqlDescriptionGqlName,
     hasGqlDescription,
     hasGqlDeprecatedGqlDeprec,
+    hasGqlDeprecatedDeprecate,
     hasGqlDeprecatedGqlDescri,
+    hasGqlDeprecatedDescribed,
     hasGqlDeprecatedGqlName,
     hasGqlDeprecated,
     hasGqlNameGqlName,

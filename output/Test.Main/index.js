@@ -23,6 +23,7 @@ import * as Prospero_Execution from "../Prospero.Execution/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
 import * as Prospero_Http from "../Prospero.Http/index.js";
 import * as Prospero_InputValue from "../Prospero.InputValue/index.js";
+import * as Prospero_Metadata from "../Prospero.Metadata/index.js";
 import * as Prospero_Parser from "../Prospero.Parser/index.js";
 import * as Prospero_Parser_AST from "../Prospero.Parser.AST/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
@@ -71,9 +72,16 @@ var gqlSchema1 = /* #__PURE__ */ gqlSchema(CharacterIsSymbol)(/* #__PURE__ */ Pr
     reflectSymbol: function () {
         return "age";
     }
-})(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
+})(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var gqlSchemaRecordGqlNonNull = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull();
+var ProfileIsSymbol = {
+    reflectSymbol: function () {
+        return "Profile";
+    }
+};
+var gqlSchemaDeprecated = /* #__PURE__ */ Prospero_Schema.gqlSchemaDeprecated(Prospero_Schema.gqlSchemaStringGqlNonNull);
+var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var NodeIsSymbol = {
     reflectSymbol: function () {
         return "Node";
@@ -84,12 +92,11 @@ var gqlSchemaFieldsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
         return "id";
     }
 });
-var gqlSchema2 = /* #__PURE__ */ gqlSchema(NodeIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlInterfa(NodeIsSymbol)()()(/* #__PURE__ */ gqlSchemaFieldsCons(Prospero_Schema.gqlSchemaIDGqlNonNullGqlI)()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var gqlSchema2 = /* #__PURE__ */ gqlSchema(NodeIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlInterfa(NodeIsSymbol)()()(/* #__PURE__ */ gqlSchemaFieldsCons(Prospero_Schema.gqlSchemaIDGqlNonNullGqlI)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "label";
     }
-})(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
-var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
+})(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
 var gqlSchemaOm = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaIDGqlNonNullGqlI);
 var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var EpisodeIsSymbol = {
@@ -112,11 +119,11 @@ var gqlSchemaRecordGqlNonNull1 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #_
     reflectSymbol: function () {
         return "character";
     }
-})(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordFunction()(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema1)()))())()(/* #__PURE__ */ Prospero_Schema.gqlFieldArgsRecordFunctio()(gqlSchemaArgsCons))(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordFunction()(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema1)()))())()(/* #__PURE__ */ Prospero_Schema.gqlFieldArgsRecordFunctio()(gqlSchemaArgsCons))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "characters";
     }
-})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema1)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()());
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema1)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()());
 var describe = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIdentity);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var discard1 = /* #__PURE__ */ discard(/* #__PURE__ */ Test_Spec.bindSpecT(Data_Identity.bindIdentity));
@@ -151,11 +158,11 @@ var mkSchemaWithMutations = /* #__PURE__ */ Prospero_RootResolver.mkSchemaWithMu
     reflectSymbol: function () {
         return "greet";
     }
-})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
 var discard2 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
 var shouldEqual6 = /* #__PURE__ */ shouldEqual(Data_Show.showBoolean)(Data_Eq.eqBoolean);
 var elem = /* #__PURE__ */ Data_Array.elem(Data_Eq.eqString);
-var mkSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
+var mkSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
 var fromInputValue = /* #__PURE__ */ Prospero_InputValue.fromInputValue(Prospero_Scalars.fromInputValueID);
 var shouldEqual7 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Prospero_Scalars.showID))(/* #__PURE__ */ Data_Maybe.eqMaybe(Prospero_Scalars.eqID));
 var resolve = /* #__PURE__ */ Prospero_Schema.resolve(gqlSchema2);
@@ -203,6 +210,9 @@ var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var shouldEqual12 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Data_Show.showString))(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqString));
 var shouldEqual13 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(/* #__PURE__ */ showMap(Prospero_InputValue.showInputValue)))(/* #__PURE__ */ Data_Maybe.eqMaybe(/* #__PURE__ */ eqMap(Prospero_InputValue.eqInputValue)));
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
+var Profile = function (x) {
+    return x;
+};
 var Node = function (x) {
     return x;
 };
@@ -265,6 +275,11 @@ var showEpisode = {
         throw new Error("Failed pattern match at Test.Main (line 58, column 1 - line 61, column 21): " + [ v.constructor.name ]);
     }
 };
+var newtypeProfile_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
 var newtypeNode_ = {
     Coercible0: function () {
         return undefined;
@@ -282,6 +297,7 @@ var newtypeCharacter_ = {
 };
 var isGqlGqlUnionKind$34SearchR = {};
 var isGqlGqlScalarKind$34DateTi = {};
+var isGqlGqlObjectKind$34Profil = {};
 var isGqlGqlObjectKind$34Charac = {};
 var isGqlGqlInterfaceKind$34Nod = {};
 var isGqlGqlEnumKind$34Episode$34 = {};
@@ -370,11 +386,46 @@ var runTestOm = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
         return liftEffect(Effect_Exception.throwException(err));
     }
 });
+var profileSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "profile";
+    }
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ gqlSchema(ProfileIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlObjectK(ProfileIsSymbol)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "bio";
+    }
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaDescribed(gqlSchemaDeprecated))()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Metadata.hasGqlDescriptionDescribe({
+    reflectSymbol: function () {
+        return "A short biography";
+    }
+}))(Prospero_Metadata.hasGqlDeprecatedDescribed)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "displayName";
+    }
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaDescribed(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Metadata.hasGqlDescriptionDescribe({
+    reflectSymbol: function () {
+        return "The user's display name";
+    }
+}))(Prospero_Metadata.hasGqlDeprecatedDescribed)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "oldField";
+    }
+})(gqlSchemaDeprecated)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescriptionDeprecat)(/* #__PURE__ */ Prospero_Metadata.hasGqlDeprecatedDeprecate({
+    reflectSymbol: function () {
+        return "Use displayName instead";
+    }
+}))(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()()))))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
+    profile: /* #__PURE__ */ pure({
+        displayName: /* #__PURE__ */ Prospero_Metadata.described("Alice"),
+        oldField: /* #__PURE__ */ Prospero_Metadata.deprecated("legacy"),
+        bio: /* #__PURE__ */ Prospero_Metadata.described(/* #__PURE__ */ Prospero_Metadata.deprecated("old bio"))
+    })
+});
 var nodeSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "node";
     }
-})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(gqlSchema2))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(gqlSchema2))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
     node: /* #__PURE__ */ pure({
         id: "1",
         label: "x"
@@ -384,7 +435,7 @@ var idSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gq
     reflectSymbol: function () {
         return "userId";
     }
-})(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
+})(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
     userId: /* #__PURE__ */ pure("x")
 });
 var extractTypeNames = /* #__PURE__ */ (function () {
@@ -445,7 +496,7 @@ var enumSchema = /* #__PURE__ */ (function () {
         reflectSymbol: function () {
             return "episode";
         }
-    })(Prospero_Schema.gqlSchemaOm(gqlSchema4))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
+    })(Prospero_Schema.gqlSchemaOm(gqlSchema4))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
         episode: pure(Empire.value)
     });
 })();
@@ -463,7 +514,7 @@ var dateSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ 
     reflectSymbol: function () {
         return "date";
     }
-})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ gqlSchema(DateTimeIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlScalarK(DateTimeIsSymbol)())))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ gqlSchema(DateTimeIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlScalarK(DateTimeIsSymbol)())))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
     date: /* #__PURE__ */ pure("2024-01-01")
 });
 var contains = function (needle) {
@@ -480,7 +531,7 @@ var unionSchema = /* #__PURE__ */ (function () {
         reflectSymbol: function () {
             return "search";
         }
-    })(Prospero_Schema.gqlSchemaOm(gqlSchema3))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
+    })(Prospero_Schema.gqlSchemaOm(gqlSchema3))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
         search: pure(new AsDroid(bob))
     });
 })();
@@ -1190,10 +1241,33 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                     return shouldEqual6(contains("scalar Int")(sdl))(false);
                                                                                                 });
                                                                                             })()))(function () {
-                                                                                                return it("renders deprecation on fields")((function () {
+                                                                                                return discard1(it("renders deprecation on fields")((function () {
                                                                                                     var sdl = Prospero_SDL.toSDL(testSchema);
                                                                                                     return shouldEqual6(contains("@deprecated")(sdl))(false);
-                                                                                                })());
+                                                                                                })()))(function () {
+                                                                                                    return discard1(it("renders Described fields in SDL")((function () {
+                                                                                                        var sdl = Prospero_SDL.toSDL(profileSchema);
+                                                                                                        return shouldEqual6(contains("\"\"\"The user's display name\"\"\"")(sdl))(true);
+                                                                                                    })()))(function () {
+                                                                                                        return discard1(it("renders Deprecated fields in SDL")((function () {
+                                                                                                            var sdl = Prospero_SDL.toSDL(profileSchema);
+                                                                                                            return shouldEqual6(contains("@deprecated(reason: \"Use displayName instead\")")(sdl))(true);
+                                                                                                        })()))(function () {
+                                                                                                            return discard1(it("renders both Described and Deprecated on same field")((function () {
+                                                                                                                var sdl = Prospero_SDL.toSDL(profileSchema);
+                                                                                                                return discard2(shouldEqual6(contains("\"\"\"A short biography\"\"\"")(sdl))(true))(function () {
+                                                                                                                    return shouldEqual6(contains("bio")(sdl))(true);
+                                                                                                                });
+                                                                                                            })()))(function () {
+                                                                                                                return it("resolves Described and Deprecated fields at runtime")(bind(runTestOm(Prospero_Http.query(profileSchema)("{ profile { displayName oldField bio } }")))(function (resp) {
+                                                                                                                    return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("profile", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("displayName", new Prospero_ResponseValue.StringValue("Alice")), new Data_Tuple.Tuple("oldField", new Prospero_ResponseValue.StringValue("legacy")), new Data_Tuple.Tuple("bio", new Prospero_ResponseValue.StringValue("old bio")) ]))) ]))))(function () {
+                                                                                                                        return shouldEqual10(resp.errors)([  ]);
+                                                                                                                    });
+                                                                                                                }));
+                                                                                                            });
+                                                                                                        });
+                                                                                                    });
+                                                                                                });
                                                                                             });
                                                                                         });
                                                                                     })))(function () {
@@ -1240,6 +1314,8 @@ export {
     idSchema,
     nodeSchema,
     dateSchema,
+    Profile,
+    profileSchema,
     dummyType,
     contains,
     expectedSDL,
@@ -1258,6 +1334,8 @@ export {
     newtypeNode_,
     isGqlGqlInterfaceKind$34Nod,
     newtypeDateTime_,
-    isGqlGqlScalarKind$34DateTi
+    isGqlGqlScalarKind$34DateTi,
+    newtypeProfile_,
+    isGqlGqlObjectKind$34Profil
 };
 //# sourceMappingURL=index.js.map

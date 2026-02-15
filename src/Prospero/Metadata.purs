@@ -3,6 +3,7 @@ module Prospero.Metadata where
 import Data.Maybe (Maybe(..))
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Type.Proxy (Proxy(..))
+import Unsafe.Coerce (unsafeCoerce)
 
 data GqlDescription :: Symbol -> Type -> Type
 data GqlDescription desc a
@@ -19,7 +20,11 @@ class HasGqlDescription ty where
 
 instance IsSymbol desc => HasGqlDescription (GqlDescription desc a) where
   gqlDescription _ = Just (reflectSymbol (Proxy :: _ desc))
+else instance IsSymbol desc => HasGqlDescription (Described desc a) where
+  gqlDescription _ = Just (reflectSymbol (Proxy :: _ desc))
 else instance HasGqlDescription (GqlDeprecated reason a) where
+  gqlDescription _ = Nothing
+else instance HasGqlDescription (Deprecated reason a) where
   gqlDescription _ = Nothing
 else instance HasGqlDescription (GqlName name a) where
   gqlDescription _ = Nothing
@@ -32,7 +37,11 @@ class HasGqlDeprecated ty where
 
 instance IsSymbol reason => HasGqlDeprecated (GqlDeprecated reason a) where
   gqlDeprecationReason _ = Just (reflectSymbol (Proxy :: _ reason))
+else instance IsSymbol reason => HasGqlDeprecated (Deprecated reason a) where
+  gqlDeprecationReason _ = Just (reflectSymbol (Proxy :: _ reason))
 else instance HasGqlDeprecated (GqlDescription desc a) where
+  gqlDeprecationReason _ = Nothing
+else instance HasGqlDeprecated (Described desc a) where
   gqlDeprecationReason _ = Nothing
 else instance HasGqlDeprecated (GqlName name a) where
   gqlDeprecationReason _ = Nothing
@@ -90,3 +99,17 @@ foreign import data GqlScalarKind :: Type
 
 class IsGql :: Type -> Symbol -> Type -> Constraint
 class IsGql kind name a | a -> kind name
+
+-- Field-level metadata wrappers
+
+data Described :: Symbol -> Type -> Type
+data Described desc a
+
+described :: forall @desc a. a -> Described desc a
+described = unsafeCoerce
+
+data Deprecated :: Symbol -> Type -> Type
+data Deprecated reason a
+
+deprecated :: forall @reason a. a -> Deprecated reason a
+deprecated = unsafeCoerce

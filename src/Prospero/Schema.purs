@@ -30,7 +30,7 @@ import Prelude
 
 import Data.Array as Array
 import Data.Map as Map
-import Data.Maybe (Maybe(..))
+import Data.Maybe (Maybe(..), isJust)
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Prim.Row as Row
 import Prim.RowList as RL
@@ -40,7 +40,7 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar, class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind)
+import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar, class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind, Described, Deprecated, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason)
 import Prospero.Scalars (ID(..))
 
 import Prospero.ResponseValue (ResponseValue(..))
@@ -101,6 +101,14 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Array a) (GqlNonNu
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Om ctx errs a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve om = OmStep (map (resolve @ctx @errs) om)
+
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Described desc a) gql where
+  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
+  resolve described = resolve @ctx @errs (unsafeCoerce described :: a)
+
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Deprecated reason a) gql where
+  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
+  resolve deprecated = resolve @ctx @errs (unsafeCoerce deprecated :: a)
 
 else instance
   ( RowToList args argsRL
@@ -374,6 +382,8 @@ instance
   , GqlSchema ctx errs ty gql
   , GqlFieldType ty gql fieldGql
   , GqlFieldArgs ctx errs ty
+  , HasGqlDescription ty
+  , HasGqlDeprecated ty
   , GqlSchemaFields ctx errs tail r tailFieldsGql
   , Row.Cons name fieldGql tailFieldsGql fieldsGql
   , Row.Lacks name tailFieldsGql
@@ -382,14 +392,15 @@ instance
   GqlSchemaFields ctx errs (RL.Cons name ty tail) r fieldsGql where
   toGqlFields _ = do
     let fieldName = reflectSymbol (Proxy :: _ name)
+    let deprecation = gqlDeprecationReason (Proxy :: _ ty)
     let
       field =
         { name: fieldName
-        , description: Nothing
+        , description: gqlDescription (Proxy :: _ ty)
         , "type": toGqlType @ctx @errs (Proxy :: _ ty)
         , args: toFieldArgs @ctx @errs (Proxy :: _ ty)
-        , isDeprecated: false
-        , deprecationReason: Nothing
+        , isDeprecated: isJust deprecation
+        , deprecationReason: deprecation
         }
     Array.cons field (toGqlFields @ctx @errs @tail @r (Proxy :: _ tail))
   resolveFields rec _ = do

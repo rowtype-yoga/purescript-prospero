@@ -19,7 +19,7 @@ import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
 import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(..))
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
-import Prospero.Metadata (class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind)
+import Prospero.Metadata (class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind, Described, Deprecated, described, deprecated)
 import Prospero.SDL (toSDL)
 import Prospero.Schema (resolve, genericFromInputValue)
 import Prospero.Scalars (ID(..))
@@ -981,6 +981,34 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         -- Deprecation is metadata-driven, test that non-deprecated fields don't have @deprecated
         (sdl # contains "@deprecated") `shouldEqual` false
 
+      it "renders Described fields in SDL" do
+        let sdl = toSDL profileSchema
+        (sdl # contains "\"\"\"The user's display name\"\"\"") `shouldEqual` true
+
+      it "renders Deprecated fields in SDL" do
+        let sdl = toSDL profileSchema
+        (sdl # contains "@deprecated(reason: \"Use displayName instead\")") `shouldEqual` true
+
+      it "renders both Described and Deprecated on same field" do
+        let sdl = toSDL profileSchema
+        (sdl # contains "\"\"\"A short biography\"\"\"") `shouldEqual` true
+        (sdl # contains "bio") `shouldEqual` true
+
+      it "resolves Described and Deprecated fields at runtime" do
+        resp <- runTestOm $ Http.query profileSchema "{ profile { displayName oldField bio } }"
+        resp.data `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "profile" /\ ObjectValue
+                  ( Map.fromFoldable
+                      [ "displayName" /\ StringValue "Alice"
+                      , "oldField" /\ StringValue "legacy"
+                      , "bio" /\ StringValue "old bio"
+                      ]
+                  )
+              ]
+          )
+        resp.errors `shouldEqual` []
+
     serverSpec
 
 -- Test types for new features
@@ -1003,6 +1031,27 @@ nodeSchema = mkSchema ({ node: pure (Node { id: ID "1", label: "x" }) } :: { nod
 
 dateSchema :: forall gql. Schema Ctx Errs gql
 dateSchema = mkSchema ({ date: pure (DateTime "2024-01-01") } :: { date :: Om Ctx Errs DateTime })
+
+newtype Profile = Profile
+  { displayName :: Described "The user's display name" String
+  , oldField :: Deprecated "Use displayName instead" String
+  , bio :: Described "A short biography" (Deprecated "No longer supported" String)
+  }
+
+derive instance Newtype Profile _
+instance IsGql GqlObjectKind "Profile" Profile
+
+profileSchema :: forall gql. Schema Ctx Errs gql
+profileSchema = mkSchema
+  ( { profile: pure
+        ( Profile
+            { displayName: described @"The user's display name" "Alice"
+            , oldField: deprecated @"Use displayName instead" "legacy"
+            , bio: described @"A short biography" (deprecated @"No longer supported" "old bio")
+            }
+        )
+    } :: { profile :: Om Ctx Errs Profile }
+  )
 
 dummyType :: GqlType
 dummyType = NamedType { kind: Object, name: "Query", description: Nothing, fields: [], enumValues: [], possibleTypes: [] }
