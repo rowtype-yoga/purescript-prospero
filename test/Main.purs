@@ -42,7 +42,7 @@ import Prospero.SchemaTransform as ST
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, executeQuery, executeOperation)
+import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, withMutations, noIntrospection, executeQuery, executeOperation)
 import Prospero.Step (Step)
 import Test.Spec (describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -1276,6 +1276,51 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "does not add extension when no cache hints present" do
         resp <- runTestOm $ Http.queryWith [ CC.cacheControl testSchema.query ] testSchema "{ characters { name } }"
         (Map.member "cacheControl" resp.extensions) `shouldEqual` false
+
+    describe "Chainable schema API" do
+      it "withMutations adds mutation support" do
+        let
+          schema = mkSchema (queries :: Queries Ctx Errs)
+            # withMutations { greet: pure "hello" :: Om Ctx Errs String }
+        case parseOperation "mutation { greet }" Map.empty of
+          Left err -> fail err
+          Right op -> do
+            result <- runTestOm $ executeOperation schema op
+            result `shouldEqual` ObjectValue
+              (Map.fromFoldable [ "greet" /\ StringValue "hello" ])
+
+      it "withMutations includes mutations in introspection" do
+        let
+          schema = mkSchema (queries :: Queries Ctx Errs)
+            # withMutations { greet: pure "hello" :: Om Ctx Errs String }
+        result <- runTestOm $ executeQuery schema
+          [ field "__schema" [ field "mutationType" [ field "name" [] ] ] ]
+        result `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "__schema" /\ ObjectValue
+                  ( Map.fromFoldable
+                      [ "mutationType" /\ ObjectValue
+                          (Map.fromFoldable [ "name" /\ StringValue "Mutation" ])
+                      ]
+                  )
+              ]
+          )
+
+      it "noIntrospection removes __schema and __type" do
+        let schema = mkSchema (queries :: Queries Ctx Errs) # noIntrospection
+        resp <- runTestOm $ Http.query schema "{ __schema { queryType { name } } }"
+        resp.data `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "__schema" /\ NullValue ])
+
+      it "chainable API composes" do
+        let
+          schema = mkSchema (queries :: Queries Ctx Errs)
+            # withMutations { greet: pure "hello" :: Om Ctx Errs String }
+            # noIntrospection
+        resp <- runTestOm $ Http.query schema "mutation { greet }"
+        resp.errors `shouldEqual` []
+        resp."data" `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "greet" /\ StringValue "hello" ])
 
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do

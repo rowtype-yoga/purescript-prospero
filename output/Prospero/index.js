@@ -90,7 +90,10 @@ export {
     mkSchema$prime,
     mkSchemaFull,
     mkSchemaWithMutations,
-    mkSchemaWithSubscriptions
+    mkSchemaWithSubscriptions,
+    noIntrospection,
+    withMutations,
+    withSubscriptions
 } from "../Prospero.RootResolver/index.js";
 export {
     toSDL

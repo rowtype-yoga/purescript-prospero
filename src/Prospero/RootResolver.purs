@@ -5,12 +5,16 @@ module Prospero.RootResolver
   , mkSchemaWithMutations
   , mkSchemaWithSubscriptions
   , mkSchemaFull
+  , withMutations
+  , withSubscriptions
+  , noIntrospection
   , executeQuery
   , executeOperation
   ) where
 
 import Prelude
 
+import Data.Map as Map
 import Data.Maybe (Maybe(..))
 import Prospero.Execution (Selection, executeStep)
 import Prospero.Parser.AST (OperationType(..))
@@ -106,6 +110,38 @@ mkSchemaFull queries mutations subscriptions = injectIntrospection
   , mutationStep: Just (renameStep "Mutation" (resolve @ctx @errs mutations))
   , subscriptionStep: Just (renameStep "Subscription" (resolve @ctx @errs subscriptions))
   }
+
+withMutations
+  :: forall ctx errs m mGql gql
+   . GqlSchema ctx errs (Record m) mGql
+  => Record m
+  -> Schema ctx errs gql
+  -> Schema ctx errs gql
+withMutations mutations schema = injectIntrospection (stripIntrospection schema)
+  { mutation = Just (renameGqlType "Mutation" (toGqlType @ctx @errs (Proxy :: _ (Record m))))
+  , mutationStep = Just (renameStep "Mutation" (resolve @ctx @errs mutations))
+  }
+
+withSubscriptions
+  :: forall ctx errs s sGql gql
+   . GqlSchema ctx errs (Record s) sGql
+  => Record s
+  -> Schema ctx errs gql
+  -> Schema ctx errs gql
+withSubscriptions subscriptions schema = injectIntrospection (stripIntrospection schema)
+  { subscription = Just (renameGqlType "Subscription" (toGqlType @ctx @errs (Proxy :: _ (Record s))))
+  , subscriptionStep = Just (renameStep "Subscription" (resolve @ctx @errs subscriptions))
+  }
+
+noIntrospection :: forall ctx errs gql. Schema ctx errs gql -> Schema ctx errs gql
+noIntrospection = stripIntrospection
+
+stripIntrospection :: forall ctx errs gql. Schema ctx errs gql -> Schema ctx errs gql
+stripIntrospection schema = schema { queryStep = stripped }
+  where
+  stripped = case schema.queryStep of
+    ObjectStep name fields -> ObjectStep name (Map.delete "__schema" (Map.delete "__type" fields))
+    other -> other
 
 executeQuery :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> Array Selection -> Om ctx errs ResponseValue
 executeQuery schema selections = executeStep selections schema.queryStep
