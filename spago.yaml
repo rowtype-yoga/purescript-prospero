@@ -128,6 +128,7 @@ package:
     - typelevel-prelude: ">=7.0.0 <8.0.0"
     - unsafe-coerce: ">=6.0.0 <7.0.0"
     - variant: ">=8.0.0 <9.0.0"
+    - yoga-fastify
     - yoga-json
     - yoga-om
   test:
@@ -137,5 +138,3 @@ package:
       - console: ">=6.0.0 <7.0.0"
       - exceptions: ">=6.0.0 <7.0.0"
       - foreign: ">=7.0.0 <8.0.0"
-      - yoga-fastify
-      - yoga-json

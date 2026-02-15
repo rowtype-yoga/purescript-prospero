@@ -4,19 +4,15 @@ module Test.Server
 
 import Prelude
 
-import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Effect (Effect)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
-import Foreign (unsafeToForeign)
 import Promise (Promise)
 import Promise.Aff (toAffE)
-import Prospero.GraphQLError as GE
-import Prospero.Http as Http
+import Prospero.Fastify as PF
 import Prospero.Metadata (GqlName)
-import Prospero.ResponseValue (foreignToResponseValue, responseValueToForeign)
 import Prospero.RootResolver (Schema, mkSchema)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -25,11 +21,7 @@ import Unsafe.Coerce (unsafeCoerce)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, runOm)
 
--- ============================================================
--- Example: Building a GraphQL server with Prospero + Fastify
--- ============================================================
-
--- Step 1: Define your domain types
+-- Domain types
 
 type Character = { name :: String, age :: Int } # GqlName "Character"
 
@@ -39,7 +31,7 @@ alice = unsafeCoerce { name: "Alice", age: 30 }
 bob :: Character
 bob = unsafeCoerce { name: "Bob", age: 25 }
 
--- Step 2: Define your resolvers as a record
+-- Resolvers
 
 type Queries ctx errs =
   { characters :: Om ctx errs (Array Character)
@@ -58,46 +50,23 @@ queries =
   , hello: pure "world"
   }
 
--- Step 3: Build the schema (once, at startup)
+-- Schema
 
-type Ctx = {}
+schema :: forall gql. Schema {} () gql
+schema = mkSchema (queries :: Queries {} ())
 
-type Errs :: Row Type
-type Errs = ()
+runOm' :: forall a. Om {} () a -> Aff a
+runOm' = runOm {} { exception: \err -> liftEffect (throwException err) }
 
-schema :: forall gql. Schema Ctx Errs gql
-schema = mkSchema (queries :: Queries Ctx Errs)
-
--- Step 4: Wire up a Fastify POST /graphql endpoint
+-- Server
 
 startServer :: Effect F.Fastify
 startServer = do
   server <- F.fastify {}
-  F.post (F.RouteURL "/graphql") handler server
+  PF.serveGraphQL schema runOm' server
   pure server
-  where
-  handler req reply = do
-    bodyForeign <- F.body req # liftEffect
-    case bodyForeign of
-      Nothing -> do
-        _ <- F.status (F.StatusCode 400) reply # liftEffect
-        F.sendJson (unsafeToForeign { errors: [ { message: "Missing request body" } ] }) reply
-      Just b -> do
-        let decoded = Http.decodeRequest (foreignToResponseValue b)
-        case decoded of
-          Left err -> do
-            _ <- F.status (F.StatusCode 400) reply # liftEffect
-            F.sendJson (unsafeToForeign { errors: [ { message: err } ] }) reply
-          Right req' -> do
-            resp <- runServerOm $ Http.executeRequest schema req'
-            F.sendJson (responseValueToForeign (GE.responseToResponseValue resp)) reply
 
-runServerOm :: forall a. Om Ctx Errs a -> Aff a
-runServerOm = runOm {} { exception: \err -> liftEffect (throwException err) }
-
--- ============================================================
 -- Integration tests
--- ============================================================
 
 serverSpec :: Spec Unit
 serverSpec =
