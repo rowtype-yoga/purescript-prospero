@@ -15,6 +15,7 @@ module Prospero.Wrapper
   , maxDepth
   , maxFields
   , maxCost
+  , maxCostFor
   , timeout
   , logSlowFields
   ) where
@@ -134,6 +135,9 @@ maxCost schemaType limit = WrapValidation \inner selections -> do
   let totalCost = estimateCost schemaType selections
   if totalCost > limit then [ mkError ("Query cost " <> show totalCost <> " exceeds maximum " <> show limit) ]
   else inner selections
+
+maxCostFor :: forall ctx errs gql. { query :: GqlType | gql } -> Int -> Wrapper ctx errs
+maxCostFor schema = maxCost schema.query
 
 estimateCost :: GqlType -> Array Selection -> Int
 estimateCost schemaType selections = Array.foldl (\acc sel -> acc + selCost sel) 0 selections

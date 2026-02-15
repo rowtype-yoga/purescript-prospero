@@ -143,11 +143,11 @@ var measureDepth = function (selections) {
             if (v instanceof Prospero_Execution.FieldWithArgs) {
                 return measureDepth(v.value2);
             };
-            throw new Error("Failed pattern match at Prospero.Wrapper (line 184, column 20 - line 186, column 52): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Wrapper (line 188, column 20 - line 190, column 52): " + [ v.constructor.name ]);
         };
         return 1 + Data_Array.foldl(max)(0)(map(childDepth)(selections)) | 0;
     };
-    throw new Error("Failed pattern match at Prospero.Wrapper (line 179, column 1 - line 179, column 39): " + [ selections.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Wrapper (line 183, column 1 - line 183, column 39): " + [ selections.constructor.name ]);
 };
 var maxDepth = function (limit) {
     return new WrapValidation(function (inner) {
@@ -183,7 +183,7 @@ var lookupField = function ($copy_name) {
                 $copy_v = v.value0;
                 return;
             };
-            throw new Error("Failed pattern match at Prospero.Wrapper (line 168, column 20 - line 171, column 43): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Wrapper (line 172, column 20 - line 175, column 43): " + [ v.constructor.name ]);
         };
         while (!$tco_done) {
             $tco_result = $tco_loop($tco_var_name, $copy_v);
@@ -241,7 +241,7 @@ var estimateCost = function (schemaType) {
                     if (field instanceof Data_Maybe.Nothing) {
                         return 1;
                     };
-                    throw new Error("Failed pattern match at Prospero.Wrapper (line 145, column 21 - line 147, column 23): " + [ field.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Wrapper (line 149, column 21 - line 151, column 23): " + [ field.constructor.name ]);
                 })();
                 var fieldType = (function () {
                     if (field instanceof Data_Maybe.Just) {
@@ -250,7 +250,7 @@ var estimateCost = function (schemaType) {
                     if (field instanceof Data_Maybe.Nothing) {
                         return schemaType;
                     };
-                    throw new Error("Failed pattern match at Prospero.Wrapper (line 149, column 21 - line 151, column 32): " + [ field.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Wrapper (line 153, column 21 - line 155, column 32): " + [ field.constructor.name ]);
                 })();
                 var multiplier = (function () {
                     var $45 = isList(fieldType);
@@ -270,7 +270,7 @@ var estimateCost = function (schemaType) {
                     if (field instanceof Data_Maybe.Nothing) {
                         return 1;
                     };
-                    throw new Error("Failed pattern match at Prospero.Wrapper (line 157, column 21 - line 159, column 23): " + [ field.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Wrapper (line 161, column 21 - line 163, column 23): " + [ field.constructor.name ]);
                 })();
                 var fieldType = (function () {
                     if (field instanceof Data_Maybe.Just) {
@@ -279,7 +279,7 @@ var estimateCost = function (schemaType) {
                     if (field instanceof Data_Maybe.Nothing) {
                         return schemaType;
                     };
-                    throw new Error("Failed pattern match at Prospero.Wrapper (line 161, column 21 - line 163, column 32): " + [ field.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Wrapper (line 165, column 21 - line 167, column 32): " + [ field.constructor.name ]);
                 })();
                 var multiplier = (function () {
                     var $52 = isList(fieldType);
@@ -290,7 +290,7 @@ var estimateCost = function (schemaType) {
                 })();
                 return fieldCost + (multiplier * estimateCost(fieldType)(v.value2) | 0) | 0;
             };
-            throw new Error("Failed pattern match at Prospero.Wrapper (line 141, column 13 - line 165, column 59): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Wrapper (line 145, column 13 - line 169, column 59): " + [ v.constructor.name ]);
         };
         return Data_Array.foldl(function (acc) {
             return function (sel) {
@@ -313,15 +313,18 @@ var maxCost = function (schemaType) {
         });
     };
 };
+var maxCostFor = function (schema) {
+    return maxCost(schema.query);
+};
 var $lazy_countFields = /* #__PURE__ */ $runtime_lazy("countFields", "Prospero.Wrapper", function () {
     var countSel = function (v) {
         if (v instanceof Prospero_Execution.Field) {
-            return 1 + $lazy_countFields(192)(v.value1) | 0;
+            return 1 + $lazy_countFields(196)(v.value1) | 0;
         };
         if (v instanceof Prospero_Execution.FieldWithArgs) {
-            return 1 + $lazy_countFields(193)(v.value2) | 0;
+            return 1 + $lazy_countFields(197)(v.value2) | 0;
         };
-        throw new Error("Failed pattern match at Prospero.Wrapper (line 191, column 14 - line 193, column 51): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Wrapper (line 195, column 14 - line 197, column 51): " + [ v.constructor.name ]);
     };
     return Data_Array.foldl(function (acc) {
         return function (sel) {
@@ -329,7 +332,7 @@ var $lazy_countFields = /* #__PURE__ */ $runtime_lazy("countFields", "Prospero.W
         };
     })(0);
 });
-var countFields = /* #__PURE__ */ $lazy_countFields(188);
+var countFields = /* #__PURE__ */ $lazy_countFields(192);
 var maxFields = function (limit) {
     return new WrapValidation(function (inner) {
         return function (selections) {
@@ -359,6 +362,7 @@ export {
     maxDepth,
     maxFields,
     maxCost,
+    maxCostFor,
     timeout,
     logSlowFields
 };

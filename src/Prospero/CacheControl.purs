@@ -1,5 +1,6 @@
 module Prospero.CacheControl
   ( cacheControl
+  , cacheControlFor
   ) where
 
 import Prelude
@@ -15,6 +16,9 @@ import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Types (GqlType(..))
 import Prospero.Types as T
 import Prospero.Wrapper (Wrapper(..))
+
+cacheControlFor :: forall ctx errs gql. { query :: GqlType | gql } -> Wrapper ctx errs
+cacheControlFor schema = cacheControl schema.query
 
 cacheControl :: forall ctx errs. GqlType -> Wrapper ctx errs
 cacheControl schemaType = WrapOverall \inner queryStr -> do

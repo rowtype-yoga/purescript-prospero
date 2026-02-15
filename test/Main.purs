@@ -1322,6 +1322,16 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp."data" `shouldEqual` ObjectValue
           (Map.fromFoldable [ "greet" /\ StringValue "hello" ])
 
+    describe "Convenience wrappers" do
+      it "maxCostFor takes a schema instead of GqlType" do
+        resp <- runTestOm $ Http.queryWith [ W.maxCostFor costSchema 5 ] costSchema "{ users { name posts { title } } }"
+        resp."data" `shouldEqual` NullValue
+        (Array.length resp.errors > 0) `shouldEqual` true
+
+      it "cacheControlFor takes a schema instead of GqlType" do
+        resp <- runTestOm $ Http.queryWith [ CC.cacheControlFor cacheControlSchema ] cacheControlSchema "{ posts { title } }"
+        (Map.member "cacheControl" resp.extensions) `shouldEqual` true
+
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"

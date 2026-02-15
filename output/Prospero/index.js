@@ -23,7 +23,8 @@ import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 
 export {
-    cacheControl
+    cacheControl,
+    cacheControlFor
 } from "../Prospero.CacheControl/index.js";
 export {
     load,
@@ -140,6 +141,7 @@ export {
 export {
     logSlowFields,
     maxCost,
+    maxCostFor,
     maxDepth,
     maxFields,
     timeout

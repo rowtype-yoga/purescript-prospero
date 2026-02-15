@@ -40,7 +40,7 @@ var mergeHint = function (a) {
                 if (v.value0 instanceof Data_Maybe.Nothing && v.value1 instanceof Data_Maybe.Nothing) {
                     return Data_Maybe.Nothing.value;
                 };
-                throw new Error("Failed pattern match at Prospero.CacheControl (line 47, column 13 - line 51, column 36): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.CacheControl (line 51, column 13 - line 55, column 36): " + [ v.constructor.name ]);
             })(),
             isPrivate: a.isPrivate || b.isPrivate
         };
@@ -68,7 +68,7 @@ var lookupField = function ($copy_name) {
                 $copy_v = v.value0;
                 return;
             };
-            throw new Error("Failed pattern match at Prospero.CacheControl (line 70, column 20 - line 73, column 43): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.CacheControl (line 74, column 20 - line 77, column 43): " + [ v.constructor.name ]);
         };
         while (!$tco_done) {
             $tco_result = $tco_loop($tco_var_name, $copy_v);
@@ -98,7 +98,7 @@ var collectHints = function (schemaType) {
                     var childHint = collectHints(v.value0.type)(subs);
                     return mergeHint(hint)(childHint);
                 };
-                throw new Error("Failed pattern match at Prospero.CacheControl (line 62, column 25 - line 67, column 31): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.CacheControl (line 66, column 25 - line 71, column 31): " + [ v.constructor.name ]);
             };
         };
         var selHint = function (v) {
@@ -108,7 +108,7 @@ var collectHints = function (schemaType) {
             if (v instanceof Prospero_Execution.FieldWithArgs) {
                 return fieldHint(v.value0.fieldName)(v.value2);
             };
-            throw new Error("Failed pattern match at Prospero.CacheControl (line 58, column 13 - line 60, column 59): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.CacheControl (line 62, column 13 - line 64, column 59): " + [ v.constructor.name ]);
         };
         return Data_Array.foldl(function (acc) {
             return function (sel) {
@@ -129,7 +129,7 @@ var cacheControl = function (schemaType) {
                     if (v instanceof Data_Either.Left) {
                         return [  ];
                     };
-                    throw new Error("Failed pattern match at Prospero.CacheControl (line 23, column 18 - line 25, column 19): " + [ v.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.CacheControl (line 27, column 18 - line 29, column 19): " + [ v.constructor.name ]);
                 })();
                 var hint = collectHints(schemaType)(selections);
                 var $47 = eq1(hint.maxAge)(Data_Maybe.Nothing.value) && !hint.isPrivate;
@@ -148,7 +148,7 @@ var cacheControl = function (schemaType) {
                     if (hint.maxAge instanceof Data_Maybe.Nothing) {
                         return [  ];
                     };
-                    throw new Error("Failed pattern match at Prospero.CacheControl (line 33, column 20 - line 35, column 32): " + [ hint.maxAge.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.CacheControl (line 37, column 20 - line 39, column 32): " + [ hint.maxAge.constructor.name ]);
                 })())));
                 return pure({
                     data: resp.data,
@@ -159,7 +159,11 @@ var cacheControl = function (schemaType) {
         };
     });
 };
+var cacheControlFor = function (schema) {
+    return cacheControl(schema.query);
+};
 export {
-    cacheControl
+    cacheControl,
+    cacheControlFor
 };
 //# sourceMappingURL=index.js.map
