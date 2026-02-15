@@ -6,9 +6,44 @@ import * as Prospero_Introspection from "../Prospero.Introspection/index.js";
 import * as Prospero_Parser_AST from "../Prospero.Parser.AST/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Prospero_Schema from "../Prospero.Schema/index.js";
+import * as Prospero_Step from "../Prospero.Step/index.js";
+import * as Prospero_Types from "../Prospero.Types/index.js";
 import * as Type_Proxy from "../Type.Proxy/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
+var renameStep = function (name) {
+    return function (v) {
+        if (v instanceof Prospero_Step.ObjectStep) {
+            return new Prospero_Step.ObjectStep(name, v.value1);
+        };
+        return v;
+    };
+};
+var renameGqlType = function (name) {
+    return function (v) {
+        if (v instanceof Prospero_Types.NonNullType && v.value0 instanceof Prospero_Types.NamedType) {
+            return new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
+                kind: v.value0.value0.kind,
+                description: v.value0.value0.description,
+                fields: v.value0.value0.fields,
+                enumValues: v.value0.value0.enumValues,
+                possibleTypes: v.value0.value0.possibleTypes,
+                name: name
+            }));
+        };
+        if (v instanceof Prospero_Types.NamedType) {
+            return new Prospero_Types.NamedType({
+                kind: v.value0.kind,
+                description: v.value0.description,
+                fields: v.value0.fields,
+                enumValues: v.value0.enumValues,
+                possibleTypes: v.value0.possibleTypes,
+                name: name
+            });
+        };
+        return v;
+    };
+};
 var mkSchemaWithMutations = function (dictGqlSchema) {
     var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
     var resolve = Prospero_Schema.resolve(dictGqlSchema);
@@ -18,11 +53,11 @@ var mkSchemaWithMutations = function (dictGqlSchema) {
         return function (queries) {
             return function (mutations) {
                 return Prospero_Introspection.injectIntrospection({
-                    query: toGqlType(Type_Proxy["Proxy"].value),
-                    mutation: new Data_Maybe.Just(toGqlType1(Type_Proxy["Proxy"].value)),
+                    query: renameGqlType("Query")(toGqlType(Type_Proxy["Proxy"].value)),
+                    mutation: new Data_Maybe.Just(renameGqlType("Mutation")(toGqlType1(Type_Proxy["Proxy"].value))),
                     subscription: Data_Maybe.Nothing.value,
-                    queryStep: resolve(queries),
-                    mutationStep: new Data_Maybe.Just(resolve1(mutations)),
+                    queryStep: renameStep("Query")(resolve(queries)),
+                    mutationStep: new Data_Maybe.Just(renameStep("Mutation")(resolve1(mutations))),
                     subscriptionStep: Data_Maybe.Nothing.value
                 });
             };
@@ -34,10 +69,10 @@ var mkSchema = function (dictGqlSchema) {
     var resolve = Prospero_Schema.resolve(dictGqlSchema);
     return function (queries) {
         return Prospero_Introspection.injectIntrospection({
-            query: toGqlType(Type_Proxy["Proxy"].value),
+            query: renameGqlType("Query")(toGqlType(Type_Proxy["Proxy"].value)),
             mutation: Data_Maybe.Nothing.value,
             subscription: Data_Maybe.Nothing.value,
-            queryStep: resolve(queries),
+            queryStep: renameStep("Query")(resolve(queries)),
             mutationStep: Data_Maybe.Nothing.value,
             subscriptionStep: Data_Maybe.Nothing.value
         });
@@ -78,6 +113,8 @@ export {
     mkSchema,
     mkSchemaWithMutations,
     executeQuery,
-    executeOperation
+    executeOperation,
+    renameGqlType,
+    renameStep
 };
 //# sourceMappingURL=index.js.map

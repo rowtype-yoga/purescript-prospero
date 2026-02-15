@@ -440,7 +440,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let sdl = toSDL enumSchema
         sdl `shouldEqual` joinWith "\n\n"
           [ joinWith "\n"
-              [ "type Object {"
+              [ "type Query {"
               , "  episode: Episode!"
               , "}"
               ]
@@ -473,7 +473,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let sdl = toSDL unionSchema
         sdl `shouldEqual` joinWith "\n\n"
           [ joinWith "\n"
-              [ "type Object {"
+              [ "type Query {"
               , "  search: SearchResult!"
               , "}"
               ]
@@ -496,7 +496,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "__typename on query root" do
         result <- runTestOm $ executeQuery testSchema [ field "__typename" [] ]
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "__typename" /\ StringValue "Object" ])
+          (Map.fromFoldable [ "__typename" /\ StringValue "Query" ])
 
       it "__schema queryType" do
         result <- runTestOm $ executeQuery testSchema
@@ -506,7 +506,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               [ "__schema" /\ ObjectValue
                   ( Map.fromFoldable
                       [ "queryType" /\ ObjectValue
-                          (Map.fromFoldable [ "name" /\ StringValue "Object" ])
+                          (Map.fromFoldable [ "name" /\ StringValue "Query" ])
                       ]
                   )
               ]
@@ -516,7 +516,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result <- runTestOm $ executeQuery testSchema
           [ field "__schema" [ field "types" [ field "name" [] ] ] ]
         let typeNames = extractTypeNames result
-        Array.elem "Object" typeNames `shouldEqual` true
+        Array.elem "Query" typeNames `shouldEqual` true
         Array.elem "Character" typeNames `shouldEqual` true
         Array.elem "String" typeNames `shouldEqual` true
         Array.elem "Int" typeNames `shouldEqual` true
@@ -613,7 +613,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let sdl = toSDL idSchema
         sdl `shouldEqual` joinWith "\n\n"
           [ joinWith "\n"
-              [ "type Object {"
+              [ "type Query {"
               , "  userId: ID!"
               , "}"
               ]
@@ -645,7 +645,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let sdl = toSDL nodeSchema
         sdl `shouldEqual` joinWith "\n\n"
           [ joinWith "\n"
-              [ "type Object {"
+              [ "type Query {"
               , "  node: Node!"
               , "}"
               ]
@@ -683,7 +683,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let sdl = toSDL dateSchema
         sdl `shouldEqual` joinWith "\n\n"
           [ joinWith "\n"
-              [ "type Object {"
+              [ "type Query {"
               , "  date: DateTime!"
               , "}"
               ]
@@ -814,13 +814,13 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "Schema transforms" do
       it "renames a type" do
-        let transformed = ST.transformSchema [ ST.renameType "Object" "Query" ] testSchema
+        let transformed = ST.transformSchema [ ST.renameType "Query" "RootQuery" ] testSchema
         case transformed.query of
-          NonNullType (NamedType r) -> r.name `shouldEqual` "Query"
+          NonNullType (NamedType r) -> r.name `shouldEqual` "RootQuery"
           _ -> fail "Expected NonNullType NamedType"
 
       it "renames a field" do
-        let transformed = ST.transformSchema [ ST.renameField "Object" "characters" "heroes" ] testSchema
+        let transformed = ST.transformSchema [ ST.renameField "Query" "characters" "heroes" ] testSchema
         case transformed.query of
           NonNullType (NamedType r) -> do
             let names = map _.name r.fields
@@ -829,7 +829,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           _ -> fail "Expected NonNullType NamedType"
 
       it "excludes a field" do
-        let transformed = ST.transformSchema [ ST.excludeField "Object" "characters" ] testSchema
+        let transformed = ST.transformSchema [ ST.excludeField "Query" "characters" ] testSchema
         case transformed.query of
           NonNullType (NamedType r) -> do
             let names = map _.name r.fields
@@ -837,13 +837,13 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           _ -> fail "Expected NonNullType NamedType"
 
       it "executes with renamed type (step updated)" do
-        let transformed = ST.transformSchema [ ST.renameType "Object" "Query" ] testSchema
+        let transformed = ST.transformSchema [ ST.renameType "Query" "RootQuery" ] testSchema
         result <- runTestOm $ executeQuery transformed [ field "__typename" [] ]
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "__typename" /\ StringValue "Query" ])
+          (Map.fromFoldable [ "__typename" /\ StringValue "RootQuery" ])
 
       it "executes with excluded field (step updated)" do
-        let transformed = ST.transformSchema [ ST.excludeField "Object" "characters" ] testSchema
+        let transformed = ST.transformSchema [ ST.excludeField "Query" "characters" ] testSchema
         result <- runTestOm $ executeQuery transformed [ field "characters" [ field "name" [] ] ]
         result `shouldEqual` ObjectValue
           (Map.fromFoldable [ "characters" /\ NullValue ])
@@ -966,7 +966,7 @@ contains needle haystack = isJust (String.indexOf (String.Pattern needle) haysta
 expectedSDL :: String
 expectedSDL = joinWith "\n\n"
   [ joinWith "\n"
-      [ "type Object {"
+      [ "type Query {"
       , "  character(name: String!): Character"
       , "  characters: [Character!]!"
       , "}"

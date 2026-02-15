@@ -16,7 +16,7 @@ import Promise.Aff (toAffE)
 import Prospero.GraphQLError as GE
 import Prospero.Http as Http
 import Prospero.Metadata (GqlName)
-import Prospero.ResponseValue (ResponseValue(..), foreignToResponseValue, responseValueToForeign)
+import Prospero.ResponseValue (foreignToResponseValue, responseValueToForeign)
 import Prospero.RootResolver (Schema, mkSchema)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -142,7 +142,7 @@ serverSpec =
       address <- F.listen { port: F.Port 0 } server
       resp <- httpPost (address <> "/graphql") """{"query":"{ __typename }"}"""
       F.close server
-      resp `shouldEqual` """{"data":{"__typename":"Object"}}"""
+      resp `shouldEqual` """{"data":{"__typename":"Query"}}"""
 
 httpPost :: String -> String -> Aff String
 httpPost url body = httpPostImpl url body # toAffE

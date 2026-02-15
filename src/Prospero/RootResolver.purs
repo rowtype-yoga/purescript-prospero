@@ -8,8 +8,8 @@ import Prospero.Parser.AST (OperationType(..))
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Introspection (injectIntrospection)
 import Prospero.Schema (class GqlSchema, toGqlType, resolve)
-import Prospero.Step (Step)
-import Prospero.Types (GqlType)
+import Prospero.Step (Step(..))
+import Prospero.Types (GqlType(..))
 import Type.Proxy (Proxy(..))
 import Yoga.Om (Om)
 
@@ -29,10 +29,10 @@ mkSchema
   => Record q
   -> Schema ctx errs qGql
 mkSchema queries = injectIntrospection
-  { query: toGqlType @ctx @errs (Proxy :: _ (Record q))
+  { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
   , mutation: Nothing
   , subscription: Nothing
-  , queryStep: resolve @ctx @errs queries
+  , queryStep: renameStep "Query" (resolve @ctx @errs queries)
   , mutationStep: Nothing
   , subscriptionStep: Nothing
   }
@@ -45,11 +45,11 @@ mkSchemaWithMutations
   -> Record m
   -> Schema ctx errs qGql
 mkSchemaWithMutations queries mutations = injectIntrospection
-  { query: toGqlType @ctx @errs (Proxy :: _ (Record q))
-  , mutation: Just (toGqlType @ctx @errs (Proxy :: _ (Record m)))
+  { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
+  , mutation: Just (renameGqlType "Mutation" (toGqlType @ctx @errs (Proxy :: _ (Record m))))
   , subscription: Nothing
-  , queryStep: resolve @ctx @errs queries
-  , mutationStep: Just (resolve @ctx @errs mutations)
+  , queryStep: renameStep "Query" (resolve @ctx @errs queries)
+  , mutationStep: Just (renameStep "Mutation" (resolve @ctx @errs mutations))
   , subscriptionStep: Nothing
   }
 
@@ -70,3 +70,14 @@ executeOperation schema op = case op.operationType of
   Subscription -> case schema.subscriptionStep of
     Just step -> executeStep op.selections step
     Nothing -> pure NullValue
+
+renameGqlType :: String -> GqlType -> GqlType
+renameGqlType name = case _ of
+  NonNullType (NamedType r) -> NonNullType (NamedType (r { name = name }))
+  NamedType r -> NamedType (r { name = name })
+  t -> t
+
+renameStep :: forall ctx errs. String -> Step ctx errs -> Step ctx errs
+renameStep name = case _ of
+  ObjectStep _ fields -> ObjectStep name fields
+  s -> s
