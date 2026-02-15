@@ -10,14 +10,15 @@ import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Console (log)
 import Effect.Exception (throwException)
+import Effect.Ref (Ref)
+import Effect.Ref as Ref
 import Prospero.Fastify as PF
 import Prospero.InputValue (class FromInputValue)
 import Prospero.Metadata (class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind)
 import Prospero.RootResolver (Schema, mkSchemaWithMutations)
 import Prospero.Scalars (ID(..))
 import Prospero.Schema (genericFromInputValue)
-import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, runOm)
+import Yoga.Om (Om, ask, runOm)
 
 -- Enums
 
@@ -338,25 +339,33 @@ findPostById (ID targetId) = go 0
 findUserById :: forall ctx errs. ID -> Om ctx errs (Maybe User)
 findUserById id = pure (findById id users)
 
+-- Context & errors
+
+type Ctx = { requestCount :: Ref Int }
+
+type Errs :: Row Type
+type Errs = ()
+
 -- Queries
 
-type Queries ctx errs =
-  { users :: Om ctx errs (Array User)
-  , user :: { id :: ID } -> Om ctx errs (Maybe User)
-  , usersByRole :: { role :: String } -> Om ctx errs (Array User)
-  , usersByStatus :: { status :: String } -> Om ctx errs (Array User)
-  , posts :: Om ctx errs (Array Post)
-  , post :: { id :: ID } -> Om ctx errs (Maybe Post)
-  , publishedPosts :: Om ctx errs (Array Post)
-  , postsByTag :: { tag :: String } -> Om ctx errs (Array Post)
-  , comments :: Om ctx errs (Array Comment)
-  , search :: { term :: String } -> Om ctx errs (Array SearchResult)
-  , node :: { id :: ID } -> Om ctx errs (Maybe Node)
-  , serverTime :: Om ctx errs DateTime
-  , version :: Om ctx errs String
+type Queries =
+  { users :: Om Ctx Errs (Array User)
+  , user :: { id :: ID } -> Om Ctx Errs (Maybe User)
+  , usersByRole :: { role :: String } -> Om Ctx Errs (Array User)
+  , usersByStatus :: { status :: String } -> Om Ctx Errs (Array User)
+  , posts :: Om Ctx Errs (Array Post)
+  , post :: { id :: ID } -> Om Ctx Errs (Maybe Post)
+  , publishedPosts :: Om Ctx Errs (Array Post)
+  , postsByTag :: { tag :: String } -> Om Ctx Errs (Array Post)
+  , comments :: Om Ctx Errs (Array Comment)
+  , search :: { term :: String } -> Om Ctx Errs (Array SearchResult)
+  , node :: { id :: ID } -> Om Ctx Errs (Maybe Node)
+  , serverTime :: Om Ctx Errs DateTime
+  , version :: Om Ctx Errs String
+  , stats :: Om Ctx Errs String
   }
 
-queries :: Queries {} ()
+queries :: Queries
 queries =
   { users: pure users
   , user: \{ id } -> findUserById id
@@ -386,18 +395,22 @@ queries =
       pure (arrayIdx (found <> foundPosts) 0)
   , serverTime: pure (DateTime "2024-08-15T12:00:00Z")
   , version: pure "1.0.0"
+  , stats: do
+      ctx <- ask
+      count <- Ref.modify (_ + 1) ctx.requestCount # liftEffect
+      pure ("Requests served: " <> show count)
   }
 
 -- Mutations
 
-type Mutations ctx errs =
-  { createUser :: { name :: String, email :: String } -> Om ctx errs User
-  , updateUserStatus :: { id :: ID, status :: String } -> Om ctx errs (Maybe User)
-  , createPost :: { title :: String, body :: String, authorId :: ID } -> Om ctx errs (Maybe Post)
-  , deletePost :: { id :: ID } -> Om ctx errs Boolean
+type Mutations =
+  { createUser :: { name :: String, email :: String } -> Om Ctx Errs User
+  , updateUserStatus :: { id :: ID, status :: String } -> Om Ctx Errs (Maybe User)
+  , createPost :: { title :: String, body :: String, authorId :: ID } -> Om Ctx Errs (Maybe Post)
+  , deletePost :: { id :: ID } -> Om Ctx Errs Boolean
   }
 
-mutations :: Mutations {} ()
+mutations :: Mutations
 mutations =
   { createUser: \{ name, email } -> pure $ User
       { id: ID "user-new"
@@ -435,20 +448,17 @@ mutations =
 
 -- Schema
 
-schema :: forall gql. Schema {} () gql
+schema :: forall gql. Schema Ctx Errs gql
 schema = mkSchemaWithMutations queries mutations
 
-runOm' :: forall a. Om {} () a -> Aff a
-runOm' = runOm {} { exception: \err -> liftEffect (throwException err) }
+runOm' :: Ref Int -> Om Ctx Errs ~> Aff
+runOm' ref = runOm { requestCount: ref } { exception: \err -> liftEffect (throwException err) }
 
 -- Server
 
 main :: Effect Unit
 main = launchAff_ do
-  server <- liftEffect do
-    s <- F.fastify {}
-    PF.serveGraphQL schema runOm' s
-    pure s
-  _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
+  ref <- Ref.new 0 # liftEffect
+  _ <- PF.startGraphQL { port: 4000 } schema (runOm' ref)
   liftEffect $ log "GraphQL running on http://localhost:4000/graphql"
   liftEffect $ log "Run 'bunx vite --config dev/vite.config.js' for GraphiQL"
