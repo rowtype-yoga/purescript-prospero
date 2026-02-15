@@ -21,11 +21,18 @@ module Prospero.Wrapper
 import Prelude
 
 import Data.Array as Array
+import Data.DateTime.Instant (unInstant)
 import Data.Either (Either)
+import Data.Int as Int
+import Data.Newtype (un)
+import Data.Time.Duration (Milliseconds(..))
+import Effect.Class (liftEffect)
+import Effect.Console as Console
+import Effect.Now as Now
 import Prospero.Execution (Selection(..))
-import Prospero.GraphQLError (GraphQLError, GraphQLResponse, mkError)
+import Prospero.GraphQLError (GraphQLError, GraphQLResponse, mkError, mkErrorResponse)
 import Prospero.ResponseValue (ResponseValue)
-import Yoga.Om (Om)
+import Yoga.Om (Om, delay, race)
 
 -- | Overall wrapper: wraps the entire query processing pipeline
 type OverallWrapper ctx errs =
@@ -94,11 +101,26 @@ maxFields limit = WrapValidation \inner selections -> do
 
 -- | Pre-built wrapper: apply a timeout to execution (in milliseconds)
 timeout :: forall ctx errs. Int -> Wrapper ctx errs
-timeout _ms = WrapExecution \inner selections -> inner selections
+timeout ms = WrapOverall \inner queryStr ->
+  race
+    [ inner queryStr
+    , do
+        delay (Milliseconds (Int.toNumber ms))
+        pure (mkErrorResponse [ mkError ("Query timed out after " <> show ms <> "ms") ])
+    ]
 
--- | Pre-built wrapper: log fields that take longer than a threshold
+-- | Pre-built wrapper: log fields that take longer than a threshold (in milliseconds)
 logSlowFields :: forall ctx errs. Int -> Wrapper ctx errs
-logSlowFields _thresholdMs = WrapField (FieldWrapper \_ _ action -> action)
+logSlowFields thresholdMs = WrapField
+  ( FieldWrapper \typeName fieldName action -> do
+      start <- Now.now # liftEffect
+      result <- action
+      end <- Now.now # liftEffect
+      let elapsed = un Milliseconds (unInstant end) - un Milliseconds (unInstant start)
+      when (elapsed >= Int.toNumber thresholdMs) do
+        liftEffect $ Console.warn ("Slow field: " <> typeName <> "." <> fieldName <> " took " <> show elapsed <> "ms")
+      pure result
+  )
 
 measureDepth :: Array Selection -> Int
 measureDepth selections

@@ -812,6 +812,19 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             errors `shouldEqual` []
           _ -> fail "Expected WrapValidation"
 
+    describe "Timeout wrapper" do
+      it "timeout allows fast queries" do
+        resp <- runTestOm $ Http.queryWith [ W.timeout 5000 ] testSchema "{ characters { name } }"
+        resp.errors `shouldEqual` []
+        resp."data" `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "characters" /\ ListValue
+                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  ]
+              ]
+          )
+
     describe "Wrapper integration" do
       it "maxDepth rejects deep query via queryWith" do
         resp <- runTestOm $ Http.queryWith [ W.maxDepth 1 ] testSchema "{ characters { name } }"

@@ -1067,203 +1067,164 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                             });
                                                                         });
                                                                     })))(function () {
-                                                                        return discard1(describe("Wrapper integration")(discard1(it("maxDepth rejects deep query via queryWith")(bind(runTestOm(Prospero_Http.queryWith([ Prospero_Wrapper.maxDepth(1) ])(testSchema)("{ characters { name } }")))(function (resp) {
-                                                                            return discard2(shouldEqual1(resp.data)(Prospero_ResponseValue.NullValue.value))(function () {
-                                                                                return shouldEqual6(Data_Array.length(resp.errors) > 0)(true);
+                                                                        return discard1(describe("Timeout wrapper")(it("timeout allows fast queries")(bind(runTestOm(Prospero_Http.queryWith([ Prospero_Wrapper.timeout(5000) ])(testSchema)("{ characters { name } }")))(function (resp) {
+                                                                            return discard2(shouldEqual10(resp.errors)([  ]))(function () {
+                                                                                return shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ])));
                                                                             });
-                                                                        })))(function () {
-                                                                            return discard1(it("maxDepth allows shallow query via queryWith")(bind(runTestOm(Prospero_Http.queryWith([ Prospero_Wrapper.maxDepth(5) ])(testSchema)("{ characters { name } }")))(function (resp) {
-                                                                                return discard2(shouldEqual10(resp.errors)([  ]))(function () {
-                                                                                    return shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ])));
+                                                                        }))))(function () {
+                                                                            return discard1(describe("Wrapper integration")(discard1(it("maxDepth rejects deep query via queryWith")(bind(runTestOm(Prospero_Http.queryWith([ Prospero_Wrapper.maxDepth(1) ])(testSchema)("{ characters { name } }")))(function (resp) {
+                                                                                return discard2(shouldEqual1(resp.data)(Prospero_ResponseValue.NullValue.value))(function () {
+                                                                                    return shouldEqual6(Data_Array.length(resp.errors) > 0)(true);
                                                                                 });
                                                                             })))(function () {
-                                                                                return discard1(it("maxFields rejects query with too many fields")(bind(runTestOm(Prospero_Http.queryWith([ Prospero_Wrapper.maxFields(1) ])(testSchema)("{ characters { name age } }")))(function (resp) {
-                                                                                    return discard2(shouldEqual1(resp.data)(Prospero_ResponseValue.NullValue.value))(function () {
-                                                                                        return shouldEqual6(Data_Array.length(resp.errors) > 0)(true);
+                                                                                return discard1(it("maxDepth allows shallow query via queryWith")(bind(runTestOm(Prospero_Http.queryWith([ Prospero_Wrapper.maxDepth(5) ])(testSchema)("{ characters { name } }")))(function (resp) {
+                                                                                    return discard2(shouldEqual10(resp.errors)([  ]))(function () {
+                                                                                        return shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ])));
                                                                                     });
                                                                                 })))(function () {
-                                                                                    return it("multiple wrappers compose")(bind(runTestOm(Prospero_Http.queryWith([ Prospero_Wrapper.maxDepth(10), Prospero_Wrapper.maxFields(1) ])(testSchema)("{ characters { name age } }")))(function (resp) {
+                                                                                    return discard1(it("maxFields rejects query with too many fields")(bind(runTestOm(Prospero_Http.queryWith([ Prospero_Wrapper.maxFields(1) ])(testSchema)("{ characters { name age } }")))(function (resp) {
                                                                                         return discard2(shouldEqual1(resp.data)(Prospero_ResponseValue.NullValue.value))(function () {
                                                                                             return shouldEqual6(Data_Array.length(resp.errors) > 0)(true);
                                                                                         });
-                                                                                    }));
+                                                                                    })))(function () {
+                                                                                        return it("multiple wrappers compose")(bind(runTestOm(Prospero_Http.queryWith([ Prospero_Wrapper.maxDepth(10), Prospero_Wrapper.maxFields(1) ])(testSchema)("{ characters { name age } }")))(function (resp) {
+                                                                                            return discard2(shouldEqual1(resp.data)(Prospero_ResponseValue.NullValue.value))(function () {
+                                                                                                return shouldEqual6(Data_Array.length(resp.errors) > 0)(true);
+                                                                                            });
+                                                                                        }));
+                                                                                    });
                                                                                 });
-                                                                            });
-                                                                        })))(function () {
-                                                                            return discard1(describe("Schema transforms")(discard1(it("renames a type")((function () {
-                                                                                var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.renameType("Query")("RootQuery") ])(testSchema);
-                                                                                if (transformed.query instanceof Prospero_Types.NonNullType && transformed.query.value0 instanceof Prospero_Types.NamedType) {
-                                                                                    return shouldEqual2(transformed.query.value0.value0.name)("RootQuery");
-                                                                                };
-                                                                                return fail("Expected NonNullType NamedType");
-                                                                            })()))(function () {
-                                                                                return discard1(it("renames a field")((function () {
-                                                                                    var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.renameField("Query")("characters")("heroes") ])(testSchema);
+                                                                            })))(function () {
+                                                                                return discard1(describe("Schema transforms")(discard1(it("renames a type")((function () {
+                                                                                    var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.renameType("Query")("RootQuery") ])(testSchema);
                                                                                     if (transformed.query instanceof Prospero_Types.NonNullType && transformed.query.value0 instanceof Prospero_Types.NamedType) {
-                                                                                        var names = map(function (v) {
-                                                                                            return v.name;
-                                                                                        })(transformed.query.value0.value0.fields);
-                                                                                        return discard2(shouldEqual6(elem("heroes")(names))(true))(function () {
-                                                                                            return shouldEqual6(elem("characters")(names))(false);
-                                                                                        });
+                                                                                        return shouldEqual2(transformed.query.value0.value0.name)("RootQuery");
                                                                                     };
                                                                                     return fail("Expected NonNullType NamedType");
                                                                                 })()))(function () {
-                                                                                    return discard1(it("excludes a field")((function () {
-                                                                                        var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.excludeField("Query")("characters") ])(testSchema);
+                                                                                    return discard1(it("renames a field")((function () {
+                                                                                        var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.renameField("Query")("characters")("heroes") ])(testSchema);
                                                                                         if (transformed.query instanceof Prospero_Types.NonNullType && transformed.query.value0 instanceof Prospero_Types.NamedType) {
                                                                                             var names = map(function (v) {
                                                                                                 return v.name;
                                                                                             })(transformed.query.value0.value0.fields);
-                                                                                            return shouldEqual6(elem("characters")(names))(false);
+                                                                                            return discard2(shouldEqual6(elem("heroes")(names))(true))(function () {
+                                                                                                return shouldEqual6(elem("characters")(names))(false);
+                                                                                            });
                                                                                         };
                                                                                         return fail("Expected NonNullType NamedType");
                                                                                     })()))(function () {
-                                                                                        return discard1(it("executes with renamed type (step updated)")((function () {
-                                                                                            var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.renameType("Query")("RootQuery") ])(testSchema);
-                                                                                            return bind(runTestOm(Prospero_RootResolver.executeQuery(transformed)([ Prospero_Execution.field("__typename")([  ]) ])))(function (result) {
-                                                                                                return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("__typename", new Prospero_ResponseValue.StringValue("RootQuery")) ])));
-                                                                                            });
+                                                                                        return discard1(it("excludes a field")((function () {
+                                                                                            var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.excludeField("Query")("characters") ])(testSchema);
+                                                                                            if (transformed.query instanceof Prospero_Types.NonNullType && transformed.query.value0 instanceof Prospero_Types.NamedType) {
+                                                                                                var names = map(function (v) {
+                                                                                                    return v.name;
+                                                                                                })(transformed.query.value0.value0.fields);
+                                                                                                return shouldEqual6(elem("characters")(names))(false);
+                                                                                            };
+                                                                                            return fail("Expected NonNullType NamedType");
                                                                                         })()))(function () {
-                                                                                            return it("executes with excluded field (step updated)")((function () {
-                                                                                                var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.excludeField("Query")("characters") ])(testSchema);
-                                                                                                return bind(runTestOm(Prospero_RootResolver.executeQuery(transformed)([ Prospero_Execution.field("characters")([ Prospero_Execution.field("name")([  ]) ]) ])))(function (result) {
-                                                                                                    return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", Prospero_ResponseValue.NullValue.value) ])));
+                                                                                            return discard1(it("executes with renamed type (step updated)")((function () {
+                                                                                                var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.renameType("Query")("RootQuery") ])(testSchema);
+                                                                                                return bind(runTestOm(Prospero_RootResolver.executeQuery(transformed)([ Prospero_Execution.field("__typename")([  ]) ])))(function (result) {
+                                                                                                    return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("__typename", new Prospero_ResponseValue.StringValue("RootQuery")) ])));
                                                                                                 });
-                                                                                            })());
+                                                                                            })()))(function () {
+                                                                                                return it("executes with excluded field (step updated)")((function () {
+                                                                                                    var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.excludeField("Query")("characters") ])(testSchema);
+                                                                                                    return bind(runTestOm(Prospero_RootResolver.executeQuery(transformed)([ Prospero_Execution.field("characters")([ Prospero_Execution.field("name")([  ]) ]) ])))(function (result) {
+                                                                                                        return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", Prospero_ResponseValue.NullValue.value) ])));
+                                                                                                    });
+                                                                                                })());
+                                                                                            });
                                                                                         });
                                                                                     });
-                                                                                });
-                                                                            })))(function () {
-                                                                                return discard1(describe("HTTP adapter")(discard1(it("decodes a valid request")((function () {
-                                                                                    var reqVal = new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("query", new Prospero_ResponseValue.StringValue("{ name }")) ]));
-                                                                                    var v = Prospero_Http.decodeRequest(reqVal);
-                                                                                    if (v instanceof Data_Either.Left) {
-                                                                                        return fail(v.value0);
-                                                                                    };
-                                                                                    if (v instanceof Data_Either.Right) {
-                                                                                        return discard2(shouldEqual2(v.value0.query)("{ name }"))(function () {
-                                                                                            return discard2(shouldEqual12(v.value0.operationName)(Data_Maybe.Nothing.value))(function () {
-                                                                                                return shouldEqual13(v.value0.variables)(Data_Maybe.Nothing.value);
-                                                                                            });
-                                                                                        });
-                                                                                    };
-                                                                                    throw new Error("Failed pattern match at Test.Main (line 882, column 9 - line 887, column 48): " + [ v.constructor.name ]);
-                                                                                })()))(function () {
-                                                                                    return discard1(it("decodes request with variables")((function () {
-                                                                                        var reqVal = new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("query", new Prospero_ResponseValue.StringValue("query($n: String!) { character(name: $n) { name } }")), new Data_Tuple.Tuple("variables", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("n", new Prospero_ResponseValue.StringValue("Alice")) ]))) ]));
+                                                                                })))(function () {
+                                                                                    return discard1(describe("HTTP adapter")(discard1(it("decodes a valid request")((function () {
+                                                                                        var reqVal = new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("query", new Prospero_ResponseValue.StringValue("{ name }")) ]));
                                                                                         var v = Prospero_Http.decodeRequest(reqVal);
                                                                                         if (v instanceof Data_Either.Left) {
                                                                                             return fail(v.value0);
                                                                                         };
                                                                                         if (v instanceof Data_Either.Right) {
-                                                                                            return discard2(shouldEqual2(v.value0.query)("query($n: String!) { character(name: $n) { name } }"))(function () {
-                                                                                                if (v.value0.variables instanceof Data_Maybe.Nothing) {
-                                                                                                    return fail("Expected variables");
-                                                                                                };
-                                                                                                if (v.value0.variables instanceof Data_Maybe.Just) {
-                                                                                                    return shouldEqual11(Data_Map_Internal.size(v.value0.variables.value0))(1);
-                                                                                                };
-                                                                                                throw new Error("Failed pattern match at Test.Main (line 901, column 13 - line 903, column 57): " + [ v.value0.variables.constructor.name ]);
+                                                                                            return discard2(shouldEqual2(v.value0.query)("{ name }"))(function () {
+                                                                                                return discard2(shouldEqual12(v.value0.operationName)(Data_Maybe.Nothing.value))(function () {
+                                                                                                    return shouldEqual13(v.value0.variables)(Data_Maybe.Nothing.value);
+                                                                                                });
                                                                                             });
                                                                                         };
-                                                                                        throw new Error("Failed pattern match at Test.Main (line 897, column 9 - line 903, column 57): " + [ v.constructor.name ]);
+                                                                                        throw new Error("Failed pattern match at Test.Main (line 895, column 9 - line 900, column 48): " + [ v.constructor.name ]);
                                                                                     })()))(function () {
-                                                                                        return discard1(it("rejects invalid request")((function () {
-                                                                                            var v = Prospero_Http.decodeRequest(new Prospero_ResponseValue.StringValue("not an object"));
+                                                                                        return discard1(it("decodes request with variables")((function () {
+                                                                                            var reqVal = new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("query", new Prospero_ResponseValue.StringValue("query($n: String!) { character(name: $n) { name } }")), new Data_Tuple.Tuple("variables", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("n", new Prospero_ResponseValue.StringValue("Alice")) ]))) ]));
+                                                                                            var v = Prospero_Http.decodeRequest(reqVal);
                                                                                             if (v instanceof Data_Either.Left) {
-                                                                                                return pure1(Data_Unit.unit);
+                                                                                                return fail(v.value0);
                                                                                             };
                                                                                             if (v instanceof Data_Either.Right) {
-                                                                                                return fail("Expected error");
-                                                                                            };
-                                                                                            throw new Error("Failed pattern match at Test.Main (line 906, column 9 - line 908, column 43): " + [ v.constructor.name ]);
-                                                                                        })()))(function () {
-                                                                                            return discard1(it("executes a request end-to-end")((function () {
-                                                                                                var req = {
-                                                                                                    query: "{ characters { name } }",
-                                                                                                    operationName: Data_Maybe.Nothing.value,
-                                                                                                    variables: Data_Maybe.Nothing.value
-                                                                                                };
-                                                                                                return bind(runTestOm(Prospero_Http.executeRequest(testSchema)(req)))(function (resp) {
-                                                                                                    return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ]))))(function () {
-                                                                                                        return shouldEqual10(resp.errors)([  ]);
-                                                                                                    });
+                                                                                                return discard2(shouldEqual2(v.value0.query)("query($n: String!) { character(name: $n) { name } }"))(function () {
+                                                                                                    if (v.value0.variables instanceof Data_Maybe.Nothing) {
+                                                                                                        return fail("Expected variables");
+                                                                                                    };
+                                                                                                    if (v.value0.variables instanceof Data_Maybe.Just) {
+                                                                                                        return shouldEqual11(Data_Map_Internal.size(v.value0.variables.value0))(1);
+                                                                                                    };
+                                                                                                    throw new Error("Failed pattern match at Test.Main (line 914, column 13 - line 916, column 57): " + [ v.value0.variables.constructor.name ]);
                                                                                                 });
+                                                                                            };
+                                                                                            throw new Error("Failed pattern match at Test.Main (line 910, column 9 - line 916, column 57): " + [ v.constructor.name ]);
+                                                                                        })()))(function () {
+                                                                                            return discard1(it("rejects invalid request")((function () {
+                                                                                                var v = Prospero_Http.decodeRequest(new Prospero_ResponseValue.StringValue("not an object"));
+                                                                                                if (v instanceof Data_Either.Left) {
+                                                                                                    return pure1(Data_Unit.unit);
+                                                                                                };
+                                                                                                if (v instanceof Data_Either.Right) {
+                                                                                                    return fail("Expected error");
+                                                                                                };
+                                                                                                throw new Error("Failed pattern match at Test.Main (line 919, column 9 - line 921, column 43): " + [ v.constructor.name ]);
                                                                                             })()))(function () {
-                                                                                                return discard1(it("returns error for invalid query")((function () {
+                                                                                                return discard1(it("executes a request end-to-end")((function () {
                                                                                                     var req = {
-                                                                                                        query: "{ invalid syntax !@#",
+                                                                                                        query: "{ characters { name } }",
                                                                                                         operationName: Data_Maybe.Nothing.value,
                                                                                                         variables: Data_Maybe.Nothing.value
                                                                                                     };
                                                                                                     return bind(runTestOm(Prospero_Http.executeRequest(testSchema)(req)))(function (resp) {
-                                                                                                        return discard2(shouldEqual1(resp.data)(Prospero_ResponseValue.NullValue.value))(function () {
-                                                                                                            return shouldEqual6(Data_Array.length(resp.errors) > 0)(true);
+                                                                                                        return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ]))))(function () {
+                                                                                                            return shouldEqual10(resp.errors)([  ]);
                                                                                                         });
                                                                                                     });
                                                                                                 })()))(function () {
-                                                                                                    return discard1(it("executes request with variables")((function () {
+                                                                                                    return discard1(it("returns error for invalid query")((function () {
                                                                                                         var req = {
-                                                                                                            query: "query($n: String!) { character(name: $n) { name age } }",
+                                                                                                            query: "{ invalid syntax !@#",
                                                                                                             operationName: Data_Maybe.Nothing.value,
-                                                                                                            variables: new Data_Maybe.Just(fromFoldable([ new Data_Tuple.Tuple("n", new Prospero_InputValue.InputString("Alice")) ]))
+                                                                                                            variables: Data_Maybe.Nothing.value
                                                                                                         };
                                                                                                         return bind(runTestOm(Prospero_Http.executeRequest(testSchema)(req)))(function (resp) {
-                                                                                                            return shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("character", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("age", new Prospero_ResponseValue.IntValue(30)), new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ]))) ])));
+                                                                                                            return discard2(shouldEqual1(resp.data)(Prospero_ResponseValue.NullValue.value))(function () {
+                                                                                                                return shouldEqual6(Data_Array.length(resp.errors) > 0)(true);
+                                                                                                            });
                                                                                                         });
                                                                                                     })()))(function () {
-                                                                                                        return discard1(it("encodes response to value")((function () {
-                                                                                                            var resp = Prospero_GraphQLError.mkResponse(new Prospero_ResponseValue.IntValue(42));
-                                                                                                            var encoded = Prospero_Http.encodeResponse(resp);
-                                                                                                            return shouldEqual1(encoded)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("data", new Prospero_ResponseValue.IntValue(42)) ])));
+                                                                                                        return discard1(it("executes request with variables")((function () {
+                                                                                                            var req = {
+                                                                                                                query: "query($n: String!) { character(name: $n) { name age } }",
+                                                                                                                operationName: Data_Maybe.Nothing.value,
+                                                                                                                variables: new Data_Maybe.Just(fromFoldable([ new Data_Tuple.Tuple("n", new Prospero_InputValue.InputString("Alice")) ]))
+                                                                                                            };
+                                                                                                            return bind(runTestOm(Prospero_Http.executeRequest(testSchema)(req)))(function (resp) {
+                                                                                                                return shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("character", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("age", new Prospero_ResponseValue.IntValue(30)), new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ]))) ])));
+                                                                                                            });
                                                                                                         })()))(function () {
-                                                                                                            return it("executes query string via helper")(bind(runTestOm(Prospero_Http.query(testSchema)("{ characters { name } }")))(function (resp) {
-                                                                                                                return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ]))))(function () {
-                                                                                                                    return shouldEqual10(resp.errors)([  ]);
-                                                                                                                });
-                                                                                                            }));
-                                                                                                        });
-                                                                                                    });
-                                                                                                });
-                                                                                            });
-                                                                                        });
-                                                                                    });
-                                                                                })))(function () {
-                                                                                    return discard1(describe("SDL improvements")(discard1(it("renders interface type in SDL")((function () {
-                                                                                        var sdl = Prospero_SDL.toSDL(nodeSchema);
-                                                                                        return shouldEqual6(contains("interface Node")(sdl))(true);
-                                                                                    })()))(function () {
-                                                                                        return discard1(it("renders custom scalar in SDL")((function () {
-                                                                                            var sdl = Prospero_SDL.toSDL(dateSchema);
-                                                                                            return shouldEqual6(contains("scalar DateTime")(sdl))(true);
-                                                                                        })()))(function () {
-                                                                                            return discard1(it("does not render built-in scalars")((function () {
-                                                                                                var sdl = Prospero_SDL.toSDL(testSchema);
-                                                                                                return discard2(shouldEqual6(contains("scalar String")(sdl))(false))(function () {
-                                                                                                    return shouldEqual6(contains("scalar Int")(sdl))(false);
-                                                                                                });
-                                                                                            })()))(function () {
-                                                                                                return discard1(it("renders deprecation on fields")((function () {
-                                                                                                    var sdl = Prospero_SDL.toSDL(testSchema);
-                                                                                                    return shouldEqual6(contains("@deprecated")(sdl))(false);
-                                                                                                })()))(function () {
-                                                                                                    return discard1(it("renders Described fields in SDL")((function () {
-                                                                                                        var sdl = Prospero_SDL.toSDL(profileSchema);
-                                                                                                        return shouldEqual6(contains("\"\"\"The user's display name\"\"\"")(sdl))(true);
-                                                                                                    })()))(function () {
-                                                                                                        return discard1(it("renders Deprecated fields in SDL")((function () {
-                                                                                                            var sdl = Prospero_SDL.toSDL(profileSchema);
-                                                                                                            return shouldEqual6(contains("@deprecated(reason: \"Use displayName instead\")")(sdl))(true);
-                                                                                                        })()))(function () {
-                                                                                                            return discard1(it("renders both Described and Deprecated on same field")((function () {
-                                                                                                                var sdl = Prospero_SDL.toSDL(profileSchema);
-                                                                                                                return discard2(shouldEqual6(contains("\"\"\"A short biography\"\"\"")(sdl))(true))(function () {
-                                                                                                                    return shouldEqual6(contains("bio")(sdl))(true);
-                                                                                                                });
+                                                                                                            return discard1(it("encodes response to value")((function () {
+                                                                                                                var resp = Prospero_GraphQLError.mkResponse(new Prospero_ResponseValue.IntValue(42));
+                                                                                                                var encoded = Prospero_Http.encodeResponse(resp);
+                                                                                                                return shouldEqual1(encoded)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("data", new Prospero_ResponseValue.IntValue(42)) ])));
                                                                                                             })()))(function () {
-                                                                                                                return it("resolves Described and Deprecated fields at runtime")(bind(runTestOm(Prospero_Http.query(profileSchema)("{ profile { displayName oldField bio } }")))(function (resp) {
-                                                                                                                    return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("profile", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("displayName", new Prospero_ResponseValue.StringValue("Alice")), new Data_Tuple.Tuple("oldField", new Prospero_ResponseValue.StringValue("legacy")), new Data_Tuple.Tuple("bio", new Prospero_ResponseValue.StringValue("old bio")) ]))) ]))))(function () {
+                                                                                                                return it("executes query string via helper")(bind(runTestOm(Prospero_Http.query(testSchema)("{ characters { name } }")))(function (resp) {
+                                                                                                                    return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ]))))(function () {
                                                                                                                         return shouldEqual10(resp.errors)([  ]);
                                                                                                                     });
                                                                                                                 }));
@@ -1274,18 +1235,63 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                             });
                                                                                         });
                                                                                     })))(function () {
-                                                                                        return discard1(describe("Introspection toggle")(discard1(it("disables introspection with mkSchema'")(bind(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ __schema { queryType { name } } }")))(function (resp) {
-                                                                                            return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("__schema", Prospero_ResponseValue.NullValue.value) ]))))(function () {
-                                                                                                return shouldEqual10(resp.errors)([  ]);
+                                                                                        return discard1(describe("SDL improvements")(discard1(it("renders interface type in SDL")((function () {
+                                                                                            var sdl = Prospero_SDL.toSDL(nodeSchema);
+                                                                                            return shouldEqual6(contains("interface Node")(sdl))(true);
+                                                                                        })()))(function () {
+                                                                                            return discard1(it("renders custom scalar in SDL")((function () {
+                                                                                                var sdl = Prospero_SDL.toSDL(dateSchema);
+                                                                                                return shouldEqual6(contains("scalar DateTime")(sdl))(true);
+                                                                                            })()))(function () {
+                                                                                                return discard1(it("does not render built-in scalars")((function () {
+                                                                                                    var sdl = Prospero_SDL.toSDL(testSchema);
+                                                                                                    return discard2(shouldEqual6(contains("scalar String")(sdl))(false))(function () {
+                                                                                                        return shouldEqual6(contains("scalar Int")(sdl))(false);
+                                                                                                    });
+                                                                                                })()))(function () {
+                                                                                                    return discard1(it("renders deprecation on fields")((function () {
+                                                                                                        var sdl = Prospero_SDL.toSDL(testSchema);
+                                                                                                        return shouldEqual6(contains("@deprecated")(sdl))(false);
+                                                                                                    })()))(function () {
+                                                                                                        return discard1(it("renders Described fields in SDL")((function () {
+                                                                                                            var sdl = Prospero_SDL.toSDL(profileSchema);
+                                                                                                            return shouldEqual6(contains("\"\"\"The user's display name\"\"\"")(sdl))(true);
+                                                                                                        })()))(function () {
+                                                                                                            return discard1(it("renders Deprecated fields in SDL")((function () {
+                                                                                                                var sdl = Prospero_SDL.toSDL(profileSchema);
+                                                                                                                return shouldEqual6(contains("@deprecated(reason: \"Use displayName instead\")")(sdl))(true);
+                                                                                                            })()))(function () {
+                                                                                                                return discard1(it("renders both Described and Deprecated on same field")((function () {
+                                                                                                                    var sdl = Prospero_SDL.toSDL(profileSchema);
+                                                                                                                    return discard2(shouldEqual6(contains("\"\"\"A short biography\"\"\"")(sdl))(true))(function () {
+                                                                                                                        return shouldEqual6(contains("bio")(sdl))(true);
+                                                                                                                    });
+                                                                                                                })()))(function () {
+                                                                                                                    return it("resolves Described and Deprecated fields at runtime")(bind(runTestOm(Prospero_Http.query(profileSchema)("{ profile { displayName oldField bio } }")))(function (resp) {
+                                                                                                                        return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("profile", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("displayName", new Prospero_ResponseValue.StringValue("Alice")), new Data_Tuple.Tuple("oldField", new Prospero_ResponseValue.StringValue("legacy")), new Data_Tuple.Tuple("bio", new Prospero_ResponseValue.StringValue("old bio")) ]))) ]))))(function () {
+                                                                                                                            return shouldEqual10(resp.errors)([  ]);
+                                                                                                                        });
+                                                                                                                    }));
+                                                                                                                });
+                                                                                                            });
+                                                                                                        });
+                                                                                                    });
+                                                                                                });
                                                                                             });
                                                                                         })))(function () {
-                                                                                            return it("still resolves normal fields without introspection")(bind(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ characters { name } }")))(function (resp) {
-                                                                                                return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ]))))(function () {
+                                                                                            return discard1(describe("Introspection toggle")(discard1(it("disables introspection with mkSchema'")(bind(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ __schema { queryType { name } } }")))(function (resp) {
+                                                                                                return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("__schema", Prospero_ResponseValue.NullValue.value) ]))))(function () {
                                                                                                     return shouldEqual10(resp.errors)([  ]);
                                                                                                 });
-                                                                                            }));
-                                                                                        })))(function () {
-                                                                                            return Test_Server.serverSpec;
+                                                                                            })))(function () {
+                                                                                                return it("still resolves normal fields without introspection")(bind(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ characters { name } }")))(function (resp) {
+                                                                                                    return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ]))))(function () {
+                                                                                                        return shouldEqual10(resp.errors)([  ]);
+                                                                                                    });
+                                                                                                }));
+                                                                                            })))(function () {
+                                                                                                return Test_Server.serverSpec;
+                                                                                            });
                                                                                         });
                                                                                     });
                                                                                 });
