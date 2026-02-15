@@ -101,3 +101,12 @@ else instance HasGqlCacheControl a => HasGqlCacheControl (Cost cost a) where
   gqlCacheControl _ = gqlCacheControl (Proxy :: _ a)
 else instance HasGqlCacheControl ty where
   gqlCacheControl _ = { maxAge: Nothing, isPrivate: false }
+
+-- Federation key extraction
+
+class HasFederationKeys :: Type -> Constraint
+class HasFederationKeys a where
+  federationKeys :: Proxy a -> Array String
+
+instance HasFederationKeys a where
+  federationKeys _ = []

@@ -62,6 +62,11 @@ var hasGqlCacheControl = {
         };
     }
 };
+var hasFederationKeys = {
+    federationKeys: function (v) {
+        return [  ];
+    }
+};
 var $$private = Unsafe_Coerce.unsafeCoerce;
 var maxAge = Unsafe_Coerce.unsafeCoerce;
 var gqlDescription = function (dict) {
@@ -128,10 +133,14 @@ var hasGqlCacheControlPrivate = function (dictHasGqlCacheControl) {
         }
     };
 };
+var federationKeys = function (dict) {
+    return dict.federationKeys;
+};
 var described = Unsafe_Coerce.unsafeCoerce;
 var deprecated = Unsafe_Coerce.unsafeCoerce;
 var cost = Unsafe_Coerce.unsafeCoerce;
 export {
+    federationKeys,
     gqlCacheControl,
     gqlCost,
     gqlDeprecationReason,
@@ -154,6 +163,7 @@ export {
     hasGqlCacheControlDescrib,
     hasGqlCacheControlDepreca,
     hasGqlCacheControlCost,
-    hasGqlCacheControl
+    hasGqlCacheControl,
+    hasFederationKeys
 };
 //# sourceMappingURL=index.js.map
