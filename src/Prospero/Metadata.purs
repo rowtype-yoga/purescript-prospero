@@ -30,6 +30,7 @@ foreign import data Enum :: Type
 foreign import data Union :: Type
 foreign import data Interface :: Type
 foreign import data Scalar :: Type
+foreign import data InputObject :: Type
 
 class IsGql :: Type -> Symbol -> Type -> Constraint
 class IsGql kind name a | a -> kind name

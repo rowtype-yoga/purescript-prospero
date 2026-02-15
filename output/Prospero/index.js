@@ -38,7 +38,9 @@ export {
     genericFromInputValue
 } from "../Prospero.Schema/index.js";
 export {
+    logSlowFields,
     maxDepth,
-    maxFields
+    maxFields,
+    timeout
 } from "../Prospero.Wrapper/index.js";
 //# sourceMappingURL=index.js.map

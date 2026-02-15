@@ -247,6 +247,25 @@ instance
 
 instance
   ( IsSymbol name
+  , Newtype a (Record r)
+  , RowToList r rl
+  , GqlSchemaArgs ctx errs rl
+  ) =>
+  GqlSchemaByKind ctx errs Gql.InputObject name a (GqlNonNull (G.GqlInputObject name ())) where
+  toGqlTypeByKind _ = NonNullType
+    ( NamedType
+        { kind: T.InputObject
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: map inputValueToField (toGqlInputValues @ctx @errs (Proxy :: _ rl))
+        , enumValues: []
+        , possibleTypes: []
+        }
+    )
+  resolveByKind _ = PureStep NullValue
+
+instance
+  ( IsSymbol name
   , Newtype a String
   ) =>
   GqlSchemaByKind ctx errs Gql.Scalar name a (GqlNonNull (G.GqlCustomScalar "Scalar")) where
@@ -261,6 +280,16 @@ instance
         }
     )
   resolveByKind a = PureStep (StringValue (unwrap a))
+
+inputValueToField :: T.GqlInputValue -> T.GqlField
+inputValueToField iv =
+  { name: iv.name
+  , description: iv.description
+  , "type": iv."type"
+  , args: []
+  , isDeprecated: false
+  , deprecationReason: Nothing
+  }
 
 -- | Walks a record's RowList and produces both runtime GqlFields and a type-level row of field types.
 class GqlSchemaFields :: Type -> Row Type -> RL.RowList Type -> Row Type -> Row Type -> Constraint
@@ -364,12 +393,14 @@ class GqlArgTypes :: Type -> Type -> Constraint
 class GqlArgTypes a gql | a -> gql
 
 instance GqlArgTypes String (GqlNonNull GqlString)
-instance GqlArgTypes Int (GqlNonNull GqlInt)
-instance GqlArgTypes Number (GqlNonNull GqlFloat)
-instance GqlArgTypes Boolean (GqlNonNull GqlBoolean)
-instance GqlArgTypes a gql => GqlArgTypes (Maybe a) (GqlNullable gql)
-instance GqlArgTypes ID (GqlNonNull G.GqlID)
-instance GqlArgTypes a gql => GqlArgTypes (Array a) (GqlNonNull (GqlList gql))
+else instance GqlArgTypes Int (GqlNonNull GqlInt)
+else instance GqlArgTypes Number (GqlNonNull GqlFloat)
+else instance GqlArgTypes Boolean (GqlNonNull GqlBoolean)
+else instance GqlArgTypes a gql => GqlArgTypes (Maybe a) (GqlNullable gql)
+else instance GqlArgTypes ID (GqlNonNull G.GqlID)
+else instance GqlArgTypes a gql => GqlArgTypes (Array a) (GqlNonNull (GqlList gql))
+else instance (IsGql Gql.InputObject name a, IsSymbol name) => GqlArgTypes a (GqlNonNull (G.GqlInputObject name ()))
+else instance (IsGql Gql.Enum name a, IsSymbol name) => GqlArgTypes a (GqlNonNull (G.GqlEnum name))
 
 class GqlSchemaArgs :: Type -> Row Type -> RL.RowList Type -> Constraint
 class GqlSchemaArgs ctx errs rl where

@@ -10,7 +10,7 @@ module Prospero
   , module Prospero.Wrapper
   ) where
 
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, Described, Deprecated, described, deprecated)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, described, deprecated)
 import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations)
 import Prospero.Scalars (ID(..))
 import Prospero.Schema (class GqlSchema, genericFromInputValue)

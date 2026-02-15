@@ -19,7 +19,7 @@ import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
 import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(..))
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, Described, Deprecated, described, deprecated)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, described, deprecated)
 import Prospero.SDL (toSDL)
 import Prospero.Schema (resolve, genericFromInputValue)
 import Prospero.Scalars (ID(..))
@@ -1022,6 +1022,24 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           )
         resp.errors `shouldEqual` []
 
+    describe "Input objects" do
+      it "renders input type in SDL" do
+        let sdl = toSDL inputObjectSchema
+        (sdl # contains "input CreateUserInput") `shouldEqual` true
+        (sdl # contains "name: String!") `shouldEqual` true
+        (sdl # contains "email: String!") `shouldEqual` true
+
+      it "renders argument as input type reference" do
+        let sdl = toSDL inputObjectSchema
+        (sdl # contains "createUser(input: CreateUserInput!): String!") `shouldEqual` true
+
+      it "executes mutation with input object" do
+        let q = """{ createUser(input: { name: "Alice", email: "a@b.com" }) }"""
+        resp <- runTestOm $ Http.query inputObjectSchema q
+        resp.errors `shouldEqual` []
+        resp."data" `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "createUser" /\ StringValue "Created: Alice" ])
+
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
@@ -1086,6 +1104,23 @@ profileSchema = mkSchema
             }
         )
     } :: { profile :: Om Ctx Errs Profile }
+  )
+
+-- Input object test types
+
+newtype CreateUserInput = CreateUserInput { name :: String, email :: String }
+
+derive instance Newtype CreateUserInput _
+instance IsGql InputObject "CreateUserInput" CreateUserInput
+instance FromInputValue CreateUserInput where
+  fromInputValue v = CreateUserInput <$> fromInputValue v
+
+inputObjectSchema :: forall gql. Schema Ctx Errs gql
+inputObjectSchema = mkSchema
+  ( { createUser: \{ input } -> do
+        let (CreateUserInput u) = input
+        pure ("Created: " <> u.name)
+    } :: { createUser :: { input :: CreateUserInput } -> Om Ctx Errs String }
   )
 
 dummyType :: GqlType
