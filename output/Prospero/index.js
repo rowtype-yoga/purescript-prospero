@@ -44,6 +44,8 @@ export {
     mkError,
     mkErrorAt,
     mkErrorResponse,
+    mkErrorWithCode,
+    mkErrorWithExtensions,
     mkResponse,
     mkResponseWithErrors,
     responseToResponseValue

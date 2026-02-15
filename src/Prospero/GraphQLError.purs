@@ -49,6 +49,22 @@ mkErrorAt message path =
   , extensions: Map.empty
   }
 
+mkErrorWithExtensions :: String -> Map String ResponseValue -> GraphQLError
+mkErrorWithExtensions message extensions =
+  { message
+  , locations: []
+  , path: []
+  , extensions
+  }
+
+mkErrorWithCode :: String -> String -> GraphQLError
+mkErrorWithCode message code =
+  { message
+  , locations: []
+  , path: []
+  , extensions: Map.singleton "code" (StringValue code)
+  }
+
 type GraphQLResponse =
   { data :: ResponseValue
   , errors :: Array GraphQLError

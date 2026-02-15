@@ -1414,6 +1414,18 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp.data `shouldEqual` ObjectValue
           (Map.fromFoldable [ "display_name" /\ StringValue "Alice" ])
 
+    describe "Error customization" do
+      it "mkErrorWithCode includes code extension" do
+        let err = GE.mkErrorWithCode "not found" "NOT_FOUND"
+        err.message `shouldEqual` "not found"
+        Map.lookup "code" err.extensions `shouldEqual` Just (StringValue "NOT_FOUND")
+
+      it "mkErrorWithExtensions includes custom extensions" do
+        let exts = Map.fromFoldable [ "retryAfter" /\ IntValue 30 ]
+        let err = GE.mkErrorWithExtensions "rate limited" exts
+        err.message `shouldEqual` "rate limited"
+        Map.lookup "retryAfter" err.extensions `shouldEqual` Just (IntValue 30)
+
     describe "Field exclusion" do
       it "Excluded field is omitted from SDL" do
         let sdl = toSDL excludedSchema
