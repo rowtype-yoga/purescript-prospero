@@ -23,7 +23,7 @@ import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.DataLoader as DL
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, described, deprecated, cost, maxAge, private, named)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Excluded, described, deprecated, cost, maxAge, private, named, excluded)
 import Prospero.CacheControl as CC
 import Prospero.Subscription as Sub
 import Prospero.SDL (toSDL, federationSDL)
@@ -1414,6 +1414,17 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp.data `shouldEqual` ObjectValue
           (Map.fromFoldable [ "display_name" /\ StringValue "Alice" ])
 
+    describe "Field exclusion" do
+      it "Excluded field is omitted from SDL" do
+        let sdl = toSDL excludedSchema
+        (contains "visible" sdl) `shouldEqual` true
+        (contains "secret" sdl) `shouldEqual` false
+
+      it "Excluded field is not queryable" do
+        resp <- runTestOm $ Http.query excludedSchema "{ visible }"
+        resp.data `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "visible" /\ StringValue "hello" ])
+
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
@@ -1581,6 +1592,13 @@ federatedSchema = do
       } :: { product :: Om Ctx Errs Product }
     )
     # withFederation entityResolvers
+
+excludedSchema :: forall gql. Schema Ctx Errs gql
+excludedSchema = mkSchema
+  ( { visible: pure "hello" :: Om Ctx Errs String
+    , secret: excluded (pure "hidden" :: Om Ctx Errs String)
+    } :: { visible :: Om Ctx Errs String, secret :: Excluded (Om Ctx Errs String) }
+  )
 
 renamedSchema :: forall gql. Schema Ctx Errs gql
 renamedSchema = mkSchema

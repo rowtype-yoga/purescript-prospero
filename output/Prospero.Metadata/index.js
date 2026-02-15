@@ -17,6 +17,16 @@ var hasGqlName = {
         return Data_Maybe.Nothing.value;
     }
 };
+var hasGqlExcludedExcluded = {
+    gqlExcluded: function (v) {
+        return true;
+    }
+};
+var hasGqlExcluded = {
+    gqlExcluded: function (v) {
+        return false;
+    }
+};
 var hasGqlDescriptionDescribe = function (dictIsSymbol) {
     var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
     return {
@@ -121,6 +131,9 @@ var hasGqlNamePrivate = function (dictHasGqlName) {
         }
     };
 };
+var gqlExcluded = function (dict) {
+    return dict.gqlExcluded;
+};
 var gqlDescription = function (dict) {
     return dict.gqlDescription;
 };
@@ -217,6 +230,7 @@ var hasGqlCacheControlPrivate = function (dictHasGqlCacheControl) {
         }
     };
 };
+var excluded = Unsafe_Coerce.unsafeCoerce;
 var described = Unsafe_Coerce.unsafeCoerce;
 var deprecated = Unsafe_Coerce.unsafeCoerce;
 var cost = Unsafe_Coerce.unsafeCoerce;
@@ -225,6 +239,7 @@ export {
     gqlCost,
     gqlDeprecationReason,
     gqlDescription,
+    gqlExcluded,
     gqlFieldName,
     described,
     deprecated,
@@ -232,6 +247,7 @@ export {
     maxAge,
     $$private as private,
     named,
+    excluded,
     hasGqlDescriptionDescribe,
     hasGqlDescriptionNamed,
     hasGqlDescription,
@@ -243,6 +259,8 @@ export {
     hasGqlCostDeprecated,
     hasGqlCostNamed,
     hasGqlCost,
+    hasGqlExcludedExcluded,
+    hasGqlExcluded,
     hasGqlNameNamed,
     hasGqlNameDescribed,
     hasGqlNameDeprecated,

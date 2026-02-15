@@ -41,7 +41,7 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (class IsGql, Described, Deprecated, Cost, MaxAge, Private, Named, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlCost, gqlCost, class HasGqlCacheControl, gqlCacheControl, class HasGqlName, gqlFieldName)
+import Prospero.Metadata (class IsGql, Described, Deprecated, Cost, MaxAge, Private, Named, Excluded, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlCost, gqlCost, class HasGqlCacheControl, gqlCacheControl, class HasGqlName, gqlFieldName, class HasGqlExcluded, gqlExcluded)
 import Prospero.Metadata as Gql
 import Prospero.Scalars (ID(..))
 
@@ -128,6 +128,10 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (MaxAge seconds a) 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Named gqlName a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve n = resolve @ctx @errs (unsafeCoerce n :: a)
+
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Excluded a) gql where
+  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
+  resolve e = resolve @ctx @errs (unsafeCoerce e :: a)
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Private a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
@@ -343,41 +347,47 @@ instance
   , HasGqlCost ty
   , HasGqlCacheControl ty
   , HasGqlName ty
+  , HasGqlExcluded ty
   , GqlSchemaFields ctx errs tail r tailFieldsGql
   , Row.Cons name fieldGql tailFieldsGql fieldsGql
   , Row.Lacks name tailFieldsGql
   , Row.Cons name ty trash r
   ) =>
   GqlSchemaFields ctx errs (RL.Cons name ty tail) r fieldsGql where
-  toGqlFields _ = do
-    let recordLabel = reflectSymbol (Proxy :: _ name)
-    let
-      fieldName = case gqlFieldName (Proxy :: _ ty) of
-        Just override -> override
-        Nothing -> recordLabel
-    let deprecation = gqlDeprecationReason (Proxy :: _ ty)
-    let
-      field =
-        { name: fieldName
-        , description: gqlDescription (Proxy :: _ ty)
-        , "type": toGqlType @ctx @errs (Proxy :: _ ty)
-        , args: toFieldArgs @ctx @errs (Proxy :: _ ty)
-        , isDeprecated: isJust deprecation
-        , deprecationReason: deprecation
-        , cost: gqlCost (Proxy :: _ ty)
-        , maxAge: (gqlCacheControl (Proxy :: _ ty)).maxAge
-        , isPrivate: (gqlCacheControl (Proxy :: _ ty)).isPrivate
-        }
-    Array.cons field (toGqlFields @ctx @errs @tail @r (Proxy :: _ tail))
+  toGqlFields _ =
+    if gqlExcluded (Proxy :: _ ty) then toGqlFields @ctx @errs @tail @r (Proxy :: _ tail)
+    else do
+      let recordLabel = reflectSymbol (Proxy :: _ name)
+      let
+        fieldName = case gqlFieldName (Proxy :: _ ty) of
+          Just override -> override
+          Nothing -> recordLabel
+      let deprecation = gqlDeprecationReason (Proxy :: _ ty)
+      let
+        field =
+          { name: fieldName
+          , description: gqlDescription (Proxy :: _ ty)
+          , "type": toGqlType @ctx @errs (Proxy :: _ ty)
+          , args: toFieldArgs @ctx @errs (Proxy :: _ ty)
+          , isDeprecated: isJust deprecation
+          , deprecationReason: deprecation
+          , cost: gqlCost (Proxy :: _ ty)
+          , maxAge: (gqlCacheControl (Proxy :: _ ty)).maxAge
+          , isPrivate: (gqlCacheControl (Proxy :: _ ty)).isPrivate
+          }
+      Array.cons field (toGqlFields @ctx @errs @tail @r (Proxy :: _ tail))
   resolveFields rec _ = do
-    let recordLabel = reflectSymbol (Proxy :: _ name)
-    let
-      fieldName = case gqlFieldName (Proxy :: _ ty) of
-        Just override -> override
-        Nothing -> recordLabel
-    let value = Record.get (Proxy :: _ name) rec
-    let step = resolve @ctx @errs value
-    Map.insert fieldName step (resolveFields @ctx @errs @tail @r rec (Proxy :: _ tail))
+    let rest = resolveFields @ctx @errs @tail @r rec (Proxy :: _ tail)
+    if gqlExcluded (Proxy :: _ ty) then rest
+    else do
+      let recordLabel = reflectSymbol (Proxy :: _ name)
+      let
+        fieldName = case gqlFieldName (Proxy :: _ ty) of
+          Just override -> override
+          Nothing -> recordLabel
+      let value = Record.get (Proxy :: _ name) rec
+      let step = resolve @ctx @errs value
+      Map.insert fieldName step rest
 
 -- | Determines whether a field is plain or has arguments, producing the appropriate GqlField/GqlFieldWithArgs.
 class GqlFieldType :: Type -> Type -> Type -> Constraint

@@ -71,6 +71,7 @@ export {
     cost,
     deprecated,
     described,
+    excluded,
     maxAge,
     named,
     private

@@ -93,6 +93,23 @@ data Named gqlName a
 named :: forall @gqlName a. a -> Named gqlName a
 named = unsafeCoerce
 
+data Excluded :: Type -> Type
+data Excluded a
+
+excluded :: forall a. a -> Excluded a
+excluded = unsafeCoerce
+
+-- Field exclusion check
+
+class HasGqlExcluded :: Type -> Constraint
+class HasGqlExcluded ty where
+  gqlExcluded :: Proxy ty -> Boolean
+
+instance HasGqlExcluded (Excluded a) where
+  gqlExcluded _ = true
+else instance HasGqlExcluded ty where
+  gqlExcluded _ = false
+
 -- Field name override
 
 class HasGqlName :: Type -> Constraint
