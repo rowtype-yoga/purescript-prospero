@@ -79,3 +79,25 @@ else instance ExtractGqlType (GqlInterface name a) a
 else instance ExtractGqlType (GqlInputObject name a) a
 else instance ExtractGqlType (GqlCustomScalar name a) a
 else instance ExtractGqlType a a
+
+-- Newtype-based marker typeclasses (preferred over phantom wrappers)
+
+class IsGqlObject :: Type -> Constraint
+class IsGqlObject a where
+  gqlObjectName :: Proxy a -> String
+
+class IsGqlEnum :: Type -> Constraint
+class IsGqlEnum a where
+  gqlEnumName :: Proxy a -> String
+
+class IsGqlUnion :: Type -> Constraint
+class IsGqlUnion a where
+  gqlUnionName :: Proxy a -> String
+
+class IsGqlInterface :: Type -> Constraint
+class IsGqlInterface a where
+  gqlInterfaceName :: Proxy a -> String
+
+class IsGqlScalar :: Type -> Constraint
+class IsGqlScalar a where
+  gqlScalarName :: Proxy a -> String

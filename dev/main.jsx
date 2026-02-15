@@ -1,11 +1,18 @@
-import React from "react";
 import { createRoot } from "react-dom/client";
 import { GraphiQL } from "graphiql";
-import { createGraphiQLFetcher } from "@graphiql/toolkit";
-import "graphiql/graphiql.css";
 import "graphiql/style.css";
 
-const fetcher = createGraphiQLFetcher({ url: "/graphql" });
+const fetcher = async (graphQLParams) => {
+  const response = await fetch("/graphql", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(graphQLParams),
+  });
+  return response.json();
+};
 
 createRoot(document.getElementById("graphiql")).render(
   <GraphiQL
@@ -14,7 +21,7 @@ createRoot(document.getElementById("graphiql")).render(
 #
 # Try these queries:
 
-{ characters { name age } }
+{ users { name email age role status score favoriteEpisode } }
 `}
   />,
 );

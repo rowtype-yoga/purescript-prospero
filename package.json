@@ -9,14 +9,17 @@
   },
   "devDependencies": {
     "@graphiql/react": "^0.37.3",
+    "@vitejs/plugin-react": "^5.1.4",
     "graphiql": "^5.2.2",
     "purescript": "^0.15.15",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "spago": "^1.0.3",
-    "vite": "^7.3.1"
+    "vite": "^7.3.1",
+    "vite-plugin-monaco-editor": "^1.1.0"
   },
   "dependencies": {
-    "fastify": "^5.7.4"
+    "fastify": "^5.7.4",
+    "graphql": "^16.12.0"
   }
 }
