@@ -236,12 +236,12 @@ var isGqlGqlObjectKindCharact = {};
 var isGqlGqlInterfaceKindNode = {};
 var isGqlGqlEnumKindEpisode = {};
 var gqlTypeNameSearchResult = {
-    "gqlName'": function (v) {
+    gqlTypeName: function (v) {
         return "SearchResult";
     }
 };
 var gqlTypeNameEpisode = {
-    "gqlName'": function (v) {
+    gqlTypeName: function (v) {
         return "Episode";
     }
 };

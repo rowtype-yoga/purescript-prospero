@@ -287,7 +287,7 @@ var resolveUnion = function (dict) {
 };
 var gqlSchemaByKindGqlUnionKi = function () {
     return function (dictGqlTypeName) {
-        var gqlName$prime = Prospero_Metadata["gqlName$prime"](dictGqlTypeName);
+        var gqlTypeName = Prospero_Metadata.gqlTypeName(dictGqlTypeName);
         return function (dictGeneric) {
             var from = Data_Generic_Rep.from(dictGeneric);
             return function (dictGqlUnionMembers) {
@@ -307,7 +307,7 @@ var gqlSchemaByKindGqlUnionKi = function () {
                         var memberTypeNames = Data_Array.mapMaybe(extractTypeName)(unionMemberTypes1);
                         return new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
                             kind: Prospero_Types.Union.value,
-                            name: gqlName$prime(Type_Proxy["Proxy"].value),
+                            name: gqlTypeName(Type_Proxy["Proxy"].value),
                             description: Data_Maybe.Nothing.value,
                             fields: [  ],
                             enumValues: [  ],
@@ -681,7 +681,7 @@ var enumToString = function (dict) {
 };
 var gqlSchemaByKindGqlEnumKin = function () {
     return function (dictGqlTypeName) {
-        var gqlName$prime = Prospero_Metadata["gqlName$prime"](dictGqlTypeName);
+        var gqlTypeName = Prospero_Metadata.gqlTypeName(dictGqlTypeName);
         return function (dictGeneric) {
             var from = Data_Generic_Rep.from(dictGeneric);
             return function (dictGqlEnumValues) {
@@ -692,7 +692,7 @@ var gqlSchemaByKindGqlEnumKin = function () {
                         toGqlTypeByKind: function (v) {
                             return new Prospero_Types.NonNullType(new Prospero_Types.NamedType({
                                 kind: Prospero_Types.Enum.value,
-                                name: gqlName$prime(Type_Proxy["Proxy"].value),
+                                name: gqlTypeName(Type_Proxy["Proxy"].value),
                                 description: Data_Maybe.Nothing.value,
                                 fields: [  ],
                                 enumValues: gqlEnumValues1,

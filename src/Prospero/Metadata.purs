@@ -94,7 +94,7 @@ class IsGql kind a | a -> kind
 
 class GqlTypeName :: Type -> Constraint
 class GqlTypeName a where
-  gqlName' :: Proxy a -> String
+  gqlTypeName :: Proxy a -> String
 
 class GqlConstructorName :: Type -> Symbol -> Constraint
 class GqlConstructorName rep name | rep -> name

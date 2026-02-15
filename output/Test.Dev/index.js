@@ -303,22 +303,22 @@ var isGqlGqlEnumKindStatus = {};
 var isGqlGqlEnumKindRole = {};
 var isGqlGqlEnumKindEpisode = {};
 var gqlTypeNameStatus = {
-    "gqlName'": function (v) {
+    gqlTypeName: function (v) {
         return "Status";
     }
 };
 var gqlTypeNameSearchResult = {
-    "gqlName'": function (v) {
+    gqlTypeName: function (v) {
         return "SearchResult";
     }
 };
 var gqlTypeNameRole = {
-    "gqlName'": function (v) {
+    gqlTypeName: function (v) {
         return "Role";
     }
 };
 var gqlTypeNameEpisode = {
-    "gqlName'": function (v) {
+    gqlTypeName: function (v) {
         return "Episode";
     }
 };

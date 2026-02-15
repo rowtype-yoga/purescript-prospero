@@ -30,7 +30,7 @@ instance FromInputValue Status where
 
 instance IsGql GqlEnumKind Status
 instance GqlTypeName Status where
-  gqlName' _ = "Status"
+  gqlTypeName _ = "Status"
 
 data Role = Admin | Editor | Viewer
 
@@ -41,7 +41,7 @@ instance FromInputValue Role where
 
 instance IsGql GqlEnumKind Role
 instance GqlTypeName Role where
-  gqlName' _ = "Role"
+  gqlTypeName _ = "Role"
 
 data Episode = NewHope | Empire | Jedi
 
@@ -52,7 +52,7 @@ instance FromInputValue Episode where
 
 instance IsGql GqlEnumKind Episode
 instance GqlTypeName Episode where
-  gqlName' _ = "Episode"
+  gqlTypeName _ = "Episode"
 
 -- Custom scalars
 
@@ -127,7 +127,7 @@ data SearchResult = UserResult User | PostResult Post | CommentResult Comment
 derive instance Generic SearchResult _
 instance IsGql GqlUnionKind SearchResult
 instance GqlTypeName SearchResult where
-  gqlName' _ = "SearchResult"
+  gqlTypeName _ = "SearchResult"
 
 -- Data
 

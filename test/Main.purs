@@ -66,7 +66,7 @@ instance FromInputValue Episode where
 
 instance IsGql GqlEnumKind Episode
 instance GqlTypeName Episode where
-  gqlName' _ = "Episode"
+  gqlTypeName _ = "Episode"
 
 data SearchResult = AsHuman Character | AsDroid Character
 
@@ -74,7 +74,7 @@ derive instance Generic SearchResult _
 
 instance IsGql GqlUnionKind SearchResult
 instance GqlTypeName SearchResult where
-  gqlName' _ = "SearchResult"
+  gqlTypeName _ = "SearchResult"
 
 type Queries ctx errs =
   { characters :: Om ctx errs (Array Character)

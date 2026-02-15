@@ -81,8 +81,8 @@ var extractGqlTypeGqlDescript = {};
 var extractGqlTypeGqlDeprecat = {};
 var extractGqlTypeGqlCustomSc = {};
 var extractGqlType = {};
-var gqlName$prime = function (dict) {
-    return dict["gqlName'"];
+var gqlTypeName = function (dict) {
+    return dict.gqlTypeName;
 };
 var gqlName = function (dict) {
     return dict.gqlName;
@@ -97,7 +97,7 @@ export {
     gqlDeprecationReason,
     gqlDescription,
     gqlName,
-    gqlName$prime,
+    gqlTypeName,
     hasGqlDescriptionGqlDescr,
     hasGqlDescriptionGqlDepre,
     hasGqlDescriptionGqlName,

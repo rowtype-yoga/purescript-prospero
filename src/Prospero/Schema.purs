@@ -40,7 +40,7 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar, class IsGql, class GqlTypeName, gqlName', GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind, class GqlConstructorName)
+import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar, class IsGql, class GqlTypeName, gqlTypeName, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind, class GqlConstructorName)
 import Prospero.Scalars (ID(..))
 
 import Prospero.ResponseValue (ResponseValue(..))
@@ -291,7 +291,7 @@ instance
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Enum
-        , name: gqlName' (Proxy :: _ a)
+        , name: gqlTypeName (Proxy :: _ a)
         , description: Nothing
         , fields: []
         , enumValues: gqlEnumValues @rep
@@ -310,7 +310,7 @@ instance
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Union
-        , name: gqlName' (Proxy :: _ a)
+        , name: gqlTypeName (Proxy :: _ a)
         , description: Nothing
         , fields: []
         , enumValues: []
