@@ -8,9 +8,10 @@ import Data.Either (hush)
 import Data.Foldable (intercalate)
 import Data.Map (Map)
 import Data.Map as Map
-import Data.Maybe (fromMaybe)
+import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Traversable (traverse)
 import Data.Tuple.Nested ((/\))
+import Data.Nullable (toNullable)
 import Foreign (Foreign, isArray, isNull, isUndefined, readArray, readBoolean, readInt, readNumber, readString, tagOf, unsafeToForeign)
 import Foreign.Object as FO
 import Unsafe.Coerce (unsafeCoerce)
@@ -50,7 +51,7 @@ instance WriteForeign ResponseValue where
     NumberValue n -> writeImpl n
     BooleanValue b -> writeImpl b
     EnumValue s -> writeImpl s
-    NullValue -> unsafeToForeign (unsafeCoerce unit :: Void)
+    NullValue -> unsafeToForeign (toNullable Nothing :: _ Unit)
     ListValue arr -> writeImpl (map writeImpl arr)
     ObjectValue m -> do
       let entries = Map.toUnfoldable m :: Array _

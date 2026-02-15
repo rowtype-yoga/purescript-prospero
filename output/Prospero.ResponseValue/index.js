@@ -14,13 +14,13 @@ import * as Data_List_Types from "../Data.List.Types/index.js";
 import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Monoid from "../Data.Monoid/index.js";
+import * as Data_Nullable from "../Data.Nullable/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Ordering from "../Data.Ordering/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_Traversable from "../Data.Traversable/index.js";
 import * as Data_Tuple from "../Data.Tuple/index.js";
 import * as Data_Unfoldable from "../Data.Unfoldable/index.js";
-import * as Data_Unit from "../Data.Unit/index.js";
 import * as Foreign from "../Foreign/index.js";
 import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Yoga_JSON from "../Yoga.JSON/index.js";
@@ -145,7 +145,7 @@ var writeForeignResponseValue = {
             return writeImpl(v.value0);
         };
         if (v instanceof NullValue) {
-            return Foreign.unsafeToForeign(Data_Unit.unit);
+            return Foreign.unsafeToForeign(Data_Nullable.toNullable(Data_Maybe.Nothing.value));
         };
         if (v instanceof ListValue) {
             return writeImpl4(map(Yoga_JSON.writeImpl(writeForeignResponseValue))(v.value0));
@@ -156,7 +156,7 @@ var writeForeignResponseValue = {
                 return new Data_Tuple.Tuple(v1.value0, Yoga_JSON.writeImpl(writeForeignResponseValue)(v1.value1));
             })(entries)));
         };
-        throw new Error("Failed pattern match at Prospero.ResponseValue (line 47, column 15 - line 57, column 80): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.ResponseValue (line 48, column 15 - line 58, column 80): " + [ v.constructor.name ]);
     }
 };
 var showResponseValue = {
@@ -189,7 +189,7 @@ var showResponseValue = {
         if (v instanceof NullValue) {
             return "null";
         };
-        throw new Error("Failed pattern match at Prospero.ResponseValue (line 33, column 10 - line 44, column 24): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.ResponseValue (line 34, column 10 - line 45, column 24): " + [ v.constructor.name ]);
     }
 };
 var readForeignResponseValue = {
@@ -225,7 +225,7 @@ var readForeignResponseValue = {
             if (Data_Boolean.otherwise) {
                 return pure(NullValue.value);
             };
-            throw new Error("Failed pattern match at Prospero.ResponseValue (line 62, column 5 - line 75, column 35): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.ResponseValue (line 63, column 5 - line 76, column 35): " + [ v.constructor.name ]);
         };
         return read(f);
     }
