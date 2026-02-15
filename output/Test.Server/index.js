@@ -41,12 +41,20 @@ var newtypeCharacter_ = {
         return undefined;
     }
 };
-var isGqlGqlObjectKindCharact = {
-    "gqlName'": function (v) {
-        return "Character";
+var isGqlGqlObjectKindCharact = {};
+var genericCharacter_ = {
+    to: function (x) {
+        return x;
+    },
+    from: function (x) {
+        return x;
     }
 };
-var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema(isGqlGqlObjectKindCharact)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlObjectK(isGqlGqlObjectKindCharact)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema()(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindGqlObjectK()()(genericCharacter_)()({
+    reflectSymbol: function () {
+        return "Character";
+    }
+})()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "age";
     }
