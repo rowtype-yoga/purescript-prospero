@@ -43,6 +43,7 @@ import * as Prospero_SchemaTransform from "../Prospero.SchemaTransform/index.js"
 import * as Prospero_Subscription from "../Prospero.Subscription/index.js";
 import * as Prospero_Tracing from "../Prospero.Tracing/index.js";
 import * as Prospero_Types from "../Prospero.Types/index.js";
+import * as Prospero_Upload from "../Prospero.Upload/index.js";
 import * as Prospero_Validation from "../Prospero.Validation/index.js";
 import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
 import * as Test_MockWS from "../Test.MockWS/index.js";
@@ -82,7 +83,23 @@ var nameIsSymbol = {
 };
 var fromInputRecordCons = /* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()();
 var fromInputValue = /* #__PURE__ */ Prospero_InputValue.fromInputValue(/* #__PURE__ */ Prospero_InputValue.fromInputValueRecord()(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(fromInputRecordCons)()()));
+var gqlSchemaRecordGqlNonNull = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull();
+var gqlSchemaRecordFunction = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordFunction();
+var fileIsSymbol = {
+    reflectSymbol: function () {
+        return "file";
+    }
+};
 var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema();
+var UploadIsSymbol = {
+    reflectSymbol: function () {
+        return "Upload";
+    }
+};
+var gqlSchemaArgsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(fileIsSymbol)(Prospero_Upload.fromInputValueUpload)(/* #__PURE__ */ gqlSchema(UploadIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindScalarGqlN(UploadIsSymbol)()))(Prospero_Schema.gqlSchemaArgsNil);
+var gqlSchemaOm = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull);
+var gqlFieldArgsRecordFunctio = /* #__PURE__ */ Prospero_Schema.gqlFieldArgsRecordFunctio();
+var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var CharacterIsSymbol = {
     reflectSymbol: function () {
         return "Character";
@@ -95,7 +112,6 @@ var gqlSchema1 = /* #__PURE__ */ gqlSchema(CharacterIsSymbol)(/* #__PURE__ */ Pr
     }
 })(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(/* #__PURE__ */ gqlSchemaFieldsCons(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
-var gqlSchemaRecordGqlNonNull = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull();
 var ProfileIsSymbol = {
     reflectSymbol: function () {
         return "Profile";
@@ -103,7 +119,6 @@ var ProfileIsSymbol = {
 };
 var gqlSchemaDeprecated = /* #__PURE__ */ Prospero_Schema.gqlSchemaDeprecated(Prospero_Schema.gqlSchemaStringGqlNonNull);
 var hasGqlCostDeprecated = /* #__PURE__ */ Prospero_Metadata.hasGqlCostDeprecated(Prospero_Metadata.hasGqlCost);
-var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var readJSON_ = /* #__PURE__ */ Yoga_JSON.readJSON_(/* #__PURE__ */ Yoga_JSON.readForeignRecord()(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
     reflectSymbol: function () {
         return "type";
@@ -125,7 +140,6 @@ var gqlSchema2 = /* #__PURE__ */ gqlSchema(NodeIsSymbol)(/* #__PURE__ */ Prosper
         return "label";
     }
 })(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
-var gqlSchemaRecordFunction = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordFunction();
 var inputIsSymbol = {
     reflectSymbol: function () {
         return "input";
@@ -136,9 +150,7 @@ var CreateUserInputIsSymbol = {
         return "CreateUserInput";
     }
 };
-var gqlSchemaArgsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
-var gqlSchemaOm = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull);
-var gqlFieldArgsRecordFunctio = /* #__PURE__ */ Prospero_Schema.gqlFieldArgsRecordFunctio();
+var gqlSchemaArgsCons1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
 var gqlSchemaOm1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaIDGqlNonNullGqlI);
 var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var EpisodeIsSymbol = {
@@ -170,7 +182,7 @@ var gqlSchemaRecordGqlNonNull1 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #_
     reflectSymbol: function () {
         return "character";
     }
-})(/* #__PURE__ */ gqlSchemaRecordFunction(fromInputRecordCons)(gqlSchemaArgsCons)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema1)()))())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+})(/* #__PURE__ */ gqlSchemaRecordFunction(fromInputRecordCons)(gqlSchemaArgsCons1)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema1)()))())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons1))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "characters";
     }
@@ -363,7 +375,7 @@ var showEpisode = {
         if (v instanceof Jedi) {
             return "Jedi";
         };
-        throw new Error("Failed pattern match at Test.Main (line 69, column 1 - line 72, column 21): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Main (line 70, column 1 - line 73, column 21): " + [ v.constructor.name ]);
     }
 };
 var newtypeProfile_ = {
@@ -424,7 +436,7 @@ var genericSearchResult_ = {
         if (x instanceof Data_Generic_Rep.Inr) {
             return new AsDroid(x.value0);
         };
-        throw new Error("Failed pattern match at Test.Main (line 81, column 1 - line 81, column 39): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Main (line 82, column 1 - line 82, column 39): " + [ x.constructor.name ]);
     },
     from: function (x) {
         if (x instanceof AsHuman) {
@@ -433,7 +445,7 @@ var genericSearchResult_ = {
         if (x instanceof AsDroid) {
             return new Data_Generic_Rep.Inr(x.value0);
         };
-        throw new Error("Failed pattern match at Test.Main (line 81, column 1 - line 81, column 39): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Main (line 82, column 1 - line 82, column 39): " + [ x.constructor.name ]);
     }
 };
 var gqlSchema3 = /* #__PURE__ */ gqlSchema(SearchResultIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindUnionGqlNo(SearchResultIsSymbol)(genericSearchResult_)(/* #__PURE__ */ Prospero_Schema.gqlUnionMembersSum(/* #__PURE__ */ Prospero_Schema.gqlUnionMembersConstructo({
@@ -457,7 +469,7 @@ var genericEpisode_ = {
         if (x instanceof Data_Generic_Rep.Inr && x.value0 instanceof Data_Generic_Rep.Inr) {
             return Jedi.value;
         };
-        throw new Error("Failed pattern match at Test.Main (line 66, column 1 - line 66, column 34): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Main (line 67, column 1 - line 67, column 34): " + [ x.constructor.name ]);
     },
     from: function (x) {
         if (x instanceof NewHope) {
@@ -469,7 +481,7 @@ var genericEpisode_ = {
         if (x instanceof Jedi) {
             return new Data_Generic_Rep.Inr(new Data_Generic_Rep.Inr(Data_Generic_Rep.NoArguments.value));
         };
-        throw new Error("Failed pattern match at Test.Main (line 66, column 1 - line 66, column 34): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Main (line 67, column 1 - line 67, column 34): " + [ x.constructor.name ]);
     }
 };
 var gqlSchema4 = /* #__PURE__ */ gqlSchema(EpisodeIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindEnumGqlNon(EpisodeIsSymbol)(genericEpisode_)(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(NewHopeIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(EmpireIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(JediIsSymbol))))(gqlEnumResolveSum));
@@ -483,7 +495,7 @@ var fromInputValueCreateUserI = {
         return map(CreateUserInput)(fromInputValue(v));
     }
 };
-var gqlSchemaArgsCons1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(inputIsSymbol)(fromInputValueCreateUserI)(/* #__PURE__ */ gqlSchema(CreateUserInputIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindInputObjec(CreateUserInputIsSymbol)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(gqlSchemaArgsCons))))(Prospero_Schema.gqlSchemaArgsNil);
+var gqlSchemaArgsCons2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(inputIsSymbol)(fromInputValueCreateUserI)(/* #__PURE__ */ gqlSchema(CreateUserInputIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindInputObjec(CreateUserInputIsSymbol)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(gqlSchemaArgsCons1))))(Prospero_Schema.gqlSchemaArgsNil);
 var eqEpisode = {
     eq: function (x) {
         return function (y) {
@@ -501,6 +513,15 @@ var eqEpisode = {
     }
 };
 var shouldEqual17 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(showEpisode))(/* #__PURE__ */ Data_Maybe.eqMaybe(eqEpisode));
+var uploadSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "uploadFile";
+    }
+})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(fileIsSymbol)(Prospero_Upload.fromInputValueUpload)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons)(gqlSchemaOm)())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
+    uploadFile: function (v) {
+        return pure("Uploaded: " + v.file);
+    }
+});
 var testResolve = /* #__PURE__ */ Prospero_Schema.resolve(gqlSchema1);
 var runTestOm = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
     exception: function (err) {
@@ -563,7 +584,7 @@ var inputObjectSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PUR
     reflectSymbol: function () {
         return "createUser";
     }
-})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(inputIsSymbol)(fromInputValueCreateUserI)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons1)(gqlSchemaOm)())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons1))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
+})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(inputIsSymbol)(fromInputValueCreateUserI)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons2)(gqlSchemaOm)())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons2))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
     createUser: function (v) {
         return pure("Created: " + v.input.name);
     }
@@ -803,7 +824,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                 return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("a", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ]))) ])));
                             });
                         };
-                        throw new Error("Failed pattern match at Test.Main (line 279, column 9 - line 288, column 16): " + [ v.constructor.name ]);
+                        throw new Error("Failed pattern match at Test.Main (line 280, column 9 - line 289, column 16): " + [ v.constructor.name ]);
                     })());
                 });
             })))(function () {
@@ -821,7 +842,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                             return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("character", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ]))) ])));
                                         });
                                     };
-                                    throw new Error("Failed pattern match at Test.Main (line 314, column 9 - line 323, column 16): " + [ v.constructor.name ]);
+                                    throw new Error("Failed pattern match at Test.Main (line 315, column 9 - line 324, column 16): " + [ v.constructor.name ]);
                                 })());
                             });
                         });
@@ -849,7 +870,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                         return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("character", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("age", new Prospero_ResponseValue.IntValue(30)), new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ]))) ])));
                                     });
                                 };
-                                throw new Error("Failed pattern match at Test.Main (line 351, column 9 - line 364, column 16): " + [ v.constructor.name ]);
+                                throw new Error("Failed pattern match at Test.Main (line 352, column 9 - line 365, column 16): " + [ v.constructor.name ]);
                             })());
                         });
                     })))(function () {
@@ -886,7 +907,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                 if (v instanceof Data_Either.Right) {
                                     return shouldEqual5(v.value0.operationType)(Prospero_Parser_AST.Query.value);
                                 };
-                                throw new Error("Failed pattern match at Test.Main (line 404, column 9 - line 406, column 59): " + [ v.constructor.name ]);
+                                throw new Error("Failed pattern match at Test.Main (line 405, column 9 - line 407, column 59): " + [ v.constructor.name ]);
                             })()))(function () {
                                 return discard1(it("returns Mutation operation type")((function () {
                                     var v = Prospero_Parser.parseOperation("mutation { doThing }")(Data_Map_Internal.empty);
@@ -896,7 +917,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                     if (v instanceof Data_Either.Right) {
                                         return shouldEqual5(v.value0.operationType)(Prospero_Parser_AST.Mutation.value);
                                     };
-                                    throw new Error("Failed pattern match at Test.Main (line 409, column 9 - line 411, column 62): " + [ v.constructor.name ]);
+                                    throw new Error("Failed pattern match at Test.Main (line 410, column 9 - line 412, column 62): " + [ v.constructor.name ]);
                                 })()))(function () {
                                     return discard1(it("returns Subscription operation type")((function () {
                                         var v = Prospero_Parser.parseOperation("subscription { onEvent }")(Data_Map_Internal.empty);
@@ -906,7 +927,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                         if (v instanceof Data_Either.Right) {
                                             return shouldEqual5(v.value0.operationType)(Prospero_Parser_AST.Subscription.value);
                                         };
-                                        throw new Error("Failed pattern match at Test.Main (line 414, column 9 - line 416, column 66): " + [ v.constructor.name ]);
+                                        throw new Error("Failed pattern match at Test.Main (line 415, column 9 - line 417, column 66): " + [ v.constructor.name ]);
                                     })()))(function () {
                                         return discard1(it("shorthand defaults to Query")((function () {
                                             var v = Prospero_Parser.parseOperation("{ name }")(Data_Map_Internal.empty);
@@ -916,7 +937,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                             if (v instanceof Data_Either.Right) {
                                                 return shouldEqual5(v.value0.operationType)(Prospero_Parser_AST.Query.value);
                                             };
-                                            throw new Error("Failed pattern match at Test.Main (line 419, column 9 - line 421, column 59): " + [ v.constructor.name ]);
+                                            throw new Error("Failed pattern match at Test.Main (line 420, column 9 - line 422, column 59): " + [ v.constructor.name ]);
                                         })()))(function () {
                                             return it("executes mutation against mutation step")((function () {
                                                 var mutations = {
@@ -932,7 +953,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                         return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("greet", new Prospero_ResponseValue.StringValue("hello")) ])));
                                                     });
                                                 };
-                                                throw new Error("Failed pattern match at Test.Main (line 426, column 9 - line 431, column 68): " + [ v.constructor.name ]);
+                                                throw new Error("Failed pattern match at Test.Main (line 427, column 9 - line 432, column 68): " + [ v.constructor.name ]);
                                             })());
                                         });
                                     });
@@ -1021,7 +1042,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                 return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("__typename", new Prospero_ResponseValue.StringValue("Character")), new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("__typename", new Prospero_ResponseValue.StringValue("Character")), new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ])));
                                                                             });
                                                                         };
-                                                                        throw new Error("Failed pattern match at Test.Main (line 574, column 9 - line 585, column 16): " + [ v.constructor.name ]);
+                                                                        throw new Error("Failed pattern match at Test.Main (line 575, column 9 - line 586, column 16): " + [ v.constructor.name ]);
                                                                     })());
                                                                 });
                                                             });
@@ -1040,7 +1061,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                         return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("character", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("age", new Prospero_ResponseValue.IntValue(30)), new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ]))) ])));
                                                     });
                                                 };
-                                                throw new Error("Failed pattern match at Test.Main (line 589, column 9 - line 602, column 16): " + [ v.constructor.name ]);
+                                                throw new Error("Failed pattern match at Test.Main (line 590, column 9 - line 603, column 16): " + [ v.constructor.name ]);
                                             })()))(function () {
                                                 return it("parses and executes a list query")((function () {
                                                     var v = Prospero_Parser.parseQuery("{ characters { name } }");
@@ -1052,7 +1073,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                             return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ])));
                                                         });
                                                     };
-                                                    throw new Error("Failed pattern match at Test.Main (line 605, column 9 - line 616, column 16): " + [ v.constructor.name ]);
+                                                    throw new Error("Failed pattern match at Test.Main (line 606, column 9 - line 617, column 16): " + [ v.constructor.name ]);
                                                 })());
                                             })))(function () {
                                                 return discard1(describe("ID scalar")(discard1(it("resolves ID field")((function () {
@@ -1324,7 +1345,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                 });
                                                                                             });
                                                                                         };
-                                                                                        throw new Error("Failed pattern match at Test.Main (line 906, column 9 - line 911, column 48): " + [ v.constructor.name ]);
+                                                                                        throw new Error("Failed pattern match at Test.Main (line 907, column 9 - line 912, column 48): " + [ v.constructor.name ]);
                                                                                     })()))(function () {
                                                                                         return discard1(it("decodes request with variables")((function () {
                                                                                             var reqVal = new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("query", new Prospero_ResponseValue.StringValue("query($n: String!) { character(name: $n) { name } }")), new Data_Tuple.Tuple("variables", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("n", new Prospero_ResponseValue.StringValue("Alice")) ]))) ]));
@@ -1340,10 +1361,10 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                     if (v.value0.variables instanceof Data_Maybe.Just) {
                                                                                                         return shouldEqual11(Data_Map_Internal.size(v.value0.variables.value0))(1);
                                                                                                     };
-                                                                                                    throw new Error("Failed pattern match at Test.Main (line 925, column 13 - line 927, column 57): " + [ v.value0.variables.constructor.name ]);
+                                                                                                    throw new Error("Failed pattern match at Test.Main (line 926, column 13 - line 928, column 57): " + [ v.value0.variables.constructor.name ]);
                                                                                                 });
                                                                                             };
-                                                                                            throw new Error("Failed pattern match at Test.Main (line 921, column 9 - line 927, column 57): " + [ v.constructor.name ]);
+                                                                                            throw new Error("Failed pattern match at Test.Main (line 922, column 9 - line 928, column 57): " + [ v.constructor.name ]);
                                                                                         })()))(function () {
                                                                                             return discard1(it("rejects invalid request")((function () {
                                                                                                 var v = Prospero_Http.decodeRequest(new Prospero_ResponseValue.StringValue("not an object"));
@@ -1353,7 +1374,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                 if (v instanceof Data_Either.Right) {
                                                                                                     return fail("Expected error");
                                                                                                 };
-                                                                                                throw new Error("Failed pattern match at Test.Main (line 930, column 9 - line 932, column 43): " + [ v.constructor.name ]);
+                                                                                                throw new Error("Failed pattern match at Test.Main (line 931, column 9 - line 933, column 43): " + [ v.constructor.name ]);
                                                                                             })()))(function () {
                                                                                                 return discard1(it("executes a request end-to-end")((function () {
                                                                                                     var req = {
@@ -1751,7 +1772,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                             return shouldEqual10(resp.errors)([  ]);
                                                                                                                                         });
                                                                                                                                     };
-                                                                                                                                    throw new Error("Failed pattern match at Test.Main (line 1239, column 9 - line 1243, column 41): " + [ v.constructor.name ]);
+                                                                                                                                    throw new Error("Failed pattern match at Test.Main (line 1240, column 9 - line 1244, column 41): " + [ v.constructor.name ]);
                                                                                                                                 })()))(function () {
                                                                                                                                     return it("handles query without @defer normally")((function () {
                                                                                                                                         var result = Prospero_Defer.executeWithDefer(testSchema)("{ characters { name } }")(Data_Map_Internal.empty);
@@ -1764,18 +1785,25 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                 });
                                                                                                                             });
                                                                                                                         })))(function () {
-                                                                                                                            return discard1(describe("Introspection toggle")(discard1(it("disables introspection with mkSchema'")(bind(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ __schema { queryType { name } } }")))(function (resp) {
-                                                                                                                                return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("__schema", Prospero_ResponseValue.NullValue.value) ]))))(function () {
-                                                                                                                                    return shouldEqual10(resp.errors)([  ]);
+                                                                                                                            return discard1(describe("File uploads")(it("renders Upload scalar in SDL")((function () {
+                                                                                                                                var sdl = Prospero_SDL.toSDL(uploadSchema);
+                                                                                                                                return discard2(shouldEqual6(contains("scalar Upload")(sdl))(true))(function () {
+                                                                                                                                    return shouldEqual6(contains("uploadFile(file: Upload!): String!")(sdl))(true);
                                                                                                                                 });
-                                                                                                                            })))(function () {
-                                                                                                                                return it("still resolves normal fields without introspection")(bind(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ characters { name } }")))(function (resp) {
-                                                                                                                                    return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ]))))(function () {
+                                                                                                                            })())))(function () {
+                                                                                                                                return discard1(describe("Introspection toggle")(discard1(it("disables introspection with mkSchema'")(bind(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ __schema { queryType { name } } }")))(function (resp) {
+                                                                                                                                    return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("__schema", Prospero_ResponseValue.NullValue.value) ]))))(function () {
                                                                                                                                         return shouldEqual10(resp.errors)([  ]);
                                                                                                                                     });
-                                                                                                                                }));
-                                                                                                                            })))(function () {
-                                                                                                                                return Test_Server.serverSpec;
+                                                                                                                                })))(function () {
+                                                                                                                                    return it("still resolves normal fields without introspection")(bind(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ characters { name } }")))(function (resp) {
+                                                                                                                                        return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ]))))(function () {
+                                                                                                                                            return shouldEqual10(resp.errors)([  ]);
+                                                                                                                                        });
+                                                                                                                                    }));
+                                                                                                                                })))(function () {
+                                                                                                                                    return Test_Server.serverSpec;
+                                                                                                                                });
                                                                                                                             });
                                                                                                                         });
                                                                                                                     });
@@ -1838,6 +1866,7 @@ export {
     inputObjectSchema,
     Message,
     subscriptionSchema,
+    uploadSchema,
     dummyType,
     contains,
     expectedSDL,

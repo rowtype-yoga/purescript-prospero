@@ -13,6 +13,7 @@ import * as Prospero_Scalars from "../Prospero.Scalars/index.js";
 import * as Prospero_Schema from "../Prospero.Schema/index.js";
 import * as Prospero_Subscription from "../Prospero.Subscription/index.js";
 import * as Prospero_Tracing from "../Prospero.Tracing/index.js";
+import * as Prospero_Upload from "../Prospero.Upload/index.js";
 import * as Prospero_WebSocket from "../Prospero.WebSocket/index.js";
 import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
 
@@ -69,6 +70,10 @@ export {
 export {
     apolloTracing
 } from "../Prospero.Tracing/index.js";
+export {
+    Upload,
+    registerMultipart
+} from "../Prospero.Upload/index.js";
 export {
     createWsServer,
     onClose,

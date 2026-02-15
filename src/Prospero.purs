@@ -15,6 +15,7 @@ module Prospero
   , module Prospero.GraphQLWS
   , module Prospero.WebSocket
   , module Prospero.Defer
+  , module Prospero.Upload
   ) where
 
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, described, deprecated, cost)
@@ -33,3 +34,4 @@ import Prospero.Tracing (apolloTracing)
 import Prospero.GraphQLWS (handleGraphQLWS, SubscriptionHandler)
 import Prospero.WebSocket (WebSocketServer, WebSocket, createWsServer, onConnection, onMessage, onClose, send)
 import Prospero.Defer (DeferPatch, DeferredResponse, executeWithDefer)
+import Prospero.Upload (Upload(..), registerMultipart)

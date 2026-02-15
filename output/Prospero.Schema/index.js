@@ -183,7 +183,7 @@ var gqlEnumResolveConstructor = function (dictIsSymbol) {
             if (Data_Boolean.otherwise) {
                 return Data_Maybe.Nothing.value;
             };
-            throw new Error("Failed pattern match at Prospero.Schema (line 458, column 1 - line 462, column 26): " + [ s.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Schema (line 465, column 1 - line 469, column 26): " + [ s.constructor.name ]);
         }
     };
 };
@@ -194,19 +194,25 @@ var gqlArgTypesMaybeGqlNullab = function () {
 };
 var gqlArgTypesIntGqlNonNullG = {};
 var gqlArgTypesIDGqlNonNullGq = {};
-var gqlArgTypesGqlNonNullGqlI = function () {
-    return function (dictIsSymbol) {
-        return {};
-    };
+var gqlArgTypesByKindScalarGq = function (dictIsSymbol) {
+    return {};
 };
-var gqlArgTypesGqlNonNullGqlE = function () {
-    return function (dictIsSymbol) {
-        return {};
-    };
+var gqlArgTypesByKindInputObj = function (dictIsSymbol) {
+    return {};
+};
+var gqlArgTypesByKindEnumGqlN = function (dictIsSymbol) {
+    return {};
 };
 var gqlArgTypesBooleanGqlNonN = {};
 var gqlArgTypesArrayGqlNonNul = function () {
     return {};
+};
+var gqlArgTypes = function () {
+    return function (dictIsSymbol) {
+        return function () {
+            return {};
+        };
+    };
 };
 var unionMemberTypes = function (dict) {
     return dict.unionMemberTypes;
@@ -331,7 +337,7 @@ var gqlUnionMembersSum = function (dictGqlUnionMembers) {
                 if (v instanceof Data_Generic_Rep.Inr) {
                     return resolveUnion2(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 499, column 18 - line 501, column 39): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 506, column 18 - line 508, column 39): " + [ v.constructor.name ]);
             }
         };
     };
@@ -556,7 +562,7 @@ var gqlSchemaMaybeGqlNullable = function (dictGqlSchema) {
                 if (v instanceof Data_Maybe.Just) {
                     return resolve1(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 95, column 13 - line 97, column 24): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 96, column 13 - line 98, column 24): " + [ v.constructor.name ]);
             }
         };
     };
@@ -594,7 +600,7 @@ var gqlSchemaRecordFunction = function () {
                                 if (v instanceof Data_Maybe.Just) {
                                     return resolve1(f(v.value0));
                                 };
-                                throw new Error("Failed pattern match at Prospero.Schema (line 133, column 5 - line 135, column 47): " + [ v.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Schema (line 134, column 5 - line 136, column 47): " + [ v.constructor.name ]);
                             });
                         }
                     };
@@ -723,7 +729,7 @@ var gqlEnumResolveSum = function (dictGqlEnumResolve) {
                 if (v instanceof Data_Generic_Rep.Inr) {
                     return enumToString2(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 465, column 18 - line 467, column 28): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 472, column 18 - line 474, column 28): " + [ v.constructor.name ]);
             },
             enumFromString: function (s) {
                 var v = enumFromString1(s);
@@ -733,7 +739,7 @@ var gqlEnumResolveSum = function (dictGqlEnumResolve) {
                 if (v instanceof Data_Maybe.Nothing) {
                     return map2(Data_Generic_Rep.Inr.create)(enumFromString2(s));
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 468, column 22 - line 470, column 43): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 475, column 22 - line 477, column 43): " + [ v.constructor.name ]);
             }
         };
     };
@@ -793,8 +799,10 @@ export {
     gqlArgTypesMaybeGqlNullab,
     gqlArgTypesIDGqlNonNullGq,
     gqlArgTypesArrayGqlNonNul,
-    gqlArgTypesGqlNonNullGqlI,
-    gqlArgTypesGqlNonNullGqlE,
+    gqlArgTypes,
+    gqlArgTypesByKindInputObj,
+    gqlArgTypesByKindEnumGqlN,
+    gqlArgTypesByKindScalarGq,
     gqlSchemaArgsNil,
     gqlSchemaArgsCons,
     gqlEnumValuesConstructorN,

@@ -36,6 +36,7 @@ import Prospero.Tracing as Tracing
 import Prospero.GraphQLWS as GQLWS
 import Test.MockWS as MockWS
 import Prospero.Defer as Defer
+import Prospero.Upload (Upload(..))
 import Prospero.SchemaTransform as ST
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
@@ -1248,6 +1249,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm result.initial
         resp.errors `shouldEqual` []
 
+    describe "File uploads" do
+      it "renders Upload scalar in SDL" do
+        let sdl = toSDL uploadSchema
+        (sdl # contains "scalar Upload") `shouldEqual` true
+        (sdl # contains "uploadFile(file: Upload!): String!") `shouldEqual` true
+
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
@@ -1368,6 +1375,14 @@ subscriptionSchema :: forall gql. Sub.EventSource Message -> Schema Ctx Errs gql
 subscriptionSchema source = mkSchemaWithSubscriptions
   (queries :: Queries Ctx Errs)
   ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
+
+uploadSchema :: forall gql. Schema Ctx Errs gql
+uploadSchema = mkSchema
+  ( { uploadFile: \{ file } -> do
+        let (Upload filename) = file
+        pure ("Uploaded: " <> filename)
+    } :: { uploadFile :: { file :: Upload } -> Om Ctx Errs String }
+  )
 
 dummyType :: GqlType
 dummyType = NamedType { kind: Object, name: "Query", description: Nothing, fields: [], enumValues: [], possibleTypes: [] }

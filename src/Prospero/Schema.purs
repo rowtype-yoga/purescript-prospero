@@ -24,6 +24,7 @@ module Prospero.Schema
   , class GqlSchemaByKind
   , toGqlTypeByKind
   , resolveByKind
+  , class GqlArgTypesByKind
   ) where
 
 import Prelude
@@ -411,8 +412,14 @@ else instance GqlArgTypes Boolean (GqlNonNull GqlBoolean)
 else instance GqlArgTypes a gql => GqlArgTypes (Maybe a) (GqlNullable gql)
 else instance GqlArgTypes ID (GqlNonNull G.GqlID)
 else instance GqlArgTypes a gql => GqlArgTypes (Array a) (GqlNonNull (GqlList gql))
-else instance (IsGql Gql.InputObject name a, IsSymbol name) => GqlArgTypes a (GqlNonNull (G.GqlInputObject name ()))
-else instance (IsGql Gql.Enum name a, IsSymbol name) => GqlArgTypes a (GqlNonNull (G.GqlEnum name))
+else instance (IsGql kind name a, IsSymbol name, GqlArgTypesByKind kind name a gql) => GqlArgTypes a gql
+
+class GqlArgTypesByKind :: Type -> Symbol -> Type -> Type -> Constraint
+class GqlArgTypesByKind kind name a gql | kind a -> gql
+
+instance IsSymbol name => GqlArgTypesByKind Gql.InputObject name a (GqlNonNull (G.GqlInputObject name ()))
+instance IsSymbol name => GqlArgTypesByKind Gql.Enum name a (GqlNonNull (G.GqlEnum name))
+instance IsSymbol name => GqlArgTypesByKind Gql.Scalar name a (GqlNonNull (G.GqlCustomScalar name))
 
 class GqlSchemaArgs :: Type -> Row Type -> RL.RowList Type -> Constraint
 class GqlSchemaArgs ctx errs rl where
