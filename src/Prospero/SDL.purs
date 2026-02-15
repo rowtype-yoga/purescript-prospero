@@ -18,45 +18,102 @@ toSDL schema = do
     mutationDecls = case schema.mutation of
       Nothing -> []
       Just m -> collectDeclarations m
-  let allDecls = Array.nub (queryDecls <> mutationDecls)
+  let
+    subscriptionDecls = case schema.subscription of
+      Nothing -> []
+      Just s -> collectDeclarations s
+  let allDecls = Array.nub (queryDecls <> mutationDecls <> subscriptionDecls)
   joinWith "\n\n" allDecls
 
 collectDeclarations :: GqlType -> Array String
 collectDeclarations = case _ of
   NonNullType inner -> collectDeclarations inner
   ListType inner -> collectDeclarations inner
-  NamedType { kind: Object, name, fields } -> do
+  NamedType { kind: Object, name, description, fields } -> do
     let fieldDecls = Array.concatMap collectFieldDeclarations fields
-    let rendered = renderObjectType name fields
+    let rendered = renderObjectType name description fields
     Array.cons rendered fieldDecls
-  NamedType { kind: Enum, name, enumValues } ->
-    [ renderEnumType name enumValues ]
-  NamedType { kind: Union, name, possibleTypes } ->
-    [ renderUnionType name possibleTypes ]
+  NamedType { kind: Interface, name, description, fields } -> do
+    let fieldDecls = Array.concatMap collectFieldDeclarations fields
+    let rendered = renderInterfaceType name description fields
+    Array.cons rendered fieldDecls
+  NamedType { kind: InputObject, name, description, fields } -> do
+    let fieldDecls = Array.concatMap collectFieldDeclarations fields
+    let rendered = renderInputObjectType name description fields
+    Array.cons rendered fieldDecls
+  NamedType { kind: Enum, name, description, enumValues } ->
+    [ renderEnumType name description enumValues ]
+  NamedType { kind: Union, name, description, possibleTypes } ->
+    [ renderUnionType name description possibleTypes ]
+  NamedType { kind: Scalar, name, description }
+    | isBuiltinScalar name -> []
+    | otherwise -> [ renderCustomScalar name description ]
   NamedType _ -> []
+
+isBuiltinScalar :: String -> Boolean
+isBuiltinScalar name = Array.elem name [ "String", "Int", "Float", "Boolean", "ID" ]
 
 collectFieldDeclarations :: T.GqlField -> Array String
 collectFieldDeclarations field =
   collectDeclarations field."type"
     <> Array.concatMap (\arg -> collectDeclarations arg."type") field.args
 
-renderObjectType :: String -> Array T.GqlField -> String
-renderObjectType name fields = do
+renderDescription :: Maybe String -> String
+renderDescription = case _ of
+  Nothing -> ""
+  Just desc -> "\"\"\"" <> desc <> "\"\"\"\n"
+
+renderObjectType :: String -> Maybe String -> Array T.GqlField -> String
+renderObjectType name description fields = do
   let renderedFields = map renderField fields
-  "type " <> name <> " {\n" <> joinWith "\n" renderedFields <> "\n}"
+  renderDescription description <> "type " <> name <> " {\n" <> joinWith "\n" renderedFields <> "\n}"
 
-renderEnumType :: String -> Array String -> String
-renderEnumType name values =
-  "enum " <> name <> " {\n" <> joinWith "\n" (map (\v -> "  " <> v) values) <> "\n}"
+renderInterfaceType :: String -> Maybe String -> Array T.GqlField -> String
+renderInterfaceType name description fields = do
+  let renderedFields = map renderField fields
+  renderDescription description <> "interface " <> name <> " {\n" <> joinWith "\n" renderedFields <> "\n}"
 
-renderUnionType :: String -> Array String -> String
-renderUnionType name members =
-  "union " <> name <> " = " <> joinWith " | " members
+renderInputObjectType :: String -> Maybe String -> Array T.GqlField -> String
+renderInputObjectType name description fields = do
+  let renderedFields = map renderInputField fields
+  renderDescription description <> "input " <> name <> " {\n" <> joinWith "\n" renderedFields <> "\n}"
+
+renderEnumType :: String -> Maybe String -> Array String -> String
+renderEnumType name description values =
+  renderDescription description <> "enum " <> name <> " {\n" <> joinWith "\n" (map (\v -> "  " <> v) values) <> "\n}"
+
+renderUnionType :: String -> Maybe String -> Array String -> String
+renderUnionType name description members =
+  renderDescription description <> "union " <> name <> " = " <> joinWith " | " members
+
+renderCustomScalar :: String -> Maybe String -> String
+renderCustomScalar name description =
+  renderDescription description <> "scalar " <> name
 
 renderField :: T.GqlField -> String
 renderField field = do
   let args = renderArgs field.args
-  "  " <> field.name <> args <> ": " <> renderTypeRef field."type"
+  let deprecation = renderDeprecation field
+  let
+    desc = case field.description of
+      Nothing -> ""
+      Just d -> "  \"\"\"" <> d <> "\"\"\"\n"
+  desc <> "  " <> field.name <> args <> ": " <> renderTypeRef field."type" <> deprecation
+
+renderInputField :: T.GqlField -> String
+renderInputField field = do
+  let
+    desc = case field.description of
+      Nothing -> ""
+      Just d -> "  \"\"\"" <> d <> "\"\"\"\n"
+  desc <> "  " <> field.name <> ": " <> renderTypeRef field."type"
+
+renderDeprecation :: T.GqlField -> String
+renderDeprecation field
+  | not field.isDeprecated = ""
+  | otherwise = case field.deprecationReason of
+      Nothing -> " @deprecated"
+      Just reason -> " @deprecated(reason: \"" <> reason <> "\")"
 
 renderArgs :: Array T.GqlInputValue -> String
 renderArgs args
@@ -64,7 +121,11 @@ renderArgs args
   | otherwise = "(" <> joinWith ", " (map renderArg args) <> ")"
 
 renderArg :: T.GqlInputValue -> String
-renderArg arg = arg.name <> ": " <> renderTypeRef arg."type"
+renderArg arg = do
+  let base = arg.name <> ": " <> renderTypeRef arg."type"
+  case arg.defaultValue of
+    Nothing -> base
+    Just dv -> base <> " = " <> dv
 
 renderTypeRef :: GqlType -> String
 renderTypeRef = case _ of

@@ -38,6 +38,18 @@ data GqlEnum name
 data GqlUnion :: Symbol -> Row Type -> Type
 data GqlUnion name members
 
+-- Interface
+data GqlInterface :: Symbol -> Row Type -> Type
+data GqlInterface name fields
+
+-- Input Object
+data GqlInputObject :: Symbol -> Row Type -> Type
+data GqlInputObject name fields
+
+-- Custom Scalar
+data GqlCustomScalar :: Symbol -> Type
+data GqlCustomScalar name
+
 -- Strips NonNull from a type-level GQL type (used by Maybe instance)
 class StripNonNull :: Type -> Type -> Constraint
 class StripNonNull gql inner | gql -> inner

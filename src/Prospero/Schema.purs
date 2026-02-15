@@ -36,7 +36,9 @@ import Data.Generic.Rep (class Generic, Constructor(..), NoArguments(..), Sum(..
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (GqlEnum, GqlName, GqlUnion)
+import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar)
+import Prospero.Scalars (ID(..))
+
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
@@ -69,6 +71,10 @@ instance GqlSchema ctx errs Number (GqlNonNull GqlFloat) where
 instance GqlSchema ctx errs Boolean (GqlNonNull GqlBoolean) where
   toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Boolean", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
   resolve b = PureStep (BooleanValue b)
+
+instance GqlSchema ctx errs ID (GqlNonNull G.GqlID) where
+  toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "ID", description: Nothing, fields: [], enumValues: [], possibleTypes: [] })
+  resolve (ID s) = PureStep (StringValue s)
 
 instance
   ( GqlSchema ctx errs a gql
@@ -188,6 +194,46 @@ instance
     let a = unsafeCoerce named :: a
     resolveUnion @ctx @errs (from a)
 
+-- Interface support: wraps a record that has shared fields, exposed as INTERFACE kind
+instance
+  ( IsSymbol name
+  , RowToList r rl
+  , GqlSchemaFields ctx errs rl r fieldsGql
+  ) =>
+  GqlSchema ctx errs (GqlInterface name (Record r)) (GqlNonNull (G.GqlInterface name fieldsGql)) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: Interface
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
+        , enumValues: []
+        , possibleTypes: []
+        }
+    )
+  resolve named = do
+    let rec = unsafeCoerce named :: Record r
+    ObjectStep (reflectSymbol (Proxy :: _ name)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
+
+-- Custom scalar support: wraps a value with a named scalar type
+instance
+  ( IsSymbol name
+  ) =>
+  GqlSchema ctx errs (GqlCustomScalar name String) (GqlNonNull (G.GqlCustomScalar name)) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: Scalar
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: []
+        , enumValues: []
+        , possibleTypes: []
+        }
+    )
+  resolve named = do
+    let s = unsafeCoerce named :: String
+    PureStep (StringValue s)
+
 -- | Walks a record's RowList and produces both runtime GqlFields and a type-level row of field types.
 class GqlSchemaFields :: Type -> Row Type -> RL.RowList Type -> Row Type -> Row Type -> Constraint
 class GqlSchemaFields ctx errs rl r fieldsGql | rl -> fieldsGql where
@@ -291,6 +337,7 @@ instance GqlArgTypes Int (GqlNonNull GqlInt)
 instance GqlArgTypes Number (GqlNonNull GqlFloat)
 instance GqlArgTypes Boolean (GqlNonNull GqlBoolean)
 instance GqlArgTypes a gql => GqlArgTypes (Maybe a) (GqlNullable gql)
+instance GqlArgTypes ID (GqlNonNull G.GqlID)
 instance GqlArgTypes a gql => GqlArgTypes (Array a) (GqlNonNull (GqlList gql))
 
 class GqlSchemaArgs :: Type -> Row Type -> RL.RowList Type -> Constraint
@@ -313,6 +360,7 @@ instance
         { name: reflectSymbol (Proxy :: _ name)
         , description: Nothing
         , "type": toGqlType @ctx @errs (Proxy :: _ ty)
+        , defaultValue: Nothing
         }
     Array.cons iv (toGqlInputValues @ctx @errs (Proxy :: _ tail))
 

@@ -31,6 +31,9 @@ var interfacesStep = function (r) {
     if (r.kind instanceof Prospero_Types["Object"]) {
         return new Prospero_Step.ListStep([  ]);
     };
+    if (r.kind instanceof Prospero_Types.Interface) {
+        return new Prospero_Step.ListStep([  ]);
+    };
     return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
 };
 var enumValueToStep = function (name) {
@@ -75,9 +78,12 @@ var possibleTypesStep = function (typesMap) {
             if (v instanceof Data_Maybe.Nothing) {
                 return Data_Maybe.Nothing.value;
             };
-            throw new Error("Failed pattern match at Prospero.Introspection (line 170, column 21 - line 172, column 23): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Introspection (line 175, column 21 - line 177, column 23): " + [ v.constructor.name ]);
         };
         if (r.kind instanceof Prospero_Types.Union) {
+            return new Prospero_Step.ListStep(Data_Array.mapMaybe(lookupType)(r.possibleTypes));
+        };
+        if (r.kind instanceof Prospero_Types.Interface) {
             return new Prospero_Step.ListStep(Data_Array.mapMaybe(lookupType)(r.possibleTypes));
         };
         return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
@@ -85,35 +91,60 @@ var possibleTypesStep = function (typesMap) {
 };
 var namedTypeStep = function (typesMap) {
     return function (r) {
-        return new Prospero_Step.ObjectStep("__Type", fromFoldable([ new Data_Tuple.Tuple("kind", new Prospero_Step.PureStep(new Prospero_ResponseValue.EnumValue(show(r.kind)))), new Data_Tuple.Tuple("name", new Prospero_Step.PureStep(new Prospero_ResponseValue.StringValue(r.name))), new Data_Tuple.Tuple("description", new Prospero_Step.PureStep(Data_Maybe.maybe(Prospero_ResponseValue.NullValue.value)(Prospero_ResponseValue.StringValue.create)(r.description))), new Data_Tuple.Tuple("fields", fieldsStep(typesMap)(r)), new Data_Tuple.Tuple("interfaces", interfacesStep(r)), new Data_Tuple.Tuple("possibleTypes", possibleTypesStep(typesMap)(r)), new Data_Tuple.Tuple("enumValues", enumValuesStep(r)), new Data_Tuple.Tuple("inputFields", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)), new Data_Tuple.Tuple("ofType", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)), new Data_Tuple.Tuple("specifiedByURL", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)), new Data_Tuple.Tuple("isOneOf", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)) ]));
+        return new Prospero_Step.ObjectStep("__Type", fromFoldable([ new Data_Tuple.Tuple("kind", new Prospero_Step.PureStep(new Prospero_ResponseValue.EnumValue(show(r.kind)))), new Data_Tuple.Tuple("name", new Prospero_Step.PureStep(new Prospero_ResponseValue.StringValue(r.name))), new Data_Tuple.Tuple("description", new Prospero_Step.PureStep(Data_Maybe.maybe(Prospero_ResponseValue.NullValue.value)(Prospero_ResponseValue.StringValue.create)(r.description))), new Data_Tuple.Tuple("fields", fieldsStep(typesMap)(r)), new Data_Tuple.Tuple("interfaces", interfacesStep(r)), new Data_Tuple.Tuple("possibleTypes", possibleTypesStep(typesMap)(r)), new Data_Tuple.Tuple("enumValues", enumValuesStep(r)), new Data_Tuple.Tuple("inputFields", inputFieldsStep(typesMap)(r)), new Data_Tuple.Tuple("ofType", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)), new Data_Tuple.Tuple("specifiedByURL", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)), new Data_Tuple.Tuple("isOneOf", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)) ]));
     };
 };
 var inputValueToStep = function (typesMap) {
     return function (iv) {
-        return new Prospero_Step.ObjectStep("__InputValue", fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_Step.PureStep(new Prospero_ResponseValue.StringValue(iv.name))), new Data_Tuple.Tuple("description", new Prospero_Step.PureStep(Data_Maybe.maybe(Prospero_ResponseValue.NullValue.value)(Prospero_ResponseValue.StringValue.create)(iv.description))), new Data_Tuple.Tuple("type", typeToStep(typesMap)(iv.type)), new Data_Tuple.Tuple("defaultValue", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)), new Data_Tuple.Tuple("isDeprecated", new Prospero_Step.PureStep(new Prospero_ResponseValue.BooleanValue(false))), new Data_Tuple.Tuple("deprecationReason", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)) ]));
+        return new Prospero_Step.ObjectStep("__InputValue", fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_Step.PureStep(new Prospero_ResponseValue.StringValue(iv.name))), new Data_Tuple.Tuple("description", new Prospero_Step.PureStep(Data_Maybe.maybe(Prospero_ResponseValue.NullValue.value)(Prospero_ResponseValue.StringValue.create)(iv.description))), new Data_Tuple.Tuple("type", typeToStep(typesMap)(iv.type)), new Data_Tuple.Tuple("defaultValue", new Prospero_Step.PureStep(Data_Maybe.maybe(Prospero_ResponseValue.NullValue.value)(Prospero_ResponseValue.StringValue.create)(iv.defaultValue))), new Data_Tuple.Tuple("isDeprecated", new Prospero_Step.PureStep(new Prospero_ResponseValue.BooleanValue(false))), new Data_Tuple.Tuple("deprecationReason", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)) ]));
+    };
+};
+var inputFieldsStep = function (typesMap) {
+    return function (r) {
+        var fieldToInputValue = function (f) {
+            return {
+                name: f.name,
+                description: f.description,
+                type: f.type,
+                defaultValue: Data_Maybe.Nothing.value
+            };
+        };
+        if (r.kind instanceof Prospero_Types.InputObject) {
+            return new Prospero_Step.ListStep(map((function () {
+                var $49 = inputValueToStep(typesMap);
+                return function ($50) {
+                    return $49(fieldToInputValue($50));
+                };
+            })())(r.fields));
+        };
+        return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
     };
 };
 var fieldsStep = function (typesMap) {
     return function (r) {
+        var withDeprecatedFilter = new Prospero_Step.FunctionStep(function (args) {
+            var includeDeprecated = (function () {
+                var v = lookup("includeDeprecated")(args);
+                if (v instanceof Data_Maybe.Just && (v.value0 instanceof Prospero_InputValue.InputBoolean && v.value0.value0)) {
+                    return true;
+                };
+                return false;
+            })();
+            var filtered = (function () {
+                if (includeDeprecated) {
+                    return r.fields;
+                };
+                return Data_Array.filter(not(function (v) {
+                    return v.isDeprecated;
+                }))(r.fields);
+            })();
+            return new Prospero_Step.ListStep(map(fieldToStep(typesMap))(filtered));
+        });
         if (r.kind instanceof Prospero_Types["Object"]) {
-            return new Prospero_Step.FunctionStep(function (args) {
-                var includeDeprecated = (function () {
-                    var v = lookup("includeDeprecated")(args);
-                    if (v instanceof Data_Maybe.Just && (v.value0 instanceof Prospero_InputValue.InputBoolean && v.value0.value0)) {
-                        return true;
-                    };
-                    return false;
-                })();
-                var filtered = (function () {
-                    if (includeDeprecated) {
-                        return r.fields;
-                    };
-                    return Data_Array.filter(not(function (v) {
-                        return v.isDeprecated;
-                    }))(r.fields);
-                })();
-                return new Prospero_Step.ListStep(map(fieldToStep(typesMap))(filtered));
-            });
+            return withDeprecatedFilter;
+        };
+        if (r.kind instanceof Prospero_Types.Interface) {
+            return withDeprecatedFilter;
         };
         return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
     };
@@ -134,7 +165,7 @@ var typeByNameStep = function (typesMap) {
             if (v1 instanceof Data_Maybe.Nothing) {
                 return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
             };
-            throw new Error("Failed pattern match at Prospero.Introspection (line 101, column 32 - line 103, column 36): " + [ v1.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Introspection (line 101, column 35 - line 103, column 36): " + [ v1.constructor.name ]);
         };
         return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
     });
@@ -224,14 +255,14 @@ var builtinDirectives = /* #__PURE__ */ (function () {
 var schemaStep = function (typesMap) {
     return function (schema) {
         return new Prospero_Step.ObjectStep("__Schema", fromFoldable([ new Data_Tuple.Tuple("types", new Prospero_Step.ListStep(map(typeToStep(typesMap))(fromFoldable1(Data_Map_Internal.values(typesMap))))), new Data_Tuple.Tuple("queryType", typeToStep(typesMap)(unwrapNonNull(schema.query))), new Data_Tuple.Tuple("mutationType", Data_Maybe.maybe(new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value))((function () {
-            var $48 = typeToStep(typesMap);
-            return function ($49) {
-                return $48(unwrapNonNull($49));
+            var $51 = typeToStep(typesMap);
+            return function ($52) {
+                return $51(unwrapNonNull($52));
             };
         })())(schema.mutation)), new Data_Tuple.Tuple("subscriptionType", Data_Maybe.maybe(new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value))((function () {
-            var $50 = typeToStep(typesMap);
-            return function ($51) {
-                return $50(unwrapNonNull($51));
+            var $53 = typeToStep(typesMap);
+            return function ($54) {
+                return $53(unwrapNonNull($54));
             };
         })())(schema.subscription)), new Data_Tuple.Tuple("directives", new Prospero_Step.ListStep(builtinDirectives)), new Data_Tuple.Tuple("description", new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value)) ]));
     };

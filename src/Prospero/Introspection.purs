@@ -8,7 +8,7 @@ import Data.Array as Array
 import Data.Map as Map
 import Data.Maybe (Maybe(..), maybe)
 import Data.Tuple.Nested ((/\))
-import Prospero.InputValue (InputValue(..))
+import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
@@ -98,7 +98,7 @@ schemaStep typesMap schema = ObjectStep "__Schema"
 typeByNameStep :: forall ctx errs. Map.Map String GqlType -> Step ctx errs
 typeByNameStep typesMap = FunctionStep \args ->
   case Map.lookup "name" args of
-    Just (InputString name) -> case Map.lookup name typesMap of
+    Just (IV.InputString name) -> case Map.lookup name typesMap of
       Just t -> typeToStep typesMap t
       Nothing -> PureStep NullValue
     _ -> PureStep NullValue
@@ -137,7 +137,7 @@ namedTypeStep typesMap r = ObjectStep "__Type"
       , "interfaces" /\ interfacesStep r
       , "possibleTypes" /\ possibleTypesStep typesMap r
       , "enumValues" /\ enumValuesStep r
-      , "inputFields" /\ PureStep NullValue
+      , "inputFields" /\ inputFieldsStep typesMap r
       , "ofType" /\ PureStep NullValue
       , "specifiedByURL" /\ PureStep NullValue
       , "isOneOf" /\ PureStep NullValue
@@ -148,28 +148,45 @@ type NamedTypeRecord = { kind :: GqlTypeKind, name :: String, description :: May
 
 fieldsStep :: forall ctx errs. Map.Map String GqlType -> NamedTypeRecord -> Step ctx errs
 fieldsStep typesMap r = case r.kind of
-  Object -> FunctionStep \args -> do
+  Object -> withDeprecatedFilter
+  Interface -> withDeprecatedFilter
+  _ -> PureStep NullValue
+  where
+  withDeprecatedFilter = FunctionStep \args -> do
     let
       includeDeprecated = case Map.lookup "includeDeprecated" args of
-        Just (InputBoolean true) -> true
+        Just (IV.InputBoolean true) -> true
         _ -> false
     let filtered = if includeDeprecated then r.fields else Array.filter (not _.isDeprecated) r.fields
     ListStep (map (fieldToStep typesMap) filtered)
-  _ -> PureStep NullValue
 
 interfacesStep :: forall ctx errs. NamedTypeRecord -> Step ctx errs
 interfacesStep r = case r.kind of
   Object -> ListStep []
+  Interface -> ListStep []
   _ -> PureStep NullValue
 
 possibleTypesStep :: forall ctx errs. Map.Map String GqlType -> NamedTypeRecord -> Step ctx errs
 possibleTypesStep typesMap r = case r.kind of
   Union -> ListStep (Array.mapMaybe lookupType r.possibleTypes)
+  Interface -> ListStep (Array.mapMaybe lookupType r.possibleTypes)
   _ -> PureStep NullValue
   where
   lookupType name = case Map.lookup name typesMap of
     Just t -> Just (typeToStep typesMap t)
     Nothing -> Nothing
+
+inputFieldsStep :: forall ctx errs. Map.Map String GqlType -> NamedTypeRecord -> Step ctx errs
+inputFieldsStep typesMap r = case r.kind of
+  InputObject -> ListStep (map (inputValueToStep typesMap <<< fieldToInputValue) r.fields)
+  _ -> PureStep NullValue
+  where
+  fieldToInputValue f =
+    { name: f.name
+    , description: f.description
+    , "type": f."type"
+    , defaultValue: Nothing
+    }
 
 enumValuesStep :: forall ctx errs. NamedTypeRecord -> Step ctx errs
 enumValuesStep r = case r.kind of
@@ -206,7 +223,7 @@ inputValueToStep typesMap iv = ObjectStep "__InputValue"
       [ "name" /\ PureStep (StringValue iv.name)
       , "description" /\ PureStep (maybe NullValue StringValue iv.description)
       , "type" /\ typeToStep typesMap iv."type"
-      , "defaultValue" /\ PureStep NullValue
+      , "defaultValue" /\ PureStep (maybe NullValue StringValue iv.defaultValue)
       , "isDeprecated" /\ PureStep (BooleanValue false)
       , "deprecationReason" /\ PureStep NullValue
       ]

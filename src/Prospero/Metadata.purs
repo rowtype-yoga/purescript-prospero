@@ -58,6 +58,15 @@ data GqlEnum name a
 data GqlUnion :: Symbol -> Type -> Type
 data GqlUnion name a
 
+data GqlInterface :: Symbol -> Type -> Type
+data GqlInterface name a
+
+data GqlInputObject :: Symbol -> Type -> Type
+data GqlInputObject name a
+
+data GqlCustomScalar :: Symbol -> Type -> Type
+data GqlCustomScalar name a
+
 class ExtractGqlType :: Type -> Type -> Constraint
 class ExtractGqlType wrapped unwrapped | wrapped -> unwrapped
 
@@ -66,4 +75,7 @@ else instance ExtractGqlType (GqlDeprecated reason a) a
 else instance ExtractGqlType (GqlName name a) a
 else instance ExtractGqlType (GqlEnum name a) a
 else instance ExtractGqlType (GqlUnion name a) a
+else instance ExtractGqlType (GqlInterface name a) a
+else instance ExtractGqlType (GqlInputObject name a) a
+else instance ExtractGqlType (GqlCustomScalar name a) a
 else instance ExtractGqlType a a

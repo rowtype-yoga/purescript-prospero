@@ -53,4 +53,5 @@ type GqlInputValue =
   { name :: String
   , description :: Maybe String
   , "type" :: GqlType
+  , defaultValue :: Maybe String
   }

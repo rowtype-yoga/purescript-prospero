@@ -73,9 +73,12 @@ var hasGqlDeprecated = {
 };
 var extractGqlTypeGqlUnion = {};
 var extractGqlTypeGqlName = {};
+var extractGqlTypeGqlInterfac = {};
+var extractGqlTypeGqlInputObj = {};
 var extractGqlTypeGqlEnum = {};
 var extractGqlTypeGqlDescript = {};
 var extractGqlTypeGqlDeprecat = {};
+var extractGqlTypeGqlCustomSc = {};
 var extractGqlType = {};
 var gqlName = function (dict) {
     return dict.gqlName;
@@ -107,6 +110,9 @@ export {
     extractGqlTypeGqlName,
     extractGqlTypeGqlEnum,
     extractGqlTypeGqlUnion,
+    extractGqlTypeGqlInterfac,
+    extractGqlTypeGqlInputObj,
+    extractGqlTypeGqlCustomSc,
     extractGqlType
 };
 //# sourceMappingURL=index.js.map
