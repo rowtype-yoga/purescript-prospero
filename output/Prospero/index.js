@@ -64,7 +64,8 @@ export {
     InputList,
     InputNull,
     InputNumber,
-    InputString
+    InputString,
+    newtypeFromInputValue
 } from "../Prospero.InputValue/index.js";
 export {
     cost,

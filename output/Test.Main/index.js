@@ -72,7 +72,6 @@ var JediIsSymbol = {
     }
 };
 var gqlEnumResolveSum = /* #__PURE__ */ Prospero_Schema.gqlEnumResolveSum(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(NewHopeIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveSum(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(EmpireIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(JediIsSymbol)));
-var map = /* #__PURE__ */ Data_Functor.map(Data_Maybe.functorMaybe);
 var emailIsSymbol = {
     reflectSymbol: function () {
         return "email";
@@ -84,7 +83,6 @@ var nameIsSymbol = {
     }
 };
 var fromInputRecordCons = /* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()();
-var fromInputValue = /* #__PURE__ */ Prospero_InputValue.fromInputValue(/* #__PURE__ */ Prospero_InputValue.fromInputValueRecord()(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(fromInputRecordCons)()()));
 var gqlSchemaRecordGqlNonNull = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull();
 var gqlSchemaRecordFunction = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordFunction();
 var fileIsSymbol = {
@@ -278,7 +276,7 @@ var discard2 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
 var shouldEqual6 = /* #__PURE__ */ shouldEqual(Data_Show.showBoolean)(Data_Eq.eqBoolean);
 var elem = /* #__PURE__ */ Data_Array.elem(Data_Eq.eqString);
 var mkSchema1 = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons1(gqlSchemaOm1)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
-var fromInputValue1 = /* #__PURE__ */ Prospero_InputValue.fromInputValue(Prospero_Scalars.fromInputValueID);
+var fromInputValue = /* #__PURE__ */ Prospero_InputValue.fromInputValue(Prospero_Scalars.fromInputValueID);
 var shouldEqual7 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Prospero_Scalars.showID))(/* #__PURE__ */ Data_Maybe.eqMaybe(Prospero_Scalars.eqID));
 var resolve1 = /* #__PURE__ */ Prospero_Schema.resolve(gqlSchema2);
 var showArray1 = /* #__PURE__ */ Data_Show.showArray(Prospero_GraphQLError.showPathSegment);
@@ -321,7 +319,7 @@ var showMap = /* #__PURE__ */ Data_Map_Internal.showMap(Data_Show.showString);
 var eqMap = /* #__PURE__ */ Data_Map_Internal.eqMap(Data_Eq.eqString);
 var shouldEqual10 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(/* #__PURE__ */ showRecord(/* #__PURE__ */ Data_Show.showRecordFieldsCons(extensionsIsSymbol)(/* #__PURE__ */ Data_Show.showRecordFieldsCons(locationsIsSymbol)(/* #__PURE__ */ Data_Show.showRecordFieldsCons(messageIsSymbol)(/* #__PURE__ */ Data_Show.showRecordFieldsConsNil(pathIsSymbol)(showArray1))(Data_Show.showString))(showArray2))(/* #__PURE__ */ showMap(Prospero_ResponseValue.showResponseValue)))))(/* #__PURE__ */ Data_Eq.eqArray(/* #__PURE__ */ eqRec(/* #__PURE__ */ Data_Eq.eqRowCons(/* #__PURE__ */ Data_Eq.eqRowCons(/* #__PURE__ */ Data_Eq.eqRowCons(/* #__PURE__ */ eqRowCons(pathIsSymbol)(eqArray1))()(messageIsSymbol)(Data_Eq.eqString))()(locationsIsSymbol)(eqArray2))()(extensionsIsSymbol)(/* #__PURE__ */ eqMap(Prospero_ResponseValue.eqResponseValue)))));
 var shouldEqual11 = /* #__PURE__ */ shouldEqual(Data_Show.showInt)(Data_Eq.eqInt);
-var map1 = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
+var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var showMaybe = /* #__PURE__ */ Data_Maybe.showMaybe(Data_Show.showString);
 var eqMaybe = /* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqString);
 var shouldEqual12 = /* #__PURE__ */ shouldEqual(showMaybe)(eqMaybe);
@@ -543,11 +541,9 @@ var resolve3 = /* #__PURE__ */ Prospero_Schema.resolve(gqlSchema5);
 var fromInputValueEpisode = {
     fromInputValue: /* #__PURE__ */ Prospero_Schema.genericFromInputValue(genericEpisode_)(gqlEnumResolveSum)
 };
-var fromInputValue2 = /* #__PURE__ */ Prospero_InputValue.fromInputValue(fromInputValueEpisode);
+var fromInputValue1 = /* #__PURE__ */ Prospero_InputValue.fromInputValue(fromInputValueEpisode);
 var fromInputValueCreateUserI = {
-    fromInputValue: function (v) {
-        return map(CreateUserInput)(fromInputValue(v));
-    }
+    fromInputValue: /* #__PURE__ */ Prospero_InputValue.newtypeFromInputValue()()(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(fromInputRecordCons)()())
 };
 var gqlSchemaArgsCons2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(inputIsSymbol)(fromInputValueCreateUserI)(/* #__PURE__ */ gqlSchema(CreateUserInputIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindInputObjec(CreateUserInputIsSymbol)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(gqlSchemaArgsCons1))))(Prospero_Schema.gqlSchemaArgsNil);
 var eqEpisode = {
@@ -1050,11 +1046,11 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                     });
                                 })()))(function () {
                                     return discard1(it("parses enum as input via FromInputValue")((function () {
-                                        var parsed = fromInputValue2(new Prospero_InputValue.InputEnum("Empire"));
+                                        var parsed = fromInputValue1(new Prospero_InputValue.InputEnum("Empire"));
                                         return shouldEqual17(parsed)(new Data_Maybe.Just(Empire.value));
                                     })()))(function () {
                                         return discard1(it("rejects unknown enum value")((function () {
-                                            var parsed = fromInputValue2(new Prospero_InputValue.InputEnum("Unknown"));
+                                            var parsed = fromInputValue1(new Prospero_InputValue.InputEnum("Unknown"));
                                             return shouldEqual17(parsed)(Data_Maybe.Nothing.value);
                                         })()))(function () {
                                             return discard1(it("resolves enum in schema field")(bind(runTestOm(Prospero_RootResolver.executeQuery(enumSchema)([ Prospero_Execution.field("episode")([  ]) ])))(function (result) {
@@ -1173,11 +1169,11 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                         return shouldEqual2(sdl)(Data_String_Common.joinWith("\x0a\x0a")([ Data_String_Common.joinWith("\x0a")([ "type Query {", "  userId: ID!", "}" ]) ]));
                                                     })()))(function () {
                                                         return discard1(it("parses ID as argument from string")((function () {
-                                                            var parsed = fromInputValue1(new Prospero_InputValue.InputString("abc"));
+                                                            var parsed = fromInputValue(new Prospero_InputValue.InputString("abc"));
                                                             return shouldEqual7(parsed)(new Data_Maybe.Just("abc"));
                                                         })()))(function () {
                                                             return it("parses ID as argument from int")((function () {
-                                                                var parsed = fromInputValue1(new Prospero_InputValue.InputInt(42));
+                                                                var parsed = fromInputValue(new Prospero_InputValue.InputInt(42));
                                                                 return shouldEqual7(parsed)(new Data_Maybe.Just("42"));
                                                             })());
                                                         });
@@ -1381,7 +1377,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                     return discard1(it("renames a field")((function () {
                                                                                         var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.renameField("Query")("characters")("heroes") ])(testSchema);
                                                                                         if (transformed.query instanceof Prospero_Types.NonNullType && transformed.query.value0 instanceof Prospero_Types.NamedType) {
-                                                                                            var names = map1(function (v) {
+                                                                                            var names = map(function (v) {
                                                                                                 return v.name;
                                                                                             })(transformed.query.value0.value0.fields);
                                                                                             return discard2(shouldEqual6(elem("heroes")(names))(true))(function () {
@@ -1393,7 +1389,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                         return discard1(it("excludes a field")((function () {
                                                                                             var transformed = Prospero_SchemaTransform.transformSchema([ Prospero_SchemaTransform.excludeField("Query")("characters") ])(testSchema);
                                                                                             if (transformed.query instanceof Prospero_Types.NonNullType && transformed.query.value0 instanceof Prospero_Types.NamedType) {
-                                                                                                var names = map1(function (v) {
+                                                                                                var names = map(function (v) {
                                                                                                     return v.name;
                                                                                                 })(transformed.query.value0.value0.fields);
                                                                                                 return shouldEqual6(elem("characters")(names))(false);
@@ -1560,7 +1556,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                     return discard2(liftEffect(Effect_Ref.modify_(function (v) {
                                                                                                         return v + 1 | 0;
                                                                                                     })(batchCount)))(function () {
-                                                                                                        return pure1(fromFoldable(map1(function (k) {
+                                                                                                        return pure1(fromFoldable(map(function (k) {
                                                                                                             return new Data_Tuple.Tuple(k, "val-" + k);
                                                                                                         })(keys)));
                                                                                                     });
@@ -1582,7 +1578,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         return discard2(liftEffect(Effect_Ref.modify_(function (v) {
                                                                                                             return v + 1 | 0;
                                                                                                         })(batchCount)))(function () {
-                                                                                                            return pure1(fromFoldable(map1(function (k) {
+                                                                                                            return pure1(fromFoldable(map(function (k) {
                                                                                                                 return new Data_Tuple.Tuple(k, "val-" + k);
                                                                                                             })(keys)));
                                                                                                         });
@@ -1762,7 +1758,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                         return discard2(liftEffect(Prospero_GraphQLWS.handleGraphQLWS(testSchema)(runTestAff)(handler)(ws)))(function () {
                                                                                                                             return discard2(liftEffect(Test_MockWS.mockReceive(ws)("{\"type\":\"connection_init\"}")))(function () {
                                                                                                                                 return bind(liftEffect(Test_MockWS.mockSent(ws)))(function (sent) {
-                                                                                                                                    var parsed = map1(parseType)(sent);
+                                                                                                                                    var parsed = map(parseType)(sent);
                                                                                                                                     return shouldEqual16(parsed)([ new Data_Maybe.Just("connection_ack") ]);
                                                                                                                                 });
                                                                                                                             });

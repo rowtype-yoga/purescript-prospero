@@ -4,6 +4,7 @@ import * as Data_Eq from "../Data.Eq/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
+import * as Data_Newtype from "../Data.Newtype/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Ordering from "../Data.Ordering/index.js";
 import * as Data_Show from "../Data.Show/index.js";
@@ -27,6 +28,7 @@ var map = /* #__PURE__ */ Data_Functor.map(Data_Maybe.functorMaybe);
 var bind = /* #__PURE__ */ Control_Bind.bind(Data_Maybe.bindMaybe);
 var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var insert = /* #__PURE__ */ Record_Builder.insert()();
+var wrap = /* #__PURE__ */ Data_Newtype.wrap();
 var InputString = /* #__PURE__ */ (function () {
     function InputString(value0) {
         this.value0 = value0;
@@ -123,7 +125,7 @@ var showInputValue = {
         if (v instanceof InputNull) {
             return "InputNull";
         };
-        throw new Error("Failed pattern match at Prospero.InputValue (line 31, column 10 - line 39, column 29): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.InputValue (line 32, column 10 - line 40, column 29): " + [ v.constructor.name ]);
     }
 };
 var fromInputValueString = {
@@ -341,6 +343,17 @@ var fromInputValueRecord = function () {
         };
     };
 };
+var fromInputValueRecord1 = /* #__PURE__ */ fromInputValueRecord();
+var newtypeFromInputValue = function () {
+    return function () {
+        return function (dictFromInputRecord) {
+            var fromInputValue1 = fromInputValue(fromInputValueRecord1(dictFromInputRecord));
+            return function (v) {
+                return map(wrap)(fromInputValue1(v));
+            };
+        };
+    };
+};
 export {
     fromInputRecord,
     fromInputValue,
@@ -352,6 +365,7 @@ export {
     InputObject,
     InputList,
     InputNull,
+    newtypeFromInputValue,
     eqInputValue,
     ordInputValue,
     showInputValue,

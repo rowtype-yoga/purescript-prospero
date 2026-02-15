@@ -5,6 +5,7 @@ import Prelude
 import Data.Map (Map)
 import Data.Map as Map
 import Data.Maybe (Maybe(..))
+import Data.Newtype (class Newtype, wrap)
 import Data.Traversable (traverse)
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Prim.Row as Row
@@ -72,6 +73,9 @@ instance
   FromInputValue (Record r) where
   fromInputValue (InputObject m) = fromInputRecord (Proxy :: _ rl) m
   fromInputValue _ = Nothing
+
+newtypeFromInputValue :: forall a r rl. Newtype a (Record r) => RowToList r rl => FromInputRecord rl r => InputValue -> Maybe a
+newtypeFromInputValue v = wrap <$> fromInputValue v
 
 class FromInputRecord :: RL.RowList Type -> Row Type -> Constraint
 class FromInputRecord rl r | rl -> r where

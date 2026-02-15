@@ -18,7 +18,7 @@ import Prospero.Fastify (runSimple)
 import Effect.Ref as Ref
 import Data.Either (Either(..))
 import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
-import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(InputString, InputInt, InputNumber, InputBoolean, InputEnum, InputList, InputNull))
+import Prospero.InputValue (class FromInputValue, fromInputValue, newtypeFromInputValue, InputValue(InputString, InputInt, InputNumber, InputBoolean, InputEnum, InputList, InputNull))
 import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
@@ -1502,7 +1502,7 @@ newtype CreateUserInput = CreateUserInput { name :: String, email :: String }
 derive instance Newtype CreateUserInput _
 instance IsGql InputObject "CreateUserInput" CreateUserInput
 instance FromInputValue CreateUserInput where
-  fromInputValue v = CreateUserInput <$> fromInputValue v
+  fromInputValue = newtypeFromInputValue
 
 inputObjectSchema :: forall gql. Schema Ctx Errs gql
 inputObjectSchema = mkSchema
