@@ -30,7 +30,7 @@ import Prospero.SchemaTransform as ST
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, mkSchema, mkSchemaWithMutations, executeQuery, executeOperation)
+import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, executeQuery, executeOperation)
 import Prospero.Step (Step)
 import Test.Spec (describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -1009,6 +1009,25 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           )
         resp.errors `shouldEqual` []
 
+    describe "Introspection toggle" do
+      it "disables introspection with mkSchema'" do
+        resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
+        resp.data `shouldEqual` ObjectValue
+          (Map.fromFoldable [ "__schema" /\ NullValue ])
+        resp.errors `shouldEqual` []
+
+      it "still resolves normal fields without introspection" do
+        resp <- runTestOm $ Http.query noIntrospectionSchema "{ characters { name } }"
+        resp.data `shouldEqual` ObjectValue
+          ( Map.fromFoldable
+              [ "characters" /\ ListValue
+                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  ]
+              ]
+          )
+        resp.errors `shouldEqual` []
+
     serverSpec
 
 -- Test types for new features
@@ -1031,6 +1050,9 @@ nodeSchema = mkSchema ({ node: pure (Node { id: ID "1", label: "x" }) } :: { nod
 
 dateSchema :: forall gql. Schema Ctx Errs gql
 dateSchema = mkSchema ({ date: pure (DateTime "2024-01-01") } :: { date :: Om Ctx Errs DateTime })
+
+noIntrospectionSchema :: forall gql. Schema Ctx Errs gql
+noIntrospectionSchema = mkSchema' { introspection: false } (queries :: Queries Ctx Errs)
 
 newtype Profile = Profile
   { displayName :: Described "The user's display name" String

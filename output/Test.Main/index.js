@@ -553,6 +553,9 @@ var queries = {
         })());
     }
 };
+var noIntrospectionSchema = /* #__PURE__ */ Prospero_RootResolver["mkSchema$prime"](gqlSchemaRecordGqlNonNull1)({
+    introspection: false
+})(queries);
 var testSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(gqlSchemaRecordGqlNonNull1)(queries);
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runner.runSpec()([ Test_Spec_Reporter_Console.consoleReporter ])(/* #__PURE__ */ describe("Prospero")(/* #__PURE__ */ discard1(/* #__PURE__ */ describe("Schema resolution")(/* #__PURE__ */ discard1(/* #__PURE__ */ it("resolves scalar fields")(/* #__PURE__ */ (function () {
     var step = testResolve(alice);
@@ -1271,7 +1274,19 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                             });
                                                                                         });
                                                                                     })))(function () {
-                                                                                        return Test_Server.serverSpec;
+                                                                                        return discard1(describe("Introspection toggle")(discard1(it("disables introspection with mkSchema'")(bind(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ __schema { queryType { name } } }")))(function (resp) {
+                                                                                            return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("__schema", Prospero_ResponseValue.NullValue.value) ]))))(function () {
+                                                                                                return shouldEqual10(resp.errors)([  ]);
+                                                                                            });
+                                                                                        })))(function () {
+                                                                                            return it("still resolves normal fields without introspection")(bind(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ characters { name } }")))(function (resp) {
+                                                                                                return discard2(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("characters", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])), new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Bob")) ])) ])) ]))))(function () {
+                                                                                                    return shouldEqual10(resp.errors)([  ]);
+                                                                                                });
+                                                                                            }));
+                                                                                        })))(function () {
+                                                                                            return Test_Server.serverSpec;
+                                                                                        });
                                                                                     });
                                                                                 });
                                                                             });
@@ -1314,6 +1329,7 @@ export {
     idSchema,
     nodeSchema,
     dateSchema,
+    noIntrospectionSchema,
     Profile,
     profileSchema,
     dummyType,

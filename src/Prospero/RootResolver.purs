@@ -1,4 +1,11 @@
-module Prospero.RootResolver where
+module Prospero.RootResolver
+  ( Schema
+  , mkSchema
+  , mkSchema'
+  , mkSchemaWithMutations
+  , executeQuery
+  , executeOperation
+  ) where
 
 import Prelude
 
@@ -28,14 +35,25 @@ mkSchema
    . GqlSchema ctx errs (Record q) qGql
   => Record q
   -> Schema ctx errs qGql
-mkSchema queries = injectIntrospection
-  { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
-  , mutation: Nothing
-  , subscription: Nothing
-  , queryStep: renameStep "Query" (resolve @ctx @errs queries)
-  , mutationStep: Nothing
-  , subscriptionStep: Nothing
-  }
+mkSchema = mkSchema' { introspection: true }
+
+mkSchema'
+  :: forall ctx errs q qGql
+   . GqlSchema ctx errs (Record q) qGql
+  => { introspection :: Boolean }
+  -> Record q
+  -> Schema ctx errs qGql
+mkSchema' opts queries = do
+  let
+    base =
+      { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
+      , mutation: Nothing
+      , subscription: Nothing
+      , queryStep: renameStep "Query" (resolve @ctx @errs queries)
+      , mutationStep: Nothing
+      , subscriptionStep: Nothing
+      }
+  if opts.introspection then injectIntrospection base else base
 
 mkSchemaWithMutations
   :: forall ctx errs q m qGql mGql
