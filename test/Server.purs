@@ -5,6 +5,7 @@ module Test.Server
 import Prelude
 
 import Data.Maybe (Maybe(..))
+import Data.Newtype (class Newtype)
 import Effect (Effect)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
@@ -12,24 +13,27 @@ import Effect.Exception (throwException)
 import Promise (Promise)
 import Promise.Aff (toAffE)
 import Prospero.Fastify as PF
-import Prospero.Metadata (GqlName)
+import Prospero.Metadata (class IsGqlObject)
 import Prospero.RootResolver (Schema, mkSchema)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
-import Type.Function (type (#))
-import Unsafe.Coerce (unsafeCoerce)
+
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, runOm)
 
 -- Domain types
 
-type Character = { name :: String, age :: Int } # GqlName "Character"
+newtype Character = Character { name :: String, age :: Int }
+
+derive instance Newtype Character _
+instance IsGqlObject Character where
+  gqlObjectName _ = "Character"
 
 alice :: Character
-alice = unsafeCoerce { name: "Alice", age: 30 }
+alice = Character { name: "Alice", age: 30 }
 
 bob :: Character
-bob = unsafeCoerce { name: "Bob", age: 25 }
+bob = Character { name: "Bob", age: 25 }
 
 -- Resolvers
 
