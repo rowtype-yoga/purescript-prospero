@@ -82,22 +82,12 @@ else instance ExtractGqlType a a
 
 -- Newtype-based marker typeclasses (preferred over phantom wrappers)
 
-class IsGqlObject :: Type -> Constraint
-class IsGqlObject a where
-  gqlObjectName :: Proxy a -> String
+foreign import data GqlObjectKind :: Type
+foreign import data GqlEnumKind :: Type
+foreign import data GqlUnionKind :: Type
+foreign import data GqlInterfaceKind :: Type
+foreign import data GqlScalarKind :: Type
 
-class IsGqlEnum :: Type -> Constraint
-class IsGqlEnum a where
-  gqlEnumName :: Proxy a -> String
-
-class IsGqlUnion :: Type -> Constraint
-class IsGqlUnion a where
-  gqlUnionName :: Proxy a -> String
-
-class IsGqlInterface :: Type -> Constraint
-class IsGqlInterface a where
-  gqlInterfaceName :: Proxy a -> String
-
-class IsGqlScalar :: Type -> Constraint
-class IsGqlScalar a where
-  gqlScalarName :: Proxy a -> String
+class IsGql :: Type -> Type -> Constraint
+class IsGql kind a | a -> kind where
+  gqlName' :: Proxy a -> String

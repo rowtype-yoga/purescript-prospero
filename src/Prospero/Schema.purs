@@ -21,6 +21,9 @@ module Prospero.Schema
   , class GqlUnionMembers
   , unionMemberTypes
   , resolveUnion
+  , class GqlSchemaByKind
+  , toGqlTypeByKind
+  , resolveByKind
   ) where
 
 import Prelude
@@ -37,7 +40,7 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar, class IsGqlObject, gqlObjectName, class IsGqlEnum, gqlEnumName, class IsGqlUnion, gqlUnionName, class IsGqlInterface, gqlInterfaceName, class IsGqlScalar, gqlScalarName)
+import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar, class IsGql, gqlName', GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind)
 import Prospero.Scalars (ID(..))
 
 import Prospero.ResponseValue (ResponseValue(..))
@@ -237,58 +240,72 @@ else instance
     let s = unsafeCoerce named :: String
     PureStep (StringValue s)
 
--- Newtype-based instances (preferred over phantom wrappers)
+-- Newtype-based instance: single catch-all that dispatches via IsGql fundep
 
 else instance
-  ( IsGqlObject a
+  ( IsGql kind a
+  , GqlSchemaByKind ctx errs kind a gql
+  ) =>
+  GqlSchema ctx errs a gql where
+  toGqlType _ = toGqlTypeByKind @ctx @errs @kind (Proxy :: _ a)
+  resolve = resolveByKind @ctx @errs @kind
+
+-- | Dispatch GqlSchema behavior based on the GqlKind tag
+class GqlSchemaByKind :: Type -> Row Type -> Type -> Type -> Type -> Constraint
+class GqlSchemaByKind ctx errs kind a gql | kind a -> gql where
+  toGqlTypeByKind :: Proxy a -> GqlType
+  resolveByKind :: a -> Step ctx errs
+
+instance
+  ( IsGql GqlObjectKind a
   , Newtype a (Record r)
   , RowToList r rl
   , GqlSchemaFields ctx errs rl r fieldsGql
   ) =>
-  GqlSchema ctx errs a (GqlNonNull (GqlObject "Object" fieldsGql)) where
-  toGqlType _ = NonNullType
+  GqlSchemaByKind ctx errs GqlObjectKind a (GqlNonNull (GqlObject "Object" fieldsGql)) where
+  toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Object
-        , name: gqlObjectName (Proxy :: _ a)
+        , name: gqlName' (Proxy :: _ a)
         , description: Nothing
         , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
         , enumValues: []
         , possibleTypes: []
         }
     )
-  resolve a = do
+  resolveByKind a = do
     let rec = unwrap a
-    ObjectStep (gqlObjectName (Proxy :: _ a)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
+    ObjectStep (gqlName' (Proxy :: _ a)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
 
-else instance
-  ( IsGqlEnum a
+instance
+  ( IsGql GqlEnumKind a
   , Generic a rep
   , GqlEnumValues rep
   , GqlEnumResolve rep
   ) =>
-  GqlSchema ctx errs a (GqlNonNull (G.GqlEnum "Enum")) where
-  toGqlType _ = NonNullType
+  GqlSchemaByKind ctx errs GqlEnumKind a (GqlNonNull (G.GqlEnum "Enum")) where
+  toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Enum
-        , name: gqlEnumName (Proxy :: _ a)
+        , name: gqlName' (Proxy :: _ a)
         , description: Nothing
         , fields: []
         , enumValues: gqlEnumValues @rep
         , possibleTypes: []
         }
     )
-  resolve a = PureStep (EnumValue (enumToString (from a)))
+  resolveByKind a = PureStep (EnumValue (enumToString (from a)))
 
-else instance
-  ( IsGqlUnion a
+instance
+  ( IsGql GqlUnionKind a
   , Generic a rep
   , GqlUnionMembers ctx errs rep
   ) =>
-  GqlSchema ctx errs a (GqlNonNull (G.GqlUnion "Union" ())) where
-  toGqlType _ = NonNullType
+  GqlSchemaByKind ctx errs GqlUnionKind a (GqlNonNull (G.GqlUnion "Union" ())) where
+  toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Union
-        , name: gqlUnionName (Proxy :: _ a)
+        , name: gqlName' (Proxy :: _ a)
         , description: Nothing
         , fields: []
         , enumValues: []
@@ -301,45 +318,45 @@ else instance
       NonNullType (NamedType { name: n }) -> Just n
       NamedType { name: n } -> Just n
       _ -> Nothing
-  resolve a = resolveUnion @ctx @errs (from a)
+  resolveByKind a = resolveUnion @ctx @errs (from a)
 
-else instance
-  ( IsGqlInterface a
+instance
+  ( IsGql GqlInterfaceKind a
   , Newtype a (Record r)
   , RowToList r rl
   , GqlSchemaFields ctx errs rl r fieldsGql
   ) =>
-  GqlSchema ctx errs a (GqlNonNull (G.GqlInterface "Interface" fieldsGql)) where
-  toGqlType _ = NonNullType
+  GqlSchemaByKind ctx errs GqlInterfaceKind a (GqlNonNull (G.GqlInterface "Interface" fieldsGql)) where
+  toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Interface
-        , name: gqlInterfaceName (Proxy :: _ a)
+        , name: gqlName' (Proxy :: _ a)
         , description: Nothing
         , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
         , enumValues: []
         , possibleTypes: []
         }
     )
-  resolve a = do
+  resolveByKind a = do
     let rec = unwrap a
-    ObjectStep (gqlInterfaceName (Proxy :: _ a)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
+    ObjectStep (gqlName' (Proxy :: _ a)) (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
 
-else instance
-  ( IsGqlScalar a
+instance
+  ( IsGql GqlScalarKind a
   , Newtype a String
   ) =>
-  GqlSchema ctx errs a (GqlNonNull (G.GqlCustomScalar "Scalar")) where
-  toGqlType _ = NonNullType
+  GqlSchemaByKind ctx errs GqlScalarKind a (GqlNonNull (G.GqlCustomScalar "Scalar")) where
+  toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Scalar
-        , name: gqlScalarName (Proxy :: _ a)
+        , name: gqlName' (Proxy :: _ a)
         , description: Nothing
         , fields: []
         , enumValues: []
         , possibleTypes: []
         }
     )
-  resolve a = PureStep (StringValue (unwrap a))
+  resolveByKind a = PureStep (StringValue (unwrap a))
 
 -- | Walks a record's RowList and produces both runtime GqlFields and a type-level row of field types.
 class GqlSchemaFields :: Type -> Row Type -> RL.RowList Type -> Row Type -> Row Type -> Constraint

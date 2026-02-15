@@ -6,6 +6,7 @@ import Data.Generic.Rep (class Generic)
 import Data.Array as Array
 import Data.Map as Map
 import Data.Maybe (Maybe(..), isJust)
+import Data.Newtype (class Newtype)
 import Data.String.Common (joinWith)
 import Data.String as String
 import Data.Tuple.Nested ((/\))
@@ -18,7 +19,7 @@ import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
 import Prospero.InputValue (class FromInputValue, fromInputValue, InputValue(..))
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
-import Prospero.Metadata (GqlEnum, GqlName, GqlUnion, GqlInterface, GqlCustomScalar)
+import Prospero.Metadata (class IsGql, GqlObjectKind, GqlEnumKind, GqlUnionKind, GqlInterfaceKind, GqlScalarKind)
 import Prospero.SDL (toSDL)
 import Prospero.Schema (resolve, genericFromInputValue)
 import Prospero.Scalars (ID(..))
@@ -28,8 +29,6 @@ import Prospero.Wrapper as W
 import Prospero.SchemaTransform as ST
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
-import Type.Function (type (#))
-import Unsafe.Coerce (unsafeCoerce)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.RootResolver (Schema, mkSchema, mkSchemaWithMutations, executeQuery, executeOperation)
 import Prospero.Step (Step)
@@ -40,13 +39,17 @@ import Test.Spec.Runner (runSpec)
 import Yoga.Om (Om, runOm)
 import Test.Server (serverSpec)
 
-type Character = { name :: String, age :: Int } # GqlName "Character"
+newtype Character = Character { name :: String, age :: Int }
+
+derive instance Newtype Character _
+instance IsGql GqlObjectKind Character where
+  gqlName' _ = "Character"
 
 alice :: Character
-alice = unsafeCoerce { name: "Alice", age: 30 }
+alice = Character { name: "Alice", age: 30 }
 
 bob :: Character
-bob = unsafeCoerce { name: "Bob", age: 25 }
+bob = Character { name: "Bob", age: 25 }
 
 data Episode = NewHope | Empire | Jedi
 
@@ -61,13 +64,15 @@ instance Show Episode where
 instance FromInputValue Episode where
   fromInputValue = genericFromInputValue
 
-type Episode' = Episode # GqlEnum "Episode"
+instance IsGql GqlEnumKind Episode where
+  gqlName' _ = "Episode"
 
 data SearchResult = AsHuman Character | AsDroid Character
 
 derive instance Generic SearchResult _
 
-type SearchResult' = SearchResult # GqlUnion "SearchResult"
+instance IsGql GqlUnionKind SearchResult where
+  gqlName' _ = "SearchResult"
 
 type Queries ctx errs =
   { characters :: Om ctx errs (Array Character)
@@ -93,10 +98,10 @@ testSchema :: forall gql. Schema Ctx Errs gql
 testSchema = mkSchema (queries :: Queries Ctx Errs)
 
 enumSchema :: forall gql. Schema Ctx Errs gql
-enumSchema = mkSchema { episode: pure (unsafeCoerce Empire :: Episode') :: Om Ctx Errs Episode' }
+enumSchema = mkSchema { episode: pure Empire :: Om Ctx Errs Episode }
 
 unionSchema :: forall gql. Schema Ctx Errs gql
-unionSchema = mkSchema { search: pure (unsafeCoerce (AsDroid bob) :: SearchResult') :: Om Ctx Errs SearchResult' }
+unionSchema = mkSchema { search: pure (AsDroid bob) :: Om Ctx Errs SearchResult }
 
 testResolve :: Character -> Step Ctx Errs
 testResolve = resolve
@@ -419,7 +424,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "Enums" do
       it "resolves enum value" do
-        let step = resolve @Ctx @Errs (unsafeCoerce NewHope :: Episode')
+        let step = resolve @Ctx @Errs NewHope
         result <- runTestOm $ executeStep [] step
         result `shouldEqual` EnumValue "NewHope"
 
@@ -455,7 +460,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "Unions" do
       it "resolves union member" do
-        let step = resolve @Ctx @Errs (unsafeCoerce (AsHuman alice) :: SearchResult')
+        let step = resolve @Ctx @Errs (AsHuman alice)
         result <- runTestOm $ executeStep [ field "name" [] ] step
         result `shouldEqual` ObjectValue
           (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
@@ -629,9 +634,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "Interfaces" do
       it "resolves interface type" do
-        let
-          node :: Node'
-          node = unsafeCoerce { id: ID "node-1", label: "Test" }
+        let node = Node { id: ID "node-1", label: "Test" }
         let step = resolve @Ctx @Errs node
         result <- runTestOm $ executeStep [ field "id" [], field "label" [] ] step
         result `shouldEqual` ObjectValue
@@ -945,17 +948,26 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
 -- Test types for new features
 
-type Node' = { id :: ID, label :: String } # GqlInterface "Node"
-type DateTime' = String # GqlCustomScalar "DateTime"
+newtype Node = Node { id :: ID, label :: String }
+
+derive instance Newtype Node _
+instance IsGql GqlInterfaceKind Node where
+  gqlName' _ = "Node"
+
+newtype DateTime = DateTime String
+
+derive instance Newtype DateTime _
+instance IsGql GqlScalarKind DateTime where
+  gqlName' _ = "DateTime"
 
 idSchema :: forall gql. Schema Ctx Errs gql
 idSchema = mkSchema ({ userId: pure (ID "x") } :: { userId :: Om Ctx Errs ID })
 
 nodeSchema :: forall gql. Schema Ctx Errs gql
-nodeSchema = mkSchema ({ node: pure (unsafeCoerce { id: ID "1", label: "x" } :: Node') } :: { node :: Om Ctx Errs Node' })
+nodeSchema = mkSchema ({ node: pure (Node { id: ID "1", label: "x" }) } :: { node :: Om Ctx Errs Node })
 
 dateSchema :: forall gql. Schema Ctx Errs gql
-dateSchema = mkSchema ({ date: pure (unsafeCoerce "2024-01-01" :: DateTime') } :: { date :: Om Ctx Errs DateTime' })
+dateSchema = mkSchema ({ date: pure (DateTime "2024-01-01") } :: { date :: Om Ctx Errs DateTime })
 
 dummyType :: GqlType
 dummyType = NamedType { kind: Object, name: "Query", description: Nothing, fields: [], enumValues: [], possibleTypes: [] }

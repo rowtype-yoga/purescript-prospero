@@ -13,7 +13,7 @@ import Effect.Exception (throwException)
 import Promise (Promise)
 import Promise.Aff (toAffE)
 import Prospero.Fastify as PF
-import Prospero.Metadata (class IsGqlObject)
+import Prospero.Metadata (class IsGql, GqlObjectKind)
 import Prospero.RootResolver (Schema, mkSchema)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -26,8 +26,8 @@ import Yoga.Om (Om, runOm)
 newtype Character = Character { name :: String, age :: Int }
 
 derive instance Newtype Character _
-instance IsGqlObject Character where
-  gqlObjectName _ = "Character"
+instance IsGql GqlObjectKind Character where
+  gqlName' _ = "Character"
 
 alice :: Character
 alice = Character { name: "Alice", age: 30 }
