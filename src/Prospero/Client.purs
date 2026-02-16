@@ -376,7 +376,7 @@ else instance
 class FindField (rl :: RL.RowList Type) (name :: Symbol) (fieldType :: Type) | rl name -> fieldType
 
 instance
-  Fail (Beside (Text "Field ") (Beside (Quote name) (Text " not found in type"))) =>
+  Fail (Beside (Text "Field ") (Beside (Quote name) (Text " does not exist"))) =>
   FindField RL.Nil name fieldType
 else instance FindField (RL.Cons name ty tail) name ty
 else instance FindField tail name ty => FindField (RL.Cons other otherTy tail) name ty
