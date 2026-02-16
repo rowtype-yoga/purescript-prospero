@@ -1593,21 +1593,29 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp.errors `shouldEqual` []
 
     describe "Client" do
-      it "selects scalar fields from a newtype" do
-        let Client.Selection q = Client.select @Character @"name, age"
+      it "selects scalar fields" do
+        let Client.Selection q = Client.select @Character @"name age"
         q `shouldEqual` "{ name age }"
 
       it "selects a single scalar field" do
         let Client.Selection q = Client.select @Character @"name"
         q `shouldEqual` "{ name }"
 
-      it "selects nested object fields" do
-        let Client.Selection q = Client.select @Node @"id, label"
-        q `shouldEqual` "{ id label }"
+      it "selects with comma separators" do
+        let Client.Selection q = Client.select @Character @"name, age"
+        q `shouldEqual` "{ name age }"
 
       it "handles extra whitespace" do
         let Client.Selection q = Client.select @Character @"  name ,  age  "
         q `shouldEqual` "{ name age }"
+
+      it "selects nested object fields" do
+        let Client.Selection q = Client.select @Team @"members { name age }"
+        q `shouldEqual` "{ members { name age } }"
+
+      it "selects nested with partial fields" do
+        let Client.Selection q = Client.select @Team @"name members { name }"
+        q `shouldEqual` "{ name members { name } }"
 
       it "withArgs prepends arguments" do
         let Client.Selection q = Client.withArgs { name: "Alice" } (Client.select @Character @"name")
@@ -1616,6 +1624,11 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
     serverSpec
 
 -- Test types for new features
+
+newtype Team = Team { name :: String, members :: Array Character }
+
+derive instance Newtype Team _
+instance IsGql Object "Team" Team
 
 newtype Node = Node { id :: ID, label :: String }
 

@@ -22,6 +22,16 @@ var wrapResultArrayArray = function () {
     return {};
 };
 var wrapResult = {};
+var unwrapFieldOm = function () {
+    return {};
+};
+var unwrapFieldMaybe = function () {
+    return {};
+};
+var unwrapFieldArray = function () {
+    return {};
+};
+var unwrapField = {};
 var skipSpacesGo$34$32$34 = function () {
     return {};
 };
@@ -45,36 +55,196 @@ var scalarResultMaybeMaybe = function () {
 var scalarResultIntInt = {};
 var scalarResultBooleanBoolea = {};
 var scalarResult = {};
-var parseFieldsGo$34$44$34$34$34 = undefined;
-var parseFieldsGo$34$44$34 = function () {
+var parseGqlTrimmed$34$34Nil = {};
+var parseGqlTrimmed = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedGo$34$125$34Cons = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedGo$34$125$34$34$34 = {};
+var parseGqlNestedGo$34$123$34 = function () {
     return function () {
         return function () {
             return function () {
-                return {};
+                return function () {
+                    return function () {
+                        return function () {
+                            return function () {
+                                return function () {
+                                    return function () {
+                                        return {};
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
             };
         };
     };
 };
-var parseFieldsGo$34$34Cons = function () {
+var parseGqlNestedGo$34$44$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedGo$34$34 = undefined;
+var parseGqlNestedGo$34$32$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedGo = function () {
     return function () {
         return function () {
             return {};
         };
     };
 };
-var parseFieldsGo$34$32$34 = function () {
+var parseGqlNestedContinue$34$34 = undefined;
+var parseGqlNestedContinue = function () {
     return function () {
         return {};
     };
 };
-var parseFieldsGo = function () {
+var parseGqlNestedAfterSpaceB = function () {
+    return function () {
+        return function () {
+            return function () {
+                return {};
+            };
+        };
+    };
+};
+var parseGqlNestedAfterSpaceB1 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedAfterSpaceB2 = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function () {
+                        return function () {
+                            return function () {
+                                return function () {
+                                    return function () {
+                                        return {};
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
+var parseGqlNestedAfterSpaceB3 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedAfterSpaceB4 = {};
+var parseGqlNestedAfterSpace$34 = undefined;
+var parseGqlNestedAfterSpace$341 = undefined;
+var parseGqlNestedAfterSpace = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNested$34$34 = undefined;
+var parseGqlNested = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlGo$34$125$34 = undefined;
+var parseGqlGo$34$123$34 = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function () {
+                        return function () {
+                            return function () {
+                                return function () {
+                                    return function () {
+                                        return {};
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
+var parseGqlGo$34$44$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlGo$34$34Cons = function () {
     return function () {
         return function () {
             return {};
         };
     };
 };
-var parseFieldsContinueOrEndB = function () {
+var parseGqlGo$34$32$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlGo = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var parseGqlContinue$34$34 = {};
+var parseGqlContinue = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlAfterSpaceByHead$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlAfterSpaceByHead$341 = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function () {
+                        return function () {
+                            return function () {
+                                return function () {
+                                    return function () {
+                                        return {};
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
+var parseGqlAfterSpaceByHead = function () {
     return function () {
         return function () {
             return function () {
@@ -83,39 +253,19 @@ var parseFieldsContinueOrEndB = function () {
         };
     };
 };
-var parseFieldsContinueOrEndB1 = function () {
+var parseGqlAfterSpace$34$34Cons = function () {
     return function () {
         return {};
     };
 };
-var parseFieldsContinueOrEndB2 = function () {
-    return function () {
-        return function () {
-            return function () {
-                return {};
-            };
-        };
-    };
-};
-var parseFieldsContinueOrEnd$34 = function () {
+var parseGqlAfterSpace$34$34$34$34 = {};
+var parseGqlAfterSpace = function () {
     return function () {
         return {};
     };
 };
-var parseFieldsContinueOrEnd$341 = {};
-var parseFieldsContinueOrEnd = function () {
-    return function () {
-        return {};
-    };
-};
-var parseFieldsContinueAfterC = function () {
-    return function () {
-        return {};
-    };
-};
-var parseFieldsContinueAfterC1 = undefined;
-var parseFields$34$34Nil = {};
-var parseFields = function () {
+var parseGql$34$34Nil = {};
+var parseGql = function () {
     return function () {
         return {};
     };
@@ -124,46 +274,10 @@ var findFieldCons = function () {
     return {};
 };
 var findFieldCons1 = {};
-var extractWordGo$34$44$34 = function () {
-    return {};
-};
-var extractWordGo$34$34$34$34 = function () {
-    return {};
-};
-var extractWordGo$34$32$34 = function () {
-    return {};
-};
-var extractWordGo = function () {
-    return function () {
-        return function () {
-            return {};
-        };
-    };
-};
-var extractWord$34$34$34$34$34$34 = {};
-var extractWord = function () {
-    return function () {
-        return {};
-    };
-};
-var renderFields = function (dict) {
-    return dict.renderFields;
-};
-var select = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function (dictRenderFields) {
-                    return "{ " + (renderFields(dictRenderFields)(Type_Proxy["Proxy"].value) + " }");
-                };
-            };
-        };
-    };
-};
 var renderArgs = function (dictWriteForeign) {
-    var $58 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($59) {
-        return $foreign.jsonToGraphQLArgs($58($59));
+    var $76 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($77) {
+        return $foreign.jsonToGraphQLArgs($76($77));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -180,53 +294,77 @@ var normalizeFieldList = function (s) {
         return v !== "";
     })(words));
 };
-var renderFields1 = function (dictIsSymbol) {
+var renderGql = function (dictIsSymbol) {
     var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
-    return {
-        renderFields: function (v) {
-            var raw = reflectSymbol(Type_Proxy["Proxy"].value);
-            return normalizeFieldList(raw);
-        }
+    return function (v) {
+        var raw = reflectSymbol(Type_Proxy["Proxy"].value);
+        return normalizeFieldList(raw);
+    };
+};
+var select = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function (dictIsSymbol) {
+                    return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
+                };
+            };
+        };
     };
 };
 export {
     jsonToGraphQLArgs
 } from "./foreign.js";
 export {
-    renderFields,
     Selection,
     select,
     withArgs,
     renderArgs,
+    renderGql,
     normalizeFieldList,
-    parseFields$34$34Nil,
-    parseFields,
-    parseFieldsGo$34$32$34,
-    parseFieldsGo$34$44$34$34$34,
-    parseFieldsGo$34$44$34,
-    parseFieldsGo$34$34Cons,
-    parseFieldsGo,
-    parseFieldsContinueOrEnd$341,
-    parseFieldsContinueOrEnd$34,
-    parseFieldsContinueOrEnd,
-    parseFieldsContinueOrEndB2,
-    parseFieldsContinueOrEndB1,
-    parseFieldsContinueOrEndB,
-    parseFieldsContinueAfterC1,
-    parseFieldsContinueAfterC,
-    renderFields1,
-    skipSpaces$34$34$34$34,
-    skipSpaces,
-    skipSpacesGo$34$32$34,
-    skipSpacesGo,
-    extractWord$34$34$34$34$34$34,
-    extractWord,
-    extractWordGo$34$32$34,
-    extractWordGo$34$44$34,
-    extractWordGo$34$34$34$34,
-    extractWordGo,
+    parseGql$34$34Nil,
+    parseGql,
+    parseGqlTrimmed$34$34Nil,
+    parseGqlTrimmed,
+    parseGqlGo$34$32$34,
+    parseGqlGo$34$44$34,
+    parseGqlGo$34$123$34,
+    parseGqlGo$34$125$34,
+    parseGqlGo$34$34Cons,
+    parseGqlGo,
+    parseGqlAfterSpace$34$34$34$34,
+    parseGqlAfterSpace$34$34Cons,
+    parseGqlAfterSpace,
+    parseGqlAfterSpaceByHead$341,
+    parseGqlAfterSpaceByHead$34,
+    parseGqlAfterSpaceByHead,
+    parseGqlNested$34$34,
+    parseGqlNested,
+    parseGqlNestedGo$34$125$34$34$34,
+    parseGqlNestedGo$34$125$34Cons,
+    parseGqlNestedGo$34$32$34,
+    parseGqlNestedGo$34$44$34,
+    parseGqlNestedGo$34$123$34,
+    parseGqlNestedGo$34$34,
+    parseGqlNestedGo,
+    parseGqlNestedAfterSpace$341,
+    parseGqlNestedAfterSpace$34,
+    parseGqlNestedAfterSpace,
+    parseGqlNestedAfterSpaceB4,
+    parseGqlNestedAfterSpaceB3,
+    parseGqlNestedAfterSpaceB2,
+    parseGqlNestedAfterSpaceB1,
+    parseGqlNestedAfterSpaceB,
+    parseGqlNestedContinue$34$34,
+    parseGqlNestedContinue,
+    parseGqlContinue$34$34,
+    parseGqlContinue,
     findFieldCons1,
     findFieldCons,
+    unwrapFieldOm,
+    unwrapFieldArray,
+    unwrapFieldMaybe,
+    unwrapField,
     scalarResultStringString,
     scalarResultIntInt,
     scalarResultNumberNumber,
@@ -237,6 +375,10 @@ export {
     wrapResultOm,
     wrapResultArrayArray,
     wrapResultMaybeMaybe,
-    wrapResult
+    wrapResult,
+    skipSpaces$34$34$34$34,
+    skipSpaces,
+    skipSpacesGo$34$32$34,
+    skipSpacesGo
 };
 //# sourceMappingURL=index.js.map

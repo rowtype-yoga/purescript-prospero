@@ -357,22 +357,32 @@ var withMutations = /* #__PURE__ */ Prospero_RootResolver.withMutations(gqlSchem
 var shouldEqual17 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Data_Show.showInt))(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqInt));
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var select = /* #__PURE__ */ Prospero_Client.select()()()();
-var select1 = /* #__PURE__ */ select(/* #__PURE__ */ Prospero_Client.renderFields1({
+var select1 = /* #__PURE__ */ select({
+    reflectSymbol: function () {
+        return "name age";
+    }
+});
+var select2 = /* #__PURE__ */ select(nameIsSymbol);
+var select3 = /* #__PURE__ */ select({
     reflectSymbol: function () {
         return "name, age";
     }
-}));
-var select2 = /* #__PURE__ */ select(/* #__PURE__ */ Prospero_Client.renderFields1(nameIsSymbol));
-var select3 = /* #__PURE__ */ select(/* #__PURE__ */ Prospero_Client.renderFields1({
-    reflectSymbol: function () {
-        return "id, label";
-    }
-}));
-var select4 = /* #__PURE__ */ select(/* #__PURE__ */ Prospero_Client.renderFields1({
+});
+var select4 = /* #__PURE__ */ select({
     reflectSymbol: function () {
         return "  name ,  age  ";
     }
-}));
+});
+var select5 = /* #__PURE__ */ select({
+    reflectSymbol: function () {
+        return "members { name age }";
+    }
+});
+var select6 = /* #__PURE__ */ select({
+    reflectSymbol: function () {
+        return "name members { name }";
+    }
+});
 var withArgs = /* #__PURE__ */ Prospero_Client.withArgs(/* #__PURE__ */ Yoga_JSON.writeForeignRecord()(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(nameIsSymbol)(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()()));
 var RelayUser = function (x) {
     return x;
@@ -443,6 +453,9 @@ var AsDroid = /* #__PURE__ */ (function () {
     };
     return AsDroid;
 })();
+var Team = function (x) {
+    return x;
+};
 var CachedPost = function (x) {
     return x;
 };
@@ -458,6 +471,11 @@ var showEpisode = {
             return "Jedi";
         };
         throw new Error("Failed pattern match at Test.Main (line 77, column 1 - line 80, column 21): " + [ v.constructor.name ]);
+    }
+};
+var newtypeTeam_ = {
+    Coercible0: function () {
+        return undefined;
     }
 };
 var newtypeRelayUser_ = {
@@ -517,6 +535,7 @@ var newtypeCachedPost_ = {
 };
 var isGqlUnion$34SearchResult$34S = {};
 var isGqlScalar$34DateTime$34Date = {};
+var isGqlObject$34Team$34Team = {};
 var isGqlObject$34RelayUser$34Rel = {};
 var isGqlObject$34Profile$34Profi = {};
 var isGqlObject$34Product$34Produ = {};
@@ -2559,16 +2578,20 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                     })());
                                                                                                                                                                                 });
                                                                                                                                                                             })))(function () {
-                                                                                                                                                                                return discard1(describe("Client")(discard1(it("selects scalar fields from a newtype")(shouldEqual2(select1)("{ name age }")))(function () {
+                                                                                                                                                                                return discard1(describe("Client")(discard1(it("selects scalar fields")(shouldEqual2(select1)("{ name age }")))(function () {
                                                                                                                                                                                     return discard1(it("selects a single scalar field")(shouldEqual2(select2)("{ name }")))(function () {
-                                                                                                                                                                                        return discard1(it("selects nested object fields")(shouldEqual2(select3)("{ id label }")))(function () {
+                                                                                                                                                                                        return discard1(it("selects with comma separators")(shouldEqual2(select3)("{ name age }")))(function () {
                                                                                                                                                                                             return discard1(it("handles extra whitespace")(shouldEqual2(select4)("{ name age }")))(function () {
-                                                                                                                                                                                                return it("withArgs prepends arguments")((function () {
-                                                                                                                                                                                                    var v = withArgs({
-                                                                                                                                                                                                        name: "Alice"
-                                                                                                                                                                                                    })(select2);
-                                                                                                                                                                                                    return shouldEqual2(v)("(name: \"Alice\") { name }");
-                                                                                                                                                                                                })());
+                                                                                                                                                                                                return discard1(it("selects nested object fields")(shouldEqual2(select5)("{ members { name age } }")))(function () {
+                                                                                                                                                                                                    return discard1(it("selects nested with partial fields")(shouldEqual2(select6)("{ name members { name } }")))(function () {
+                                                                                                                                                                                                        return it("withArgs prepends arguments")((function () {
+                                                                                                                                                                                                            var v = withArgs({
+                                                                                                                                                                                                                name: "Alice"
+                                                                                                                                                                                                            })(select2);
+                                                                                                                                                                                                            return shouldEqual2(v)("(name: \"Alice\") { name }");
+                                                                                                                                                                                                        })());
+                                                                                                                                                                                                    });
+                                                                                                                                                                                                });
                                                                                                                                                                                             });
                                                                                                                                                                                         });
                                                                                                                                                                                     });
@@ -2634,6 +2657,7 @@ export {
     unionSchema,
     testResolve,
     main,
+    Team,
     Node,
     DateTime,
     idSchema,
@@ -2677,6 +2701,8 @@ export {
     isGqlEnum$34Episode$34Episode,
     genericSearchResult_,
     isGqlUnion$34SearchResult$34S,
+    newtypeTeam_,
+    isGqlObject$34Team$34Team,
     newtypeNode_,
     isGqlInterface$34Node$34Node,
     newtypeDateTime_,
