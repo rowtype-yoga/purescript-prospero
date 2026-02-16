@@ -14,6 +14,8 @@ import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Ref as Ref
+import Control.Monad.Except (runExcept)
+import Data.Either (hush) as Either
 import Foreign (Foreign)
 import Prospero.Execution (Selection(..))
 import Prospero.GraphQLError as GE
@@ -23,7 +25,7 @@ import Prospero.Parser.AST (OperationType(..))
 import Prospero.ResponseValue (ResponseValue(..), foreignToResponseValue, responseValueToForeign)
 import Prospero.RootResolver (Schema, executeOperation)
 import Prospero.WebSocket as WS
-import Yoga.JSON (writeJSON)
+import Yoga.JSON (parseJSON, writeJSON)
 import Yoga.Om (Om)
 
 type SubscriptionHandler =
@@ -120,13 +122,9 @@ selChildren = case _ of
   Field _ sels -> sels
   FieldWithArgs _ _ sels -> sels
 
--- JSON parsing
-
-foreign import jsonParse :: String -> Foreign
-
 parseMessage :: String -> Maybe ClientMessage
 parseMessage str = do
-  let parsed = foreignToResponseValue (jsonParse str)
+  parsed <- foreignToResponseValue <$> (Either.hush (runExcept (parseJSON str)))
   case parsed of
     ObjectValue m -> do
       msgType <- case Map.lookup "type" m of
