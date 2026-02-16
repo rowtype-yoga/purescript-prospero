@@ -121,9 +121,7 @@ var parseGqlNestedGo$34$123$34 = function () {
                             return function () {
                                 return function () {
                                     return function () {
-                                        return function () {
-                                            return {};
-                                        };
+                                        return {};
                                     };
                                 };
                             };
@@ -182,9 +180,7 @@ var parseGqlNestedAfterSpaceB2 = function () {
                             return function () {
                                 return function () {
                                     return function () {
-                                        return function () {
-                                            return {};
-                                        };
+                                        return {};
                                     };
                                 };
                             };
@@ -225,9 +221,7 @@ var parseGqlGo$34$123$34 = function () {
                             return function () {
                                 return function () {
                                     return function () {
-                                        return function () {
-                                            return {};
-                                        };
+                                        return {};
                                     };
                                 };
                             };
@@ -283,9 +277,7 @@ var parseGqlAfterSpaceByHead$341 = function () {
                             return function () {
                                 return function () {
                                     return function () {
-                                        return function () {
-                                            return {};
-                                        };
+                                        return {};
                                     };
                                 };
                             };
@@ -327,6 +319,12 @@ var findFieldCons = function () {
     return {};
 };
 var findFieldCons1 = {};
+var childRecordRecord$34Object$34 = {};
+var childRecord = function () {
+    return function () {
+        return {};
+    };
+};
 var runSelection = function (dictReadForeign) {
     var read = Yoga_JSON.read(dictReadForeign);
     return function (url) {
@@ -356,9 +354,9 @@ var runSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $153 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($154) {
-        return $foreign.jsonToGraphQLArgs($153($154));
+    var $155 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($156) {
+        return $foreign.jsonToGraphQLArgs($155($156));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -483,6 +481,8 @@ export {
     unwrapFieldMaybe,
     unwrapFieldRecordFunction,
     unwrapField,
+    childRecordRecord$34Object$34,
+    childRecord,
     scalarResultStringString,
     scalarResultIntInt,
     scalarResultNumberNumber,

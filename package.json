@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "spago build",
-    "test": "spago test"
+    "test": "spago test",
+    "dev:server": "spago build && bun dev/server-entry.js",
+    "dev:client": "bunx vite --config dev/vite.config.js"
   },
   "devDependencies": {
     "@graphiql/react": "^0.37.3",

@@ -144,8 +144,7 @@ else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , Newtype childType (Record childInner)
-  , IsGql childKind childName childType
+  , ChildRecord childType childName childInner
   , RowToList childInner childInnerRL
   , ParseGqlNested rest childName childInnerRL RL.Nil nestedRL afterBrace
   , ListToRow nestedRL nestedRow
@@ -204,8 +203,7 @@ instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , Newtype childType (Record childInner)
-  , IsGql childKind childName childType
+  , ChildRecord childType childName childInner
   , RowToList childInner childInnerRL
   , ParseGqlNested rest childName childInnerRL RL.Nil nestedRL afterBrace
   , ListToRow nestedRL nestedRow
@@ -281,8 +279,7 @@ else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , Newtype childType (Record childInner)
-  , IsGql childKind childName childType
+  , ChildRecord childType childName childInner
   , RowToList childInner childInnerRL
   , ParseGqlNested rest childName childInnerRL RL.Nil nestedRL afterBrace
   , ListToRow nestedRL nestedRow
@@ -345,8 +342,7 @@ else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , Newtype childType (Record childInner)
-  , IsGql childKind childName childType
+  , ChildRecord childType childName childInner
   , RowToList childInner childInnerRL
   , ParseGqlNested rest childName childInnerRL RL.Nil nestedRL afterBrace
   , ListToRow nestedRL nestedRow
@@ -422,6 +418,11 @@ else instance UnwrapField a child => UnwrapField (Array a) child
 else instance UnwrapField a child => UnwrapField (Maybe a) child
 else instance UnwrapField a child => UnwrapField (Record args -> a) child
 else instance UnwrapField a a
+
+class ChildRecord (childType :: Type) (childName :: Symbol) (childInner :: Row Type) | childType -> childName childInner
+
+instance ChildRecord (Record inner) "Object" inner
+else instance (Newtype a (Record inner), IsGql kind name a) => ChildRecord a name inner
 
 class ScalarResult (fieldType :: Type) (resultType :: Type) | fieldType -> resultType
 
