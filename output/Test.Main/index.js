@@ -356,7 +356,7 @@ var shouldEqual16 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showAr
 var withMutations = /* #__PURE__ */ Prospero_RootResolver.withMutations(gqlSchemaRecordGqlNonNull2);
 var shouldEqual17 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Data_Show.showInt))(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqInt));
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
-var select = /* #__PURE__ */ Prospero_Client.select()()()();
+var select = /* #__PURE__ */ Prospero_Client.select()()()()();
 var select1 = /* #__PURE__ */ select({
     reflectSymbol: function () {
         return "name age";

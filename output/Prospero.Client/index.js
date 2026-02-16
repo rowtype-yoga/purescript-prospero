@@ -77,7 +77,9 @@ var parseGqlNestedGo$34$123$34 = function () {
                             return function () {
                                 return function () {
                                     return function () {
-                                        return {};
+                                        return function () {
+                                            return {};
+                                        };
                                     };
                                 };
                             };
@@ -136,7 +138,9 @@ var parseGqlNestedAfterSpaceB2 = function () {
                             return function () {
                                 return function () {
                                     return function () {
-                                        return {};
+                                        return function () {
+                                            return {};
+                                        };
                                     };
                                 };
                             };
@@ -177,7 +181,9 @@ var parseGqlGo$34$123$34 = function () {
                             return function () {
                                 return function () {
                                     return function () {
-                                        return {};
+                                        return function () {
+                                            return {};
+                                        };
                                     };
                                 };
                             };
@@ -233,7 +239,9 @@ var parseGqlAfterSpaceByHead$341 = function () {
                             return function () {
                                 return function () {
                                     return function () {
-                                        return {};
+                                        return function () {
+                                            return {};
+                                        };
                                     };
                                 };
                             };
@@ -306,8 +314,10 @@ var select = function () {
     return function () {
         return function () {
             return function () {
-                return function (dictIsSymbol) {
-                    return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
+                return function () {
+                    return function (dictIsSymbol) {
+                        return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
+                    };
                 };
             };
         };
