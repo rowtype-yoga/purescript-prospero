@@ -57,9 +57,7 @@ persistedQueries cache execute schema req extensions = do
 
 extractHash :: ResponseValue -> Maybe String
 extractHash = case _ of
-  ObjectValue m -> case Map.lookup "persistedQuery" m of
-    Just (ObjectValue pq) -> case Map.lookup "sha256Hash" pq of
-      Just (StringValue h) -> Just h
-      _ -> Nothing
-    _ -> Nothing
+  ObjectValue m
+    | Just (ObjectValue pq) <- Map.lookup "persistedQuery" m
+    , Just (StringValue h) <- Map.lookup "sha256Hash" pq -> Just h
   _ -> Nothing

@@ -4,7 +4,7 @@ module Prospero.SchemaTransform
   , excludeField
   , filterTypes
   , transformSchema
-  , SchemaTransform(..)
+  , SchemaTransform
   ) where
 
 import Prelude
@@ -16,32 +16,27 @@ import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.Types as T
 import Prospero.Step (Step(..))
 
-data SchemaTransform ctx errs
+data SchemaTransform
   = RenameType String String
   | RenameField String String String
   | ExcludeField String String
   | FilterTypes (String -> Boolean)
 
--- | Rename a type throughout the schema
-renameType :: forall ctx errs. String -> String -> SchemaTransform ctx errs
+renameType :: String -> String -> SchemaTransform
 renameType = RenameType
 
--- | Rename a field on a specific type
-renameField :: forall ctx errs. String -> String -> String -> SchemaTransform ctx errs
+renameField :: String -> String -> String -> SchemaTransform
 renameField = RenameField
 
--- | Exclude a field from a specific type
-excludeField :: forall ctx errs. String -> String -> SchemaTransform ctx errs
+excludeField :: String -> String -> SchemaTransform
 excludeField = ExcludeField
 
--- | Keep only types matching a predicate
-filterTypes :: forall ctx errs. (String -> Boolean) -> SchemaTransform ctx errs
+filterTypes :: (String -> Boolean) -> SchemaTransform
 filterTypes = FilterTypes
 
--- | Apply a list of transforms to a schema record
 transformSchema
   :: forall ctx errs gql
-   . Array (SchemaTransform ctx errs)
+   . Array SchemaTransform
   -> { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step ctx errs, mutationStep :: Maybe (Step ctx errs), subscriptionStep :: Maybe (Step ctx errs) }
   -> { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step ctx errs, mutationStep :: Maybe (Step ctx errs), subscriptionStep :: Maybe (Step ctx errs) }
 transformSchema transforms schema = Array.foldl applyTransform schema transforms
@@ -49,7 +44,7 @@ transformSchema transforms schema = Array.foldl applyTransform schema transforms
 applyTransform
   :: forall ctx errs
    . { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step ctx errs, mutationStep :: Maybe (Step ctx errs), subscriptionStep :: Maybe (Step ctx errs) }
-  -> SchemaTransform ctx errs
+  -> SchemaTransform
   -> { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step ctx errs, mutationStep :: Maybe (Step ctx errs), subscriptionStep :: Maybe (Step ctx errs) }
 applyTransform schema = case _ of
   RenameType oldName newName -> schema

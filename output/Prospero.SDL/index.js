@@ -3,6 +3,7 @@ import * as Data_Array from "../Data.Array/index.js";
 import * as Data_Boolean from "../Data.Boolean/index.js";
 import * as Data_Eq from "../Data.Eq/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
+import * as Data_HeytingAlgebra from "../Data.HeytingAlgebra/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Semigroup from "../Data.Semigroup/index.js";
@@ -10,6 +11,7 @@ import * as Data_String_CodePoints from "../Data.String.CodePoints/index.js";
 import * as Data_String_Common from "../Data.String.Common/index.js";
 import * as Prospero_Types from "../Prospero.Types/index.js";
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
+var disj = /* #__PURE__ */ Data_HeytingAlgebra.disj(/* #__PURE__ */ Data_HeytingAlgebra.heytingAlgebraFunction(Data_HeytingAlgebra.heytingAlgebraBoolean));
 var elem = /* #__PURE__ */ Data_Array.elem(Data_Eq.eqString);
 var append1 = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var nub = /* #__PURE__ */ Data_Array.nub(Data_Ord.ordString);
@@ -155,9 +157,7 @@ var renderObjectType = function (name) {
         };
     };
 };
-var isFederationType = function (decl) {
-    return startsWith("type _Service")(decl) || (startsWith("type _Entity")(decl) || (startsWith("scalar _Any")(decl) || startsWith("type _entities")(decl)));
-};
+var isFederationType = /* #__PURE__ */ disj(/* #__PURE__ */ startsWith("type _Service"))(/* #__PURE__ */ disj(/* #__PURE__ */ startsWith("type _Entity"))(/* #__PURE__ */ disj(/* #__PURE__ */ startsWith("scalar _Any"))(/* #__PURE__ */ startsWith("type _entities"))));
 var isBuiltinScalar = function (name) {
     return elem(name)([ "String", "Int", "Float", "Boolean", "ID" ]);
 };
@@ -248,8 +248,8 @@ var allDeclarations = function (schema) {
     return append1(queryDecls)(append1(mutationDecls)(subscriptionDecls));
 };
 var federationSDL = function (schema) {
-    var allDecls = Data_Array.filter(function ($70) {
-        return !isFederationType($70);
+    var allDecls = Data_Array.filter(function ($71) {
+        return !isFederationType($71);
     })(nub(allDeclarations(schema)));
     return Data_String_Common.joinWith("\x0a\x0a")(Data_Array.cons("extend schema @link(url: \"https://specs.apollo.dev/federation/v2.0\", import: [\"@key\"])")(allDecls));
 };

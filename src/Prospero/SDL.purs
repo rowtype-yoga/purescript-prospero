@@ -37,11 +37,11 @@ allDeclarations schema = do
   queryDecls <> mutationDecls <> subscriptionDecls
 
 isFederationType :: String -> Boolean
-isFederationType decl =
-  startsWith "type _Service" decl
-    || startsWith "type _Entity" decl
-    || startsWith "scalar _Any" decl
-    || startsWith "type _entities" decl
+isFederationType =
+  startsWith "type _Service"
+    || startsWith "type _Entity"
+    || startsWith "scalar _Any"
+    || startsWith "type _entities"
 
 startsWith :: String -> String -> Boolean
 startsWith prefix str = String.take (String.length prefix) str == prefix

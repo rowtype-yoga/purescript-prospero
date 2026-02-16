@@ -107,7 +107,7 @@ var renameTypeInGqlType = function (old) {
                     })(v.value0.possibleTypes)
                 });
             };
-            throw new Error("Failed pattern match at Prospero.SchemaTransform (line 83, column 31 - line 92, column 6): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.SchemaTransform (line 78, column 31 - line 87, column 6): " + [ v.constructor.name ]);
         };
     };
 };
@@ -144,7 +144,7 @@ var renameFieldInStep = function (typeName) {
                         if (v1 instanceof Data_Maybe.Nothing) {
                             return new Prospero_Step.ObjectStep(v.value0, v.value1);
                         };
-                        throw new Error("Failed pattern match at Prospero.SchemaTransform (line 145, column 27 - line 147, column 42): " + [ v1.constructor.name ]);
+                        throw new Error("Failed pattern match at Prospero.SchemaTransform (line 140, column 27 - line 142, column 42): " + [ v1.constructor.name ]);
                     };
                     if (Data_Boolean.otherwise) {
                         return new Prospero_Step.ObjectStep(v.value0, v.value1);
@@ -189,7 +189,7 @@ var renameFieldInGqlType = function (typeName) {
                     if (Data_Boolean.otherwise) {
                         return f;
                     };
-                    throw new Error("Failed pattern match at Prospero.SchemaTransform (line 103, column 3 - line 106, column 20): " + [ tName.constructor.name, f.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.SchemaTransform (line 98, column 3 - line 101, column 20): " + [ tName.constructor.name, f.constructor.name ]);
                 };
             };
             return function (v) {
@@ -210,7 +210,7 @@ var renameFieldInGqlType = function (typeName) {
                         fields: map(doField(v.value0.name))(v.value0.fields)
                     });
                 };
-                throw new Error("Failed pattern match at Prospero.SchemaTransform (line 98, column 51 - line 101, column 74): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.SchemaTransform (line 93, column 51 - line 96, column 74): " + [ v.constructor.name ]);
             };
         };
     };
@@ -238,7 +238,7 @@ var keepFieldType = function ($copy_pred) {
                 $tco_done = true;
                 return pred(v.value0.name);
             };
-            throw new Error("Failed pattern match at Prospero.SchemaTransform (line 128, column 22 - line 131, column 29): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.SchemaTransform (line 123, column 22 - line 126, column 29): " + [ v.constructor.name ]);
         };
         while (!$tco_done) {
             $tco_result = $tco_loop($tco_var_pred, $copy_v);
@@ -267,7 +267,7 @@ var filterTypesInGqlType = function (pred) {
                 possibleTypes: Data_Array.filter(pred)(v.value0.possibleTypes)
             });
         };
-        throw new Error("Failed pattern match at Prospero.SchemaTransform (line 117, column 29 - line 125, column 6): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.SchemaTransform (line 112, column 29 - line 120, column 6): " + [ v.constructor.name ]);
     };
 };
 var filterTypes = /* #__PURE__ */ (function () {
@@ -335,7 +335,7 @@ var excludeFieldInGqlType = function (typeName) {
                     });
                 };
             };
-            throw new Error("Failed pattern match at Prospero.SchemaTransform (line 109, column 44 - line 114, column 132): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.SchemaTransform (line 104, column 44 - line 109, column 132): " + [ v.constructor.name ]);
         };
     };
 };
@@ -384,7 +384,7 @@ var applyTransform = function (schema) {
                 mutation: map1(filterTypesInGqlType(v.value0))(schema.mutation)
             };
         };
-        throw new Error("Failed pattern match at Prospero.SchemaTransform (line 54, column 25 - line 78, column 6): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.SchemaTransform (line 49, column 25 - line 73, column 6): " + [ v.constructor.name ]);
     };
 };
 var transformSchema = function (transforms) {
@@ -397,10 +397,6 @@ export {
     renameField,
     excludeField,
     filterTypes,
-    transformSchema,
-    RenameType,
-    RenameField,
-    ExcludeField,
-    FilterTypes
+    transformSchema
 };
 //# sourceMappingURL=index.js.map

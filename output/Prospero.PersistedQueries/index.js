@@ -18,18 +18,21 @@ var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Yog
 var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
 var mkCache = /* #__PURE__ */ Effect_Ref["new"](Data_Map_Internal.empty);
 var extractHash = function (v) {
-    if (v instanceof Prospero_ResponseValue.ObjectValue) {
-        var v1 = lookup("persistedQuery")(v.value0);
-        if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_ResponseValue.ObjectValue) {
-            var v2 = lookup("sha256Hash")(v1.value0.value0);
-            if (v2 instanceof Data_Maybe.Just && v2.value0 instanceof Prospero_ResponseValue.StringValue) {
-                return new Data_Maybe.Just(v2.value0.value0);
-            };
-            return Data_Maybe.Nothing.value;
-        };
+    var v1 = function (v2) {
         return Data_Maybe.Nothing.value;
     };
-    return Data_Maybe.Nothing.value;
+    if (v instanceof Prospero_ResponseValue.ObjectValue) {
+        var $15 = lookup("persistedQuery")(v.value0);
+        if ($15 instanceof Data_Maybe.Just && $15.value0 instanceof Prospero_ResponseValue.ObjectValue) {
+            var $16 = lookup("sha256Hash")($15.value0.value0);
+            if ($16 instanceof Data_Maybe.Just && $16.value0 instanceof Prospero_ResponseValue.StringValue) {
+                return new Data_Maybe.Just($16.value0.value0);
+            };
+            return v1(true);
+        };
+        return v1(true);
+    };
+    return v1(true);
 };
 var persistedQueries = function (cache) {
     return function (execute) {
