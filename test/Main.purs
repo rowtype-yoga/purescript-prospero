@@ -5,6 +5,7 @@ import Prelude
 import Data.Generic.Rep (class Generic)
 import Data.Array as Array
 import Data.Map as Map
+import Foreign.Object as Object
 import Data.Maybe (Maybe(..), isJust)
 import Data.Newtype (class Newtype)
 import Data.String.Common (joinWith)
@@ -128,7 +129,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let step = testResolve alice
         result <- runTestOm $ executeStep [] [ field "name" [], field "age" [] ] step
         result `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "age" /\ IntValue 30
               , "name" /\ StringValue "Alice"
               ]
@@ -138,10 +139,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result <- runTestOm $ executeQuery testSchema
           [ field "characters" [ field "name" [] ] ]
         result `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "characters" /\ ListValue
-                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
                   ]
               ]
           )
@@ -151,9 +152,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result <- runTestOm $ executeQuery testSchema
           [ fieldWithArgs "character" args [ field "name" [], field "age" [] ] ]
         result `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "character" /\ ObjectValue
-                  ( Map.fromFoldable
+                  ( Object.fromFoldable
                       [ "age" /\ IntValue 30
                       , "name" /\ StringValue "Alice"
                       ]
@@ -166,7 +167,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result <- runTestOm $ executeQuery testSchema
           [ fieldWithArgs "character" args [ field "name" [] ] ]
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "character" /\ NullValue ])
+          (Object.fromFoldable [ "character" /\ NullValue ])
 
     describe "SDL generation" do
       it "renders the schema as GraphQL SDL" do
@@ -287,9 +288,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right sels -> do
             result <- runTestOm $ executeQuery testSchema sels
             result `shouldEqual` ObjectValue
-              ( Map.fromFoldable
+              ( Object.fromFoldable
                   [ "a" /\ ObjectValue
-                      (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+                      (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
                   ]
               )
 
@@ -322,9 +323,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right sels -> do
             result <- runTestOm $ executeQuery testSchema sels
             result `shouldEqual` ObjectValue
-              ( Map.fromFoldable
+              ( Object.fromFoldable
                   [ "character" /\ ObjectValue
-                      (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+                      (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
                   ]
               )
 
@@ -359,9 +360,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right op -> do
             result <- runTestOm $ executeOperation testSchema op
             result `shouldEqual` ObjectValue
-              ( Map.fromFoldable
+              ( Object.fromFoldable
                   [ "character" /\ ObjectValue
-                      ( Map.fromFoldable
+                      ( Object.fromFoldable
                           [ "age" /\ IntValue 30
                           , "name" /\ StringValue "Alice"
                           ]
@@ -434,7 +435,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right op -> do
             result <- runTestOm $ executeOperation schema op
             result `shouldEqual` ObjectValue
-              (Map.fromFoldable [ "greet" /\ StringValue "hello" ])
+              (Object.fromFoldable [ "greet" /\ StringValue "hello" ])
 
     describe "Enums" do
       it "resolves enum value" do
@@ -453,7 +454,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "resolves enum in schema field" do
         result <- runTestOm $ executeQuery enumSchema [ field "episode" [] ]
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "episode" /\ EnumValue "Empire" ])
+          (Object.fromFoldable [ "episode" /\ EnumValue "Empire" ])
 
       it "renders enum SDL" do
         let sdl = toSDL enumSchema
@@ -477,14 +478,14 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let step = resolve @Ctx @Errs (AsHuman alice)
         result <- runTestOm $ executeStep [] [ field "name" [] ] step
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
+          (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
 
       it "resolves union in schema field" do
         result <- runTestOm $ executeQuery unionSchema [ field "search" [ field "name" [] ] ]
         result `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "search" /\ ObjectValue
-                  (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
               ]
           )
 
@@ -504,10 +505,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result <- runTestOm $ executeQuery testSchema
           [ field "characters" [ field "__typename" [], field "name" [] ] ]
         result `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "characters" /\ ListValue
-                  [ ObjectValue (Map.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Map.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Bob" ])
+                  [ ObjectValue (Object.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Object.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Bob" ])
                   ]
               ]
           )
@@ -515,17 +516,17 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "__typename on query root" do
         result <- runTestOm $ executeQuery testSchema [ field "__typename" [] ]
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "__typename" /\ StringValue "Query" ])
+          (Object.fromFoldable [ "__typename" /\ StringValue "Query" ])
 
       it "__schema queryType" do
         result <- runTestOm $ executeQuery testSchema
           [ field "__schema" [ field "queryType" [ field "name" [] ] ] ]
         result `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "__schema" /\ ObjectValue
-                  ( Map.fromFoldable
+                  ( Object.fromFoldable
                       [ "queryType" /\ ObjectValue
-                          (Map.fromFoldable [ "name" /\ StringValue "Query" ])
+                          (Object.fromFoldable [ "name" /\ StringValue "Query" ])
                       ]
                   )
               ]
@@ -547,14 +548,14 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               [ field "kind" [], field "name" [], field "fields" [ field "name" [] ] ]
           ]
         result `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "__type" /\ ObjectValue
-                  ( Map.fromFoldable
+                  ( Object.fromFoldable
                       [ "kind" /\ EnumValue "OBJECT"
                       , "name" /\ StringValue "Character"
                       , "fields" /\ ListValue
-                          [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "age" ])
-                          , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "name" ])
+                          [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "age" ])
+                          , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "name" ])
                           ]
                       ]
                   )
@@ -567,7 +568,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               [ field "name" [] ]
           ]
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "__type" /\ NullValue ])
+          (Object.fromFoldable [ "__type" /\ NullValue ])
 
       it "__schema directives" do
         result <- runTestOm $ executeQuery testSchema
@@ -582,10 +583,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right sels -> do
             result <- runTestOm $ executeQuery testSchema sels
             result `shouldEqual` ObjectValue
-              ( Map.fromFoldable
+              ( Object.fromFoldable
                   [ "characters" /\ ListValue
-                      [ ObjectValue (Map.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Alice" ])
-                      , ObjectValue (Map.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Bob" ])
+                      [ ObjectValue (Object.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Alice" ])
+                      , ObjectValue (Object.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Bob" ])
                       ]
                   ]
               )
@@ -597,9 +598,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right sels -> do
             result <- runTestOm $ executeQuery testSchema sels
             result `shouldEqual` ObjectValue
-              ( Map.fromFoldable
+              ( Object.fromFoldable
                   [ "character" /\ ObjectValue
-                      ( Map.fromFoldable
+                      ( Object.fromFoldable
                           [ "age" /\ IntValue 30
                           , "name" /\ StringValue "Alice"
                           ]
@@ -613,10 +614,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right sels -> do
             result <- runTestOm $ executeQuery testSchema sels
             result `shouldEqual` ObjectValue
-              ( Map.fromFoldable
+              ( Object.fromFoldable
                   [ "characters" /\ ListValue
-                      [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
-                      , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                      [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
+                      , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
                       ]
                   ]
               )
@@ -626,7 +627,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let schema = mkSchema ({ id: pure (ID "abc-123") } :: { id :: Om Ctx Errs ID })
         result <- runTestOm $ executeQuery schema [ field "id" [] ]
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "id" /\ StringValue "abc-123" ])
+          (Object.fromFoldable [ "id" /\ StringValue "abc-123" ])
 
       it "renders ID in SDL" do
         let sdl = toSDL idSchema
@@ -652,7 +653,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let step = resolve @Ctx @Errs node
         result <- runTestOm $ executeStep [] [ field "id" [], field "label" [] ] step
         result `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "id" /\ StringValue "node-1"
               , "label" /\ StringValue "Test"
               ]
@@ -680,9 +681,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               [ field "kind" [], field "name" [] ]
           ]
         result `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "__type" /\ ObjectValue
-                  ( Map.fromFoldable
+                  ( Object.fromFoldable
                       [ "kind" /\ EnumValue "INTERFACE"
                       , "name" /\ StringValue "Node"
                       ]
@@ -694,7 +695,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "resolves custom scalar" do
         result <- runTestOm $ executeQuery dateSchema [ field "date" [] ]
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "date" /\ StringValue "2024-01-01" ])
+          (Object.fromFoldable [ "date" /\ StringValue "2024-01-01" ])
 
       it "renders custom scalar in SDL" do
         let sdl = toSDL dateSchema
@@ -722,13 +723,13 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let err = GE.mkError "test error"
         let rv = GE.errorToResponseValue err
         rv `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "message" /\ StringValue "test error" ])
+          (Object.fromFoldable [ "message" /\ StringValue "test error" ])
 
       it "converts error with path to response value" do
         let err = GE.mkErrorAt "fail" [ GE.PathField "x", GE.PathIndex 0 ]
         let rv = GE.errorToResponseValue err
         rv `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "message" /\ StringValue "fail"
               , "path" /\ ListValue [ StringValue "x", IntValue 0 ]
               ]
@@ -748,16 +749,16 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let resp = GE.mkResponse (StringValue "ok")
         let rv = GE.responseToResponseValue resp
         rv `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "data" /\ StringValue "ok" ])
+          (Object.fromFoldable [ "data" /\ StringValue "ok" ])
 
       it "serializes error response includes errors array" do
         let resp = GE.mkErrorResponse [ GE.mkError "bad" ]
         let rv = GE.responseToResponseValue resp
         rv `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "data" /\ NullValue
               , "errors" /\ ListValue
-                  [ ObjectValue (Map.fromFoldable [ "message" /\ StringValue "bad" ]) ]
+                  [ ObjectValue (Object.fromFoldable [ "message" /\ StringValue "bad" ]) ]
               ]
           )
 
@@ -834,10 +835,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm $ Http.queryWith [ W.timeout 5000 ] testSchema "{ characters { name } }"
         resp.errors `shouldEqual` []
         resp."data" `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "characters" /\ ListValue
-                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
                   ]
               ]
           )
@@ -852,10 +853,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm $ Http.queryWith [ W.maxDepth 5 ] testSchema "{ characters { name } }"
         resp.errors `shouldEqual` []
         resp."data" `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "characters" /\ ListValue
-                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
                   ]
               ]
           )
@@ -898,17 +899,17 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let transformed = ST.transformSchema [ ST.renameType "Query" "RootQuery" ] testSchema
         result <- runTestOm $ executeQuery transformed [ field "__typename" [] ]
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "__typename" /\ StringValue "RootQuery" ])
+          (Object.fromFoldable [ "__typename" /\ StringValue "RootQuery" ])
 
       it "executes with excluded field (step updated)" do
         let transformed = ST.transformSchema [ ST.excludeField "Query" "characters" ] testSchema
         result <- runTestOm $ executeQuery transformed [ field "characters" [ field "name" [] ] ]
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "characters" /\ NullValue ])
+          (Object.fromFoldable [ "characters" /\ NullValue ])
 
     describe "HTTP adapter" do
       it "decodes a valid request" do
-        let reqVal = ObjectValue (Map.fromFoldable [ "query" /\ StringValue "{ name }" ])
+        let reqVal = ObjectValue (Object.fromFoldable [ "query" /\ StringValue "{ name }" ])
         case Http.decodeRequest reqVal of
           Left err -> fail err
           Right req -> do
@@ -919,9 +920,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "decodes request with variables" do
         let
           reqVal = ObjectValue
-            ( Map.fromFoldable
+            ( Object.fromFoldable
                 [ "query" /\ StringValue "query($n: String!) { character(name: $n) { name } }"
-                , "variables" /\ ObjectValue (Map.fromFoldable [ "n" /\ StringValue "Alice" ])
+                , "variables" /\ ObjectValue (Object.fromFoldable [ "n" /\ StringValue "Alice" ])
                 ]
             )
         case Http.decodeRequest reqVal of
@@ -941,10 +942,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let req = { query: "{ characters { name } }", operationName: Nothing, variables: Nothing }
         resp <- runTestOm $ Http.executeRequest testSchema req
         resp."data" `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "characters" /\ ListValue
-                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
                   ]
               ]
           )
@@ -965,9 +966,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             }
         resp <- runTestOm $ Http.executeRequest testSchema req
         resp."data" `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "character" /\ ObjectValue
-                  ( Map.fromFoldable
+                  ( Object.fromFoldable
                       [ "age" /\ IntValue 30
                       , "name" /\ StringValue "Alice"
                       ]
@@ -978,15 +979,15 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "encodes response to value" do
         let resp = GE.mkResponse (IntValue 42)
         let encoded = Http.encodeResponse resp
-        encoded `shouldEqual` ObjectValue (Map.fromFoldable [ "data" /\ IntValue 42 ])
+        encoded `shouldEqual` ObjectValue (Object.fromFoldable [ "data" /\ IntValue 42 ])
 
       it "executes query string via helper" do
         resp <- runTestOm $ Http.query testSchema "{ characters { name } }"
         resp."data" `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "characters" /\ ListValue
-                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
                   ]
               ]
           )
@@ -1027,9 +1028,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "resolves Described and Deprecated fields at runtime" do
         resp <- runTestOm $ Http.query profileSchema "{ profile { displayName oldField bio } }"
         resp.data `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "profile" /\ ObjectValue
-                  ( Map.fromFoldable
+                  ( Object.fromFoldable
                       [ "displayName" /\ StringValue "Alice"
                       , "oldField" /\ StringValue "legacy"
                       , "bio" /\ StringValue "old bio"
@@ -1083,7 +1084,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm $ Http.query inputObjectSchema q
         resp.errors `shouldEqual` []
         resp."data" `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "createUser" /\ StringValue "Created: Alice" ])
+          (Object.fromFoldable [ "createUser" /\ StringValue "Created: Alice" ])
 
     describe "Subscriptions" do
       it "renders subscription type in SDL" do
@@ -1135,7 +1136,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         cache <- PQ.mkCache # liftEffect
         let queryStr = "{ characters { name } }"
         let hash = Crypto.sha256 queryStr
-        let ext = ObjectValue (Map.fromFoldable [ "persistedQuery" /\ ObjectValue (Map.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue hash ]) ])
+        let ext = ObjectValue (Object.fromFoldable [ "persistedQuery" /\ ObjectValue (Object.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue hash ]) ])
         resp1 <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: queryStr, operationName: Nothing, variables: Nothing } ext
         resp1.errors `shouldEqual` []
         resp2 <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: "", operationName: Nothing, variables: Nothing } ext
@@ -1144,14 +1145,14 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
       it "returns PersistedQueryNotFound for unknown hash" do
         cache <- PQ.mkCache # liftEffect
-        let ext = ObjectValue (Map.fromFoldable [ "persistedQuery" /\ ObjectValue (Map.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue "deadbeef" ]) ])
+        let ext = ObjectValue (Object.fromFoldable [ "persistedQuery" /\ ObjectValue (Object.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue "deadbeef" ]) ])
         resp <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: "", operationName: Nothing, variables: Nothing } ext
         (Array.length resp.errors) `shouldEqual` 1
         (Array.head resp.errors <#> _.message) `shouldEqual` Just "PersistedQueryNotFound"
 
       it "rejects query with wrong hash" do
         cache <- PQ.mkCache # liftEffect
-        let ext = ObjectValue (Map.fromFoldable [ "persistedQuery" /\ ObjectValue (Map.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue "wronghash" ]) ])
+        let ext = ObjectValue (Object.fromFoldable [ "persistedQuery" /\ ObjectValue (Object.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue "wronghash" ]) ])
         resp <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: "{ characters { name } }", operationName: Nothing, variables: Nothing } ext
         (Array.length resp.errors) `shouldEqual` 1
 
@@ -1165,31 +1166,31 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         tracingWrappers <- Tracing.apolloTracing # liftEffect
         resp <- runTestOm $ Http.queryWith tracingWrappers testSchema "{ characters { name } }"
         resp.errors `shouldEqual` []
-        (Map.member "tracing" resp.extensions) `shouldEqual` true
+        (Object.member "tracing" resp.extensions) `shouldEqual` true
 
       it "tracing contains version and duration" do
         tracingWrappers <- Tracing.apolloTracing # liftEffect
         resp <- runTestOm $ Http.queryWith tracingWrappers testSchema "{ characters { name } }"
-        case Map.lookup "tracing" resp.extensions of
+        case Object.lookup "tracing" resp.extensions of
           Just (ObjectValue m) -> do
-            (Map.lookup "version" m) `shouldEqual` Just (IntValue 1)
-            (Map.member "duration" m) `shouldEqual` true
+            (Object.lookup "version" m) `shouldEqual` Just (IntValue 1)
+            (Object.member "duration" m) `shouldEqual` true
           _ -> fail "Expected tracing object in extensions"
 
       it "tracing includes field-level resolver traces" do
         tracingWrappers <- Tracing.apolloTracing # liftEffect
         resp <- runTestOm $ Http.queryWith tracingWrappers testSchema "{ characters { name } }"
-        case Map.lookup "tracing" resp.extensions of
-          Just (ObjectValue m) -> case Map.lookup "execution" m of
-            Just (ObjectValue exec) -> case Map.lookup "resolvers" exec of
+        case Object.lookup "tracing" resp.extensions of
+          Just (ObjectValue m) -> case Object.lookup "execution" m of
+            Just (ObjectValue exec) -> case Object.lookup "resolvers" exec of
               Just (ListValue resolvers) -> do
                 (Array.length resolvers > 0) `shouldEqual` true
                 case Array.head resolvers of
                   Just (ObjectValue r) -> do
-                    (Map.member "parentType" r) `shouldEqual` true
-                    (Map.member "fieldName" r) `shouldEqual` true
-                    (Map.member "duration" r) `shouldEqual` true
-                    (Map.member "startOffset" r) `shouldEqual` true
+                    (Object.member "parentType" r) `shouldEqual` true
+                    (Object.member "fieldName" r) `shouldEqual` true
+                    (Object.member "duration" r) `shouldEqual` true
+                    (Object.member "startOffset" r) `shouldEqual` true
                   _ -> fail "Expected resolver trace object"
               _ -> fail "Expected resolvers array"
             _ -> fail "Expected execution object"
@@ -1253,10 +1254,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm result.initial
         resp.errors `shouldEqual` []
         resp."data" `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "characters" /\ ListValue
-                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
                   ]
               ]
           )
@@ -1284,23 +1285,23 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
     describe "Cache control" do
       it "adds cacheControl extension when fields have MaxAge" do
         resp <- runTestOm $ Http.queryWith [ CC.cacheControl cacheControlSchema.query ] cacheControlSchema "{ posts { title } }"
-        (Map.member "cacheControl" resp.extensions) `shouldEqual` true
+        (Object.member "cacheControl" resp.extensions) `shouldEqual` true
 
       it "computes minimum maxAge across queried fields" do
         resp <- runTestOm $ Http.queryWith [ CC.cacheControl cacheControlSchema.query ] cacheControlSchema "{ posts { title } }"
-        case Map.lookup "cacheControl" resp.extensions of
-          Just (ObjectValue m) -> (Map.lookup "maxAge" m) `shouldEqual` Just (IntValue 60)
+        case Object.lookup "cacheControl" resp.extensions of
+          Just (ObjectValue m) -> (Object.lookup "maxAge" m) `shouldEqual` Just (IntValue 60)
           _ -> fail "Expected cacheControl object in extensions"
 
       it "sets scope to PRIVATE when field is Private" do
         resp <- runTestOm $ Http.queryWith [ CC.cacheControl cacheControlSchema.query ] cacheControlSchema "{ me }"
-        case Map.lookup "cacheControl" resp.extensions of
-          Just (ObjectValue m) -> (Map.lookup "scope" m) `shouldEqual` Just (StringValue "PRIVATE")
+        case Object.lookup "cacheControl" resp.extensions of
+          Just (ObjectValue m) -> (Object.lookup "scope" m) `shouldEqual` Just (StringValue "PRIVATE")
           _ -> fail "Expected cacheControl object in extensions"
 
       it "does not add extension when no cache hints present" do
         resp <- runTestOm $ Http.queryWith [ CC.cacheControl testSchema.query ] testSchema "{ characters { name } }"
-        (Map.member "cacheControl" resp.extensions) `shouldEqual` false
+        (Object.member "cacheControl" resp.extensions) `shouldEqual` false
 
     describe "Chainable schema API" do
       it "withMutations adds mutation support" do
@@ -1312,7 +1313,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right op -> do
             result <- runTestOm $ executeOperation schema op
             result `shouldEqual` ObjectValue
-              (Map.fromFoldable [ "greet" /\ StringValue "hello" ])
+              (Object.fromFoldable [ "greet" /\ StringValue "hello" ])
 
       it "withMutations includes mutations in introspection" do
         let
@@ -1321,11 +1322,11 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result <- runTestOm $ executeQuery schema
           [ field "__schema" [ field "mutationType" [ field "name" [] ] ] ]
         result `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "__schema" /\ ObjectValue
-                  ( Map.fromFoldable
+                  ( Object.fromFoldable
                       [ "mutationType" /\ ObjectValue
-                          (Map.fromFoldable [ "name" /\ StringValue "Mutation" ])
+                          (Object.fromFoldable [ "name" /\ StringValue "Mutation" ])
                       ]
                   )
               ]
@@ -1339,7 +1340,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
       it "cacheControlFor takes a schema instead of GqlType" do
         resp <- runTestOm $ Http.queryWith [ CC.cacheControlFor cacheControlSchema ] cacheControlSchema "{ posts { title } }"
-        (Map.member "cacheControl" resp.extensions) `shouldEqual` true
+        (Object.member "cacheControl" resp.extensions) `shouldEqual` true
 
     describe "Apollo Federation" do
       it "renders @key in SDL" do
@@ -1354,8 +1355,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "_service returns federation SDL" do
         resp <- runTestOm $ Http.query federatedSchema "{ _service { sdl } }"
         case resp.data of
-          ObjectValue m -> case Map.lookup "_service" m of
-            Just (ObjectValue svc) -> case Map.lookup "sdl" svc of
+          ObjectValue m -> case Object.lookup "_service" m of
+            Just (ObjectValue svc) -> case Object.lookup "sdl" svc of
               Just (StringValue sdl) -> do
                 (contains "extend schema @link" sdl) `shouldEqual` true
                 (contains "@key(fields: \"upc\")" sdl) `shouldEqual` true
@@ -1379,7 +1380,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               []
           ]
         result `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "_entities" /\ ListValue [ NullValue ] ])
+          (Object.fromFoldable [ "_entities" /\ ListValue [ NullValue ] ])
 
       it "_entities resolves a known entity" do
         let
@@ -1392,9 +1393,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               [ field "upc" [], field "name" [] ]
           ]
         result `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "_entities" /\ ListValue
-                  [ ObjectValue (Map.fromFoldable [ "upc" /\ StringValue "xyz", "name" /\ StringValue "Widget" ])
+                  [ ObjectValue (Object.fromFoldable [ "upc" /\ StringValue "xyz", "name" /\ StringValue "Widget" ])
                   ]
               ]
           )
@@ -1415,12 +1416,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               [ field "upc" [], field "name" [] ]
           ]
         case result of
-          ObjectValue m -> case Map.lookup "_entities" m of
+          ObjectValue m -> case Object.lookup "_entities" m of
             Just (ListValue items) -> do
               Array.length items `shouldEqual` 3
               (Array.index items 0) `shouldEqual` Just NullValue
               case Array.index items 1 of
-                Just (ObjectValue p) -> Map.lookup "upc" p `shouldEqual` Just (StringValue "abc")
+                Just (ObjectValue p) -> Object.lookup "upc" p `shouldEqual` Just (StringValue "abc")
                 _ -> fail "expected product object"
               (Array.index items 2) `shouldEqual` Just NullValue
             _ -> fail "expected _entities list"
@@ -1434,9 +1435,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "Named record fields are queryable" do
         resp <- runTestOm $ Http.query namedRecordSchema "{ author { name age } }"
         resp.data `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "author" /\ ObjectValue
-                  (Map.fromFoldable [ "age" /\ IntValue 42, "name" /\ StringValue "Bob" ])
+                  (Object.fromFoldable [ "age" /\ IntValue 42, "name" /\ StringValue "Bob" ])
               ]
           )
 
@@ -1449,19 +1450,19 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "Named field is queryable by renamed name" do
         resp <- runTestOm $ Http.query renamedSchema "{ display_name }"
         resp.data `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "display_name" /\ StringValue "Alice" ])
+          (Object.fromFoldable [ "display_name" /\ StringValue "Alice" ])
 
     describe "Error customization" do
       it "mkErrorWithCode includes code extension" do
         let err = GE.mkErrorWithCode "not found" "NOT_FOUND"
         err.message `shouldEqual` "not found"
-        Map.lookup "code" err.extensions `shouldEqual` Just (StringValue "NOT_FOUND")
+        Object.lookup "code" err.extensions `shouldEqual` Just (StringValue "NOT_FOUND")
 
       it "mkErrorWithExtensions includes custom extensions" do
-        let exts = Map.fromFoldable [ "retryAfter" /\ IntValue 30 ]
+        let exts = Object.fromFoldable [ "retryAfter" /\ IntValue 30 ]
         let err = GE.mkErrorWithExtensions "rate limited" exts
         err.message `shouldEqual` "rate limited"
-        Map.lookup "retryAfter" err.extensions `shouldEqual` Just (IntValue 30)
+        Object.lookup "retryAfter" err.extensions `shouldEqual` Just (IntValue 30)
 
     describe "Field exclusion" do
       it "Excluded field is omitted from SDL" do
@@ -1472,22 +1473,22 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "Excluded field is not queryable" do
         resp <- runTestOm $ Http.query excludedSchema "{ visible }"
         resp.data `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "visible" /\ StringValue "hello" ])
+          (Object.fromFoldable [ "visible" /\ StringValue "hello" ])
 
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
         resp.data `shouldEqual` ObjectValue
-          (Map.fromFoldable [ "__schema" /\ NullValue ])
+          (Object.fromFoldable [ "__schema" /\ NullValue ])
         resp.errors `shouldEqual` []
 
       it "still resolves normal fields without introspection" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ characters { name } }"
         resp.data `shouldEqual` ObjectValue
-          ( Map.fromFoldable
+          ( Object.fromFoldable
               [ "characters" /\ ListValue
-                  [ ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Map.fromFoldable [ "name" /\ StringValue "Bob" ])
+                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
+                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
                   ]
               ]
           )
@@ -1567,7 +1568,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           initial <- result.initial
           pure (Defer.encodeInitialResponse initial result.hasDeferred)
         case resp of
-          ObjectValue m -> (Map.lookup "hasNext" m) `shouldEqual` Just (BooleanValue true)
+          ObjectValue m -> (Object.lookup "hasNext" m) `shouldEqual` Just (BooleanValue true)
           _ -> fail "Expected object"
 
       it "encodePatchResponse includes incremental array" do
@@ -1579,8 +1580,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             let encoded = Defer.encodePatchResponse resp patch.label patch.path false
             case encoded of
               ObjectValue m -> do
-                (Map.member "incremental" m) `shouldEqual` true
-                (Map.lookup "hasNext" m) `shouldEqual` Just (BooleanValue false)
+                (Object.member "incremental" m) `shouldEqual` true
+                (Object.lookup "hasNext" m) `shouldEqual` Just (BooleanValue false)
               _ -> fail "Expected object"
 
       it "deferred patches carry labels" do
@@ -1801,30 +1802,30 @@ expectedSDL = joinWith "\n\n"
 
 extractTypeNames :: ResponseValue -> Array String
 extractTypeNames = case _ of
-  ObjectValue m -> case Map.lookup "__schema" m of
-    Just (ObjectValue sm) -> case Map.lookup "types" sm of
+  ObjectValue m -> case Object.lookup "__schema" m of
+    Just (ObjectValue sm) -> case Object.lookup "types" sm of
       Just (ListValue types) -> Array.mapMaybe extractName types
       _ -> []
     _ -> []
   _ -> []
   where
   extractName = case _ of
-    ObjectValue m -> case Map.lookup "name" m of
+    ObjectValue m -> case Object.lookup "name" m of
       Just (StringValue n) -> Just n
       _ -> Nothing
     _ -> Nothing
 
 extractDirectiveNames :: ResponseValue -> Array String
 extractDirectiveNames = case _ of
-  ObjectValue m -> case Map.lookup "__schema" m of
-    Just (ObjectValue sm) -> case Map.lookup "directives" sm of
+  ObjectValue m -> case Object.lookup "__schema" m of
+    Just (ObjectValue sm) -> case Object.lookup "directives" sm of
       Just (ListValue dirs) -> Array.mapMaybe extractName dirs
       _ -> []
     _ -> []
   _ -> []
   where
   extractName = case _ of
-    ObjectValue m -> case Map.lookup "name" m of
+    ObjectValue m -> case Object.lookup "name" m of
       Just (StringValue n) -> Just n
       _ -> Nothing
     _ -> Nothing

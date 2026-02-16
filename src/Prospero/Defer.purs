@@ -11,6 +11,7 @@ import Prelude
 import Data.Array as Array
 import Data.Map as Map
 import Data.Either (Either(..))
+import Foreign.Object as Object
 import Data.Maybe (Maybe(..))
 import Data.Tuple.Nested ((/\))
 import Prospero.Execution (executeStep)
@@ -71,19 +72,19 @@ encodeInitialResponse :: GraphQLResponse -> Boolean -> ResponseValue
 encodeInitialResponse resp hasDeferred = do
   let base = responseToResponseValue resp
   case base of
-    ObjectValue m -> ObjectValue (Map.insert "hasNext" (BooleanValue hasDeferred) m)
+    ObjectValue m -> ObjectValue (Object.insert "hasNext" (BooleanValue hasDeferred) m)
     other -> other
 
 encodePatchResponse :: GraphQLResponse -> Maybe String -> Array String -> Boolean -> ResponseValue
 encodePatchResponse resp label path hasNext = ObjectValue
-  ( Map.fromFoldable
+  ( Object.fromFoldable
       [ "incremental" /\ ListValue [ patchEntry ]
       , "hasNext" /\ BooleanValue hasNext
       ]
   )
   where
   patchEntry = ObjectValue
-    ( Map.fromFoldable
+    ( Object.fromFoldable
         ( [ "data" /\ resp."data"
           , "path" /\ ListValue (map StringValue path)
           ]

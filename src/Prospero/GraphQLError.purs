@@ -3,10 +3,9 @@ module Prospero.GraphQLError where
 import Prelude
 
 import Data.Maybe (Maybe(..))
-import Data.Map (Map)
-import Data.Map as Map
-
 import Data.Tuple.Nested ((/\))
+import Foreign.Object (Object)
+import Foreign.Object as Object
 import Prospero.ResponseValue (ResponseValue(..))
 
 data PathSegment
@@ -30,7 +29,7 @@ type GraphQLError =
   { message :: String
   , locations :: Array SourceLocation
   , path :: Array PathSegment
-  , extensions :: Map String ResponseValue
+  , extensions :: Object ResponseValue
   }
 
 mkError :: String -> GraphQLError
@@ -38,7 +37,7 @@ mkError message =
   { message
   , locations: []
   , path: []
-  , extensions: Map.empty
+  , extensions: Object.empty
   }
 
 mkErrorAt :: String -> Array PathSegment -> GraphQLError
@@ -46,10 +45,10 @@ mkErrorAt message path =
   { message
   , locations: []
   , path
-  , extensions: Map.empty
+  , extensions: Object.empty
   }
 
-mkErrorWithExtensions :: String -> Map String ResponseValue -> GraphQLError
+mkErrorWithExtensions :: String -> Object ResponseValue -> GraphQLError
 mkErrorWithExtensions message extensions =
   { message
   , locations: []
@@ -62,26 +61,26 @@ mkErrorWithCode message code =
   { message
   , locations: []
   , path: []
-  , extensions: Map.singleton "code" (StringValue code)
+  , extensions: Object.singleton "code" (StringValue code)
   }
 
 type GraphQLResponse =
   { data :: ResponseValue
   , errors :: Array GraphQLError
-  , extensions :: Map String ResponseValue
+  , extensions :: Object ResponseValue
   }
 
 mkResponse :: ResponseValue -> GraphQLResponse
-mkResponse d = { "data": d, errors: [], extensions: Map.empty }
+mkResponse d = { "data": d, errors: [], extensions: Object.empty }
 
 mkErrorResponse :: Array GraphQLError -> GraphQLResponse
-mkErrorResponse errs = { "data": NullValue, errors: errs, extensions: Map.empty }
+mkErrorResponse errs = { "data": NullValue, errors: errs, extensions: Object.empty }
 
 mkResponseWithErrors :: ResponseValue -> Array GraphQLError -> GraphQLResponse
-mkResponseWithErrors d errs = { "data": d, errors: errs, extensions: Map.empty }
+mkResponseWithErrors d errs = { "data": d, errors: errs, extensions: Object.empty }
 
 errorToResponseValue :: GraphQLError -> ResponseValue
-errorToResponseValue err = ObjectValue (Map.fromFoldable fields)
+errorToResponseValue err = ObjectValue (Object.fromFoldable fields)
   where
   fields =
     [ "message" /\ StringValue err.message ]
@@ -94,7 +93,7 @@ errorToResponseValue err = ObjectValue (Map.fromFoldable fields)
         [ "locations" /\ ListValue
             ( map
                 ( \loc -> ObjectValue
-                    ( Map.fromFoldable
+                    ( Object.fromFoldable
                         [ "line" /\ IntValue loc.line
                         , "column" /\ IntValue loc.column
                         ]
@@ -116,11 +115,11 @@ errorToResponseValue err = ObjectValue (Map.fromFoldable fields)
             )
         ]
   extensionField
-    | Map.isEmpty err.extensions = []
+    | Object.isEmpty err.extensions = []
     | otherwise = [ "extensions" /\ ObjectValue err.extensions ]
 
 responseToResponseValue :: GraphQLResponse -> ResponseValue
-responseToResponseValue resp = ObjectValue (Map.fromFoldable fields)
+responseToResponseValue resp = ObjectValue (Object.fromFoldable fields)
   where
   fields =
     [ "data" /\ resp."data" ]
@@ -130,5 +129,5 @@ responseToResponseValue resp = ObjectValue (Map.fromFoldable fields)
     | [] <- resp.errors = []
     | otherwise = [ "errors" /\ ListValue (map errorToResponseValue resp.errors) ]
   extensionsField
-    | Map.isEmpty resp.extensions = []
+    | Object.isEmpty resp.extensions = []
     | otherwise = [ "extensions" /\ ObjectValue resp.extensions ]

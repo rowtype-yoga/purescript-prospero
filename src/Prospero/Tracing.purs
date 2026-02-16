@@ -7,7 +7,7 @@ import Prelude
 import Data.Array as Array
 import Data.DateTime.Instant (unInstant)
 import Data.Int as Int
-import Data.Map as Map
+import Foreign.Object as Object
 import Data.Newtype (un)
 import Data.Time.Duration (Milliseconds(..))
 import Data.Tuple.Nested ((/\))
@@ -27,7 +27,7 @@ type ResolverTrace =
 
 traceToResponseValue :: ResolverTrace -> ResponseValue
 traceToResponseValue t = ObjectValue
-  ( Map.fromFoldable
+  ( Object.fromFoldable
       [ "path" /\ ListValue [ StringValue t.parentType, StringValue t.fieldName ]
       , "parentType" /\ StringValue t.parentType
       , "fieldName" /\ StringValue t.fieldName
@@ -53,28 +53,27 @@ apolloTracing = do
         let durationNs = Int.round ((endMs - startMs) * 1000000.0)
         let
           tracing = ObjectValue
-            ( Map.fromFoldable
+            ( Object.fromFoldable
                 [ "version" /\ IntValue 1
                 , "duration" /\ IntValue durationNs
                 , "execution" /\ ObjectValue
-                    ( Map.fromFoldable
+                    ( Object.fromFoldable
                         [ "resolvers" /\ ListValue (map traceToResponseValue traces)
                         ]
                     )
                 ]
             )
-        pure (resp { extensions = Map.insert "tracing" tracing resp.extensions })
-    , WrapField
-        ( FieldWrapper \typeName fieldName action -> do
-            start <- Now.now # liftEffect
-            queryStart <- Ref.read startRef # liftEffect
-            result <- action
-            end <- Now.now # liftEffect
-            let startMs = un Milliseconds (unInstant start)
-            let endMs = un Milliseconds (unInstant end)
-            let startOffsetNs = Int.round ((startMs - queryStart) * 1000000.0)
-            let durationNs = Int.round ((endMs - startMs) * 1000000.0)
-            Ref.modify_ (_ <> [ { parentType: typeName, fieldName, startOffset: startOffsetNs, duration: durationNs } ]) tracesRef # liftEffect
-            pure result
-        )
+        pure (resp { extensions = Object.insert "tracing" tracing resp.extensions })
+    , WrapField $ FieldWrapper \typeName fieldName action -> do
+        start <- Now.now # liftEffect
+        queryStart <- Ref.read startRef # liftEffect
+        result <- action
+        end <- Now.now # liftEffect
+        let startMs = un Milliseconds (unInstant start)
+        let endMs = un Milliseconds (unInstant end)
+        let startOffsetNs = Int.round ((startMs - queryStart) * 1000000.0)
+        let durationNs = Int.round ((endMs - startMs) * 1000000.0)
+        Ref.modify_ (_ <> [ { parentType: typeName, fieldName, startOffset: startOffsetNs, duration: durationNs } ]) tracesRef # liftEffect
+        pure result
+
     ]

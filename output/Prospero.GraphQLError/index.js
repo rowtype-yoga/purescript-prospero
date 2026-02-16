@@ -2,19 +2,19 @@
 import * as Data_Boolean from "../Data.Boolean/index.js";
 import * as Data_Foldable from "../Data.Foldable/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
-import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Ordering from "../Data.Ordering/index.js";
 import * as Data_Semigroup from "../Data.Semigroup/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_Tuple from "../Data.Tuple/index.js";
+import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 var show = /* #__PURE__ */ Data_Show.show(Data_Show.showString);
 var show1 = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
 var compare = /* #__PURE__ */ Data_Ord.compare(Data_Ord.ordString);
 var compare1 = /* #__PURE__ */ Data_Ord.compare(Data_Ord.ordInt);
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
-var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
+var fromFoldable = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var PathField = /* #__PURE__ */ (function () {
     function PathField(value0) {
@@ -42,7 +42,7 @@ var showPathSegment = {
         if (v instanceof PathIndex) {
             return show1(v.value0);
         };
-        throw new Error("Failed pattern match at Prospero.GraphQLError (line 20, column 10 - line 22, column 26): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.GraphQLError (line 19, column 10 - line 21, column 26): " + [ v.constructor.name ]);
     }
 };
 var eqPathSegment = {
@@ -85,7 +85,7 @@ var mkResponseWithErrors = function (d) {
         return {
             data: d,
             errors: errs,
-            extensions: Data_Map_Internal.empty
+            extensions: Foreign_Object.empty
         };
     };
 };
@@ -93,7 +93,7 @@ var mkResponse = function (d) {
     return {
         data: d,
         errors: [  ],
-        extensions: Data_Map_Internal.empty
+        extensions: Foreign_Object.empty
     };
 };
 var mkErrorWithExtensions = function (message) {
@@ -112,7 +112,7 @@ var mkErrorWithCode = function (message) {
             message: message,
             locations: [  ],
             path: [  ],
-            extensions: Data_Map_Internal.singleton("code")(new Prospero_ResponseValue.StringValue(code))
+            extensions: Foreign_Object.singleton("code")(new Prospero_ResponseValue.StringValue(code))
         };
     };
 };
@@ -120,7 +120,7 @@ var mkErrorResponse = function (errs) {
     return {
         data: Prospero_ResponseValue.NullValue.value,
         errors: errs,
-        extensions: Data_Map_Internal.empty
+        extensions: Foreign_Object.empty
     };
 };
 var mkErrorAt = function (message) {
@@ -129,7 +129,7 @@ var mkErrorAt = function (message) {
             message: message,
             locations: [  ],
             path: path,
-            extensions: Data_Map_Internal.empty
+            extensions: Foreign_Object.empty
         };
     };
 };
@@ -138,7 +138,7 @@ var mkError = function (message) {
         message: message,
         locations: [  ],
         path: [  ],
-        extensions: Data_Map_Internal.empty
+        extensions: Foreign_Object.empty
     };
 };
 var errorToResponseValue = function (err) {
@@ -152,10 +152,10 @@ var errorToResponseValue = function (err) {
                     if (v2 instanceof PathIndex) {
                         return new Prospero_ResponseValue.IntValue(v2.value0);
                     };
-                    throw new Error("Failed pattern match at Prospero.GraphQLError (line 111, column 19 - line 113, column 46): " + [ v2.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.GraphQLError (line 110, column 19 - line 112, column 46): " + [ v2.constructor.name ]);
                 })(err.path))) ];
             };
-            throw new Error("Failed pattern match at Prospero.GraphQLError (line 83, column 1 - line 83, column 54): " + [  ]);
+            throw new Error("Failed pattern match at Prospero.GraphQLError (line 82, column 1 - line 82, column 54): " + [  ]);
         };
         if (err.path.length === 0) {
             return [  ];
@@ -169,7 +169,7 @@ var errorToResponseValue = function (err) {
                     return new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("line", new Prospero_ResponseValue.IntValue(loc.line)), new Data_Tuple.Tuple("column", new Prospero_ResponseValue.IntValue(loc.column)) ]));
                 })(err.locations))) ];
             };
-            throw new Error("Failed pattern match at Prospero.GraphQLError (line 83, column 1 - line 83, column 54): " + [  ]);
+            throw new Error("Failed pattern match at Prospero.GraphQLError (line 82, column 1 - line 82, column 54): " + [  ]);
         };
         if (err.locations.length === 0) {
             return [  ];
@@ -177,33 +177,33 @@ var errorToResponseValue = function (err) {
         return v(true);
     })();
     var extensionField = (function () {
-        if (Data_Map_Internal.isEmpty(err.extensions)) {
+        if (Foreign_Object.isEmpty(err.extensions)) {
             return [  ];
         };
         if (Data_Boolean.otherwise) {
             return [ new Data_Tuple.Tuple("extensions", new Prospero_ResponseValue.ObjectValue(err.extensions)) ];
         };
-        throw new Error("Failed pattern match at Prospero.GraphQLError (line 118, column 3 - line 120, column 65): " + [  ]);
+        throw new Error("Failed pattern match at Prospero.GraphQLError (line 117, column 3 - line 119, column 65): " + [  ]);
     })();
     var fields = append([ new Data_Tuple.Tuple("message", new Prospero_ResponseValue.StringValue(err.message)) ])(append(locationField)(append(pathField)(extensionField)));
     return new Prospero_ResponseValue.ObjectValue(fromFoldable(fields));
 };
 var responseToResponseValue = function (resp) {
     var extensionsField = (function () {
-        if (Data_Map_Internal.isEmpty(resp.extensions)) {
+        if (Foreign_Object.isEmpty(resp.extensions)) {
             return [  ];
         };
         if (Data_Boolean.otherwise) {
             return [ new Data_Tuple.Tuple("extensions", new Prospero_ResponseValue.ObjectValue(resp.extensions)) ];
         };
-        throw new Error("Failed pattern match at Prospero.GraphQLError (line 132, column 3 - line 134, column 66): " + [  ]);
+        throw new Error("Failed pattern match at Prospero.GraphQLError (line 131, column 3 - line 133, column 66): " + [  ]);
     })();
     var errorField = (function () {
         var v = function (v1) {
             if (Data_Boolean.otherwise) {
                 return [ new Data_Tuple.Tuple("errors", new Prospero_ResponseValue.ListValue(map(errorToResponseValue)(resp.errors))) ];
             };
-            throw new Error("Failed pattern match at Prospero.GraphQLError (line 122, column 1 - line 122, column 60): " + [  ]);
+            throw new Error("Failed pattern match at Prospero.GraphQLError (line 121, column 1 - line 121, column 60): " + [  ]);
         };
         if (resp.errors.length === 0) {
             return [  ];

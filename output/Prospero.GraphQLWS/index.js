@@ -11,11 +11,13 @@ import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Tuple from "../Data.Tuple/index.js";
+import * as Data_Unfoldable from "../Data.Unfoldable/index.js";
 import * as Data_Unit from "../Data.Unit/index.js";
 import * as Effect from "../Effect/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Ref from "../Effect.Ref/index.js";
+import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_Execution from "../Prospero.Execution/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
 import * as Prospero_InputValue from "../Prospero.InputValue/index.js";
@@ -26,10 +28,11 @@ import * as Prospero_RootResolver from "../Prospero.RootResolver/index.js";
 import * as Prospero_WebSocket from "../Prospero.WebSocket/index.js";
 import * as Yoga_JSON from "../Yoga.JSON/index.js";
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
-var map1 = /* #__PURE__ */ Data_Functor.map(Data_Map_Internal.functorMap);
+var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
+var toUnfoldable = /* #__PURE__ */ Foreign_Object.toUnfoldable(Data_Unfoldable.unfoldableArray);
+var map1 = /* #__PURE__ */ Data_Functor.map(Foreign_Object.functorObject);
 var bind = /* #__PURE__ */ Control_Bind.bind(Data_Maybe.bindMaybe);
 var map2 = /* #__PURE__ */ Data_Functor.map(Data_Maybe.functorMaybe);
-var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var writeForeignRecord = /* #__PURE__ */ Yoga_JSON.writeForeignRecord();
 var writeForeignFieldsCons = /* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons({
     reflectSymbol: function () {
@@ -53,13 +56,14 @@ var writeJSON1 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeig
     }
 })(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()())))(writeForeignFieldsCons2)()()())()()()));
 var writeJSON2 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ writeForeignFieldsCons(writeForeignFieldsCons2)()()()));
-var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
+var fromFoldable1 = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
 var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
 var bind2 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var discard1 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var writeJSON3 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(writeForeignFieldsCons2));
+var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var $$delete = /* #__PURE__ */ Data_Map_Internal["delete"](Data_Ord.ordString);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Effect.applicativeEffect);
 var traverse_ = /* #__PURE__ */ Data_Foldable.traverse_(Effect.applicativeEffect)(Data_List_Types.foldableList);
@@ -106,7 +110,7 @@ var selFieldName = function (v) {
     if (v instanceof Prospero_Execution.FieldWithArgs) {
         return v.value0.fieldName;
     };
-    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 116, column 16 - line 118, column 39): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 117, column 16 - line 119, column 39): " + [ v.constructor.name ]);
 };
 var selChildren = function (v) {
     if (v instanceof Prospero_Execution.Field) {
@@ -115,7 +119,7 @@ var selChildren = function (v) {
     if (v instanceof Prospero_Execution.FieldWithArgs) {
         return v.value2;
     };
-    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 121, column 15 - line 123, column 33): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 122, column 15 - line 124, column 33): " + [ v.constructor.name ]);
 };
 var responseToInput = function (v) {
     if (v instanceof Prospero_ResponseValue.StringValue) {
@@ -140,15 +144,15 @@ var responseToInput = function (v) {
         return new Prospero_InputValue.InputList(map(responseToInput)(v.value0));
     };
     if (v instanceof Prospero_ResponseValue.ObjectValue) {
-        return new Prospero_InputValue.InputObject(map1(responseToInput)(v.value0));
+        return new Prospero_InputValue.InputObject(fromFoldable(toUnfoldable(map1(responseToInput)(v.value0))));
     };
-    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 161, column 19 - line 169, column 55): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 162, column 19 - line 170, column 107): " + [ v.constructor.name ]);
 };
 var parseMessage = function (str) {
     return bind(map2(Prospero_ResponseValue.foreignToResponseValue)(Data_Either.hush(Control_Monad_Except.runExcept(Yoga_JSON.parseJSON(str)))))(function (parsed) {
         if (parsed instanceof Prospero_ResponseValue.ObjectValue) {
             return bind((function () {
-                var v = lookup("type")(parsed.value0);
+                var v = Foreign_Object.lookup("type")(parsed.value0);
                 if (v instanceof Data_Maybe.Just && v.value0 instanceof Prospero_ResponseValue.StringValue) {
                     return new Data_Maybe.Just(v.value0.value0);
                 };
@@ -162,26 +166,26 @@ var parseMessage = function (str) {
                 };
                 if (msgType === "subscribe") {
                     return bind((function () {
-                        var v = lookup("id")(parsed.value0);
+                        var v = Foreign_Object.lookup("id")(parsed.value0);
                         if (v instanceof Data_Maybe.Just && v.value0 instanceof Prospero_ResponseValue.StringValue) {
                             return new Data_Maybe.Just(v.value0.value0);
                         };
                         return Data_Maybe.Nothing.value;
                     })())(function (id) {
                         return bind((function () {
-                            var v = lookup("payload")(parsed.value0);
+                            var v = Foreign_Object.lookup("payload")(parsed.value0);
                             if (v instanceof Data_Maybe.Just && v.value0 instanceof Prospero_ResponseValue.ObjectValue) {
                                 return bind((function () {
-                                    var v1 = lookup("query")(v.value0.value0);
+                                    var v1 = Foreign_Object.lookup("query")(v.value0.value0);
                                     if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_ResponseValue.StringValue) {
                                         return new Data_Maybe.Just(v1.value0.value0);
                                     };
                                     return Data_Maybe.Nothing.value;
                                 })())(function (q) {
                                     var vars = (function () {
-                                        var v1 = lookup("variables")(v.value0.value0);
+                                        var v1 = Foreign_Object.lookup("variables")(v.value0.value0);
                                         if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_ResponseValue.ObjectValue) {
-                                            return new Data_Maybe.Just(map1(responseToInput)(v1.value0.value0));
+                                            return new Data_Maybe.Just(fromFoldable(toUnfoldable(map1(responseToInput)(v1.value0.value0))));
                                         };
                                         return Data_Maybe.Nothing.value;
                                     })();
@@ -199,7 +203,7 @@ var parseMessage = function (str) {
                 };
                 if (msgType === "complete") {
                     return bind((function () {
-                        var v = lookup("id")(parsed.value0);
+                        var v = Foreign_Object.lookup("id")(parsed.value0);
                         if (v instanceof Data_Maybe.Just && v.value0 instanceof Prospero_ResponseValue.StringValue) {
                             return new Data_Maybe.Just(v.value0.value0);
                         };
@@ -254,7 +258,7 @@ var handleSubscribe = function (schema) {
                                 if (payload.variables instanceof Data_Maybe.Just) {
                                     return payload.variables.value0;
                                 };
-                                throw new Error("Failed pattern match at Prospero.GraphQLWS (line 80, column 12 - line 82, column 18): " + [ payload.variables.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.GraphQLWS (line 81, column 12 - line 83, column 18): " + [ payload.variables.constructor.name ]);
                             })();
                             var v = Prospero_Parser.parseOperation(payload.query)(vars);
                             if (v instanceof Data_Either.Left) {
@@ -268,7 +272,7 @@ var handleSubscribe = function (schema) {
                                                 fieldName: selFieldName(v["value0"]["selections"][0]),
                                                 selections: selChildren(v["value0"]["selections"][0]),
                                                 send: function (value) {
-                                                    var resp = new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple(selFieldName(v["value0"]["selections"][0]), value) ]));
+                                                    var resp = new Prospero_ResponseValue.ObjectValue(fromFoldable1([ new Data_Tuple.Tuple(selFieldName(v["value0"]["selections"][0]), value) ]));
                                                     return Prospero_WebSocket.send(ws)(encodeNext(id)(resp));
                                                 }
                                             })();
@@ -284,7 +288,7 @@ var handleSubscribe = function (schema) {
                                     });
                                 }));
                             };
-                            throw new Error("Failed pattern match at Prospero.GraphQLWS (line 83, column 3 - line 103, column 52): " + [ v.constructor.name ]);
+                            throw new Error("Failed pattern match at Prospero.GraphQLWS (line 84, column 3 - line 104, column 52): " + [ v.constructor.name ]);
                         };
                     };
                 };
@@ -324,13 +328,13 @@ var handleGraphQLWS = function (schema) {
                                 if (v1 instanceof Data_Maybe.Nothing) {
                                     return Data_Unit.unit;
                                 };
-                                throw new Error("Failed pattern match at Prospero.GraphQLWS (line 57, column 9 - line 61, column 31): " + [ v1.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.GraphQLWS (line 58, column 9 - line 62, column 31): " + [ v1.constructor.name ]);
                             };
                         };
                         if (v instanceof Data_Maybe.Nothing) {
                             return pure(Data_Unit.unit);
                         };
-                        throw new Error("Failed pattern match at Prospero.GraphQLWS (line 48, column 5 - line 62, column 27): " + [ v.constructor.name ]);
+                        throw new Error("Failed pattern match at Prospero.GraphQLWS (line 49, column 5 - line 63, column 27): " + [ v.constructor.name ]);
                     })();
                     return Prospero_WebSocket.onClose(ws)(function __do() {
                         var currentSubs = Effect_Ref.read(subs)();

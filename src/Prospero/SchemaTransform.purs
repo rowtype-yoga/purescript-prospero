@@ -78,13 +78,11 @@ renameTypeInGqlType :: String -> String -> GqlType -> GqlType
 renameTypeInGqlType old new = case _ of
   NonNullType inner -> NonNullType (renameTypeInGqlType old new inner)
   ListType inner -> ListType (renameTypeInGqlType old new inner)
-  NamedType r -> NamedType
-    ( r
-        { name = if r.name == old then new else r.name
-        , fields = map (renameTypeInField old new) r.fields
-        , possibleTypes = map (\n -> if n == old then new else n) r.possibleTypes
-        }
-    )
+  NamedType r -> NamedType $ r
+    { name = if r.name == old then new else r.name
+    , fields = map (renameTypeInField old new) r.fields
+    , possibleTypes = map (\n -> if n == old then new else n) r.possibleTypes
+    }
 
 renameTypeInField :: String -> String -> T.GqlField -> T.GqlField
 renameTypeInField old new f = f { "type" = renameTypeInGqlType old new f."type" }

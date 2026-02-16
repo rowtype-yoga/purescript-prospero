@@ -84,7 +84,7 @@ serverSpec =
       address <- F.listen { port: F.Port 0 } server
       resp <- httpPost (address <> "/graphql") """{"query":"{ character(name: \"Alice\") { name age } }"}"""
       F.close server
-      resp `shouldEqual` """{"data":{"character":{"age":30,"name":"Alice"}}}"""
+      resp `shouldEqual` """{"data":{"character":{"name":"Alice","age":30}}}"""
 
     it "serves a list query" do
       server <- liftEffect startServer

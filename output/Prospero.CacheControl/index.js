@@ -5,11 +5,11 @@ import * as Data_Array from "../Data.Array/index.js";
 import * as Data_Either from "../Data.Either/index.js";
 import * as Data_Eq from "../Data.Eq/index.js";
 import * as Data_Foldable from "../Data.Foldable/index.js";
-import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Semigroup from "../Data.Semigroup/index.js";
 import * as Data_Tuple from "../Data.Tuple/index.js";
+import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_Execution from "../Prospero.Execution/index.js";
 import * as Prospero_Parser from "../Prospero.Parser/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
@@ -20,9 +20,8 @@ var min = /* #__PURE__ */ Data_Ord.min(Data_Ord.ordInt);
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var eq1 = /* #__PURE__ */ Data_Eq.eq(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqInt));
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
-var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
+var fromFoldable = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
-var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
 var mergeHint = function (a) {
     return function (b) {
         return {
@@ -132,8 +131,8 @@ var cacheControl = function (schemaType) {
                     throw new Error("Failed pattern match at Prospero.CacheControl (line 27, column 18 - line 29, column 19): " + [ v.constructor.name ]);
                 })();
                 var hint = collectHints(schemaType)(selections);
-                var $47 = eq1(hint.maxAge)(Data_Maybe.Nothing.value) && !hint.isPrivate;
-                if ($47) {
+                var $45 = eq1(hint.maxAge)(Data_Maybe.Nothing.value) && !hint.isPrivate;
+                if ($45) {
                     return pure(resp);
                 };
                 var ext = new Prospero_ResponseValue.ObjectValue(fromFoldable(append([ new Data_Tuple.Tuple("scope", new Prospero_ResponseValue.StringValue((function () {
@@ -153,7 +152,7 @@ var cacheControl = function (schemaType) {
                 return pure({
                     data: resp.data,
                     errors: resp.errors,
-                    extensions: insert("cacheControl")(ext)(resp.extensions)
+                    extensions: Foreign_Object.insert("cacheControl")(ext)(resp.extensions)
                 });
             });
         };

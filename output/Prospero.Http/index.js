@@ -3,11 +3,14 @@ import * as Control_Applicative from "../Control.Applicative/index.js";
 import * as Control_Bind from "../Control.Bind/index.js";
 import * as Data_Array from "../Data.Array/index.js";
 import * as Data_Either from "../Data.Either/index.js";
+import * as Data_Foldable from "../Data.Foldable/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Semigroup from "../Data.Semigroup/index.js";
+import * as Data_Unfoldable from "../Data.Unfoldable/index.js";
+import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
 import * as Prospero_InputValue from "../Prospero.InputValue/index.js";
 import * as Prospero_Parser from "../Prospero.Parser/index.js";
@@ -16,9 +19,10 @@ import * as Prospero_RootResolver from "../Prospero.RootResolver/index.js";
 import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
-var map1 = /* #__PURE__ */ Data_Functor.map(Data_Map_Internal.functorMap);
+var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
+var toUnfoldable = /* #__PURE__ */ Foreign_Object.toUnfoldable(Data_Unfoldable.unfoldableArray);
+var map1 = /* #__PURE__ */ Data_Functor.map(Foreign_Object.functorObject);
 var bind = /* #__PURE__ */ Control_Bind.bind(Data_Either.bindEither);
-var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
@@ -45,31 +49,31 @@ var responseToInput = function (v) {
         return new Prospero_InputValue.InputList(map(responseToInput)(v.value0));
     };
     if (v instanceof Prospero_ResponseValue.ObjectValue) {
-        return new Prospero_InputValue.InputObject(map1(responseToInput)(v.value0));
+        return new Prospero_InputValue.InputObject(fromFoldable(toUnfoldable(map1(responseToInput)(v.value0))));
     };
-    throw new Error("Failed pattern match at Prospero.Http (line 134, column 19 - line 142, column 55): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Http (line 135, column 19 - line 143, column 107): " + [ v.constructor.name ]);
 };
 var encodeResponse = Prospero_GraphQLError.responseToResponseValue;
 var decodeRequest = function (v) {
     if (v instanceof Prospero_ResponseValue.ObjectValue) {
         return bind((function () {
-            var v1 = lookup("query")(v.value0);
+            var v1 = Foreign_Object.lookup("query")(v.value0);
             if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_ResponseValue.StringValue) {
                 return new Data_Either.Right(v1.value0.value0);
             };
             return new Data_Either.Left("Missing 'query' field");
         })())(function (query1) {
             var operationName = (function () {
-                var v1 = lookup("operationName")(v.value0);
+                var v1 = Foreign_Object.lookup("operationName")(v.value0);
                 if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_ResponseValue.StringValue) {
                     return new Data_Maybe.Just(v1.value0.value0);
                 };
                 return Data_Maybe.Nothing.value;
             })();
             var variables = (function () {
-                var v1 = lookup("variables")(v.value0);
+                var v1 = Foreign_Object.lookup("variables")(v.value0);
                 if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_ResponseValue.ObjectValue) {
-                    return new Data_Maybe.Just(map1(responseToInput)(v1.value0.value0));
+                    return new Data_Maybe.Just(fromFoldable(toUnfoldable(map1(responseToInput)(v1.value0.value0))));
                 };
                 return Data_Maybe.Nothing.value;
             })();
@@ -121,7 +125,7 @@ var executeRequestWith = function (wrappers) {
                 if (req.variables instanceof Data_Maybe.Just) {
                     return req.variables.value0;
                 };
-                throw new Error("Failed pattern match at Prospero.Http (line 68, column 10 - line 70, column 16): " + [ req.variables.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Http (line 69, column 10 - line 71, column 16): " + [ req.variables.constructor.name ]);
             })();
             var extractValidation = function (v) {
                 if (v instanceof Prospero_Wrapper.WrapValidation) {
@@ -158,8 +162,8 @@ var executeRequestWith = function (wrappers) {
                 };
                 if (v instanceof Data_Either.Right) {
                     var validationErrors = applyValidationWrappers(validationWrappers)(v.value0.selections);
-                    var $52 = !Data_Array["null"](validationErrors);
-                    if ($52) {
+                    var $54 = !Data_Array["null"](validationErrors);
+                    if ($54) {
                         return pure(Prospero_GraphQLError.mkErrorResponse(validationErrors));
                     };
                     var execute = function (sels) {
@@ -172,7 +176,7 @@ var executeRequestWith = function (wrappers) {
                         return pure(Prospero_GraphQLError.mkResponse(result));
                     });
                 };
-                throw new Error("Failed pattern match at Prospero.Http (line 77, column 20 - line 85, column 33): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Http (line 78, column 20 - line 86, column 33): " + [ v.constructor.name ]);
             };
             return applyOverallWrappers(overallWrappers)(inner)(req.query);
         };

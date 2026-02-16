@@ -13,6 +13,7 @@ import Prelude
 import Data.Array as Array
 import Data.Either (Either(..))
 import Data.Map as Map
+import Foreign.Object as Object
 import Data.Maybe (Maybe(..))
 import Prospero.Execution (Selection)
 import Prospero.GraphQLError as GE
@@ -34,16 +35,16 @@ type GraphQLRequest =
 decodeRequest :: ResponseValue -> Either String GraphQLRequest
 decodeRequest = case _ of
   ObjectValue m -> do
-    query <- case Map.lookup "query" m of
+    query <- case Object.lookup "query" m of
       Just (StringValue s) -> Right s
       _ -> Left "Missing 'query' field"
     let
-      operationName = case Map.lookup "operationName" m of
+      operationName = case Object.lookup "operationName" m of
         Just (StringValue s) -> Just s
         _ -> Nothing
     let
-      variables = case Map.lookup "variables" m of
-        Just (ObjectValue vars) -> Just (map responseToInput vars)
+      variables = case Object.lookup "variables" m of
+        Just (ObjectValue vars) -> Just (Map.fromFoldable (Object.toUnfoldable (map responseToInput vars) :: Array _))
         _ -> Nothing
     Right { query, operationName, variables }
   _ -> Left "Expected object"
@@ -139,4 +140,4 @@ responseToInput = case _ of
   EnumValue s -> InputEnum s
   NullValue -> InputNull
   ListValue vs -> InputList (map responseToInput vs)
-  ObjectValue m -> InputObject (map responseToInput m)
+  ObjectValue m -> InputObject (Map.fromFoldable (Object.toUnfoldable (map responseToInput m) :: Array _))

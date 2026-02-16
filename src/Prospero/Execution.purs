@@ -5,6 +5,7 @@ import Prelude
 import Data.Array as Array
 import Data.Map (Map)
 import Data.Map as Map
+import Foreign.Object as Object
 import Data.Maybe (Maybe(..))
 import Data.Traversable (traverse)
 import Data.Tuple.Nested ((/\))
@@ -52,7 +53,7 @@ executeStep fieldWrappers selections step = case step of
 executeObject :: forall ctx errs. Array (FieldWrapperFn ctx errs) -> String -> Array Selection -> Map String (Step ctx errs) -> Om ctx errs ResponseValue
 executeObject fieldWrappers typeName selections fields = do
   pairs <- inParallel (map resolveSelection selections)
-  pure (ObjectValue (Map.fromFoldable pairs))
+  pure (ObjectValue (Object.fromFoldable pairs))
   where
   applyFieldWrappers tName fName action =
     Array.foldl (\acc w -> w tName fName acc) action fieldWrappers
@@ -83,15 +84,15 @@ applySelections :: forall ctx errs. Array Selection -> ResponseValue -> Om ctx e
 applySelections selections value = case value of
   ObjectValue m | not (Array.null selections) -> do
     pairs <- traverse (selectFrom m) selections
-    pure (ObjectValue (Map.fromFoldable pairs))
+    pure (ObjectValue (Object.fromFoldable pairs))
   ListValue vs | not (Array.null selections) -> do
     values <- traverse (applySelections selections) vs
     pure (ListValue values)
   _ -> pure value
   where
   selectFrom m = case _ of
-    Field fi _ -> pure (fi.responseKey /\ fromMaybe NullValue (Map.lookup fi.fieldName m))
-    FieldWithArgs fi _ _ -> pure (fi.responseKey /\ fromMaybe NullValue (Map.lookup fi.fieldName m))
+    Field fi _ -> pure (fi.responseKey /\ fromMaybe NullValue (Object.lookup fi.fieldName m))
+    FieldWithArgs fi _ _ -> pure (fi.responseKey /\ fromMaybe NullValue (Object.lookup fi.fieldName m))
 
   fromMaybe def = case _ of
     Nothing -> def

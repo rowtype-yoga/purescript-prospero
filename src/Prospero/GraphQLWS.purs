@@ -17,6 +17,7 @@ import Effect.Ref as Ref
 import Control.Monad.Except (runExcept)
 import Data.Either (hush) as Either
 import Foreign (Foreign)
+import Foreign.Object as Object
 import Prospero.Execution (Selection(..))
 import Prospero.GraphQLError as GE
 import Prospero.InputValue (InputValue(..))
@@ -90,7 +91,7 @@ handleSubscribe schema run onSubscribe ws subs id payload = do
             { fieldName: selFieldName sel
             , selections: selChildren sel
             , send: \value -> do
-                let resp = ObjectValue (Map.fromFoldable [ selFieldName sel /\ value ])
+                let resp = ObjectValue (Object.fromFoldable [ selFieldName sel /\ value ])
                 WS.send ws (encodeNext id resp)
             }
           Ref.modify_ (Map.insert id unsub) subs
@@ -127,30 +128,30 @@ parseMessage str = do
   parsed <- foreignToResponseValue <$> (Either.hush (runExcept (parseJSON str)))
   case parsed of
     ObjectValue m -> do
-      msgType <- case Map.lookup "type" m of
+      msgType <- case Object.lookup "type" m of
         Just (StringValue t) -> Just t
         _ -> Nothing
       case msgType of
         "connection_init" -> Just ConnectionInit
         "ping" -> Just Ping
         "subscribe" -> do
-          id <- case Map.lookup "id" m of
+          id <- case Object.lookup "id" m of
             Just (StringValue i) -> Just i
             _ -> Nothing
-          payload <- case Map.lookup "payload" m of
+          payload <- case Object.lookup "payload" m of
             Just (ObjectValue p) -> do
-              q <- case Map.lookup "query" p of
+              q <- case Object.lookup "query" p of
                 Just (StringValue s) -> Just s
                 _ -> Nothing
               let
-                vars = case Map.lookup "variables" p of
-                  Just (ObjectValue vs) -> Just (map responseToInput vs)
+                vars = case Object.lookup "variables" p of
+                  Just (ObjectValue vs) -> Just (Map.fromFoldable (Object.toUnfoldable (map responseToInput vs) :: Array _))
                   _ -> Nothing
               Just { query: q, variables: vars }
             _ -> Nothing
           Just (Subscribe id payload)
         "complete" -> do
-          id <- case Map.lookup "id" m of
+          id <- case Object.lookup "id" m of
             Just (StringValue i) -> Just i
             _ -> Nothing
           Just (Complete id)
@@ -166,7 +167,7 @@ responseToInput = case _ of
   EnumValue s -> InputEnum s
   NullValue -> InputNull
   ListValue vs -> InputList (map responseToInput vs)
-  ObjectValue m -> InputObject (map responseToInput m)
+  ObjectValue m -> InputObject (Map.fromFoldable (Object.toUnfoldable (map responseToInput m) :: Array _))
 
 -- JSON encoding
 

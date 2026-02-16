@@ -7,7 +7,7 @@ import Prelude
 
 import Data.Array as Array
 import Data.Either (Either(..))
-import Data.Map as Map
+import Foreign.Object as Object
 import Data.Maybe (Maybe(..))
 import Data.Tuple.Nested ((/\))
 import Prospero.Execution (Selection(..))
@@ -32,14 +32,14 @@ cacheControl schemaType = WrapOverall \inner queryStr -> do
   else do
     let
       ext = ObjectValue
-        ( Map.fromFoldable
+        ( Object.fromFoldable
             ( [ "scope" /\ StringValue (if hint.isPrivate then "PRIVATE" else "PUBLIC") ]
                 <> case hint.maxAge of
                   Just ma -> [ "maxAge" /\ IntValue ma ]
                   Nothing -> []
             )
         )
-    pure (resp { extensions = Map.insert "cacheControl" ext resp.extensions })
+    pure (resp { extensions = Object.insert "cacheControl" ext resp.extensions })
 
 type Hint = { maxAge :: Maybe Int, isPrivate :: Boolean }
 

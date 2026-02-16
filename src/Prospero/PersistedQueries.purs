@@ -7,6 +7,7 @@ module Prospero.PersistedQueries
 import Prelude
 
 import Data.Map as Map
+import Foreign.Object as Object
 import Data.Maybe (Maybe(..))
 import Effect (Effect)
 import Effect.Class (liftEffect)
@@ -52,12 +53,12 @@ persistedQueries cache execute schema req extensions = do
 
   notFoundResponse = mkErrorResponse
     [ (mkError "PersistedQueryNotFound")
-        { extensions = Map.singleton "code" (StringValue "PERSISTED_QUERY_NOT_FOUND") }
+        { extensions = Object.singleton "code" (StringValue "PERSISTED_QUERY_NOT_FOUND") }
     ]
 
 extractHash :: ResponseValue -> Maybe String
 extractHash = case _ of
   ObjectValue m
-    | Just (ObjectValue pq) <- Map.lookup "persistedQuery" m
-    , Just (StringValue h) <- Map.lookup "sha256Hash" pq -> Just h
+    | Just (ObjectValue pq) <- Object.lookup "persistedQuery" m
+    , Just (StringValue h) <- Object.lookup "sha256Hash" pq -> Just h
   _ -> Nothing

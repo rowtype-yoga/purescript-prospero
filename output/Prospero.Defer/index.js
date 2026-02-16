@@ -5,11 +5,10 @@ import * as Data_Array from "../Data.Array/index.js";
 import * as Data_Either from "../Data.Either/index.js";
 import * as Data_Foldable from "../Data.Foldable/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
-import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
-import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Semigroup from "../Data.Semigroup/index.js";
 import * as Data_Tuple from "../Data.Tuple/index.js";
+import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_Execution from "../Prospero.Execution/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
 import * as Prospero_Parser from "../Prospero.Parser/index.js";
@@ -19,9 +18,8 @@ import * as Yoga_Om from "../Yoga.Om/index.js";
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
-var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
+var fromFoldable = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
-var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
 var mkPatch = function (schema) {
     return function (frag) {
         return {
@@ -56,7 +54,7 @@ var executeWithDefer = function (schema) {
                     hasDeferred: !Data_Array["null"](v.value0.deferred)
                 };
             };
-            throw new Error("Failed pattern match at Prospero.Defer (line 43, column 3 - line 55, column 8): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Defer (line 44, column 3 - line 56, column 8): " + [ v.constructor.name ]);
         };
     };
 };
@@ -71,7 +69,7 @@ var encodePatchResponse = function (resp) {
                     if (label instanceof Data_Maybe.Nothing) {
                         return [  ];
                     };
-                    throw new Error("Failed pattern match at Prospero.Defer (line 93, column 16 - line 95, column 18): " + [ label.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Defer (line 94, column 16 - line 96, column 18): " + [ label.constructor.name ]);
                 })();
                 var patchEntry = new Prospero_ResponseValue.ObjectValue(fromFoldable(append([ new Data_Tuple.Tuple("data", resp.data), new Data_Tuple.Tuple("path", new Prospero_ResponseValue.ListValue(map(Prospero_ResponseValue.StringValue.create)(path))) ])(labelField)));
                 return new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("incremental", new Prospero_ResponseValue.ListValue([ patchEntry ])), new Data_Tuple.Tuple("hasNext", new Prospero_ResponseValue.BooleanValue(hasNext)) ]));
@@ -83,7 +81,7 @@ var encodeInitialResponse = function (resp) {
     return function (hasDeferred) {
         var base = Prospero_GraphQLError.responseToResponseValue(resp);
         if (base instanceof Prospero_ResponseValue.ObjectValue) {
-            return new Prospero_ResponseValue.ObjectValue(insert("hasNext")(new Prospero_ResponseValue.BooleanValue(hasDeferred))(base.value0));
+            return new Prospero_ResponseValue.ObjectValue(Foreign_Object.insert("hasNext")(new Prospero_ResponseValue.BooleanValue(hasDeferred))(base.value0));
         };
         return base;
     };

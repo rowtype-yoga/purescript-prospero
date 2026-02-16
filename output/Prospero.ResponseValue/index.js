@@ -11,7 +11,6 @@ import * as Data_Foldable from "../Data.Foldable/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Identity from "../Data.Identity/index.js";
 import * as Data_List_Types from "../Data.List.Types/index.js";
-import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Monoid from "../Data.Monoid/index.js";
 import * as Data_Nullable from "../Data.Nullable/index.js";
@@ -19,7 +18,6 @@ import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Ordering from "../Data.Ordering/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_Traversable from "../Data.Traversable/index.js";
-import * as Data_Tuple from "../Data.Tuple/index.js";
 import * as Data_Unfoldable from "../Data.Unfoldable/index.js";
 import * as Foreign from "../Foreign/index.js";
 import * as Foreign_Object from "../Foreign.Object/index.js";
@@ -30,9 +28,9 @@ var writeImpl2 = /* #__PURE__ */ Yoga_JSON.writeImpl(Yoga_JSON.writeForeignNumbe
 var writeImpl3 = /* #__PURE__ */ Yoga_JSON.writeImpl(Yoga_JSON.writeForeignBoolean);
 var writeImpl4 = /* #__PURE__ */ Yoga_JSON.writeImpl(/* #__PURE__ */ Yoga_JSON.writeForeignArray(Yoga_JSON.writeForeignForeign));
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
-var toUnfoldable = /* #__PURE__ */ Data_Map_Internal.toUnfoldable(Data_Unfoldable.unfoldableArray);
 var writeImpl5 = /* #__PURE__ */ Yoga_JSON.writeImpl(/* #__PURE__ */ Yoga_JSON.writeForeignObject(Yoga_JSON.writeForeignForeign));
-var fromFoldable = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
+var map1 = /* #__PURE__ */ Data_Functor.map(Foreign_Object.functorObject);
+var toUnfoldable = /* #__PURE__ */ Foreign_Object.toUnfoldable(Data_Unfoldable.unfoldableArray);
 var intercalate = /* #__PURE__ */ Data_Foldable.intercalate(Data_Foldable.foldableArray)(Data_Monoid.monoidString);
 var show = /* #__PURE__ */ Data_Show.show(Data_Show.showString);
 var show1 = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
@@ -40,7 +38,7 @@ var show2 = /* #__PURE__ */ Data_Show.show(Data_Show.showNumber);
 var show3 = /* #__PURE__ */ Data_Show.show(Data_Show.showBoolean);
 var applicativeExceptT = /* #__PURE__ */ Control_Monad_Except_Trans.applicativeExceptT(Data_Identity.monadIdentity);
 var pure = /* #__PURE__ */ Control_Applicative.pure(applicativeExceptT);
-var map1 = /* #__PURE__ */ Data_Functor.map(/* #__PURE__ */ Control_Monad_Except_Trans.functorExceptT(Data_Identity.functorIdentity));
+var map2 = /* #__PURE__ */ Data_Functor.map(/* #__PURE__ */ Control_Monad_Except_Trans.functorExceptT(Data_Identity.functorIdentity));
 var readBoolean = /* #__PURE__ */ Foreign.readBoolean(Data_Identity.monadIdentity);
 var alt = /* #__PURE__ */ Control_Alt.alt(/* #__PURE__ */ Control_Monad_Except_Trans.altExceptT(Data_List_Types.semigroupNonEmptyList)(Data_Identity.monadIdentity));
 var readInt = /* #__PURE__ */ Foreign.readInt(Data_Identity.monadIdentity);
@@ -49,10 +47,7 @@ var readString = /* #__PURE__ */ Foreign.readString(Data_Identity.monadIdentity)
 var bind = /* #__PURE__ */ Control_Bind.bind(/* #__PURE__ */ Control_Monad_Except_Trans.bindExceptT(Data_Identity.monadIdentity));
 var readArray = /* #__PURE__ */ Foreign.readArray(Data_Identity.monadIdentity);
 var traverse = /* #__PURE__ */ Data_Traversable.traverse(Data_Traversable.traversableArray)(applicativeExceptT);
-var toUnfoldable1 = /* #__PURE__ */ Foreign_Object.toUnfoldable(Data_Unfoldable.unfoldableArray);
-var fromFoldable1 = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
-var eqMap = /* #__PURE__ */ Data_Map_Internal.eqMap(Data_Eq.eqString);
-var ordMap = /* #__PURE__ */ Data_Map_Internal.ordMap(Data_Ord.ordString);
+var traverse1 = /* #__PURE__ */ Data_Traversable.traverse(Foreign_Object.traversableObject)(applicativeExceptT);
 var compare = /* #__PURE__ */ Data_Ord.compare(Data_Ord.ordString);
 var compare1 = /* #__PURE__ */ Data_Ord.compare(Data_Ord.ordInt);
 var compare2 = /* #__PURE__ */ Data_Ord.compare(Data_Ord.ordNumber);
@@ -151,12 +146,9 @@ var writeForeignResponseValue = {
             return writeImpl4(map(Yoga_JSON.writeImpl(writeForeignResponseValue))(v.value0));
         };
         if (v instanceof ObjectValue) {
-            var entries = toUnfoldable(v.value0);
-            return writeImpl5(fromFoldable(map(function (v1) {
-                return new Data_Tuple.Tuple(v1.value0, Yoga_JSON.writeImpl(writeForeignResponseValue)(v1.value1));
-            })(entries)));
+            return writeImpl5(map1(Yoga_JSON.writeImpl(writeForeignResponseValue))(v.value0));
         };
-        throw new Error("Failed pattern match at Prospero.ResponseValue (line 48, column 15 - line 58, column 80): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.ResponseValue (line 47, column 15 - line 55, column 49): " + [ v.constructor.name ]);
     }
 };
 var showResponseValue = {
@@ -189,7 +181,7 @@ var showResponseValue = {
         if (v instanceof NullValue) {
             return "null";
         };
-        throw new Error("Failed pattern match at Prospero.ResponseValue (line 34, column 10 - line 45, column 24): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.ResponseValue (line 33, column 10 - line 44, column 24): " + [ v.constructor.name ]);
     }
 };
 var readForeignResponseValue = {
@@ -199,33 +191,28 @@ var readForeignResponseValue = {
                 return pure(NullValue.value);
             };
             if (Foreign.tagOf(v) === "Boolean") {
-                return map1(BooleanValue.create)(readBoolean(v));
+                return map2(BooleanValue.create)(readBoolean(v));
             };
             if (Foreign.tagOf(v) === "Number") {
-                return alt(map1(IntValue.create)(readInt(v)))(map1(NumberValue.create)(readNumber(v)));
+                return alt(map2(IntValue.create)(readInt(v)))(map2(NumberValue.create)(readNumber(v)));
             };
             if (Foreign.tagOf(v) === "String") {
-                return map1(StringValue.create)(readString(v));
+                return map2(StringValue.create)(readString(v));
             };
             if (Foreign.isArray(v)) {
                 return bind(readArray(v))(function (arr) {
-                    return map1(ListValue.create)(traverse(Yoga_JSON.readImpl(readForeignResponseValue))(arr));
+                    return map2(ListValue.create)(traverse(Yoga_JSON.readImpl(readForeignResponseValue))(arr));
                 });
             };
             if (Foreign.tagOf(v) === "Object") {
-                var entries = toUnfoldable1(v);
-                return bind(traverse(function (v2) {
-                    return map1(function (rv) {
-                        return new Data_Tuple.Tuple(v2.value0, rv);
-                    })(Yoga_JSON.readImpl(readForeignResponseValue)(v2.value1));
-                })(entries))(function (pairs) {
-                    return pure(new ObjectValue(fromFoldable1(pairs)));
+                return bind(traverse1(Yoga_JSON.readImpl(readForeignResponseValue))(v))(function (vals) {
+                    return pure(new ObjectValue(vals));
                 });
             };
             if (Data_Boolean.otherwise) {
                 return pure(NullValue.value);
             };
-            throw new Error("Failed pattern match at Prospero.ResponseValue (line 63, column 5 - line 76, column 35): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.ResponseValue (line 60, column 5 - line 72, column 35): " + [ v.constructor.name ]);
         };
         return read(f);
     }
@@ -235,7 +222,7 @@ var eqResponseValue = {
     eq: function (x) {
         return function (y) {
             if (x instanceof ObjectValue && y instanceof ObjectValue) {
-                return Data_Eq.eq(eqMap(eqResponseValue))(x.value0)(y.value0);
+                return Data_Eq.eq(Foreign_Object.eqObject(eqResponseValue))(x.value0)(y.value0);
             };
             if (x instanceof ListValue && y instanceof ListValue) {
                 return Data_Eq.eq(Data_Eq.eqArray(eqResponseValue))(x.value0)(y.value0);
@@ -266,7 +253,7 @@ var ordResponseValue = {
     compare: function (x) {
         return function (y) {
             if (x instanceof ObjectValue && y instanceof ObjectValue) {
-                return Data_Ord.compare(ordMap(ordResponseValue))(x.value0)(y.value0);
+                return Data_Ord.compare(Foreign_Object.ordObject(ordResponseValue))(x.value0)(y.value0);
             };
             if (x instanceof ObjectValue) {
                 return Data_Ordering.LT.value;

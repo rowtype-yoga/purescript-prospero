@@ -5,26 +5,24 @@ import * as Data_DateTime_Instant from "../Data.DateTime.Instant/index.js";
 import * as Data_Foldable from "../Data.Foldable/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Int from "../Data.Int/index.js";
-import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Newtype from "../Data.Newtype/index.js";
-import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Semigroup from "../Data.Semigroup/index.js";
 import * as Data_Time_Duration from "../Data.Time.Duration/index.js";
 import * as Data_Tuple from "../Data.Tuple/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Now from "../Effect.Now/index.js";
 import * as Effect_Ref from "../Effect.Ref/index.js";
+import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
-var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
+var fromFoldable = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Yoga_Om.bindOm);
 var un = /* #__PURE__ */ Data_Newtype.un();
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
-var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var traceToResponseValue = function (t) {
     return new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("path", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.StringValue(t.parentType), new Prospero_ResponseValue.StringValue(t.fieldName) ])), new Data_Tuple.Tuple("parentType", new Prospero_ResponseValue.StringValue(t.parentType)), new Data_Tuple.Tuple("fieldName", new Prospero_ResponseValue.StringValue(t.fieldName)), new Data_Tuple.Tuple("startOffset", new Prospero_ResponseValue.IntValue(t.startOffset)), new Data_Tuple.Tuple("duration", new Prospero_ResponseValue.IntValue(t.duration)) ]));
@@ -47,7 +45,7 @@ var apolloTracing = function __do() {
                                     return pure1({
                                         data: resp.data,
                                         errors: resp.errors,
-                                        extensions: insert("tracing")(tracing)(resp.extensions)
+                                        extensions: Foreign_Object.insert("tracing")(tracing)(resp.extensions)
                                     });
                                 });
                             });

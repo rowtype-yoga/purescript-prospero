@@ -129,7 +129,7 @@ var serverSpec = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIdentity)
         })(server))(function (address) {
             return bind(httpPost(address + "/graphql")("{\"query\":\"{ character(name: \\\"Alice\\\") { name age } }\"}"))(function (resp) {
                 return discard3(Yoga_Fastify_Fastify.close(server))(function () {
-                    return shouldEqual(resp)("{\"data\":{\"character\":{\"age\":30,\"name\":\"Alice\"}}}");
+                    return shouldEqual(resp)("{\"data\":{\"character\":{\"name\":\"Alice\",\"age\":30}}}");
                 });
             });
         });

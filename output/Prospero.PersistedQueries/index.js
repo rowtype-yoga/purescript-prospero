@@ -6,13 +6,14 @@ import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Ref from "../Effect.Ref/index.js";
+import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_Crypto from "../Prospero.Crypto/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
-var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
+var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Yoga_Om.bindOm);
 var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
@@ -22,9 +23,9 @@ var extractHash = function (v) {
         return Data_Maybe.Nothing.value;
     };
     if (v instanceof Prospero_ResponseValue.ObjectValue) {
-        var $15 = lookup("persistedQuery")(v.value0);
+        var $15 = Foreign_Object.lookup("persistedQuery")(v.value0);
         if ($15 instanceof Data_Maybe.Just && $15.value0 instanceof Prospero_ResponseValue.ObjectValue) {
-            var $16 = lookup("sha256Hash")($15.value0.value0);
+            var $16 = Foreign_Object.lookup("sha256Hash")($15.value0.value0);
             if ($16 instanceof Data_Maybe.Just && $16.value0 instanceof Prospero_ResponseValue.StringValue) {
                 return new Data_Maybe.Just($16.value0.value0);
             };
@@ -45,7 +46,7 @@ var persistedQueries = function (cache) {
                             message: v.message,
                             locations: v.locations,
                             path: v.path,
-                            extensions: Data_Map_Internal.singleton("code")(new Prospero_ResponseValue.StringValue("PERSISTED_QUERY_NOT_FOUND"))
+                            extensions: Foreign_Object.singleton("code")(new Prospero_ResponseValue.StringValue("PERSISTED_QUERY_NOT_FOUND"))
                         };
                     })() ]);
                     var lookupAndExecute = function (h) {
@@ -61,7 +62,7 @@ var persistedQueries = function (cache) {
                             if (v instanceof Data_Maybe.Nothing) {
                                 return pure(notFoundResponse);
                             };
-                            throw new Error("Failed pattern match at Prospero.PersistedQueries (line 49, column 5 - line 51, column 39): " + [ v.constructor.name ]);
+                            throw new Error("Failed pattern match at Prospero.PersistedQueries (line 50, column 5 - line 52, column 39): " + [ v.constructor.name ]);
                         });
                     };
                     var hash = extractHash(extensions);
@@ -81,7 +82,7 @@ var persistedQueries = function (cache) {
                             return execute(schema)(req);
                         });
                     };
-                    throw new Error("Failed pattern match at Prospero.PersistedQueries (line 36, column 3 - line 45, column 29): " + [ hash.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.PersistedQueries (line 37, column 3 - line 46, column 29): " + [ hash.constructor.name ]);
                 };
             };
         };
