@@ -1160,16 +1160,37 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "Apollo Tracing" do
       it "adds tracing extension to response" do
-        resp <- runTestOm $ Http.queryWith [ Tracing.apolloTracing ] testSchema "{ characters { name } }"
+        tracingWrappers <- Tracing.apolloTracing # liftEffect
+        resp <- runTestOm $ Http.queryWith tracingWrappers testSchema "{ characters { name } }"
         resp.errors `shouldEqual` []
         (Map.member "tracing" resp.extensions) `shouldEqual` true
 
       it "tracing contains version and duration" do
-        resp <- runTestOm $ Http.queryWith [ Tracing.apolloTracing ] testSchema "{ characters { name } }"
+        tracingWrappers <- Tracing.apolloTracing # liftEffect
+        resp <- runTestOm $ Http.queryWith tracingWrappers testSchema "{ characters { name } }"
         case Map.lookup "tracing" resp.extensions of
           Just (ObjectValue m) -> do
             (Map.lookup "version" m) `shouldEqual` Just (IntValue 1)
             (Map.member "duration" m) `shouldEqual` true
+          _ -> fail "Expected tracing object in extensions"
+
+      it "tracing includes field-level resolver traces" do
+        tracingWrappers <- Tracing.apolloTracing # liftEffect
+        resp <- runTestOm $ Http.queryWith tracingWrappers testSchema "{ characters { name } }"
+        case Map.lookup "tracing" resp.extensions of
+          Just (ObjectValue m) -> case Map.lookup "execution" m of
+            Just (ObjectValue exec) -> case Map.lookup "resolvers" exec of
+              Just (ListValue resolvers) -> do
+                (Array.length resolvers > 0) `shouldEqual` true
+                case Array.head resolvers of
+                  Just (ObjectValue r) -> do
+                    (Map.member "parentType" r) `shouldEqual` true
+                    (Map.member "fieldName" r) `shouldEqual` true
+                    (Map.member "duration" r) `shouldEqual` true
+                    (Map.member "startOffset" r) `shouldEqual` true
+                  _ -> fail "Expected resolver trace object"
+              _ -> fail "Expected resolvers array"
+            _ -> fail "Expected execution object"
           _ -> fail "Expected tracing object in extensions"
 
     describe "graphql-ws protocol" do

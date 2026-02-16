@@ -1772,20 +1772,54 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                     });
                                                                                                                 });
                                                                                                             })))(function () {
-                                                                                                                return discard1(describe("Apollo Tracing")(discard1(it("adds tracing extension to response")(bind(runTestOm(Prospero_Http.queryWith([ Prospero_Tracing.apolloTracing ])(testSchema)("{ characters { name } }")))(function (resp) {
-                                                                                                                    return discard2(shouldEqual10(resp.errors)([  ]))(function () {
-                                                                                                                        return shouldEqual6(member("tracing")(resp.extensions))(true);
+                                                                                                                return discard1(describe("Apollo Tracing")(discard1(it("adds tracing extension to response")(bind(liftEffect(Prospero_Tracing.apolloTracing))(function (tracingWrappers) {
+                                                                                                                    return bind(runTestOm(Prospero_Http.queryWith(tracingWrappers)(testSchema)("{ characters { name } }")))(function (resp) {
+                                                                                                                        return discard2(shouldEqual10(resp.errors)([  ]))(function () {
+                                                                                                                            return shouldEqual6(member("tracing")(resp.extensions))(true);
+                                                                                                                        });
                                                                                                                     });
                                                                                                                 })))(function () {
-                                                                                                                    return it("tracing contains version and duration")(bind(runTestOm(Prospero_Http.queryWith([ Prospero_Tracing.apolloTracing ])(testSchema)("{ characters { name } }")))(function (resp) {
-                                                                                                                        var v = lookup("tracing")(resp.extensions);
-                                                                                                                        if (v instanceof Data_Maybe.Just && v.value0 instanceof Prospero_ResponseValue.ObjectValue) {
-                                                                                                                            return discard2(shouldEqual15(lookup("version")(v.value0.value0))(new Data_Maybe.Just(new Prospero_ResponseValue.IntValue(1))))(function () {
-                                                                                                                                return shouldEqual6(member("duration")(v.value0.value0))(true);
+                                                                                                                    return discard1(it("tracing contains version and duration")(bind(liftEffect(Prospero_Tracing.apolloTracing))(function (tracingWrappers) {
+                                                                                                                        return bind(runTestOm(Prospero_Http.queryWith(tracingWrappers)(testSchema)("{ characters { name } }")))(function (resp) {
+                                                                                                                            var v = lookup("tracing")(resp.extensions);
+                                                                                                                            if (v instanceof Data_Maybe.Just && v.value0 instanceof Prospero_ResponseValue.ObjectValue) {
+                                                                                                                                return discard2(shouldEqual15(lookup("version")(v.value0.value0))(new Data_Maybe.Just(new Prospero_ResponseValue.IntValue(1))))(function () {
+                                                                                                                                    return shouldEqual6(member("duration")(v.value0.value0))(true);
+                                                                                                                                });
+                                                                                                                            };
+                                                                                                                            return fail("Expected tracing object in extensions");
+                                                                                                                        });
+                                                                                                                    })))(function () {
+                                                                                                                        return it("tracing includes field-level resolver traces")(bind(liftEffect(Prospero_Tracing.apolloTracing))(function (tracingWrappers) {
+                                                                                                                            return bind(runTestOm(Prospero_Http.queryWith(tracingWrappers)(testSchema)("{ characters { name } }")))(function (resp) {
+                                                                                                                                var v = lookup("tracing")(resp.extensions);
+                                                                                                                                if (v instanceof Data_Maybe.Just && v.value0 instanceof Prospero_ResponseValue.ObjectValue) {
+                                                                                                                                    var v1 = lookup("execution")(v.value0.value0);
+                                                                                                                                    if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Prospero_ResponseValue.ObjectValue) {
+                                                                                                                                        var v2 = lookup("resolvers")(v1.value0.value0);
+                                                                                                                                        if (v2 instanceof Data_Maybe.Just && v2.value0 instanceof Prospero_ResponseValue.ListValue) {
+                                                                                                                                            return discard2(shouldEqual6(Data_Array.length(v2.value0.value0) > 0)(true))(function () {
+                                                                                                                                                var v3 = Data_Array.head(v2.value0.value0);
+                                                                                                                                                if (v3 instanceof Data_Maybe.Just && v3.value0 instanceof Prospero_ResponseValue.ObjectValue) {
+                                                                                                                                                    return discard2(shouldEqual6(member("parentType")(v3.value0.value0))(true))(function () {
+                                                                                                                                                        return discard2(shouldEqual6(member("fieldName")(v3.value0.value0))(true))(function () {
+                                                                                                                                                            return discard2(shouldEqual6(member("duration")(v3.value0.value0))(true))(function () {
+                                                                                                                                                                return shouldEqual6(member("startOffset")(v3.value0.value0))(true);
+                                                                                                                                                            });
+                                                                                                                                                        });
+                                                                                                                                                    });
+                                                                                                                                                };
+                                                                                                                                                return fail("Expected resolver trace object");
+                                                                                                                                            });
+                                                                                                                                        };
+                                                                                                                                        return fail("Expected resolvers array");
+                                                                                                                                    };
+                                                                                                                                    return fail("Expected execution object");
+                                                                                                                                };
+                                                                                                                                return fail("Expected tracing object in extensions");
                                                                                                                             });
-                                                                                                                        };
-                                                                                                                        return fail("Expected tracing object in extensions");
-                                                                                                                    }));
+                                                                                                                        }));
+                                                                                                                    });
                                                                                                                 })))(function () {
                                                                                                                     return discard1(describe("graphql-ws protocol")(discard1(it("responds to connection_init with connection_ack")(bind(liftEffect(Test_MockWS.mkMockWS))(function (ws) {
                                                                                                                         var handler = function (v) {
@@ -1888,7 +1922,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                             return shouldEqual10(resp.errors)([  ]);
                                                                                                                                         });
                                                                                                                                     };
-                                                                                                                                    throw new Error("Failed pattern match at Test.Main (line 1243, column 9 - line 1247, column 41): " + [ v.constructor.name ]);
+                                                                                                                                    throw new Error("Failed pattern match at Test.Main (line 1264, column 9 - line 1268, column 41): " + [ v.constructor.name ]);
                                                                                                                                 })()))(function () {
                                                                                                                                     return it("handles query without @defer normally")((function () {
                                                                                                                                         var result = Prospero_Defer.executeWithDefer(testSchema)("{ characters { name } }")(Data_Map_Internal.empty);
@@ -1943,7 +1977,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                 return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("greet", new Prospero_ResponseValue.StringValue("hello")) ])));
                                                                                                                                             });
                                                                                                                                         };
-                                                                                                                                        throw new Error("Failed pattern match at Test.Main (line 1287, column 9 - line 1292, column 68): " + [ v.constructor.name ]);
+                                                                                                                                        throw new Error("Failed pattern match at Test.Main (line 1308, column 9 - line 1313, column 68): " + [ v.constructor.name ]);
                                                                                                                                     })()))(function () {
                                                                                                                                         return it("withMutations includes mutations in introspection")((function () {
                                                                                                                                             var schema = withMutations({
