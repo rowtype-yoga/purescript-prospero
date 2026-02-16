@@ -2,6 +2,7 @@
 import * as Prospero_CacheControl from "../Prospero.CacheControl/index.js";
 import * as Prospero_DataLoader from "../Prospero.DataLoader/index.js";
 import * as Prospero_Defer from "../Prospero.Defer/index.js";
+import * as Prospero_Directive from "../Prospero.Directive/index.js";
 import * as Prospero_Fastify from "../Prospero.Fastify/index.js";
 import * as Prospero_Federation from "../Prospero.Federation/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
@@ -10,6 +11,7 @@ import * as Prospero_Http from "../Prospero.Http/index.js";
 import * as Prospero_InputValue from "../Prospero.InputValue/index.js";
 import * as Prospero_Metadata from "../Prospero.Metadata/index.js";
 import * as Prospero_PersistedQueries from "../Prospero.PersistedQueries/index.js";
+import * as Prospero_Relay from "../Prospero.Relay/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Prospero_RootResolver from "../Prospero.RootResolver/index.js";
 import * as Prospero_SDL from "../Prospero.SDL/index.js";
@@ -32,8 +34,30 @@ export {
     mkDataLoader
 } from "../Prospero.DataLoader/index.js";
 export {
+    encodeInitialResponse,
+    encodePatchResponse,
     executeWithDefer
 } from "../Prospero.Defer/index.js";
+export {
+    ARGUMENT_DEFINITION,
+    ENUM,
+    ENUM_VALUE,
+    FIELD,
+    FIELD_DEFINITION,
+    FRAGMENT_SPREAD,
+    INLINE_FRAGMENT,
+    INPUT_FIELD_DEFINITION,
+    INPUT_OBJECT,
+    INTERFACE,
+    MUTATION,
+    OBJECT,
+    QUERY,
+    SCALAR,
+    SCHEMA,
+    SUBSCRIPTION,
+    UNION,
+    withDirectives
+} from "../Prospero.Directive/index.js";
 export {
     runSimple,
     serveGraphQL,
@@ -83,6 +107,14 @@ export {
     mkCache,
     persistedQueries
 } from "../Prospero.PersistedQueries/index.js";
+export {
+    Connection,
+    Edge,
+    PageInfo,
+    connectionFromArray,
+    emptyConnection,
+    mkConnection
+} from "../Prospero.Relay/index.js";
 export {
     BooleanValue,
     EnumValue,
@@ -147,6 +179,7 @@ export {
     send
 } from "../Prospero.WebSocket/index.js";
 export {
+    FieldWrapper,
     logSlowFields,
     maxCost,
     maxCostFor,

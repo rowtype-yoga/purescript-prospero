@@ -40,6 +40,8 @@ import Test.MockWS as MockWS
 import Prospero.Defer as Defer
 import Prospero.Upload (Upload(..))
 import Prospero.SchemaTransform as ST
+import Prospero.Relay as Relay
+import Prospero.Directive as Dir
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.ResponseValue (ResponseValue(..))
@@ -1491,6 +1493,121 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           )
         resp.errors `shouldEqual` []
 
+    describe "Relay connections" do
+      it "renders PageInfo in SDL" do
+        let sdl = toSDL relaySchema
+        (contains "type PageInfo" sdl) `shouldEqual` true
+        (contains "hasNextPage" sdl) `shouldEqual` true
+        (contains "hasPreviousPage" sdl) `shouldEqual` true
+        (contains "startCursor" sdl) `shouldEqual` true
+        (contains "endCursor" sdl) `shouldEqual` true
+
+      it "renders Edge fields in SDL" do
+        let sdl = toSDL relaySchema
+        (contains "cursor: String!" sdl) `shouldEqual` true
+        (contains "node" sdl) `shouldEqual` true
+
+      it "renders Connection fields in SDL" do
+        let sdl = toSDL relaySchema
+        (contains "edges" sdl) `shouldEqual` true
+        (contains "pageInfo" sdl) `shouldEqual` true
+        (contains "totalCount" sdl) `shouldEqual` true
+
+      it "connectionFromArray returns correct first page" do
+        let conn = Relay.connectionFromArray [ "a", "b", "c", "d", "e" ] { first: Just 2, after: Nothing, last: Nothing, before: Nothing }
+        let (Relay.Connection c) = conn
+        Array.length c.edges `shouldEqual` 2
+        let (Relay.PageInfo pi) = c.pageInfo
+        pi.hasNextPage `shouldEqual` true
+        pi.hasPreviousPage `shouldEqual` false
+
+      it "connectionFromArray handles after cursor" do
+        let conn = Relay.connectionFromArray [ "a", "b", "c", "d", "e" ] { first: Just 2, after: Just "cursor:1", last: Nothing, before: Nothing }
+        let (Relay.Connection c) = conn
+        Array.length c.edges `shouldEqual` 2
+        let (Relay.PageInfo pi) = c.pageInfo
+        pi.hasNextPage `shouldEqual` true
+        pi.hasPreviousPage `shouldEqual` true
+        case Array.head c.edges of
+          Just (Relay.Edge e) -> e.node `shouldEqual` "c"
+          _ -> fail "expected edge"
+
+      it "connectionFromArray returns last page" do
+        let conn = Relay.connectionFromArray [ "a", "b", "c" ] { first: Nothing, after: Nothing, last: Just 2, before: Nothing }
+        let (Relay.Connection c) = conn
+        Array.length c.edges `shouldEqual` 2
+        let (Relay.PageInfo pi) = c.pageInfo
+        pi.hasNextPage `shouldEqual` false
+        pi.hasPreviousPage `shouldEqual` true
+
+      it "emptyConnection has no edges" do
+        let (Relay.Connection c) = Relay.emptyConnection :: Relay.Connection String
+        Array.length c.edges `shouldEqual` 0
+        c.totalCount `shouldEqual` Just 0
+        let (Relay.PageInfo pi) = c.pageInfo
+        pi.hasNextPage `shouldEqual` false
+        pi.hasPreviousPage `shouldEqual` false
+
+      it "resolves connection query" do
+        resp <- runTestOm $ Http.query relaySchema "{ users { edges { node { name } cursor } pageInfo { hasNextPage hasPreviousPage } totalCount } }"
+        resp.errors `shouldEqual` []
+
+    describe "@defer incremental delivery" do
+      it "initial response includes hasNext when deferred" do
+        let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer { characters { name age } } }" Map.empty
+        result.hasDeferred `shouldEqual` true
+
+      it "initial response has hasNext false when no defer" do
+        let result = Defer.executeWithDefer testSchema "{ characters { name } }" Map.empty
+        result.hasDeferred `shouldEqual` false
+
+      it "encodeInitialResponse adds hasNext field" do
+        resp <- runTestOm $ do
+          let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer { characters { name age } } }" Map.empty
+          initial <- result.initial
+          pure (Defer.encodeInitialResponse initial result.hasDeferred)
+        case resp of
+          ObjectValue m -> (Map.lookup "hasNext" m) `shouldEqual` Just (BooleanValue true)
+          _ -> fail "Expected object"
+
+      it "encodePatchResponse includes incremental array" do
+        let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer(label: \"details\") { characters { name age } } }" Map.empty
+        case Array.head result.deferred of
+          Nothing -> fail "Expected deferred patch"
+          Just patch -> do
+            resp <- runTestOm patch.execute
+            let encoded = Defer.encodePatchResponse resp patch.label patch.path false
+            case encoded of
+              ObjectValue m -> do
+                (Map.member "incremental" m) `shouldEqual` true
+                (Map.lookup "hasNext" m) `shouldEqual` Just (BooleanValue false)
+              _ -> fail "Expected object"
+
+      it "deferred patches carry labels" do
+        let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer(label: \"details\") { characters { name age } } }" Map.empty
+        case Array.head result.deferred of
+          Nothing -> fail "Expected deferred patch"
+          Just patch -> patch.label `shouldEqual` Just "details"
+
+    describe "Custom directives" do
+      it "withDirectives adds custom directive to introspection" do
+        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
+        resp <- runTestOm $ Http.query schema "{ __schema { directives { name } } }"
+        let names = extractDirectiveNames resp.data
+        (Array.elem "uppercase" names) `shouldEqual` true
+
+      it "withDirectives preserves builtin directives" do
+        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
+        resp <- runTestOm $ Http.query schema "{ __schema { directives { name } } }"
+        let names = extractDirectiveNames resp.data
+        (Array.elem "skip" names) `shouldEqual` true
+        (Array.elem "include" names) `shouldEqual` true
+
+      it "withDirectives includes directive locations" do
+        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
+        resp <- runTestOm $ Http.query schema "{ __schema { directives { name locations } } }"
+        resp.errors `shouldEqual` []
+
     serverSpec
 
 -- Test types for new features
@@ -1717,6 +1834,36 @@ runTestOm = runSimple
 
 runTestAff :: forall a. Om Ctx Errs a -> Aff a
 runTestAff = runSimple
+
+-- Relay test types
+
+newtype RelayUser = RelayUser { name :: String, age :: Int }
+
+derive instance Newtype RelayUser _
+instance IsGql Object "RelayUser" RelayUser
+
+relaySchema :: forall gql. Schema Ctx Errs gql
+relaySchema = mkSchema
+  ( { users: pure
+        ( Relay.connectionFromArray
+            [ RelayUser { name: "Alice", age: 30 }
+            , RelayUser { name: "Bob", age: 25 }
+            ]
+            { first: Just 2, after: Nothing, last: Nothing, before: Nothing }
+        )
+    } :: { users :: Om Ctx Errs (Relay.Connection RelayUser) }
+  )
+
+-- Custom directive test types
+
+uppercaseDirective :: Dir.CustomDirective Ctx Errs
+uppercaseDirective =
+  { name: "uppercase"
+  , description: Just "Uppercases the result of a field"
+  , locations: [ Dir.FIELD ]
+  , args: []
+  , apply: \_ action -> action
+  }
 
 parseType :: String -> Maybe String
 parseType str = do

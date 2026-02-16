@@ -21,6 +21,8 @@ module Prospero
   , module Prospero.Upload
   , module Prospero.CacheControl
   , module Prospero.Federation
+  , module Prospero.Relay
+  , module Prospero.Directive
   , module Yoga.Om
   ) where
 
@@ -35,15 +37,17 @@ import Prospero.Types (GqlType(..), GqlTypeKind(Scalar, Object, Interface, Union
 import Prospero.SDL (toSDL, federationSDL)
 import Prospero.Http (query, queryWith, executeRequest, executeRequestWith)
 import Prospero.Fastify (serveGraphQL, startGraphQL, startSimple, runSimple)
-import Prospero.Wrapper (Wrapper, maxDepth, maxFields, maxCost, maxCostFor, timeout, logSlowFields)
+import Prospero.Wrapper (Wrapper, FieldWrapper(..), maxDepth, maxFields, maxCost, maxCostFor, timeout, logSlowFields)
 import Prospero.DataLoader (DataLoader, mkDataLoader, load)
 import Prospero.Subscription (EventSource, mkEventSource, emit, subscribe)
 import Prospero.PersistedQueries (PersistedQueryCache, mkCache, persistedQueries)
 import Prospero.Tracing (apolloTracing)
 import Prospero.GraphQLWS (handleGraphQLWS, SubscriptionHandler)
 import Prospero.WebSocket (WebSocketServer, WebSocket, createWsServer, onConnection, onMessage, onClose, send)
-import Prospero.Defer (DeferPatch, DeferredResponse, executeWithDefer)
+import Prospero.Defer (DeferPatch, DeferredResponse, executeWithDefer, encodeInitialResponse, encodePatchResponse)
 import Prospero.Upload (Upload(..), registerMultipart)
 import Prospero.CacheControl (cacheControl, cacheControlFor)
 import Prospero.Federation (EntityResolver, EntityResolvers, EntityDef)
+import Prospero.Relay (PageInfo(..), Edge(..), Connection(..), ConnectionArgs, connectionFromArray, mkConnection, emptyConnection)
+import Prospero.Directive (CustomDirective, DirectiveLocation(..), withDirectives)
 import Yoga.Om (Om, runOm, ask, fromAff, inParallel)

@@ -31,6 +31,7 @@ import Prelude
 
 import Data.Array as Array
 import Data.Map as Map
+import Data.Tuple.Nested ((/\))
 import Data.Maybe (Maybe(..), isJust)
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Prim.Row as Row
@@ -46,6 +47,7 @@ import Prospero.Metadata as Gql
 import Prospero.Scalars (ID(..))
 
 import Prospero.ResponseValue (ResponseValue(..))
+import Prospero.Relay (Connection(..), Edge(..), PageInfo(..))
 import Prospero.Subscription (EventSource)
 import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
@@ -108,6 +110,62 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Om ctx errs a) gql
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (EventSource a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve _ = PureStep NullValue
+
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Edge a) (GqlNonNull (GqlObject "Edge" ())) where
+  toGqlType _ = do
+    let innerType = toGqlType @ctx @errs (Proxy :: _ a)
+    let innerName = extractTypeName innerType
+    NonNullType
+      ( NamedType
+          { kind: Object
+          , name: innerName <> "Edge"
+          , description: Nothing
+          , fields:
+              [ { name: "node", description: Nothing, "type": innerType, args: [], isDeprecated: false, deprecationReason: Nothing, cost: 1, maxAge: Nothing, isPrivate: false }
+              , { name: "cursor", description: Nothing, "type": NonNullType (NamedType { kind: Scalar, name: "String", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] }), args: [], isDeprecated: false, deprecationReason: Nothing, cost: 1, maxAge: Nothing, isPrivate: false }
+              ]
+          , enumValues: []
+          , possibleTypes: []
+          , keys: []
+          }
+      )
+  resolve (Edge e) = ObjectStep (extractTypeName (toGqlType @ctx @errs (Proxy :: _ a)) <> "Edge")
+    ( Map.fromFoldable
+        [ "node" /\ resolve @ctx @errs e.node
+        , "cursor" /\ PureStep (StringValue e.cursor)
+        ]
+    )
+
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Connection a) (GqlNonNull (GqlObject "Connection" ())) where
+  toGqlType _ = do
+    let innerType = toGqlType @ctx @errs (Proxy :: _ a)
+    let innerName = extractTypeName innerType
+    let edgeType = toGqlType @ctx @errs (Proxy :: _ (Edge a))
+    let pageInfoType = toGqlType @ctx @errs (Proxy :: _ PageInfo)
+    NonNullType
+      ( NamedType
+          { kind: Object
+          , name: innerName <> "Connection"
+          , description: Nothing
+          , fields:
+              [ { name: "edges", description: Nothing, "type": NonNullType (ListType edgeType), args: [], isDeprecated: false, deprecationReason: Nothing, cost: 1, maxAge: Nothing, isPrivate: false }
+              , { name: "pageInfo", description: Nothing, "type": pageInfoType, args: [], isDeprecated: false, deprecationReason: Nothing, cost: 1, maxAge: Nothing, isPrivate: false }
+              , { name: "totalCount", description: Nothing, "type": NamedType { kind: Scalar, name: "Int", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] }, args: [], isDeprecated: false, deprecationReason: Nothing, cost: 1, maxAge: Nothing, isPrivate: false }
+              ]
+          , enumValues: []
+          , possibleTypes: []
+          , keys: []
+          }
+      )
+  resolve (Connection c) = do
+    let innerName = extractTypeName (toGqlType @ctx @errs (Proxy :: _ a))
+    ObjectStep (innerName <> "Connection")
+      ( Map.fromFoldable
+          [ "edges" /\ ListStep (map (resolve @ctx @errs) c.edges)
+          , "pageInfo" /\ resolve @ctx @errs c.pageInfo
+          , "totalCount" /\ resolve @ctx @errs c.totalCount
+          ]
+      )
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Described desc a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
@@ -566,3 +624,11 @@ renameObjectStep :: forall ctx errs. String -> Step ctx errs -> Step ctx errs
 renameObjectStep n = case _ of
   ObjectStep _ fields -> ObjectStep n fields
   s -> s
+
+extractTypeName :: GqlType -> String
+extractTypeName = case _ of
+  NonNullType (NamedType { name }) -> name
+  NamedType { name } -> name
+  NonNullType (ListType inner) -> extractTypeName inner
+  ListType inner -> extractTypeName inner
+  _ -> "Unknown"
