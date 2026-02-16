@@ -1623,28 +1623,28 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         q `shouldEqual` """(name: "Alice") { name }"""
 
       it "builds query for root query type" do
-        let Client.Selection q = Client.query @(Queries Ctx Errs) @"characters { name age }"
+        let Client.Selection q = Client.query @ClientQueries @"characters { name age }"
         q `shouldEqual` "{ characters { name age } }"
 
       it "builds query for function-typed field" do
-        let Client.Selection q = Client.query @(Queries Ctx Errs) @"character { name }"
+        let Client.Selection q = Client.query @ClientQueries @"character { name }"
         q `shouldEqual` "{ character { name } }"
 
       it "builds query for scalar root field" do
-        let Client.Selection q = Client.query @(HelloQueries Ctx Errs) @"hello"
+        let Client.Selection q = Client.query @ClientQueries @"hello"
         q `shouldEqual` "{ hello }"
 
       it "runs query against server" do
         server <- liftEffect startTestServer
         address <- F.listen { port: F.Port 0 } server
-        result <- Client.runSelection (address <> "/graphql") (Client.query @(HelloQueries Ctx Errs) @"hello")
+        result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"hello")
         F.close server
         result.hello `shouldEqual` "world"
 
       it "runs nested query against server" do
         server <- liftEffect startTestServer
         address <- F.listen { port: F.Port 0 } server
-        result <- Client.runSelection (address <> "/graphql") (Client.query @(HelloQueries Ctx Errs) @"characters { name age }")
+        result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"characters { name age }")
         F.close server
         result.characters `shouldEqual` [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
 
@@ -1915,16 +1915,24 @@ parseType str = do
   let rv = readJSON_ str :: Maybe { "type" :: String }
   rv <#> _."type"
 
--- Client execution test types
+-- Client-side query type (no Om, no server concerns)
 
-type HelloQueries ctx errs =
+type ClientQueries =
+  { hello :: String
+  , characters :: Array Character
+  , character :: Maybe Character
+  }
+
+-- Server-side queries (used by startTestServer)
+
+type ServerQueries ctx errs =
   { hello :: Om ctx errs String
   , characters :: Om ctx errs (Array Character)
   , character :: { name :: String } -> Om ctx errs (Maybe Character)
   }
 
-helloQueries :: forall ctx errs. HelloQueries ctx errs
-helloQueries =
+serverQueries :: forall ctx errs. ServerQueries ctx errs
+serverQueries =
   { hello: pure "world"
   , characters: pure [ alice, bob ]
   , character: \{ name } ->
@@ -1937,5 +1945,5 @@ helloQueries =
 startTestServer :: Effect F.Fastify
 startTestServer = do
   server <- F.fastify {}
-  serveGraphQL (mkSchema (helloQueries :: HelloQueries Ctx Errs)) runSimple server
+  serveGraphQL (mkSchema (serverQueries :: ServerQueries Ctx Errs)) runSimple server
   pure server

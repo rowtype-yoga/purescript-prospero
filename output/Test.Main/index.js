@@ -233,7 +233,6 @@ var SearchResultIsSymbol = {
         return "SearchResult";
     }
 };
-var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var gqlSchemaFieldsCons7 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "character";
@@ -245,13 +244,6 @@ var charactersIsSymbol = {
     }
 };
 var gqlSchemaFieldsCons8 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(charactersIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema1)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded);
-var helloIsSymbol = {
-    reflectSymbol: function () {
-        return "hello";
-    }
-};
-var mkSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons7(/* #__PURE__ */ gqlSchemaFieldsCons8(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(helloIsSymbol)(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()()));
-var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect.applicativeEffect);
 var gqlSchemaRecordGqlNonNull1 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons7(/* #__PURE__ */ gqlSchemaFieldsCons8(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()());
 var MessageIsSymbol = {
     reflectSymbol: function () {
@@ -271,7 +263,15 @@ var mkSchemaWithSubscriptions = /* #__PURE__ */ Prospero_RootResolver.mkSchemaWi
         return "text";
     }
 })(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()))))()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
-var mkSchema1 = /* #__PURE__ */ Prospero_RootResolver.mkSchema(gqlSchemaRecordGqlNonNull1);
+var mkSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(gqlSchemaRecordGqlNonNull1);
+var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
+var helloIsSymbol = {
+    reflectSymbol: function () {
+        return "hello";
+    }
+};
+var mkSchema1 = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons7(/* #__PURE__ */ gqlSchemaFieldsCons8(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(helloIsSymbol)(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()()));
+var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect.applicativeEffect);
 var describe = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIdentity);
 var discard2 = /* #__PURE__ */ discard(/* #__PURE__ */ Test_Spec.bindSpecT(Data_Identity.bindIdentity));
 var it = /* #__PURE__ */ Test_Spec.it(Data_Identity.monadIdentity)(Test_Spec.exampleMUnit);
@@ -960,26 +960,6 @@ var alice = {
     name: "Alice",
     age: 30
 };
-var helloQueries = {
-    hello: /* #__PURE__ */ pure("world"),
-    characters: /* #__PURE__ */ pure([ alice, bob ]),
-    character: function (v) {
-        return pure((function () {
-            if (v.name === "Alice") {
-                return new Data_Maybe.Just(alice);
-            };
-            if (v.name === "Bob") {
-                return new Data_Maybe.Just(bob);
-            };
-            return Data_Maybe.Nothing.value;
-        })());
-    }
-};
-var startTestServer = function __do() {
-    var server = Yoga_Fastify_Fastify.fastify()({})();
-    Prospero_Fastify.serveGraphQL(mkSchema(helloQueries))(Prospero_Fastify.runSimple)(server)();
-    return server;
-};
 var queries = {
     characters: /* #__PURE__ */ pure([ alice, bob ]),
     character: function (v) {
@@ -1002,7 +982,27 @@ var subscriptionSchema = function (source) {
         newMessage: source
     });
 };
-var testSchema = /* #__PURE__ */ mkSchema1(queries);
+var testSchema = /* #__PURE__ */ mkSchema(queries);
+var serverQueries = {
+    hello: /* #__PURE__ */ pure("world"),
+    characters: /* #__PURE__ */ pure([ alice, bob ]),
+    character: function (v) {
+        return pure((function () {
+            if (v.name === "Alice") {
+                return new Data_Maybe.Just(alice);
+            };
+            if (v.name === "Bob") {
+                return new Data_Maybe.Just(bob);
+            };
+            return Data_Maybe.Nothing.value;
+        })());
+    }
+};
+var startTestServer = function __do() {
+    var server = Yoga_Fastify_Fastify.fastify()({})();
+    Prospero_Fastify.serveGraphQL(mkSchema1(serverQueries))(Prospero_Fastify.runSimple)(server)();
+    return server;
+};
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runner.runSpec()([ Test_Spec_Reporter_Console.consoleReporter ])(/* #__PURE__ */ describe("Prospero")(/* #__PURE__ */ discard2(/* #__PURE__ */ describe("Schema resolution")(/* #__PURE__ */ discard2(/* #__PURE__ */ it("resolves scalar fields")(/* #__PURE__ */ (function () {
     var step = testResolve(alice);
     return bind(runTestOm(Prospero_Execution.executeStep([  ])([ Prospero_Execution.field("name")([  ]), Prospero_Execution.field("age")([  ]) ])(step)))(function (result) {
@@ -2286,7 +2286,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                     return discard2(describe("Chainable schema API")(discard2(it("withMutations adds mutation support")((function () {
                                                                                                                                         var schema = withMutations({
                                                                                                                                             greet: pure("hello")
-                                                                                                                                        })(mkSchema1(queries));
+                                                                                                                                        })(mkSchema(queries));
                                                                                                                                         var v = Prospero_Parser.parseOperation("mutation { greet }")(Data_Map_Internal.empty);
                                                                                                                                         if (v instanceof Data_Either.Left) {
                                                                                                                                             return fail(v.value0);
@@ -2303,7 +2303,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                         return it("withMutations includes mutations in introspection")((function () {
                                                                                                                                             var schema = withMutations({
                                                                                                                                                 greet: pure("hello")
-                                                                                                                                            })(mkSchema1(queries));
+                                                                                                                                            })(mkSchema(queries));
                                                                                                                                             return bind(runTestOm(Prospero_RootResolver.executeQuery(schema)([ Prospero_Execution.field("__schema")([ Prospero_Execution.field("mutationType")([ Prospero_Execution.field("name")([  ]) ]) ]) ])))(function (result) {
                                                                                                                                                 return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
                                                                                                                                                     "__schema": new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
@@ -2608,14 +2608,14 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                             });
                                                                                                                                                                         })))(function () {
                                                                                                                                                                             return discard2(describe("Custom directives")(discard2(it("withDirectives adds custom directive to introspection")((function () {
-                                                                                                                                                                                var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkSchema1(queries));
+                                                                                                                                                                                var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkSchema(queries));
                                                                                                                                                                                 return bind(runTestOm(Prospero_Http.query(schema)("{ __schema { directives { name } } }")))(function (resp) {
                                                                                                                                                                                     var names = extractDirectiveNames(resp.data);
                                                                                                                                                                                     return shouldEqual6(elem("uppercase")(names))(true);
                                                                                                                                                                                 });
                                                                                                                                                                             })()))(function () {
                                                                                                                                                                                 return discard2(it("withDirectives preserves builtin directives")((function () {
-                                                                                                                                                                                    var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkSchema1(queries));
+                                                                                                                                                                                    var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkSchema(queries));
                                                                                                                                                                                     return bind(runTestOm(Prospero_Http.query(schema)("{ __schema { directives { name } } }")))(function (resp) {
                                                                                                                                                                                         var names = extractDirectiveNames(resp.data);
                                                                                                                                                                                         return discard3(shouldEqual6(elem("skip")(names))(true))(function () {
@@ -2624,7 +2624,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                     });
                                                                                                                                                                                 })()))(function () {
                                                                                                                                                                                     return it("withDirectives includes directive locations")((function () {
-                                                                                                                                                                                        var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkSchema1(queries));
+                                                                                                                                                                                        var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkSchema(queries));
                                                                                                                                                                                         return bind(runTestOm(Prospero_Http.query(schema)("{ __schema { directives { name locations } } }")))(function (resp) {
                                                                                                                                                                                             return shouldEqual10(resp.errors)([  ]);
                                                                                                                                                                                         });
@@ -2781,7 +2781,7 @@ export {
     relaySchema,
     uppercaseDirective,
     parseType,
-    helloQueries,
+    serverQueries,
     startTestServer,
     newtypeCharacter_,
     isGqlObject$34Character$34Cha,
