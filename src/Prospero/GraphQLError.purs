@@ -92,12 +92,10 @@ errorToResponseValue err = ObjectValue (Object.fromFoldable fields)
     | otherwise =
         [ "locations" /\ ListValue
             ( map
-                ( \loc -> ObjectValue
-                    ( Object.fromFoldable
-                        [ "line" /\ IntValue loc.line
-                        , "column" /\ IntValue loc.column
-                        ]
-                    )
+                ( \loc -> ObjectValue $ Object.fromHomogeneous
+                    { line: IntValue loc.line
+                    , column: IntValue loc.column
+                    }
                 )
                 err.locations
             )

@@ -129,45 +129,40 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let step = testResolve alice
         result <- runTestOm $ executeStep [] [ field "name" [], field "age" [] ] step
         result `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "age" /\ IntValue 30
-              , "name" /\ StringValue "Alice"
-              ]
-          )
+          (Object.fromHomogeneous
+              { age: IntValue 30
+              , name: StringValue "Alice"
+              })
 
       it "resolves array fields" do
         result <- runTestOm $ executeQuery testSchema
           [ field "characters" [ field "name" [] ] ]
         result `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "characters" /\ ListValue
-                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
+          (Object.fromHomogeneous
+              { characters: ListValue
+                  [ ObjectValue (Object.fromHomogeneous { name: StringValue "Alice" })
+                  , ObjectValue (Object.fromHomogeneous { name: StringValue "Bob" })
                   ]
-              ]
-          )
+              })
 
       it "resolves fields with arguments" do
         let args = Map.fromFoldable [ "name" /\ InputString "Alice" ]
         result <- runTestOm $ executeQuery testSchema
           [ fieldWithArgs "character" args [ field "name" [], field "age" [] ] ]
         result `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "character" /\ ObjectValue
-                  ( Object.fromFoldable
-                      [ "age" /\ IntValue 30
-                      , "name" /\ StringValue "Alice"
-                      ]
-                  )
-              ]
-          )
+          (Object.fromHomogeneous
+              { character: ObjectValue $ Object.fromHomogeneous
+                  { age: IntValue 30
+                  , name: StringValue "Alice"
+                  }
+              })
 
       it "resolves missing field arguments to null" do
         let args = Map.fromFoldable [ "name" /\ InputString "Nobody" ]
         result <- runTestOm $ executeQuery testSchema
           [ fieldWithArgs "character" args [ field "name" [] ] ]
         result `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "character" /\ NullValue ])
+          (Object.fromHomogeneous { character: NullValue })
 
     describe "SDL generation" do
       it "renders the schema as GraphQL SDL" do
@@ -288,11 +283,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right sels -> do
             result <- runTestOm $ executeQuery testSchema sels
             result `shouldEqual` ObjectValue
-              ( Object.fromFoldable
-                  [ "a" /\ ObjectValue
-                      (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  ]
-              )
+              (Object.fromHomogeneous
+                  { a: ObjectValue
+                      (Object.fromHomogeneous { name: StringValue "Alice" })
+                  })
 
     describe "Fragments" do
       it "inlines fragment spread" do
@@ -323,11 +317,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right sels -> do
             result <- runTestOm $ executeQuery testSchema sels
             result `shouldEqual` ObjectValue
-              ( Object.fromFoldable
-                  [ "character" /\ ObjectValue
-                      (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  ]
-              )
+              (Object.fromHomogeneous
+                  { character: ObjectValue
+                      (Object.fromHomogeneous { name: StringValue "Alice" })
+                  })
 
     describe "Variables" do
       it "substitutes variable in argument" do
@@ -360,15 +353,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right op -> do
             result <- runTestOm $ executeOperation testSchema op
             result `shouldEqual` ObjectValue
-              ( Object.fromFoldable
-                  [ "character" /\ ObjectValue
-                      ( Object.fromFoldable
-                          [ "age" /\ IntValue 30
-                          , "name" /\ StringValue "Alice"
-                          ]
-                      )
-                  ]
-              )
+              (Object.fromHomogeneous
+                  { character: ObjectValue $ Object.fromHomogeneous
+                      { age: IntValue 30
+                      , name: StringValue "Alice"
+                      }
+                  })
 
     describe "Directives" do
       it "@skip(if: false) keeps field" do
@@ -435,7 +425,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right op -> do
             result <- runTestOm $ executeOperation schema op
             result `shouldEqual` ObjectValue
-              (Object.fromFoldable [ "greet" /\ StringValue "hello" ])
+              (Object.fromHomogeneous { greet: StringValue "hello" })
 
     describe "Enums" do
       it "resolves enum value" do
@@ -454,7 +444,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "resolves enum in schema field" do
         result <- runTestOm $ executeQuery enumSchema [ field "episode" [] ]
         result `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "episode" /\ EnumValue "Empire" ])
+          (Object.fromHomogeneous { episode: EnumValue "Empire" })
 
       it "renders enum SDL" do
         let sdl = toSDL enumSchema
@@ -478,16 +468,15 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let step = resolve @Ctx @Errs (AsHuman alice)
         result <- runTestOm $ executeStep [] [ field "name" [] ] step
         result `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
+          (Object.fromHomogeneous { name: StringValue "Alice" })
 
       it "resolves union in schema field" do
         result <- runTestOm $ executeQuery unionSchema [ field "search" [ field "name" [] ] ]
         result `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "search" /\ ObjectValue
-                  (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
-              ]
-          )
+          (Object.fromHomogeneous
+              { search: ObjectValue
+                  (Object.fromHomogeneous { name: StringValue "Bob" })
+              })
 
       it "renders union SDL" do
         let sdl = toSDL unionSchema
@@ -505,32 +494,28 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result <- runTestOm $ executeQuery testSchema
           [ field "characters" [ field "__typename" [], field "name" [] ] ]
         result `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "characters" /\ ListValue
-                  [ ObjectValue (Object.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Object.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Bob" ])
+          (Object.fromHomogeneous
+              { characters: ListValue
+                  [ ObjectValue (Object.fromHomogeneous { __typename: StringValue "Character", name: StringValue "Alice" })
+                  , ObjectValue (Object.fromHomogeneous { __typename: StringValue "Character", name: StringValue "Bob" })
                   ]
-              ]
-          )
+              })
 
       it "__typename on query root" do
         result <- runTestOm $ executeQuery testSchema [ field "__typename" [] ]
         result `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "__typename" /\ StringValue "Query" ])
+          (Object.fromHomogeneous { __typename: StringValue "Query" })
 
       it "__schema queryType" do
         result <- runTestOm $ executeQuery testSchema
           [ field "__schema" [ field "queryType" [ field "name" [] ] ] ]
         result `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "__schema" /\ ObjectValue
-                  ( Object.fromFoldable
-                      [ "queryType" /\ ObjectValue
-                          (Object.fromFoldable [ "name" /\ StringValue "Query" ])
-                      ]
-                  )
-              ]
-          )
+          (Object.fromHomogeneous
+              { __schema: ObjectValue $ Object.fromHomogeneous
+                  { queryType: ObjectValue
+                      (Object.fromHomogeneous { name: StringValue "Query" })
+                  }
+              })
 
       it "__schema types includes user and built-in types" do
         result <- runTestOm $ executeQuery testSchema
@@ -548,19 +533,16 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               [ field "kind" [], field "name" [], field "fields" [ field "name" [] ] ]
           ]
         result `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "__type" /\ ObjectValue
-                  ( Object.fromFoldable
-                      [ "kind" /\ EnumValue "OBJECT"
-                      , "name" /\ StringValue "Character"
-                      , "fields" /\ ListValue
-                          [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "age" ])
-                          , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "name" ])
-                          ]
+          (Object.fromHomogeneous
+              { __type: ObjectValue $ Object.fromHomogeneous
+                  { kind: EnumValue "OBJECT"
+                  , name: StringValue "Character"
+                  , fields: ListValue
+                      [ ObjectValue (Object.fromHomogeneous { name: StringValue "age" })
+                      , ObjectValue (Object.fromHomogeneous { name: StringValue "name" })
                       ]
-                  )
-              ]
-          )
+                  }
+              })
 
       it "__type unknown returns null" do
         result <- runTestOm $ executeQuery testSchema
@@ -568,7 +550,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               [ field "name" [] ]
           ]
         result `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "__type" /\ NullValue ])
+          (Object.fromHomogeneous { __type: NullValue })
 
       it "__schema directives" do
         result <- runTestOm $ executeQuery testSchema
@@ -583,13 +565,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right sels -> do
             result <- runTestOm $ executeQuery testSchema sels
             result `shouldEqual` ObjectValue
-              ( Object.fromFoldable
-                  [ "characters" /\ ListValue
-                      [ ObjectValue (Object.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Alice" ])
-                      , ObjectValue (Object.fromFoldable [ "__typename" /\ StringValue "Character", "name" /\ StringValue "Bob" ])
+              (Object.fromHomogeneous
+                  { characters: ListValue
+                      [ ObjectValue (Object.fromHomogeneous { __typename: StringValue "Character", name: StringValue "Alice" })
+                      , ObjectValue (Object.fromHomogeneous { __typename: StringValue "Character", name: StringValue "Bob" })
                       ]
-                  ]
-              )
+                  })
 
     describe "End-to-end" do
       it "parses and executes a query" do
@@ -598,15 +579,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right sels -> do
             result <- runTestOm $ executeQuery testSchema sels
             result `shouldEqual` ObjectValue
-              ( Object.fromFoldable
-                  [ "character" /\ ObjectValue
-                      ( Object.fromFoldable
-                          [ "age" /\ IntValue 30
-                          , "name" /\ StringValue "Alice"
-                          ]
-                      )
-                  ]
-              )
+              (Object.fromHomogeneous
+                  { character: ObjectValue $ Object.fromHomogeneous
+                      { age: IntValue 30
+                      , name: StringValue "Alice"
+                      }
+                  })
 
       it "parses and executes a list query" do
         case parseQuery "{ characters { name } }" of
@@ -614,20 +592,19 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right sels -> do
             result <- runTestOm $ executeQuery testSchema sels
             result `shouldEqual` ObjectValue
-              ( Object.fromFoldable
-                  [ "characters" /\ ListValue
-                      [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
-                      , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
+              (Object.fromHomogeneous
+                  { characters: ListValue
+                      [ ObjectValue (Object.fromHomogeneous { name: StringValue "Alice" })
+                      , ObjectValue (Object.fromHomogeneous { name: StringValue "Bob" })
                       ]
-                  ]
-              )
+                  })
 
     describe "ID scalar" do
       it "resolves ID field" do
         let schema = mkSchema ({ id: pure (ID "abc-123") } :: { id :: Om Ctx Errs ID })
         result <- runTestOm $ executeQuery schema [ field "id" [] ]
         result `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "id" /\ StringValue "abc-123" ])
+          (Object.fromHomogeneous { id: StringValue "abc-123" })
 
       it "renders ID in SDL" do
         let sdl = toSDL idSchema
@@ -653,11 +630,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let step = resolve @Ctx @Errs node
         result <- runTestOm $ executeStep [] [ field "id" [], field "label" [] ] step
         result `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "id" /\ StringValue "node-1"
-              , "label" /\ StringValue "Test"
-              ]
-          )
+          (Object.fromHomogeneous
+              { id: StringValue "node-1"
+              , label: StringValue "Test"
+              })
 
       it "renders interface SDL" do
         let sdl = toSDL nodeSchema
@@ -681,21 +657,18 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               [ field "kind" [], field "name" [] ]
           ]
         result `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "__type" /\ ObjectValue
-                  ( Object.fromFoldable
-                      [ "kind" /\ EnumValue "INTERFACE"
-                      , "name" /\ StringValue "Node"
-                      ]
-                  )
-              ]
-          )
+          (Object.fromHomogeneous
+              { __type: ObjectValue $ Object.fromHomogeneous
+                  { kind: EnumValue "INTERFACE"
+                  , name: StringValue "Node"
+                  }
+              })
 
     describe "Custom scalars" do
       it "resolves custom scalar" do
         result <- runTestOm $ executeQuery dateSchema [ field "date" [] ]
         result `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "date" /\ StringValue "2024-01-01" ])
+          (Object.fromHomogeneous { date: StringValue "2024-01-01" })
 
       it "renders custom scalar in SDL" do
         let sdl = toSDL dateSchema
@@ -723,17 +696,16 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let err = GE.mkError "test error"
         let rv = GE.errorToResponseValue err
         rv `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "message" /\ StringValue "test error" ])
+          (Object.fromHomogeneous { message: StringValue "test error" })
 
       it "converts error with path to response value" do
         let err = GE.mkErrorAt "fail" [ GE.PathField "x", GE.PathIndex 0 ]
         let rv = GE.errorToResponseValue err
         rv `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "message" /\ StringValue "fail"
-              , "path" /\ ListValue [ StringValue "x", IntValue 0 ]
-              ]
-          )
+          (Object.fromHomogeneous
+              { message: StringValue "fail"
+              , path: ListValue [ StringValue "x", IntValue 0 ]
+              })
 
       it "creates response with data only" do
         let resp = GE.mkResponse (StringValue "ok")
@@ -749,18 +721,17 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let resp = GE.mkResponse (StringValue "ok")
         let rv = GE.responseToResponseValue resp
         rv `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "data" /\ StringValue "ok" ])
+          (Object.fromHomogeneous { data: StringValue "ok" })
 
       it "serializes error response includes errors array" do
         let resp = GE.mkErrorResponse [ GE.mkError "bad" ]
         let rv = GE.responseToResponseValue resp
         rv `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "data" /\ NullValue
-              , "errors" /\ ListValue
-                  [ ObjectValue (Object.fromFoldable [ "message" /\ StringValue "bad" ]) ]
-              ]
-          )
+          (Object.fromHomogeneous
+              { data: NullValue
+              , errors: ListValue
+                  [ ObjectValue (Object.fromHomogeneous { message: StringValue "bad" }) ]
+              })
 
     describe "Validation" do
       it "validates depth within limit" do
@@ -835,13 +806,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm $ Http.queryWith [ W.timeout 5000 ] testSchema "{ characters { name } }"
         resp.errors `shouldEqual` []
         resp."data" `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "characters" /\ ListValue
-                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
+          (Object.fromHomogeneous
+              { characters: ListValue
+                  [ ObjectValue (Object.fromHomogeneous { name: StringValue "Alice" })
+                  , ObjectValue (Object.fromHomogeneous { name: StringValue "Bob" })
                   ]
-              ]
-          )
+              })
 
     describe "Wrapper integration" do
       it "maxDepth rejects deep query via queryWith" do
@@ -853,13 +823,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm $ Http.queryWith [ W.maxDepth 5 ] testSchema "{ characters { name } }"
         resp.errors `shouldEqual` []
         resp."data" `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "characters" /\ ListValue
-                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
+          (Object.fromHomogeneous
+              { characters: ListValue
+                  [ ObjectValue (Object.fromHomogeneous { name: StringValue "Alice" })
+                  , ObjectValue (Object.fromHomogeneous { name: StringValue "Bob" })
                   ]
-              ]
-          )
+              })
 
       it "maxFields rejects query with too many fields" do
         resp <- runTestOm $ Http.queryWith [ W.maxFields 1 ] testSchema "{ characters { name age } }"
@@ -899,17 +868,17 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let transformed = ST.transformSchema [ ST.renameType "Query" "RootQuery" ] testSchema
         result <- runTestOm $ executeQuery transformed [ field "__typename" [] ]
         result `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "__typename" /\ StringValue "RootQuery" ])
+          (Object.fromHomogeneous { __typename: StringValue "RootQuery" })
 
       it "executes with excluded field (step updated)" do
         let transformed = ST.transformSchema [ ST.excludeField "Query" "characters" ] testSchema
         result <- runTestOm $ executeQuery transformed [ field "characters" [ field "name" [] ] ]
         result `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "characters" /\ NullValue ])
+          (Object.fromHomogeneous { characters: NullValue })
 
     describe "HTTP adapter" do
       it "decodes a valid request" do
-        let reqVal = ObjectValue (Object.fromFoldable [ "query" /\ StringValue "{ name }" ])
+        let reqVal = ObjectValue (Object.fromHomogeneous { query: StringValue "{ name }" })
         case Http.decodeRequest reqVal of
           Left err -> fail err
           Right req -> do
@@ -920,11 +889,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "decodes request with variables" do
         let
           reqVal = ObjectValue
-            ( Object.fromFoldable
-                [ "query" /\ StringValue "query($n: String!) { character(name: $n) { name } }"
-                , "variables" /\ ObjectValue (Object.fromFoldable [ "n" /\ StringValue "Alice" ])
-                ]
-            )
+            (Object.fromHomogeneous
+                { query: StringValue "query($n: String!) { character(name: $n) { name } }"
+                , variables: ObjectValue (Object.fromHomogeneous { n: StringValue "Alice" })
+                })
         case Http.decodeRequest reqVal of
           Left err -> fail err
           Right req -> do
@@ -942,13 +910,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let req = { query: "{ characters { name } }", operationName: Nothing, variables: Nothing }
         resp <- runTestOm $ Http.executeRequest testSchema req
         resp."data" `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "characters" /\ ListValue
-                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
+          (Object.fromHomogeneous
+              { characters: ListValue
+                  [ ObjectValue (Object.fromHomogeneous { name: StringValue "Alice" })
+                  , ObjectValue (Object.fromHomogeneous { name: StringValue "Bob" })
                   ]
-              ]
-          )
+              })
         resp.errors `shouldEqual` []
 
       it "returns error for invalid query" do
@@ -966,31 +933,27 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             }
         resp <- runTestOm $ Http.executeRequest testSchema req
         resp."data" `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "character" /\ ObjectValue
-                  ( Object.fromFoldable
-                      [ "age" /\ IntValue 30
-                      , "name" /\ StringValue "Alice"
-                      ]
-                  )
-              ]
-          )
+          (Object.fromHomogeneous
+              { character: ObjectValue $ Object.fromHomogeneous
+                  { age: IntValue 30
+                  , name: StringValue "Alice"
+                  }
+              })
 
       it "encodes response to value" do
         let resp = GE.mkResponse (IntValue 42)
         let encoded = Http.encodeResponse resp
-        encoded `shouldEqual` ObjectValue (Object.fromFoldable [ "data" /\ IntValue 42 ])
+        encoded `shouldEqual` ObjectValue (Object.fromHomogeneous { data: IntValue 42 })
 
       it "executes query string via helper" do
         resp <- runTestOm $ Http.query testSchema "{ characters { name } }"
         resp."data" `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "characters" /\ ListValue
-                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
+          (Object.fromHomogeneous
+              { characters: ListValue
+                  [ ObjectValue (Object.fromHomogeneous { name: StringValue "Alice" })
+                  , ObjectValue (Object.fromHomogeneous { name: StringValue "Bob" })
                   ]
-              ]
-          )
+              })
         resp.errors `shouldEqual` []
 
     describe "SDL improvements" do
@@ -1028,16 +991,13 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "resolves Described and Deprecated fields at runtime" do
         resp <- runTestOm $ Http.query profileSchema "{ profile { displayName oldField bio } }"
         resp.data `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "profile" /\ ObjectValue
-                  ( Object.fromFoldable
-                      [ "displayName" /\ StringValue "Alice"
-                      , "oldField" /\ StringValue "legacy"
-                      , "bio" /\ StringValue "old bio"
-                      ]
-                  )
-              ]
-          )
+          (Object.fromHomogeneous
+              { profile: ObjectValue $ Object.fromHomogeneous
+                  { displayName: StringValue "Alice"
+                  , oldField: StringValue "legacy"
+                  , bio: StringValue "old bio"
+                  }
+              })
         resp.errors `shouldEqual` []
 
     describe "DataLoader" do
@@ -1084,7 +1044,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm $ Http.query inputObjectSchema q
         resp.errors `shouldEqual` []
         resp."data" `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "createUser" /\ StringValue "Created: Alice" ])
+          (Object.fromHomogeneous { createUser: StringValue "Created: Alice" })
 
     describe "Subscriptions" do
       it "renders subscription type in SDL" do
@@ -1136,7 +1096,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         cache <- PQ.mkCache # liftEffect
         let queryStr = "{ characters { name } }"
         let hash = Crypto.sha256 queryStr
-        let ext = ObjectValue (Object.fromFoldable [ "persistedQuery" /\ ObjectValue (Object.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue hash ]) ])
+        let ext = ObjectValue (Object.fromHomogeneous { persistedQuery: ObjectValue (Object.fromHomogeneous { version: IntValue 1, sha256Hash: StringValue hash }) })
         resp1 <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: queryStr, operationName: Nothing, variables: Nothing } ext
         resp1.errors `shouldEqual` []
         resp2 <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: "", operationName: Nothing, variables: Nothing } ext
@@ -1145,14 +1105,14 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
       it "returns PersistedQueryNotFound for unknown hash" do
         cache <- PQ.mkCache # liftEffect
-        let ext = ObjectValue (Object.fromFoldable [ "persistedQuery" /\ ObjectValue (Object.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue "deadbeef" ]) ])
+        let ext = ObjectValue (Object.fromHomogeneous { persistedQuery: ObjectValue (Object.fromHomogeneous { version: IntValue 1, sha256Hash: StringValue "deadbeef" }) })
         resp <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: "", operationName: Nothing, variables: Nothing } ext
         (Array.length resp.errors) `shouldEqual` 1
         (Array.head resp.errors <#> _.message) `shouldEqual` Just "PersistedQueryNotFound"
 
       it "rejects query with wrong hash" do
         cache <- PQ.mkCache # liftEffect
-        let ext = ObjectValue (Object.fromFoldable [ "persistedQuery" /\ ObjectValue (Object.fromFoldable [ "version" /\ IntValue 1, "sha256Hash" /\ StringValue "wronghash" ]) ])
+        let ext = ObjectValue (Object.fromHomogeneous { persistedQuery: ObjectValue (Object.fromHomogeneous { version: IntValue 1, sha256Hash: StringValue "wronghash" }) })
         resp <- runTestOm $ PQ.persistedQueries cache Http.executeRequest testSchema { query: "{ characters { name } }", operationName: Nothing, variables: Nothing } ext
         (Array.length resp.errors) `shouldEqual` 1
 
@@ -1254,13 +1214,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm result.initial
         resp.errors `shouldEqual` []
         resp."data" `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "characters" /\ ListValue
-                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
+          (Object.fromHomogeneous
+              { characters: ListValue
+                  [ ObjectValue (Object.fromHomogeneous { name: StringValue "Alice" })
+                  , ObjectValue (Object.fromHomogeneous { name: StringValue "Bob" })
                   ]
-              ]
-          )
+              })
 
       it "executes deferred patch separately" do
         let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer { characters { name age } } }" Map.empty
@@ -1313,7 +1272,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Right op -> do
             result <- runTestOm $ executeOperation schema op
             result `shouldEqual` ObjectValue
-              (Object.fromFoldable [ "greet" /\ StringValue "hello" ])
+              (Object.fromHomogeneous { greet: StringValue "hello" })
 
       it "withMutations includes mutations in introspection" do
         let
@@ -1322,15 +1281,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result <- runTestOm $ executeQuery schema
           [ field "__schema" [ field "mutationType" [ field "name" [] ] ] ]
         result `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "__schema" /\ ObjectValue
-                  ( Object.fromFoldable
-                      [ "mutationType" /\ ObjectValue
-                          (Object.fromFoldable [ "name" /\ StringValue "Mutation" ])
-                      ]
-                  )
-              ]
-          )
+          (Object.fromHomogeneous
+              { __schema: ObjectValue $ Object.fromHomogeneous
+                  { mutationType: ObjectValue
+                      (Object.fromHomogeneous { name: StringValue "Mutation" })
+                  }
+              })
 
     describe "Convenience wrappers" do
       it "maxCostFor takes a schema instead of GqlType" do
@@ -1380,7 +1336,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               []
           ]
         result `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "_entities" /\ ListValue [ NullValue ] ])
+          (Object.fromHomogeneous { _entities: ListValue [ NullValue ] })
 
       it "_entities resolves a known entity" do
         let
@@ -1393,12 +1349,11 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               [ field "upc" [], field "name" [] ]
           ]
         result `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "_entities" /\ ListValue
-                  [ ObjectValue (Object.fromFoldable [ "upc" /\ StringValue "xyz", "name" /\ StringValue "Widget" ])
+          (Object.fromHomogeneous
+              { _entities: ListValue
+                  [ ObjectValue (Object.fromHomogeneous { upc: StringValue "xyz", name: StringValue "Widget" })
                   ]
-              ]
-          )
+              })
 
       it "_entities preserves order" do
         let
@@ -1435,11 +1390,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "Named record fields are queryable" do
         resp <- runTestOm $ Http.query namedRecordSchema "{ author { name age } }"
         resp.data `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "author" /\ ObjectValue
-                  (Object.fromFoldable [ "age" /\ IntValue 42, "name" /\ StringValue "Bob" ])
-              ]
-          )
+          (Object.fromHomogeneous
+              { author: ObjectValue
+                  (Object.fromHomogeneous { age: IntValue 42, name: StringValue "Bob" })
+              })
 
     describe "Field renaming" do
       it "Named overrides field name in SDL" do
@@ -1450,7 +1404,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "Named field is queryable by renamed name" do
         resp <- runTestOm $ Http.query renamedSchema "{ display_name }"
         resp.data `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "display_name" /\ StringValue "Alice" ])
+          (Object.fromHomogeneous { display_name: StringValue "Alice" })
 
     describe "Error customization" do
       it "mkErrorWithCode includes code extension" do
@@ -1459,7 +1413,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         Object.lookup "code" err.extensions `shouldEqual` Just (StringValue "NOT_FOUND")
 
       it "mkErrorWithExtensions includes custom extensions" do
-        let exts = Object.fromFoldable [ "retryAfter" /\ IntValue 30 ]
+        let exts = Object.fromHomogeneous { retryAfter: IntValue 30 }
         let err = GE.mkErrorWithExtensions "rate limited" exts
         err.message `shouldEqual` "rate limited"
         Object.lookup "retryAfter" err.extensions `shouldEqual` Just (IntValue 30)
@@ -1473,25 +1427,24 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "Excluded field is not queryable" do
         resp <- runTestOm $ Http.query excludedSchema "{ visible }"
         resp.data `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "visible" /\ StringValue "hello" ])
+          (Object.fromHomogeneous { visible: StringValue "hello" })
 
     describe "Introspection toggle" do
       it "disables introspection with mkSchema'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
         resp.data `shouldEqual` ObjectValue
-          (Object.fromFoldable [ "__schema" /\ NullValue ])
+          (Object.fromHomogeneous { __schema: NullValue })
         resp.errors `shouldEqual` []
 
       it "still resolves normal fields without introspection" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ characters { name } }"
         resp.data `shouldEqual` ObjectValue
-          ( Object.fromFoldable
-              [ "characters" /\ ListValue
-                  [ ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Alice" ])
-                  , ObjectValue (Object.fromFoldable [ "name" /\ StringValue "Bob" ])
+          (Object.fromHomogeneous
+              { characters: ListValue
+                  [ ObjectValue (Object.fromHomogeneous { name: StringValue "Alice" })
+                  , ObjectValue (Object.fromHomogeneous { name: StringValue "Bob" })
                   ]
-              ]
-          )
+              })
         resp.errors `shouldEqual` []
 
     describe "Relay connections" do

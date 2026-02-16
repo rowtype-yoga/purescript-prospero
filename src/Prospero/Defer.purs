@@ -76,12 +76,10 @@ encodeInitialResponse resp hasDeferred = do
     other -> other
 
 encodePatchResponse :: GraphQLResponse -> Maybe String -> Array String -> Boolean -> ResponseValue
-encodePatchResponse resp label path hasNext = ObjectValue
-  ( Object.fromFoldable
-      [ "incremental" /\ ListValue [ patchEntry ]
-      , "hasNext" /\ BooleanValue hasNext
-      ]
-  )
+encodePatchResponse resp label path hasNext = ObjectValue $ Object.fromHomogeneous
+  { incremental: ListValue [ patchEntry ]
+  , hasNext: BooleanValue hasNext
+  }
   where
   patchEntry = ObjectValue
     ( Object.fromFoldable

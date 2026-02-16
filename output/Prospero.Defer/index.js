@@ -20,6 +20,7 @@ var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var fromFoldable = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
+var fromHomogeneous = /* #__PURE__ */ Foreign_Object.fromHomogeneous();
 var mkPatch = function (schema) {
     return function (frag) {
         return {
@@ -69,10 +70,13 @@ var encodePatchResponse = function (resp) {
                     if (label instanceof Data_Maybe.Nothing) {
                         return [  ];
                     };
-                    throw new Error("Failed pattern match at Prospero.Defer (line 94, column 16 - line 96, column 18): " + [ label.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Defer (line 92, column 16 - line 94, column 18): " + [ label.constructor.name ]);
                 })();
                 var patchEntry = new Prospero_ResponseValue.ObjectValue(fromFoldable(append([ new Data_Tuple.Tuple("data", resp.data), new Data_Tuple.Tuple("path", new Prospero_ResponseValue.ListValue(map(Prospero_ResponseValue.StringValue.create)(path))) ])(labelField)));
-                return new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("incremental", new Prospero_ResponseValue.ListValue([ patchEntry ])), new Data_Tuple.Tuple("hasNext", new Prospero_ResponseValue.BooleanValue(hasNext)) ]));
+                return new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
+                    incremental: new Prospero_ResponseValue.ListValue([ patchEntry ]),
+                    hasNext: new Prospero_ResponseValue.BooleanValue(hasNext)
+                }));
             };
         };
     };

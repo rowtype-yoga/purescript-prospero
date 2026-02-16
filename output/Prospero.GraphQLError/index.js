@@ -14,8 +14,9 @@ var show1 = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
 var compare = /* #__PURE__ */ Data_Ord.compare(Data_Ord.ordString);
 var compare1 = /* #__PURE__ */ Data_Ord.compare(Data_Ord.ordInt);
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
-var fromFoldable = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
+var fromHomogeneous = /* #__PURE__ */ Foreign_Object.fromHomogeneous();
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
+var fromFoldable = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
 var PathField = /* #__PURE__ */ (function () {
     function PathField(value0) {
         this.value0 = value0;
@@ -152,7 +153,7 @@ var errorToResponseValue = function (err) {
                     if (v2 instanceof PathIndex) {
                         return new Prospero_ResponseValue.IntValue(v2.value0);
                     };
-                    throw new Error("Failed pattern match at Prospero.GraphQLError (line 110, column 19 - line 112, column 46): " + [ v2.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.GraphQLError (line 108, column 19 - line 110, column 46): " + [ v2.constructor.name ]);
                 })(err.path))) ];
             };
             throw new Error("Failed pattern match at Prospero.GraphQLError (line 82, column 1 - line 82, column 54): " + [  ]);
@@ -166,7 +167,10 @@ var errorToResponseValue = function (err) {
         var v = function (v1) {
             if (Data_Boolean.otherwise) {
                 return [ new Data_Tuple.Tuple("locations", new Prospero_ResponseValue.ListValue(map(function (loc) {
-                    return new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("line", new Prospero_ResponseValue.IntValue(loc.line)), new Data_Tuple.Tuple("column", new Prospero_ResponseValue.IntValue(loc.column)) ]));
+                    return new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
+                        line: new Prospero_ResponseValue.IntValue(loc.line),
+                        column: new Prospero_ResponseValue.IntValue(loc.column)
+                    }));
                 })(err.locations))) ];
             };
             throw new Error("Failed pattern match at Prospero.GraphQLError (line 82, column 1 - line 82, column 54): " + [  ]);
@@ -183,7 +187,7 @@ var errorToResponseValue = function (err) {
         if (Data_Boolean.otherwise) {
             return [ new Data_Tuple.Tuple("extensions", new Prospero_ResponseValue.ObjectValue(err.extensions)) ];
         };
-        throw new Error("Failed pattern match at Prospero.GraphQLError (line 117, column 3 - line 119, column 65): " + [  ]);
+        throw new Error("Failed pattern match at Prospero.GraphQLError (line 115, column 3 - line 117, column 65): " + [  ]);
     })();
     var fields = append([ new Data_Tuple.Tuple("message", new Prospero_ResponseValue.StringValue(err.message)) ])(append(locationField)(append(pathField)(extensionField)));
     return new Prospero_ResponseValue.ObjectValue(fromFoldable(fields));
@@ -196,14 +200,14 @@ var responseToResponseValue = function (resp) {
         if (Data_Boolean.otherwise) {
             return [ new Data_Tuple.Tuple("extensions", new Prospero_ResponseValue.ObjectValue(resp.extensions)) ];
         };
-        throw new Error("Failed pattern match at Prospero.GraphQLError (line 131, column 3 - line 133, column 66): " + [  ]);
+        throw new Error("Failed pattern match at Prospero.GraphQLError (line 129, column 3 - line 131, column 66): " + [  ]);
     })();
     var errorField = (function () {
         var v = function (v1) {
             if (Data_Boolean.otherwise) {
                 return [ new Data_Tuple.Tuple("errors", new Prospero_ResponseValue.ListValue(map(errorToResponseValue)(resp.errors))) ];
             };
-            throw new Error("Failed pattern match at Prospero.GraphQLError (line 121, column 1 - line 121, column 60): " + [  ]);
+            throw new Error("Failed pattern match at Prospero.GraphQLError (line 119, column 1 - line 119, column 60): " + [  ]);
         };
         if (resp.errors.length === 0) {
             return [  ];

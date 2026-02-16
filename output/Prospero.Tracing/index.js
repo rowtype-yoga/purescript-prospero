@@ -2,13 +2,11 @@
 import * as Control_Applicative from "../Control.Applicative/index.js";
 import * as Control_Bind from "../Control.Bind/index.js";
 import * as Data_DateTime_Instant from "../Data.DateTime.Instant/index.js";
-import * as Data_Foldable from "../Data.Foldable/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Int from "../Data.Int/index.js";
 import * as Data_Newtype from "../Data.Newtype/index.js";
 import * as Data_Semigroup from "../Data.Semigroup/index.js";
 import * as Data_Time_Duration from "../Data.Time.Duration/index.js";
-import * as Data_Tuple from "../Data.Tuple/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Now from "../Effect.Now/index.js";
 import * as Effect_Ref from "../Effect.Ref/index.js";
@@ -16,7 +14,7 @@ import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
-var fromFoldable = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
+var fromHomogeneous = /* #__PURE__ */ Foreign_Object.fromHomogeneous();
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Yoga_Om.bindOm);
@@ -25,7 +23,13 @@ var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var traceToResponseValue = function (t) {
-    return new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("path", new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.StringValue(t.parentType), new Prospero_ResponseValue.StringValue(t.fieldName) ])), new Data_Tuple.Tuple("parentType", new Prospero_ResponseValue.StringValue(t.parentType)), new Data_Tuple.Tuple("fieldName", new Prospero_ResponseValue.StringValue(t.fieldName)), new Data_Tuple.Tuple("startOffset", new Prospero_ResponseValue.IntValue(t.startOffset)), new Data_Tuple.Tuple("duration", new Prospero_ResponseValue.IntValue(t.duration)) ]));
+    return new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
+        path: new Prospero_ResponseValue.ListValue([ new Prospero_ResponseValue.StringValue(t.parentType), new Prospero_ResponseValue.StringValue(t.fieldName) ]),
+        parentType: new Prospero_ResponseValue.StringValue(t.parentType),
+        fieldName: new Prospero_ResponseValue.StringValue(t.fieldName),
+        startOffset: new Prospero_ResponseValue.IntValue(t.startOffset),
+        duration: new Prospero_ResponseValue.IntValue(t.duration)
+    }));
 };
 var apolloTracing = function __do() {
     var tracesRef = Effect_Ref["new"]([  ])();
@@ -41,7 +45,13 @@ var apolloTracing = function __do() {
                                     var startMs = un(Data_Time_Duration.Milliseconds)(Data_DateTime_Instant.unInstant(startTime));
                                     var endMs = un(Data_Time_Duration.Milliseconds)(Data_DateTime_Instant.unInstant(endTime));
                                     var durationNs = Data_Int.round((endMs - startMs) * 1000000.0);
-                                    var tracing = new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("version", new Prospero_ResponseValue.IntValue(1)), new Data_Tuple.Tuple("duration", new Prospero_ResponseValue.IntValue(durationNs)), new Data_Tuple.Tuple("execution", new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("resolvers", new Prospero_ResponseValue.ListValue(map(traceToResponseValue)(traces))) ]))) ]));
+                                    var tracing = new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
+                                        version: new Prospero_ResponseValue.IntValue(1),
+                                        duration: new Prospero_ResponseValue.IntValue(durationNs),
+                                        execution: new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
+                                            resolvers: new Prospero_ResponseValue.ListValue(map(traceToResponseValue)(traces))
+                                        }))
+                                    }));
                                     return pure1({
                                         data: resp.data,
                                         errors: resp.errors,

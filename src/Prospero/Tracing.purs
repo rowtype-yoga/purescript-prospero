@@ -10,7 +10,7 @@ import Data.Int as Int
 import Foreign.Object as Object
 import Data.Newtype (un)
 import Data.Time.Duration (Milliseconds(..))
-import Data.Tuple.Nested ((/\))
+
 import Effect (Effect)
 import Effect.Class (liftEffect)
 import Effect.Now as Now
@@ -26,15 +26,13 @@ type ResolverTrace =
   }
 
 traceToResponseValue :: ResolverTrace -> ResponseValue
-traceToResponseValue t = ObjectValue
-  ( Object.fromFoldable
-      [ "path" /\ ListValue [ StringValue t.parentType, StringValue t.fieldName ]
-      , "parentType" /\ StringValue t.parentType
-      , "fieldName" /\ StringValue t.fieldName
-      , "startOffset" /\ IntValue t.startOffset
-      , "duration" /\ IntValue t.duration
-      ]
-  )
+traceToResponseValue t = ObjectValue $ Object.fromHomogeneous
+  { path: ListValue [ StringValue t.parentType, StringValue t.fieldName ]
+  , parentType: StringValue t.parentType
+  , fieldName: StringValue t.fieldName
+  , startOffset: IntValue t.startOffset
+  , duration: IntValue t.duration
+  }
 
 apolloTracing :: forall ctx errs. Effect (Array (Wrapper ctx errs))
 apolloTracing = do
@@ -52,17 +50,13 @@ apolloTracing = do
         let endMs = un Milliseconds (unInstant endTime)
         let durationNs = Int.round ((endMs - startMs) * 1000000.0)
         let
-          tracing = ObjectValue
-            ( Object.fromFoldable
-                [ "version" /\ IntValue 1
-                , "duration" /\ IntValue durationNs
-                , "execution" /\ ObjectValue
-                    ( Object.fromFoldable
-                        [ "resolvers" /\ ListValue (map traceToResponseValue traces)
-                        ]
-                    )
-                ]
-            )
+          tracing = ObjectValue $ Object.fromHomogeneous
+            { version: IntValue 1
+            , duration: IntValue durationNs
+            , execution: ObjectValue $ Object.fromHomogeneous
+                { resolvers: ListValue (map traceToResponseValue traces)
+                }
+            }
         pure (resp { extensions = Object.insert "tracing" tracing resp.extensions })
     , WrapField $ FieldWrapper \typeName fieldName action -> do
         start <- Now.now # liftEffect
