@@ -11,7 +11,7 @@ import Data.Symbol (class IsSymbol, reflectSymbol)
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
 import Prim.Symbol as Symbol
-import Prim.TypeError (class Fail, Text)
+import Prim.TypeError (class Fail, Text, Beside, Quote)
 import Type.Proxy (Proxy(..))
 import Type.RowList (class ListToRow)
 import Yoga.JSON (class WriteForeign, writeJSON)
@@ -375,7 +375,10 @@ else instance
 -- | Find a field's type by name in the schema's RowList.
 class FindField (rl :: RL.RowList Type) (name :: Symbol) (fieldType :: Type) | rl name -> fieldType
 
-instance FindField (RL.Cons name ty tail) name ty
+instance
+  Fail (Beside (Text "Field ") (Beside (Quote name) (Text " not found in type"))) =>
+  FindField RL.Nil name fieldType
+else instance FindField (RL.Cons name ty tail) name ty
 else instance FindField tail name ty => FindField (RL.Cons other otherTy tail) name ty
 
 -- | Unwrap Om/Array/Maybe to find the child newtype for nested selections.

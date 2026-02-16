@@ -270,14 +270,15 @@ var parseGql = function () {
         return {};
     };
 };
+var findFieldNil = undefined;
 var findFieldCons = function () {
     return {};
 };
 var findFieldCons1 = {};
 var renderArgs = function (dictWriteForeign) {
-    var $76 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($77) {
-        return $foreign.jsonToGraphQLArgs($76($77));
+    var $77 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($78) {
+        return $foreign.jsonToGraphQLArgs($77($78));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -359,6 +360,7 @@ export {
     parseGqlNestedContinue,
     parseGqlContinue$34$34,
     parseGqlContinue,
+    findFieldNil,
     findFieldCons1,
     findFieldCons,
     unwrapFieldOm,
