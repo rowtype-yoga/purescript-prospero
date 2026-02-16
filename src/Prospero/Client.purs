@@ -3,11 +3,16 @@ module Prospero.Client where
 import Prelude
 
 import Data.Array as Array
+import Data.Either (Either(..))
 import Data.Maybe (Maybe)
 import Data.Newtype (class Newtype)
 import Data.String.Common (split) as String
 import Data.String.Pattern (Pattern(..))
 import Data.Symbol (class IsSymbol, reflectSymbol)
+import Control.Monad.Error.Class (throwError)
+import Effect.Aff (Aff)
+import Effect.Exception (error)
+import Fetch (Method(..), fetch)
 import Prospero.Metadata (class IsGql)
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
@@ -15,7 +20,7 @@ import Prim.Symbol as Symbol
 import Prim.TypeError (class Fail, Text, Beside, Quote, Above)
 import Type.Proxy (Proxy(..))
 import Type.RowList (class ListToRow)
-import Yoga.JSON (class WriteForeign, writeJSON)
+import Yoga.JSON (class ReadForeign, class WriteForeign, writeJSON, read)
 import Yoga.Om (Om)
 
 newtype Selection (parent :: Type) (result :: Type) = Selection String
@@ -43,6 +48,46 @@ renderArgs :: forall args. WriteForeign (Record args) => Record args -> String
 renderArgs = writeJSON >>> jsonToGraphQLArgs
 
 foreign import jsonToGraphQLArgs :: String -> String
+
+class RecordRow (rec :: Type) (row :: Row Type) | rec -> row
+
+instance RecordRow (Record row) row
+
+query
+  :: forall @q @fields qRow qRL resultRL result
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Query" qRL resultRL
+  => ListToRow resultRL result
+  => IsSymbol fields
+  => Selection q (Record result)
+query = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
+
+runSelection
+  :: forall @a result
+   . ReadForeign { "data" :: Record result }
+  => String
+  -> Selection a (Record result)
+  -> Aff (Record result)
+runSelection url (Selection q) = do
+  let body = writeJSON { query: "query " <> q }
+  { json } <- fetch url { method: POST, body, headers: { "Content-Type": "application/json" } }
+  foreign_ <- json
+  case read foreign_ of
+    Left errs -> throwError (error (show errs))
+    Right (r :: { "data" :: Record result }) -> pure r."data"
+
+runQuery
+  :: forall @q @fields qRow qRL resultRL result
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Query" qRL resultRL
+  => ListToRow resultRL result
+  => ReadForeign { "data" :: Record result }
+  => IsSymbol fields
+  => String
+  -> Aff (Record result)
+runQuery url = runSelection url (query @q @fields)
 
 renderGql :: forall @sym. IsSymbol sym => Proxy sym -> String
 renderGql _ = do
@@ -375,6 +420,7 @@ class UnwrapField (fieldType :: Type) (childType :: Type) | fieldType -> childTy
 instance UnwrapField a child => UnwrapField (Om ctx errs a) child
 else instance UnwrapField a child => UnwrapField (Array a) child
 else instance UnwrapField a child => UnwrapField (Maybe a) child
+else instance UnwrapField a child => UnwrapField (Record args -> a) child
 else instance UnwrapField a a
 
 class ScalarResult (fieldType :: Type) (resultType :: Type) | fieldType -> resultType
@@ -385,11 +431,13 @@ else instance ScalarResult Number Number
 else instance ScalarResult Boolean Boolean
 else instance ScalarResult a r => ScalarResult (Maybe a) (Maybe r)
 else instance ScalarResult a r => ScalarResult (Om ctx errs a) r
+else instance ScalarResult a r => ScalarResult (Record args -> a) r
 else instance ScalarResult a a
 
 class WrapResult (fieldType :: Type) (selResult :: Type) (resultType :: Type) | fieldType selResult -> resultType
 
 instance WrapResult a selResult resultType => WrapResult (Om ctx errs a) selResult resultType
+else instance WrapResult a selResult resultType => WrapResult (Record args -> a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Array a) selResult (Array resultType)
 else instance WrapResult a selResult resultType => WrapResult (Maybe a) selResult (Maybe resultType)
 else instance WrapResult a selResult selResult

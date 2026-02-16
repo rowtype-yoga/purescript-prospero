@@ -1,0 +1,1 @@
+{"file":"index.js","mappings":";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;AA2EA,qBAAA;WAAA;kCAC2C;mBACxC;mCACI;wCAA0B,yBAAU;mBACpC;wCAA0B,2CAA6B;mBACxD;gFAC0C;;;;;AArBhD,YAAA;WAAA;eAAA;;mBAAA;uBAAA;iDAS8B,aAAsB,MAAlD;iFACA;4BACI,6CAAgC;oDACvB,eAAe,8CAAsD,SAAQ;wCAAE;kCAA5F;6EACwB","names":[],"sources":["../../.spago/p/fetch-4.1.0/src/Fetch.purs"],"version":3}

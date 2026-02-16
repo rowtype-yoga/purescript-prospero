@@ -15,7 +15,8 @@ import Effect (Effect)
 import Effect.Aff (Aff, launchAff_, delay)
 import Data.Time.Duration (Milliseconds(..))
 import Effect.Class (liftEffect)
-import Prospero.Fastify (runSimple)
+import Prospero.Fastify (runSimple, serveGraphQL)
+import Yoga.Fastify.Fastify as F
 import Effect.Ref as Ref
 import Data.Either (Either(..))
 import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
@@ -55,7 +56,7 @@ import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Yoga.JSON (readJSON_)
 import Yoga.Om (Om, fromAff, inParallel)
-import Prospero.Client (Selection(..), select, withArgs) as Client
+import Prospero.Client (Selection(..), select, withArgs, query, runSelection) as Client
 import Test.Server (serverSpec)
 
 newtype Character = Character { name :: String, age :: Int }
@@ -1621,6 +1622,32 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let Client.Selection q = Client.withArgs { name: "Alice" } (Client.select @Character @"name")
         q `shouldEqual` """(name: "Alice") { name }"""
 
+      it "builds query for root query type" do
+        let Client.Selection q = Client.query @(Queries Ctx Errs) @"characters { name age }"
+        q `shouldEqual` "{ characters { name age } }"
+
+      it "builds query for function-typed field" do
+        let Client.Selection q = Client.query @(Queries Ctx Errs) @"character { name }"
+        q `shouldEqual` "{ character { name } }"
+
+      it "builds query for scalar root field" do
+        let Client.Selection q = Client.query @(HelloQueries Ctx Errs) @"hello"
+        q `shouldEqual` "{ hello }"
+
+      it "runs query against server" do
+        server <- liftEffect startTestServer
+        address <- F.listen { port: F.Port 0 } server
+        result <- Client.runSelection (address <> "/graphql") (Client.query @(HelloQueries Ctx Errs) @"hello")
+        F.close server
+        result.hello `shouldEqual` "world"
+
+      it "runs nested query against server" do
+        server <- liftEffect startTestServer
+        address <- F.listen { port: F.Port 0 } server
+        result <- Client.runSelection (address <> "/graphql") (Client.query @(HelloQueries Ctx Errs) @"characters { name age }")
+        F.close server
+        result.characters `shouldEqual` [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
+
     serverSpec
 
 -- Test types for new features
@@ -1887,3 +1914,28 @@ parseType :: String -> Maybe String
 parseType str = do
   let rv = readJSON_ str :: Maybe { "type" :: String }
   rv <#> _."type"
+
+-- Client execution test types
+
+type HelloQueries ctx errs =
+  { hello :: Om ctx errs String
+  , characters :: Om ctx errs (Array Character)
+  , character :: { name :: String } -> Om ctx errs (Maybe Character)
+  }
+
+helloQueries :: forall ctx errs. HelloQueries ctx errs
+helloQueries =
+  { hello: pure "world"
+  , characters: pure [ alice, bob ]
+  , character: \{ name } ->
+      pure case name of
+        "Alice" -> Just alice
+        "Bob" -> Just bob
+        _ -> Nothing
+  }
+
+startTestServer :: Effect F.Fastify
+startTestServer = do
+  server <- F.fastify {}
+  serveGraphQL (mkSchema (helloQueries :: HelloQueries Ctx Errs)) runSimple server
+  pure server
