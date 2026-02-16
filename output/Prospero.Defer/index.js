@@ -15,7 +15,7 @@ var mkPatch = function (schema) {
     return function (frag) {
         return {
             label: frag.label,
-            execute: bind(Prospero_Execution.executeStep(frag.selections)(schema.queryStep))(function (result) {
+            execute: bind(Prospero_Execution.executeStep([  ])(frag.selections)(schema.queryStep))(function (result) {
                 return pure(Prospero_GraphQLError.mkResponse(result));
             })
         };

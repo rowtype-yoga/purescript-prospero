@@ -10,13 +10,14 @@ module Prospero.RootResolver
   , withFederation
   , executeQuery
   , executeOperation
+  , executeOperationWith
   ) where
 
 import Prelude
 
 import Data.Map as Map
 import Data.Maybe (Maybe(..))
-import Prospero.Execution (Selection, executeStep)
+import Prospero.Execution (Selection, FieldWrapperFn, executeStep)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Federation (EntityResolvers, injectFederation)
@@ -142,7 +143,7 @@ stripIntrospection schema = schema { queryStep = stripped }
     other -> other
 
 executeQuery :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> Array Selection -> Om ctx errs ResponseValue
-executeQuery schema selections = executeStep selections schema.queryStep
+executeQuery schema selections = executeStep [] selections schema.queryStep
 
 type ParsedOperation =
   { operationType :: OperationType
@@ -150,13 +151,16 @@ type ParsedOperation =
   }
 
 executeOperation :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> ParsedOperation -> Om ctx errs ResponseValue
-executeOperation schema op = case op.operationType of
-  Query -> executeStep op.selections schema.queryStep
+executeOperation = executeOperationWith []
+
+executeOperationWith :: forall ctx errs schemaGql. Array (FieldWrapperFn ctx errs) -> Schema ctx errs schemaGql -> ParsedOperation -> Om ctx errs ResponseValue
+executeOperationWith fieldWrappers schema op = case op.operationType of
+  Query -> executeStep fieldWrappers op.selections schema.queryStep
   Mutation -> case schema.mutationStep of
-    Just step -> executeStep op.selections step
+    Just step -> executeStep fieldWrappers op.selections step
     Nothing -> pure NullValue
   Subscription -> case schema.subscriptionStep of
-    Just step -> executeStep op.selections step
+    Just step -> executeStep fieldWrappers op.selections step
     Nothing -> pure NullValue
 
 renameGqlType :: String -> GqlType -> GqlType

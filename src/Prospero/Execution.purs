@@ -35,23 +35,28 @@ field name = Field { responseKey: name, fieldName: name }
 fieldWithArgs :: String -> Map String InputValue -> Array Selection -> Selection
 fieldWithArgs name = FieldWithArgs { responseKey: name, fieldName: name }
 
-executeStep :: forall ctx errs. Array Selection -> Step ctx errs -> Om ctx errs ResponseValue
-executeStep selections step = case step of
+type FieldWrapperFn ctx errs = String -> String -> Om ctx errs ResponseValue -> Om ctx errs ResponseValue
+
+executeStep :: forall ctx errs. Array (FieldWrapperFn ctx errs) -> Array Selection -> Step ctx errs -> Om ctx errs ResponseValue
+executeStep fieldWrappers selections step = case step of
   PureStep v -> applySelections selections v
-  ObjectStep typeName fields -> executeObject typeName selections fields
+  ObjectStep typeName fields -> executeObject fieldWrappers typeName selections fields
   ListStep steps -> do
-    values <- inParallel (map (executeStep selections) steps)
+    values <- inParallel (map (executeStep fieldWrappers selections) steps)
     pure (ListValue values)
   FunctionStep _ -> pure NullValue
   OmStep om -> do
     innerStep <- om
-    executeStep selections innerStep
+    executeStep fieldWrappers selections innerStep
 
-executeObject :: forall ctx errs. String -> Array Selection -> Map String (Step ctx errs) -> Om ctx errs ResponseValue
-executeObject typeName selections fields = do
+executeObject :: forall ctx errs. Array (FieldWrapperFn ctx errs) -> String -> Array Selection -> Map String (Step ctx errs) -> Om ctx errs ResponseValue
+executeObject fieldWrappers typeName selections fields = do
   pairs <- inParallel (map resolveSelection selections)
   pure (ObjectValue (Map.fromFoldable pairs))
   where
+  applyFieldWrappers tName fName action =
+    Array.foldl (\acc w -> w tName fName acc) action fieldWrappers
+
   resolveSelection = case _ of
     Field fi subSelections -> do
       let
@@ -59,9 +64,9 @@ executeObject typeName selections fields = do
           "__typename" -> pure (StringValue typeName)
           _ -> case Map.lookup fi.fieldName fields of
             Nothing -> pure NullValue
-            Just (FunctionStep f) -> executeStep subSelections (f Map.empty)
-            Just fieldStep -> executeStep subSelections fieldStep
-      result <- value
+            Just (FunctionStep f) -> executeStep fieldWrappers subSelections (f Map.empty)
+            Just fieldStep -> executeStep fieldWrappers subSelections fieldStep
+      result <- applyFieldWrappers typeName fi.fieldName value
       pure (fi.responseKey /\ result)
     FieldWithArgs fi args subSelections -> do
       let
@@ -69,9 +74,9 @@ executeObject typeName selections fields = do
           "__typename" -> pure (StringValue typeName)
           _ -> case Map.lookup fi.fieldName fields of
             Nothing -> pure NullValue
-            Just (FunctionStep f) -> executeStep subSelections (f args)
-            Just fieldStep -> executeStep subSelections fieldStep
-      result <- value
+            Just (FunctionStep f) -> executeStep fieldWrappers subSelections (f args)
+            Just fieldStep -> executeStep fieldWrappers subSelections fieldStep
+      result <- applyFieldWrappers typeName fi.fieldName value
       pure (fi.responseKey /\ result)
 
 applySelections :: forall ctx errs. Array Selection -> ResponseValue -> Om ctx errs ResponseValue

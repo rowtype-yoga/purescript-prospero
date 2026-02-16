@@ -310,7 +310,7 @@ parseStatus = case _ of
   _ -> Active
 
 findById :: ID -> Array User -> Maybe User
-findById targetId = filter (\u -> (un User u).id == targetId) >>> head
+findById targetId = filter (\(User { id }) -> id == targetId) >>> head
 
 findPostById :: ID -> Maybe Post
 findPostById targetId = filter (\p -> (un Post p).id == targetId) posts # head

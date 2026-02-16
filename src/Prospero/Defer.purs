@@ -55,6 +55,6 @@ mkPatch
 mkPatch schema frag =
   { label: frag.label
   , execute: do
-      result <- executeStep frag.selections schema.queryStep
+      result <- executeStep [] frag.selections schema.queryStep
       pure (mkResponse result)
   }

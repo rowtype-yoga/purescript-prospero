@@ -867,7 +867,7 @@ var subscriptionSchema = function (source) {
 var testSchema = /* #__PURE__ */ mkSchema(queries);
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runner.runSpec()([ Test_Spec_Reporter_Console.consoleReporter ])(/* #__PURE__ */ describe("Prospero")(/* #__PURE__ */ discard1(/* #__PURE__ */ describe("Schema resolution")(/* #__PURE__ */ discard1(/* #__PURE__ */ it("resolves scalar fields")(/* #__PURE__ */ (function () {
     var step = testResolve(alice);
-    return bind(runTestOm(Prospero_Execution.executeStep([ Prospero_Execution.field("name")([  ]), Prospero_Execution.field("age")([  ]) ])(step)))(function (result) {
+    return bind(runTestOm(Prospero_Execution.executeStep([  ])([ Prospero_Execution.field("name")([  ]), Prospero_Execution.field("age")([  ]) ])(step)))(function (result) {
         return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("age", new Prospero_ResponseValue.IntValue(30)), new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])));
     });
 })()))(function () {
@@ -1077,7 +1077,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                             })))(function () {
                                 return discard1(describe("Enums")(discard1(it("resolves enum value")((function () {
                                     var step = resolve3(NewHope.value);
-                                    return bind(runTestOm(Prospero_Execution.executeStep([  ])(step)))(function (result) {
+                                    return bind(runTestOm(Prospero_Execution.executeStep([  ])([  ])(step)))(function (result) {
                                         return shouldEqual1(result)(new Prospero_ResponseValue.EnumValue("NewHope"));
                                     });
                                 })()))(function () {
@@ -1102,7 +1102,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                 })))(function () {
                                     return discard1(describe("Unions")(discard1(it("resolves union member")((function () {
                                         var step = resolve2(new AsHuman(alice));
-                                        return bind(runTestOm(Prospero_Execution.executeStep([ Prospero_Execution.field("name")([  ]) ])(step)))(function (result) {
+                                        return bind(runTestOm(Prospero_Execution.executeStep([  ])([ Prospero_Execution.field("name")([  ]) ])(step)))(function (result) {
                                             return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("name", new Prospero_ResponseValue.StringValue("Alice")) ])));
                                         });
                                     })()))(function () {
@@ -1221,7 +1221,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                             label: "Test"
                                                         };
                                                         var step = resolve1(node);
-                                                        return bind(runTestOm(Prospero_Execution.executeStep([ Prospero_Execution.field("id")([  ]), Prospero_Execution.field("label")([  ]) ])(step)))(function (result) {
+                                                        return bind(runTestOm(Prospero_Execution.executeStep([  ])([ Prospero_Execution.field("id")([  ]), Prospero_Execution.field("label")([  ]) ])(step)))(function (result) {
                                                             return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromFoldable([ new Data_Tuple.Tuple("id", new Prospero_ResponseValue.StringValue("node-1")), new Data_Tuple.Tuple("label", new Prospero_ResponseValue.StringValue("Test")) ])));
                                                         });
                                                     })()))(function () {

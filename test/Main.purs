@@ -124,7 +124,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
     describe "Schema resolution" do
       it "resolves scalar fields" do
         let step = testResolve alice
-        result <- runTestOm $ executeStep [ field "name" [], field "age" [] ] step
+        result <- runTestOm $ executeStep [] [ field "name" [], field "age" [] ] step
         result `shouldEqual` ObjectValue
           ( Map.fromFoldable
               [ "age" /\ IntValue 30
@@ -437,7 +437,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
     describe "Enums" do
       it "resolves enum value" do
         let step = resolve @Ctx @Errs NewHope
-        result <- runTestOm $ executeStep [] step
+        result <- runTestOm $ executeStep [] [] step
         result `shouldEqual` EnumValue "NewHope"
 
       it "parses enum as input via FromInputValue" do
@@ -473,7 +473,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
     describe "Unions" do
       it "resolves union member" do
         let step = resolve @Ctx @Errs (AsHuman alice)
-        result <- runTestOm $ executeStep [ field "name" [] ] step
+        result <- runTestOm $ executeStep [] [ field "name" [] ] step
         result `shouldEqual` ObjectValue
           (Map.fromFoldable [ "name" /\ StringValue "Alice" ])
 
@@ -648,7 +648,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "resolves interface type" do
         let node = Node { id: ID "node-1", label: "Test" }
         let step = resolve @Ctx @Errs node
-        result <- runTestOm $ executeStep [ field "id" [], field "label" [] ] step
+        result <- runTestOm $ executeStep [] [ field "id" [], field "label" [] ] step
         result `shouldEqual` ObjectValue
           ( Map.fromFoldable
               [ "id" /\ StringValue "node-1"

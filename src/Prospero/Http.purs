@@ -20,8 +20,8 @@ import Prospero.GraphQLError (GraphQLResponse, mkError, mkErrorResponse, mkRespo
 import Prospero.InputValue (InputValue(..))
 import Prospero.Parser (parseOperation)
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, executeOperation)
-import Prospero.Wrapper (Wrapper(..), OverallWrapper, ValidationWrapper, ExecutionWrapper)
+import Prospero.RootResolver (Schema, executeOperationWith)
+import Prospero.Wrapper (Wrapper(..), OverallWrapper, ValidationWrapper, ExecutionWrapper, FieldWrapper(..))
 import Yoga.Om (Om)
 
 type GraphQLRequest =
@@ -72,6 +72,7 @@ executeRequestWith wrappers schema req = applyOverallWrappers overallWrappers in
   overallWrappers = Array.mapMaybe extractOverall wrappers
   validationWrappers = Array.mapMaybe extractValidation wrappers
   executionWrappers = Array.mapMaybe extractExecution wrappers
+  fieldWrapperFns = Array.mapMaybe extractField wrappers
 
   inner queryStr = case parseOperation queryStr vars of
     Left err -> pure (mkErrorResponse [ mkError err ])
@@ -79,7 +80,7 @@ executeRequestWith wrappers schema req = applyOverallWrappers overallWrappers in
       let validationErrors = applyValidationWrappers validationWrappers op.selections
       if not (Array.null validationErrors) then pure (mkErrorResponse validationErrors)
       else do
-        let execute sels = executeOperation schema (op { selections = sels })
+        let execute sels = executeOperationWith fieldWrapperFns schema (op { selections = sels })
         result <- applyExecutionWrappers executionWrappers execute op.selections
         pure (mkResponse result)
 
@@ -91,6 +92,9 @@ executeRequestWith wrappers schema req = applyOverallWrappers overallWrappers in
     _ -> Nothing
   extractExecution = case _ of
     WrapExecution f -> Just f
+    _ -> Nothing
+  extractField = case _ of
+    WrapField (FieldWrapper f) -> Just f
     _ -> Nothing
 
 applyOverallWrappers

@@ -604,11 +604,11 @@ var parseStatus = function (v) {
     return Active.value;
 };
 var findById = function (targetId) {
-    var $1007 = Data_Array.filter(function (u) {
-        return eq((un(User)(u)).id)(targetId);
+    var $1010 = Data_Array.filter(function (v) {
+        return eq(v.id)(targetId);
     });
-    return function ($1008) {
-        return Data_Array.head($1007($1008));
+    return function ($1011) {
+        return Data_Array.head($1010($1011));
     };
 };
 var eve = /* #__PURE__ */ (function () {
