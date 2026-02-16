@@ -1,59 +1,34 @@
-module Prospero.Client
-  ( Selection(..)
-  , select
-  , withArgs
-  , class GqlSelectFields
-  , gqlSelectFields
-  , class GqlSelectField
-  , gqlSelectField
-  , class FindField
-  , class ScalarResult
-  , class WrapResult
-  ) where
+module Prospero.Client where
 
 import Prelude
 
+import Data.Array as Array
 import Data.Maybe (Maybe)
 import Data.Newtype (class Newtype)
+import Data.String.Common (split) as String
+import Data.String.Pattern (Pattern(..))
 import Data.Symbol (class IsSymbol, reflectSymbol)
-import Prim.Row as Row
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
-import Record (get) as Record
+import Type.RowList (class ListToRow)
+import Prim.Symbol as Symbol
+import Prim.TypeError (class Fail, Text)
 import Type.Proxy (Proxy(..))
 import Yoga.JSON (class WriteForeign, writeJSON)
 import Yoga.Om (Om)
 
--- | A GraphQL selection fragment. Carries the query string at runtime,
--- | tracks parent object type and decoded result type at compile time.
 newtype Selection (parent :: Type) (result :: Type) = Selection String
 
--- | Build a selection set from a record of field selectors.
--- |
--- | Use `unit` for scalar fields, nested `select` for object fields.
--- |
--- | ```purescript
--- | select @Character { name: unit, age: unit }
--- | -- Selection Character { name :: String, age :: Int }
--- |
--- | select @Query { characters: select @Character { name: unit } }
--- | -- Selection Query { characters :: Array { name :: String } }
--- | ```
 select
-  :: forall @a inner innerRL sel selRL result
+  :: forall @a @fields inner innerRL resultRL result
    . Newtype a (Record inner)
   => RowToList inner innerRL
-  => RowToList sel selRL
-  => GqlSelectFields innerRL sel selRL result
-  => Record sel
-  -> Selection a (Record result)
-select rec = Selection ("{ " <> gqlSelectFields @innerRL @sel @selRL @result rec (Proxy :: _ selRL) <> " }")
+  => ParseFields fields innerRL resultRL
+  => ListToRow resultRL result
+  => RenderFields fields
+  => Selection a (Record result)
+select = Selection ("{ " <> renderFields (Proxy :: _ fields) <> " }")
 
--- | Attach arguments to a nested selection.
--- |
--- | ```purescript
--- | select @Query { character: withArgs { name: "Alice" } (select @Character { name: unit }) }
--- | ```
 withArgs
   :: forall args parent result
    . WriteForeign (Record args)
@@ -67,52 +42,175 @@ renderArgs = writeJSON >>> jsonToGraphQLArgs
 
 foreign import jsonToGraphQLArgs :: String -> String
 
--- | Walk the selection RowList, rendering each field and accumulating the result row.
-class GqlSelectFields (innerRL :: RL.RowList Type) (sel :: Row Type) (selRL :: RL.RowList Type) (result :: Row Type) | innerRL selRL -> result where
-  gqlSelectFields :: Record sel -> Proxy selRL -> String
+-- | Parse a comma-separated field list symbol into a result RowList.
+-- | E.g. ParseFields "name, age" innerRL resultRL
+class ParseFields (sym :: Symbol) (innerRL :: RL.RowList Type) (resultRL :: RL.RowList Type) | sym innerRL -> resultRL
 
-instance GqlSelectFields innerRL sel RL.Nil () where
-  gqlSelectFields _ _ = ""
-
+instance ParseFields "" innerRL RL.Nil
 else instance
-  ( IsSymbol name
-  , Row.Cons name selType selRest sel
-  , GqlSelectField innerRL name selType resultType
-  , GqlSelectFields innerRL sel selTail resultRest
-  , Row.Cons name resultType resultRest result
-  , Row.Lacks name resultRest
+  ( Symbol.Cons h t sym
+  , ParseFieldsGo h t "" innerRL RL.Nil outRL
   ) =>
-  GqlSelectFields innerRL sel (RL.Cons name selType selTail) result where
-  gqlSelectFields rec _ = do
-    let val = Record.get (Proxy :: _ name) rec
-    let fieldStr = gqlSelectField @innerRL @name @selType @resultType val
-    let rest = gqlSelectFields @innerRL @sel @selTail @resultRest rec (Proxy :: _ selTail)
-    case rest of
-      "" -> fieldStr
-      _ -> fieldStr <> " " <> rest
+  ParseFields sym innerRL outRL
 
--- | Render a single selected field. Determines the result type from the
--- | schema field type and the selection value type.
-class GqlSelectField (innerRL :: RL.RowList Type) (name :: Symbol) (selType :: Type) (resultType :: Type) | innerRL name selType -> resultType where
-  gqlSelectField :: selType -> String
+class
+  ParseFieldsGo (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type)
+  | head tail acc innerRL accRL -> outRL
 
--- Scalar: selection value is Unit, emit the field name
+-- Space: skip and continue
 instance
-  ( IsSymbol name
-  , FindField innerRL name fieldType
+  ( SkipSpaces tail rest
+  , ParseFieldsContinueOrEnd rest acc innerRL accRL outRL
+  ) =>
+  ParseFieldsGo " " tail acc innerRL accRL outRL
+
+-- Comma with empty acc: error
+else instance
+  Fail (Text "Unexpected comma (missing field name)") =>
+  ParseFieldsGo "," tail "" innerRL accRL outRL
+
+-- Comma: emit field, continue
+else instance
+  ( FindField innerRL acc fieldType
+  , ScalarResult fieldType resultType
+  , SkipSpaces tail rest
+  , ParseFieldsContinueAfterComma rest innerRL (RL.Cons acc resultType accRL) outRL
+  ) =>
+  ParseFieldsGo "," tail acc innerRL accRL outRL
+
+-- End of string: emit final field
+else instance
+  ( Symbol.Append acc h acc'
+  , FindField innerRL acc' fieldType
   , ScalarResult fieldType resultType
   ) =>
-  GqlSelectField innerRL name Unit resultType where
-  gqlSelectField _ = reflectSymbol (Proxy :: _ name)
+  ParseFieldsGo h "" acc innerRL accRL (RL.Cons acc' resultType accRL)
 
--- Nested object: selection value is Selection child (Record r)
+-- Regular char: accumulate
 else instance
-  ( IsSymbol name
-  , FindField innerRL name fieldType
-  , WrapResult fieldType (Record r) resultType
+  ( Symbol.Append acc h acc'
+  , Symbol.Cons nextH nextT tail
+  , ParseFieldsGo nextH nextT acc' innerRL accRL outRL
   ) =>
-  GqlSelectField innerRL name (Selection child (Record r)) resultType where
-  gqlSelectField (Selection subSel) = reflectSymbol (Proxy :: _ name) <> " " <> subSel
+  ParseFieldsGo h tail acc innerRL accRL outRL
+
+-- After space: if acc is empty just skip spaces, otherwise emit field
+class
+  ParseFieldsContinueOrEnd (rest :: Symbol) (acc :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type)
+  | rest acc innerRL accRL -> outRL
+
+-- Empty acc + end: done
+instance ParseFieldsContinueOrEnd "" "" innerRL accRL accRL
+
+-- Non-empty acc + end: emit final field
+else instance
+  ( FindField innerRL acc fieldType
+  , ScalarResult fieldType resultType
+  ) =>
+  ParseFieldsContinueOrEnd "" acc innerRL accRL (RL.Cons acc resultType accRL)
+
+-- Non-empty rest: peek at next char
+else instance
+  ( Symbol.Cons h t rest
+  , ParseFieldsContinueOrEndByHead h t acc innerRL accRL outRL
+  ) =>
+  ParseFieldsContinueOrEnd rest acc innerRL accRL outRL
+
+class
+  ParseFieldsContinueOrEndByHead (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type)
+  | head tail acc innerRL accRL -> outRL
+
+-- Comma after space: emit field, continue
+instance
+  ( FindField innerRL acc fieldType
+  , ScalarResult fieldType resultType
+  , SkipSpaces tail rest
+  , ParseFieldsContinueAfterComma rest innerRL (RL.Cons acc resultType accRL) outRL
+  ) =>
+  ParseFieldsContinueOrEndByHead "," tail acc innerRL accRL outRL
+
+-- Non-comma after space with empty acc: continue parsing (leading spaces)
+else instance
+  ( Symbol.Cons h t rest
+  , ParseFieldsGo h t "" innerRL accRL outRL
+  ) =>
+  ParseFieldsContinueOrEndByHead h t "" innerRL accRL outRL
+
+-- Non-comma after space with non-empty acc: emit field, continue parsing next field
+else instance
+  ( FindField innerRL acc fieldType
+  , ScalarResult fieldType resultType
+  , Symbol.Cons h' t' rest
+  , ParseFieldsGo h' t' "" innerRL (RL.Cons acc resultType accRL) outRL
+  ) =>
+  ParseFieldsContinueOrEndByHead h t acc innerRL accRL outRL
+
+class
+  ParseFieldsContinueAfterComma (rest :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type)
+  | rest innerRL accRL -> outRL
+
+instance Fail (Text "Trailing comma in field list") => ParseFieldsContinueAfterComma "" innerRL accRL outRL
+else instance
+  ( Symbol.Cons h t rest
+  , ParseFieldsGo h t "" innerRL accRL outRL
+  ) =>
+  ParseFieldsContinueAfterComma rest innerRL accRL outRL
+
+-- | Render the field list at runtime from the symbol.
+class RenderFields (sym :: Symbol) where
+  renderFields :: Proxy sym -> String
+
+instance (IsSymbol sym) => RenderFields sym where
+  renderFields _ = do
+    let raw = reflectSymbol (Proxy :: _ sym)
+    -- Normalize: split on comma/space, rejoin with spaces
+    normalizeFieldList raw
+
+normalizeFieldList :: String -> String
+normalizeFieldList s = do
+  let words = String.split (Pattern ",") s >>= String.split (Pattern " ")
+  Array.filter (_ /= "") words # Array.intercalate " "
+
+-- | Skip leading spaces in a Symbol.
+class SkipSpaces :: Symbol -> Symbol -> Constraint
+class SkipSpaces sym result | sym -> result
+
+instance SkipSpaces "" ""
+else instance
+  ( Symbol.Cons head tail sym
+  , SkipSpacesGo head tail result
+  ) =>
+  SkipSpaces sym result
+
+class SkipSpacesGo :: Symbol -> Symbol -> Symbol -> Constraint
+class SkipSpacesGo head tail result | head tail -> result
+
+instance SkipSpaces tail result => SkipSpacesGo " " tail result
+else instance Symbol.Cons head tail result => SkipSpacesGo head tail result
+
+-- | Extract the first word from a Symbol (up to space, comma, or end).
+class ExtractWord :: Symbol -> Symbol -> Symbol -> Constraint
+class ExtractWord sym word rest | sym -> word rest
+
+instance ExtractWord "" "" ""
+else instance
+  ( Symbol.Cons h t sym
+  , ExtractWordGo h t "" word rest
+  ) =>
+  ExtractWord sym word rest
+
+class ExtractWordGo :: Symbol -> Symbol -> Symbol -> Symbol -> Symbol -> Constraint
+class ExtractWordGo head tail acc word rest | head tail acc -> word rest
+
+instance SkipSpaces tail rest => ExtractWordGo " " tail acc acc rest
+else instance Symbol.Cons "," tail rest => ExtractWordGo "," tail acc acc rest
+else instance Symbol.Append acc h word => ExtractWordGo h "" acc word ""
+else instance
+  ( Symbol.Append acc h acc'
+  , Symbol.Cons nextH nextT tail
+  , ExtractWordGo nextH nextT acc' word rest
+  ) =>
+  ExtractWordGo h tail acc word rest
 
 -- | Find a field's type by name in the schema's RowList.
 class FindField (rl :: RL.RowList Type) (name :: Symbol) (fieldType :: Type) | rl name -> fieldType

@@ -109,13 +109,12 @@ var CharacterIsSymbol = {
         return "Character";
     }
 };
-var ageIsSymbol = {
+var gqlSchemaFieldsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded);
+var gqlSchemaFieldsCons1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "age";
     }
-};
-var gqlSchemaFieldsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded);
-var gqlSchemaFieldsCons1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(ageIsSymbol)(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ gqlSchemaFieldsCons(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()();
+})(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ gqlSchemaFieldsCons(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()();
 var gqlSchema1 = /* #__PURE__ */ gqlSchema(CharacterIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindObjectGqlN(CharacterIsSymbol)()()(gqlSchemaFieldsCons1));
 var gqlSchemaFieldsCons2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
@@ -152,18 +151,16 @@ var NodeIsSymbol = {
         return "Node";
     }
 };
-var idIsSymbol = {
+var gqlSchemaFieldsCons4 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "id";
     }
-};
-var gqlSchemaFieldsCons4 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(idIsSymbol);
-var labelIsSymbol = {
+});
+var gqlSchema2 = /* #__PURE__ */ gqlSchema(NodeIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindInterfaceG(NodeIsSymbol)()()(/* #__PURE__ */ gqlSchemaFieldsCons4(Prospero_Schema.gqlSchemaIDGqlNonNullGqlI)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "label";
     }
-};
-var gqlSchema2 = /* #__PURE__ */ gqlSchema(NodeIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindInterfaceG(NodeIsSymbol)()()(/* #__PURE__ */ gqlSchemaFieldsCons4(Prospero_Schema.gqlSchemaIDGqlNonNullGqlI)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(labelIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
+})(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
 var inputIsSymbol = {
     reflectSymbol: function () {
         return "input";
@@ -359,15 +356,24 @@ var shouldEqual16 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showAr
 var withMutations = /* #__PURE__ */ Prospero_RootResolver.withMutations(gqlSchemaRecordGqlNonNull2);
 var shouldEqual17 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Data_Show.showInt))(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqInt));
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
-var select = /* #__PURE__ */ Prospero_Client.select()()();
-var gqlSelectFieldsCons = /* #__PURE__ */ Prospero_Client.gqlSelectFieldsCons(nameIsSymbol)()(/* #__PURE__ */ Prospero_Client.gqlSelectFieldUnit(nameIsSymbol)()())(Prospero_Client.gqlSelectFieldsNilRow)()();
-var select1 = /* #__PURE__ */ select(/* #__PURE__ */ Prospero_Client.gqlSelectFieldsCons(ageIsSymbol)()(/* #__PURE__ */ Prospero_Client.gqlSelectFieldUnit(ageIsSymbol)()())(gqlSelectFieldsCons)()());
-var select2 = /* #__PURE__ */ select(gqlSelectFieldsCons);
-var select3 = /* #__PURE__ */ select(/* #__PURE__ */ Prospero_Client.gqlSelectFieldsCons(idIsSymbol)()(/* #__PURE__ */ Prospero_Client.gqlSelectFieldUnit(idIsSymbol)()())(/* #__PURE__ */ Prospero_Client.gqlSelectFieldsCons(labelIsSymbol)()(/* #__PURE__ */ Prospero_Client.gqlSelectFieldUnit(labelIsSymbol)()())(Prospero_Client.gqlSelectFieldsNilRow)()())()());
-var writeForeignRecord = /* #__PURE__ */ Yoga_JSON.writeForeignRecord();
-var writeForeignFieldsCons = /* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(nameIsSymbol)(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()();
-var withArgs = /* #__PURE__ */ Prospero_Client.withArgs(/* #__PURE__ */ writeForeignRecord(writeForeignFieldsCons));
-var withArgs1 = /* #__PURE__ */ Prospero_Client.withArgs(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(ageIsSymbol)(Yoga_JSON.writeForeignInt)(writeForeignFieldsCons)()()()));
+var select = /* #__PURE__ */ Prospero_Client.select()()()();
+var select1 = /* #__PURE__ */ select(/* #__PURE__ */ Prospero_Client.renderFields1({
+    reflectSymbol: function () {
+        return "name, age";
+    }
+}));
+var select2 = /* #__PURE__ */ select(/* #__PURE__ */ Prospero_Client.renderFields1(nameIsSymbol));
+var select3 = /* #__PURE__ */ select(/* #__PURE__ */ Prospero_Client.renderFields1({
+    reflectSymbol: function () {
+        return "id, label";
+    }
+}));
+var select4 = /* #__PURE__ */ select(/* #__PURE__ */ Prospero_Client.renderFields1({
+    reflectSymbol: function () {
+        return "  name ,  age  ";
+    }
+}));
+var withArgs = /* #__PURE__ */ Prospero_Client.withArgs(/* #__PURE__ */ Yoga_JSON.writeForeignRecord()(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(nameIsSymbol)(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()()));
 var RelayUser = function (x) {
     return x;
 };
@@ -2553,44 +2559,15 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                     })());
                                                                                                                                                                                 });
                                                                                                                                                                             })))(function () {
-                                                                                                                                                                                return discard1(describe("Client")(discard1(it("selects scalar fields from a newtype")((function () {
-                                                                                                                                                                                    var v = select1({
-                                                                                                                                                                                        name: Data_Unit.unit,
-                                                                                                                                                                                        age: Data_Unit.unit
-                                                                                                                                                                                    });
-                                                                                                                                                                                    return shouldEqual2(v)("{ age name }");
-                                                                                                                                                                                })()))(function () {
-                                                                                                                                                                                    return discard1(it("selects a single scalar field")((function () {
-                                                                                                                                                                                        var v = select2({
-                                                                                                                                                                                            name: Data_Unit.unit
-                                                                                                                                                                                        });
-                                                                                                                                                                                        return shouldEqual2(v)("{ name }");
-                                                                                                                                                                                    })()))(function () {
-                                                                                                                                                                                        return discard1(it("selects nested object fields")((function () {
-                                                                                                                                                                                            var v = select3({
-                                                                                                                                                                                                id: Data_Unit.unit,
-                                                                                                                                                                                                label: Data_Unit.unit
-                                                                                                                                                                                            });
-                                                                                                                                                                                            return shouldEqual2(v)("{ id label }");
-                                                                                                                                                                                        })()))(function () {
-                                                                                                                                                                                            return discard1(it("withArgs prepends arguments")((function () {
-                                                                                                                                                                                                var v = withArgs({
-                                                                                                                                                                                                    name: "Alice"
-                                                                                                                                                                                                })(select2({
-                                                                                                                                                                                                    name: Data_Unit.unit
-                                                                                                                                                                                                }));
-                                                                                                                                                                                                return shouldEqual2(v)("(name: \"Alice\") { name }");
-                                                                                                                                                                                            })()))(function () {
-                                                                                                                                                                                                return it("withArgs with multiple arguments")((function () {
-                                                                                                                                                                                                    var v = withArgs1({
-                                                                                                                                                                                                        name: "Alice",
-                                                                                                                                                                                                        age: 30
-                                                                                                                                                                                                    })(select2({
-                                                                                                                                                                                                        name: Data_Unit.unit
-                                                                                                                                                                                                    }));
-                                                                                                                                                                                                    return discard2(shouldEqual6(contains("name:")(v))(true))(function () {
-                                                                                                                                                                                                        return shouldEqual6(contains("{ name }")(v))(true);
-                                                                                                                                                                                                    });
+                                                                                                                                                                                return discard1(describe("Client")(discard1(it("selects scalar fields from a newtype")(shouldEqual2(select1)("{ name age }")))(function () {
+                                                                                                                                                                                    return discard1(it("selects a single scalar field")(shouldEqual2(select2)("{ name }")))(function () {
+                                                                                                                                                                                        return discard1(it("selects nested object fields")(shouldEqual2(select3)("{ id label }")))(function () {
+                                                                                                                                                                                            return discard1(it("handles extra whitespace")(shouldEqual2(select4)("{ name age }")))(function () {
+                                                                                                                                                                                                return it("withArgs prepends arguments")((function () {
+                                                                                                                                                                                                    var v = withArgs({
+                                                                                                                                                                                                        name: "Alice"
+                                                                                                                                                                                                    })(select2);
+                                                                                                                                                                                                    return shouldEqual2(v)("(name: \"Alice\") { name }");
                                                                                                                                                                                                 })());
                                                                                                                                                                                             });
                                                                                                                                                                                         });

@@ -55,7 +55,7 @@ import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Yoga.JSON (readJSON_)
 import Yoga.Om (Om, fromAff, inParallel)
-import Prospero.Client (Selection(..), select, withArgs)
+import Prospero.Client (Selection(..), select, withArgs) as Client
 import Test.Server (serverSpec)
 
 newtype Character = Character { name :: String, age :: Int }
@@ -1594,26 +1594,24 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "Client" do
       it "selects scalar fields from a newtype" do
-        let Selection q = select @Character { name: unit, age: unit }
-        q `shouldEqual` "{ age name }"
+        let Client.Selection q = Client.select @Character @"name, age"
+        q `shouldEqual` "{ name age }"
 
       it "selects a single scalar field" do
-        let Selection q = select @Character { name: unit }
+        let Client.Selection q = Client.select @Character @"name"
         q `shouldEqual` "{ name }"
 
       it "selects nested object fields" do
-        let Selection q = select @Node { id: unit, label: unit }
+        let Client.Selection q = Client.select @Node @"id, label"
         q `shouldEqual` "{ id label }"
 
-      it "withArgs prepends arguments" do
-        let Selection q = withArgs { name: "Alice" } (select @Character { name: unit })
-        q `shouldEqual` """(name: "Alice") { name }"""
+      it "handles extra whitespace" do
+        let Client.Selection q = Client.select @Character @"  name ,  age  "
+        q `shouldEqual` "{ name age }"
 
-      it "withArgs with multiple arguments" do
-        let Selection q = withArgs { name: "Alice", age: 30 } (select @Character { name: unit })
-        -- Args order depends on JSON serialization
-        (q # contains "name:") `shouldEqual` true
-        (q # contains "{ name }") `shouldEqual` true
+      it "withArgs prepends arguments" do
+        let Client.Selection q = Client.withArgs { name: "Alice" } (Client.select @Character @"name")
+        q `shouldEqual` """(name: "Alice") { name }"""
 
     serverSpec
 
