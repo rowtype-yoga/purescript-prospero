@@ -139,12 +139,12 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ (function () {
     });
 })());
 export {
-    characterTableLayer,
-    makeCharacterRepo,
-    characterRepoLayer,
+    main,
     schema,
+    characterRepoLayer,
+    makeCharacterRepo,
+    characterTableLayer,
     alice,
-    bob,
-    main
+    bob
 };
 //# sourceMappingURL=index.js.map

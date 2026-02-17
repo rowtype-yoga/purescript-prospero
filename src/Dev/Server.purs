@@ -21,63 +21,7 @@ import Yoga.Om (Om, ask, fromAff, runOm)
 import Yoga.Om as Om
 import Yoga.Om.Layer (OmLayer, makeLayer, runLayer, (>->))
 
--- Table
-
-type CharacterTable = Ref (Array Character)
-type CharacterTableL r = (characterTable :: CharacterTable | r)
-
-characterTableLayer :: forall r. Array Character -> OmLayer r () (Record (CharacterTableL ()))
-characterTableLayer initial = makeLayer do
-  ref <- Ref.new initial # liftEffect
-  pure { characterTable: ref }
-
--- Repo
-
-type CharacterRepo =
-  { findAll :: Aff (Array Character)
-  , findByName :: String -> Aff (Maybe Character)
-  }
-
-type CharacterRepoL r = (characterRepo :: CharacterRepo | r)
-
-makeCharacterRepo :: CharacterTable -> CharacterRepo
-makeCharacterRepo ref =
-  { findAll: Ref.read ref # liftEffect
-  , findByName: \name -> do
-      chars <- Ref.read ref # liftEffect
-      pure (head (filter (\c -> (un Character c).name == name) chars))
-  }
-
-characterRepoLayer :: forall r. OmLayer (CharacterTableL r) () (Record (CharacterRepoL ()))
-characterRepoLayer = makeLayer do
-  { characterTable } <- ask
-  pure { characterRepo: makeCharacterRepo characterTable }
-
--- Context
-
-type Ctx = { characterRepo :: CharacterRepo }
-type Errs = (argumentCoercion :: String)
-
--- Schema
-
-schema :: forall gql. GraphQL Ctx Errs gql
-schema = graphql @Queries
-  { hello: pure "world"
-  , characters: do
-      { characterRepo } <- ask
-      characterRepo.findAll # fromAff
-  , character: \{ name } -> do
-      { characterRepo } <- ask
-      characterRepo.findByName name # fromAff
-  }
-
 -- Server
-
-alice :: Character
-alice = Character { name: "Alice", age: 30 }
-
-bob :: Character
-bob = Character { name: "Bob", age: 25 }
 
 main :: Effect Unit
 main = launchAff_ do
@@ -97,3 +41,59 @@ main = launchAff_ do
   serveGraphQL schema run server # liftEffect
   _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
   log "Server running on http://localhost:4000/graphql"
+
+-- Schema
+
+type Ctx = { characterRepo :: CharacterRepo }
+type Errs = (argumentCoercion :: String)
+
+schema :: forall gql. GraphQL Ctx Errs gql
+schema = graphql @Queries
+  { hello: pure "world"
+  , characters: do
+      { characterRepo } <- ask
+      characterRepo.findAll # fromAff
+  , character: \{ name } -> do
+      { characterRepo } <- ask
+      characterRepo.findByName name # fromAff
+  }
+
+-- Repo
+
+type CharacterRepo =
+  { findAll :: Aff (Array Character)
+  , findByName :: String -> Aff (Maybe Character)
+  }
+
+type CharacterRepoL r = (characterRepo :: CharacterRepo | r)
+
+characterRepoLayer :: forall r. OmLayer (CharacterTableL r) () (Record (CharacterRepoL ()))
+characterRepoLayer = makeLayer do
+  { characterTable } <- ask
+  pure { characterRepo: makeCharacterRepo characterTable }
+
+makeCharacterRepo :: CharacterTable -> CharacterRepo
+makeCharacterRepo ref =
+  { findAll: Ref.read ref # liftEffect
+  , findByName: \name -> do
+      chars <- Ref.read ref # liftEffect
+      pure (head (filter (\c -> (un Character c).name == name) chars))
+  }
+
+-- Table
+
+type CharacterTable = Ref (Array Character)
+type CharacterTableL r = (characterTable :: CharacterTable | r)
+
+characterTableLayer :: forall r. Array Character -> OmLayer r () (Record (CharacterTableL ()))
+characterTableLayer initial = makeLayer do
+  ref <- Ref.new initial # liftEffect
+  pure { characterTable: ref }
+
+-- Data
+
+alice :: Character
+alice = Character { name: "Alice", age: 30 }
+
+bob :: Character
+bob = Character { name: "Bob", age: 25 }
