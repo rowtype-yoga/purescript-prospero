@@ -48,7 +48,7 @@ import Prospero.Directive as Dir
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, withMutations, withFederation, executeQuery, executeOperation)
+import Prospero.RootResolver (Schema, makeSchema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, withMutations, withFederation, executeQuery, executeOperation)
 import Prospero.Federation (EntityResolvers)
 import Prospero.Step (Step(..))
 import Test.Spec (describe, it)
@@ -58,7 +58,9 @@ import Test.Spec.Runner (runSpec)
 import Yoga.JSON (readJSON_)
 import Yoga.Om (Om, fromAff, inParallel)
 import Prospero.GqlQuery (GqlQuery)
-import Prospero.Client (Selection(..), QueryResult(..), select, withArgs, query, runSelection) as Client
+import Data.Array.NonEmpty as NEA
+import Fetch (Method(..), fetch) as Fetch
+import Prospero.Client (Selection(..), QueryResult(..), select, withArgs, query, runQuery, runSelection) as Client
 import Test.Server (serverSpec)
 
 newtype Character = Character { name :: String, age :: Int }
@@ -1673,6 +1675,80 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Client.PartialSuccess d _ -> d.hello `shouldEqual` "world"
           _ -> fail "expected PartialSuccess"
 
+      it "PartialSuccess carries error messages" do
+        server <- liftEffect (F.fastify {})
+        liftEffect $ F.post (F.RouteURL "/graphql") partialHandler server
+        address <- F.listen { port: F.Port 0 } server
+        result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"hello")
+        F.close server
+        case result of
+          Client.PartialSuccess _ errs ->
+            (NEA.head errs).message `shouldEqual` "something broke"
+          _ -> fail "expected PartialSuccess"
+
+      it "runQuery works as convenience wrapper" do
+        server <- liftEffect startTestServer
+        address <- F.listen { port: F.Port 0 } server
+        result <- Client.runQuery @ClientQueries @"hello" (address <> "/graphql")
+        F.close server
+        case result of
+          Client.Success d -> d.hello `shouldEqual` "world"
+          _ -> fail "expected Success"
+
+      it "runQuery with nested fields" do
+        server <- liftEffect startTestServer
+        address <- F.listen { port: F.Port 0 } server
+        result <- Client.runQuery @ClientQueries @"characters { name }" (address <> "/graphql")
+        F.close server
+        case result of
+          Client.Success d -> (map _.name d.characters) `shouldEqual` [ "Alice", "Bob" ]
+          _ -> fail "expected Success"
+
+      it "builds query for GqlQuery with Record args" do
+        let Client.Selection q = Client.query @ClientQueries @"character { name }"
+        q `shouldEqual` "{ character { name } }"
+
+    describe "Client (makeSchema @GqlQuery)" do
+      it "serves queries via makeSchema" do
+        server <- liftEffect startGqlTestServer
+        address <- F.listen { port: F.Port 0 } server
+        result <- Client.runQuery @ClientQueries @"hello" (address <> "/graphql")
+        F.close server
+        case result of
+          Client.Success d -> d.hello `shouldEqual` "world"
+          _ -> fail "expected Success"
+
+      it "serves nested queries via makeSchema" do
+        server <- liftEffect startGqlTestServer
+        address <- F.listen { port: F.Port 0 } server
+        result <- Client.runQuery @ClientQueries @"characters { name age }" (address <> "/graphql")
+        F.close server
+        case result of
+          Client.Success d -> d.characters `shouldEqual` [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
+          _ -> fail "expected Success"
+
+      it "generates SDL from makeSchema" do
+        let sdl = toSDL gqlTestSchema
+        (sdl # contains "type Query") `shouldEqual` true
+        (sdl # contains "hello: String!") `shouldEqual` true
+        (sdl # contains "characters: [Character!]!") `shouldEqual` true
+        (sdl # contains "character(name: String!): Character") `shouldEqual` true
+
+    describe "Server error handling" do
+      it "returns 400 for missing body" do
+        server <- liftEffect startTestServer
+        address <- F.listen { port: F.Port 0 } server
+        { status } <- Fetch.fetch (address <> "/graphql") { method: Fetch.POST, headers: { "Content-Type": "application/json" } }
+        F.close server
+        status `shouldEqual` 400
+
+      it "returns 400 for GET without query param" do
+        server <- liftEffect startTestServer
+        address <- F.listen { port: F.Port 0 } server
+        { status } <- Fetch.fetch (address <> "/graphql") {}
+        F.close server
+        status `shouldEqual` 400
+
     serverSpec
 
 -- Test types for new features
@@ -1945,7 +2021,7 @@ parseType str = do
 type ClientQueries =
   { hello :: GqlQuery Unit String
   , characters :: GqlQuery Unit (Array Character)
-  , character :: GqlQuery Unit (Maybe Character)
+  , character :: GqlQuery { name :: String } (Maybe Character)
   }
 
 -- Server-side queries (used by startTestServer)
@@ -1976,3 +2052,20 @@ startTestServer = do
 partialHandler :: F.FastifyRequest -> F.FastifyReply -> Aff Unit
 partialHandler _ reply =
   F.sendJson (unsafeToForeign { "data": { hello: "world" }, errors: [ { message: "something broke" } ] }) reply
+
+gqlTestSchema :: forall ctx errs gql. Schema ctx errs gql
+gqlTestSchema = makeSchema @ClientQueries
+  { hello: pure "world"
+  , characters: pure [ alice, bob ]
+  , character: \{ name } ->
+      pure case name of
+        "Alice" -> Just alice
+        "Bob" -> Just bob
+        _ -> Nothing
+  }
+
+startGqlTestServer :: Effect F.Fastify
+startGqlTestServer = do
+  server <- F.fastify {}
+  serveGraphQL gqlTestSchema runSimple server
+  pure server
