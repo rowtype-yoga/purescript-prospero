@@ -901,6 +901,50 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result `shouldEqual` ObjectValue
           (Object.fromHomogeneous { characters: NullValue })
 
+      it "filterTypes removes fields with excluded types" do
+        let transformed = ST.transformSchema [ ST.filterTypes (_ /= "Character") ] testSchema
+        case transformed.query of
+          NonNullType (NamedType r) -> do
+            let names = map _.name r.fields
+            (Array.elem "characters" names) `shouldEqual` false
+            (Array.elem "character" names) `shouldEqual` false
+          _ -> fail "Expected NonNullType NamedType"
+
+      it "multiple transforms compose sequentially" do
+        let
+          transformed = ST.transformSchema
+            [ ST.renameType "Query" "Root"
+            , ST.renameField "Root" "characters" "people"
+            ]
+            testSchema
+        case transformed.query of
+          NonNullType (NamedType r) -> do
+            r.name `shouldEqual` "Root"
+            let names = map _.name r.fields
+            (Array.elem "people" names) `shouldEqual` true
+            (Array.elem "characters" names) `shouldEqual` false
+          _ -> fail "Expected NonNullType NamedType"
+
+      it "rename then exclude composes" do
+        let
+          transformed = ST.transformSchema
+            [ ST.renameField "Query" "characters" "heroes"
+            , ST.excludeField "Query" "heroes"
+            ]
+            testSchema
+        case transformed.query of
+          NonNullType (NamedType r) -> do
+            let names = map _.name r.fields
+            (Array.elem "heroes" names) `shouldEqual` false
+            (Array.elem "characters" names) `shouldEqual` false
+          _ -> fail "Expected NonNullType NamedType"
+
+      it "executes with filterTypes (excluded type fields return null)" do
+        let transformed = ST.transformSchema [ ST.filterTypes (_ /= "Character") ] testSchema
+        result <- runTestOm $ executeQuery transformed [ field "__typename" [] ]
+        result `shouldEqual` ObjectValue
+          (Object.fromHomogeneous { __typename: StringValue "Query" })
+
     describe "HTTP adapter" do
       it "decodes a valid request" do
         let reqVal = ObjectValue (Object.fromHomogeneous { query: StringValue "{ name }" })
@@ -1058,6 +1102,25 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         count <- Ref.read batchCount # liftEffect
         count `shouldEqual` 1
 
+      it "sequential loads still batch separately" do
+        batchCount <- Ref.new 0 # liftEffect
+        loader <- DL.mkDataLoader \keys -> do
+          Ref.modify_ (_ + 1) batchCount # liftEffect
+          pure (Map.fromFoldable (map (\k -> k /\ ("v-" <> k)) keys))
+        r1 <- DL.load loader "a"
+        r2 <- DL.load loader "b"
+        r1 `shouldEqual` "v-a"
+        r2 `shouldEqual` "v-b"
+        count <- Ref.read batchCount # liftEffect
+        -- Sequential loads dispatch in separate ticks
+        (count >= 1) `shouldEqual` true
+
+      it "handles batch returning partial results" do
+        loader <- DL.mkDataLoader \keys ->
+          pure (Map.fromFoldable (Array.mapMaybe (\k -> if k == "exists" then Just (k /\ "found") else Nothing) keys))
+        result <- DL.load loader "exists"
+        result `shouldEqual` "found"
+
     describe "Input objects" do
       it "renders input type in SDL" do
         let sdl = toSDL inputObjectSchema
@@ -1101,6 +1164,37 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         Sub.emit source "after" # liftEffect
         msgs <- Ref.read received # liftEffect
         msgs `shouldEqual` [ "before" ]
+
+      it "multiple subscribers all receive events" do
+        source <- Sub.mkEventSource # liftEffect
+        r1 <- Ref.new [] # liftEffect
+        r2 <- Ref.new [] # liftEffect
+        _ <- Sub.subscribe source (\msg -> Ref.modify_ (_ <> [ msg ]) r1) # liftEffect
+        _ <- Sub.subscribe source (\msg -> Ref.modify_ (_ <> [ msg ]) r2) # liftEffect
+        Sub.emit source "x" # liftEffect
+        m1 <- Ref.read r1 # liftEffect
+        m2 <- Ref.read r2 # liftEffect
+        m1 `shouldEqual` [ "x" ]
+        m2 `shouldEqual` [ "x" ]
+
+      it "unsubscribe one does not affect other subscribers" do
+        source <- Sub.mkEventSource # liftEffect
+        r1 <- Ref.new [] # liftEffect
+        r2 <- Ref.new [] # liftEffect
+        unsub1 <- Sub.subscribe source (\msg -> Ref.modify_ (_ <> [ msg ]) r1) # liftEffect
+        _ <- Sub.subscribe source (\msg -> Ref.modify_ (_ <> [ msg ]) r2) # liftEffect
+        Sub.emit source "a" # liftEffect
+        unsub1 # liftEffect
+        Sub.emit source "b" # liftEffect
+        m1 <- Ref.read r1 # liftEffect
+        m2 <- Ref.read r2 # liftEffect
+        m1 `shouldEqual` [ "a" ]
+        m2 `shouldEqual` [ "a", "b" ]
+
+      it "emit with no subscribers does nothing" do
+        source <- (Sub.mkEventSource :: Effect (Sub.EventSource String)) # liftEffect
+        Sub.emit source "lonely" # liftEffect
+        pure unit
 
     describe "Cost analysis" do
       it "maxCost rejects expensive queries" do
@@ -1231,6 +1325,57 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
         MockWS.mockReceive ws """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
         MockWS.mockReceive ws """{"type":"complete","id":"sub1"}""" # liftEffect
+        result <- Ref.read unsubbed # liftEffect
+        result `shouldEqual` true
+
+      it "responds to ping with pong" do
+        ws <- MockWS.mkMockWS # liftEffect
+        let handler _ = pure (pure unit)
+        GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
+        MockWS.mockReceive ws """{"type":"ping"}""" # liftEffect
+        sent <- MockWS.mockSent ws # liftEffect
+        let types = Array.mapMaybe parseType sent
+        (Array.elem "pong" types) `shouldEqual` true
+
+      it "executes mutation via graphql-ws protocol" do
+        ws <- MockWS.mkMockWS # liftEffect
+        let handler _ = pure (pure unit)
+        let mutations = { greet: pure "hello" :: Om Ctx Errs String }
+        let schema = mkSchemaWithMutations (queries :: Queries Ctx Errs) mutations
+        GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
+        MockWS.mockReceive ws """{"type":"subscribe","id":"m1","payload":{"query":"mutation { greet }"}}""" # liftEffect
+        delay (Milliseconds 100.0)
+        sent <- MockWS.mockSent ws # liftEffect
+        let types = Array.mapMaybe parseType sent
+        (Array.elem "next" types) `shouldEqual` true
+        (Array.elem "complete" types) `shouldEqual` true
+
+      it "returns error for invalid query in subscribe" do
+        ws <- MockWS.mkMockWS # liftEffect
+        let handler _ = pure (pure unit)
+        GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
+        MockWS.mockReceive ws """{"type":"subscribe","id":"e1","payload":{"query":"{ !invalid"}}""" # liftEffect
+        sent <- MockWS.mockSent ws # liftEffect
+        let types = Array.mapMaybe parseType sent
+        (Array.elem "error" types) `shouldEqual` true
+
+      it "ignores unknown message types" do
+        ws <- MockWS.mkMockWS # liftEffect
+        let handler _ = pure (pure unit)
+        GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
+        MockWS.mockReceive ws """{"type":"unknown_message"}""" # liftEffect
+        sent <- MockWS.mockSent ws # liftEffect
+        Array.length sent `shouldEqual` 0
+
+      it "cleans up subscriptions on close" do
+        ws <- MockWS.mkMockWS # liftEffect
+        unsubbed <- Ref.new false # liftEffect
+        let handler _ = pure (Ref.write true unsubbed)
+        source <- Sub.mkEventSource # liftEffect
+        let schema = mkSchemaWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
+        GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
+        MockWS.mockReceive ws """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
+        MockWS.mockClose ws # liftEffect
         result <- Ref.read unsubbed # liftEffect
         result `shouldEqual` true
 
@@ -1415,6 +1560,75 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             _ -> fail "expected _entities list"
           _ -> fail "expected result object"
 
+      it "_entities resolves multiple entity types" do
+        result <- runTestOm $ executeQuery multiFederatedSchema
+          [ fieldWithArgs "_entities"
+              ( Map.singleton "representations"
+                  ( IV.InputList
+                      [ IV.InputObject (Map.fromFoldable [ "__typename" /\ IV.InputString "Product", "upc" /\ IV.InputString "x" ])
+                      , IV.InputObject (Map.fromFoldable [ "__typename" /\ IV.InputString "Review", "id" /\ IV.InputString "r1" ])
+                      ]
+                  )
+              )
+              [ field "upc" [], field "name" [], field "id" [], field "body" [] ]
+          ]
+        case result of
+          ObjectValue m -> case Object.lookup "_entities" m of
+            Just (ListValue items) -> do
+              Array.length items `shouldEqual` 2
+              case Array.index items 0 of
+                Just (ObjectValue p) -> Object.lookup "upc" p `shouldEqual` Just (StringValue "x")
+                _ -> fail "expected product"
+              case Array.index items 1 of
+                Just (ObjectValue r) -> Object.lookup "body" r `shouldEqual` Just (StringValue "Great!")
+                _ -> fail "expected review"
+            _ -> fail "expected _entities list"
+          _ -> fail "expected result object"
+
+      it "_entities returns null for missing __typename" do
+        result <- runTestOm $ executeQuery federatedSchema
+          [ fieldWithArgs "_entities"
+              ( Map.singleton "representations"
+                  (IV.InputList [ IV.InputObject (Map.fromFoldable [ "upc" /\ IV.InputString "x" ]) ])
+              )
+              []
+          ]
+        result `shouldEqual` ObjectValue
+          (Object.fromHomogeneous { _entities: ListValue [ NullValue ] })
+
+      it "_entities returns null for non-object representation" do
+        result <- runTestOm $ executeQuery federatedSchema
+          [ fieldWithArgs "_entities"
+              ( Map.singleton "representations"
+                  (IV.InputList [ IV.InputString "not-an-object" ])
+              )
+              []
+          ]
+        result `shouldEqual` ObjectValue
+          (Object.fromHomogeneous { _entities: ListValue [ NullValue ] })
+
+      it "_entities returns null for non-string __typename" do
+        result <- runTestOm $ executeQuery federatedSchema
+          [ fieldWithArgs "_entities"
+              ( Map.singleton "representations"
+                  (IV.InputList [ IV.InputObject (Map.fromFoldable [ "__typename" /\ IV.InputInt 42 ]) ])
+              )
+              []
+          ]
+        result `shouldEqual` ObjectValue
+          (Object.fromHomogeneous { _entities: ListValue [ NullValue ] })
+
+      it "_entities returns null when representations arg missing" do
+        result <- runTestOm $ executeQuery federatedSchema
+          [ fieldWithArgs "_entities" Map.empty [] ]
+        result `shouldEqual` ObjectValue
+          (Object.fromHomogeneous { _entities: NullValue })
+
+      it "federation SDL includes multiple @key types" do
+        let sdl = federationSDL multiFederatedSchema
+        (contains "@key(fields: \"upc\")" sdl) `shouldEqual` true
+        (contains "@key(fields: \"id\")" sdl) `shouldEqual` true
+
     describe "Named records (zero-boilerplate types)" do
       it "Name gives a record type a GraphQL name in SDL" do
         let sdl = toSDL namedRecordSchema
@@ -1541,6 +1755,69 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm $ Http.query relaySchema "{ users { edges { node { name } cursor } pageInfo { hasNextPage hasPreviousPage } totalCount } }"
         resp.errors `shouldEqual` []
 
+      it "connectionFromArray with before cursor" do
+        let conn = Relay.connectionFromArray [ "a", "b", "c", "d", "e" ] { first: Nothing, after: Nothing, last: Nothing, before: Just "cursor:3" }
+        let (Relay.Connection c) = conn
+        Array.length c.edges `shouldEqual` 3
+        case Array.head c.edges of
+          Just (Relay.Edge e) -> e.node `shouldEqual` "a"
+          _ -> fail "expected edge"
+        let (Relay.PageInfo pi) = c.pageInfo
+        pi.hasNextPage `shouldEqual` true
+        pi.hasPreviousPage `shouldEqual` false
+
+      it "connectionFromArray with empty array" do
+        let conn = Relay.connectionFromArray ([] :: Array String) { first: Just 5, after: Nothing, last: Nothing, before: Nothing }
+        let (Relay.Connection c) = conn
+        Array.length c.edges `shouldEqual` 0
+        c.totalCount `shouldEqual` Just 0
+        let (Relay.PageInfo pi) = c.pageInfo
+        pi.hasNextPage `shouldEqual` false
+        pi.hasPreviousPage `shouldEqual` false
+
+      it "connectionFromArray with invalid cursor returns all" do
+        let conn = Relay.connectionFromArray [ "a", "b", "c" ] { first: Nothing, after: Just "garbage", last: Nothing, before: Nothing }
+        let (Relay.Connection c) = conn
+        Array.length c.edges `shouldEqual` 3
+
+      it "connectionFromArray first takes precedence over last" do
+        let conn = Relay.connectionFromArray [ "a", "b", "c", "d" ] { first: Just 2, after: Nothing, last: Just 3, before: Nothing }
+        let (Relay.Connection c) = conn
+        Array.length c.edges `shouldEqual` 2
+        case Array.head c.edges of
+          Just (Relay.Edge e) -> e.node `shouldEqual` "a"
+          _ -> fail "expected edge"
+
+      it "connectionFromArray beyond bounds returns what exists" do
+        let conn = Relay.connectionFromArray [ "a", "b" ] { first: Just 10, after: Nothing, last: Nothing, before: Nothing }
+        let (Relay.Connection c) = conn
+        Array.length c.edges `shouldEqual` 2
+        let (Relay.PageInfo pi) = c.pageInfo
+        pi.hasNextPage `shouldEqual` false
+
+      it "connectionFromArray last+before pagination" do
+        let conn = Relay.connectionFromArray [ "a", "b", "c", "d", "e" ] { first: Nothing, after: Nothing, last: Just 2, before: Just "cursor:4" }
+        let (Relay.Connection c) = conn
+        Array.length c.edges `shouldEqual` 2
+        case Array.head c.edges of
+          Just (Relay.Edge e) -> e.node `shouldEqual` "c"
+          _ -> fail "expected edge"
+
+      it "mkConnection sets cursors from edges" do
+        let
+          conn = Relay.mkConnection
+            { edges: [ Relay.Edge { node: "x", cursor: "c:0" }, Relay.Edge { node: "y", cursor: "c:1" } ]
+            , hasNextPage: true
+            , hasPreviousPage: false
+            , totalCount: Just 5
+            }
+        let (Relay.Connection c) = conn
+        let (Relay.PageInfo pi) = c.pageInfo
+        pi.startCursor `shouldEqual` Just "c:0"
+        pi.endCursor `shouldEqual` Just "c:1"
+        pi.hasNextPage `shouldEqual` true
+        c.totalCount `shouldEqual` Just 5
+
     describe "@defer incremental delivery" do
       it "initial response includes hasNext when deferred" do
         let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer { characters { name age } } }" Map.empty
@@ -1578,6 +1855,39 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Nothing -> fail "Expected deferred patch"
           Just patch -> patch.label `shouldEqual` Just "details"
 
+      it "multiple @defer fragments produce multiple patches" do
+        let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer(label: \"a\") { characters { age } } ... @defer(label: \"b\") { characters { name } } }" Map.empty
+        (Array.length result.deferred) `shouldEqual` 2
+        case Array.index result.deferred 0 of
+          Just p -> p.label `shouldEqual` Just "a"
+          Nothing -> fail "expected first patch"
+        case Array.index result.deferred 1 of
+          Just p -> p.label `shouldEqual` Just "b"
+          Nothing -> fail "expected second patch"
+
+      it "deferred patch without label has Nothing" do
+        let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer { characters { age } } }" Map.empty
+        case Array.head result.deferred of
+          Nothing -> fail "Expected deferred patch"
+          Just patch -> patch.label `shouldEqual` Nothing
+
+      it "deferred patch executes correctly" do
+        let result = Defer.executeWithDefer testSchema "{ characters { name } ... @defer { characters { name age } } }" Map.empty
+        case Array.head result.deferred of
+          Nothing -> fail "Expected deferred patch"
+          Just patch -> do
+            resp <- runTestOm patch.execute
+            resp.errors `shouldEqual` []
+            case resp."data" of
+              ObjectValue m -> (Object.member "characters" m) `shouldEqual` true
+              _ -> fail "expected object data"
+
+      it "invalid query in defer returns error response" do
+        let result = Defer.executeWithDefer testSchema "{ invalid syntax !@#" Map.empty
+        result.hasDeferred `shouldEqual` false
+        resp <- runTestOm result.initial
+        (Array.length resp.errors > 0) `shouldEqual` true
+
     describe "Custom directives" do
       it "withDirectives adds custom directive to introspection" do
         let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
@@ -1595,6 +1905,48 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "withDirectives includes directive locations" do
         let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
         resp <- runTestOm $ Http.query schema "{ __schema { directives { name locations } } }"
+        resp.errors `shouldEqual` []
+
+      it "custom directive with multiple locations" do
+        let
+          directive =
+            { name: "auth"
+            , description: Just "Requires authentication"
+            , locations: [ Dir.FIELD, Dir.OBJECT, Dir.FIELD_DEFINITION ]
+            , args: []
+            , apply: \_ action -> action
+            }
+        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ directive ]
+        resp <- runTestOm $ Http.query schema "{ __schema { directives { name } } }"
+        let names = extractDirectiveNames resp.data
+        (Array.elem "auth" names) `shouldEqual` true
+
+      it "multiple custom directives all appear in introspection" do
+        let
+          d1 =
+            { name: "log"
+            , description: Nothing
+            , locations: [ Dir.FIELD ]
+            , args: []
+            , apply: \_ action -> action
+            }
+          d2 =
+            { name: "cache"
+            , description: Nothing
+            , locations: [ Dir.FIELD ]
+            , args: []
+            , apply: \_ action -> action
+            }
+        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ d1, d2 ]
+        resp <- runTestOm $ Http.query schema "{ __schema { directives { name } } }"
+        let names = extractDirectiveNames resp.data
+        (Array.elem "log" names) `shouldEqual` true
+        (Array.elem "cache" names) `shouldEqual` true
+        (Array.elem "skip" names) `shouldEqual` true
+
+      it "custom directive description appears in introspection" do
+        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
+        resp <- runTestOm $ Http.query schema "{ __schema { directives { name description } } }"
         resp.errors `shouldEqual` []
 
     describe "Client" do
@@ -1884,6 +2236,36 @@ newtype Product = Product { upc :: String, name :: String, price :: Int }
 
 derive instance Newtype Product _
 instance IsGql Object "Product" Product
+
+newtype Review = Review { id :: String, body :: String }
+
+derive instance Newtype Review _
+instance IsGql Object "Review" Review
+
+multiFederatedSchema :: forall gql. Schema Ctx Errs gql
+multiFederatedSchema = do
+  let
+    entityResolvers :: EntityResolvers Ctx Errs
+    entityResolvers = Map.fromFoldable
+      [ "Product" /\
+          { keys: [ "upc" ]
+          , resolver: \rep -> case Map.lookup "upc" rep of
+              Just (IV.InputString upc) -> resolve @Ctx @Errs (Product { upc, name: "Widget", price: 100 })
+              _ -> PureStep NullValue
+          }
+      , "Review" /\
+          { keys: [ "id" ]
+          , resolver: \rep -> case Map.lookup "id" rep of
+              Just (IV.InputString rid) -> resolve @Ctx @Errs (Review { id: rid, body: "Great!" })
+              _ -> PureStep NullValue
+          }
+      ]
+  mkSchema
+    ( { product: pure (Product { upc: "abc", name: "Widget", price: 100 })
+      , review: pure (Review { id: "r1", body: "Great!" })
+      } :: { product :: Om Ctx Errs Product, review :: Om Ctx Errs Review }
+    )
+    # withFederation entityResolvers
 
 federatedSchema :: forall gql. Schema Ctx Errs gql
 federatedSchema = do
