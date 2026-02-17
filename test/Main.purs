@@ -62,6 +62,7 @@ import Data.Array.NonEmpty as NEA
 import Fetch (Method(..), fetch) as Fetch
 import Prospero.Client (Selection(..), QueryResult(..), select, withArgs, query, runQuery, runSelection) as Client
 import Test.Server (serverSpec)
+import Test.Integration (integrationSpec)
 
 newtype Character = Character { name :: String, age :: Int }
 
@@ -2102,6 +2103,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         status `shouldEqual` 400
 
     serverSpec
+    integrationSpec
 
 -- Test types for new features
 
