@@ -16,7 +16,7 @@ import Effect.Class (liftEffect)
 import Effect.Ref as Ref
 import Fetch (Method(..), fetch) as Fetch
 import Prospero.Client (Selection(..), QueryResult(..), runQuery, runSelection) as Client
-import Prospero.Fastify (runSimple, serveGraphQL)
+import Prospero.Fastify (runSimple, serveGraphQL, SimpleErrs)
 import Prospero.Federation (EntityResolvers)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.InputValue (InputValue(..)) as IV
@@ -58,16 +58,16 @@ type AppMutations ctx errs =
 
 -- One schema, everything wired together
 
-appSchema :: forall gql. Ref.Ref (Array Todo) -> Schema {} () gql
+appSchema :: forall gql. Ref.Ref (Array Todo) -> Schema {} SimpleErrs gql
 appSchema todosRef = do
   let
-    entityResolvers :: EntityResolvers {} ()
+    entityResolvers :: EntityResolvers {} SimpleErrs
     entityResolvers = Map.fromFoldable
       [ "User" /\
           { keys: [ "name" ]
           , resolver: \rep -> case Map.lookup "name" rep of
               Just (IV.InputString n) ->
-                resolve @{} @() (User { name: n, email: n <> "@app.com" })
+                resolve @{} @SimpleErrs (User { name: n, email: n <> "@app.com" })
               _ -> PureStep NullValue
           }
       ]
@@ -84,7 +84,7 @@ appSchema todosRef = do
         ( { addTodo: \{ title } -> do
               liftEffect $ Ref.modify_ (_ <> [ Todo { title, done: false } ]) todosRef
               pure ("Added: " <> title)
-          } :: AppMutations {} ()
+          } :: AppMutations {} SimpleErrs
         )
     # withFederation entityResolvers
 

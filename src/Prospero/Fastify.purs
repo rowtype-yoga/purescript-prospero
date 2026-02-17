@@ -5,6 +5,7 @@ module Prospero.Fastify
   , startGraphQL
   , startSimple
   , runSimple
+  , SimpleErrs
   ) where
 
 import Prelude
@@ -15,6 +16,7 @@ import Effect (Effect)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
+import Effect.Exception as Exn
 import Control.Monad.Except (runExcept)
 import Foreign (Foreign, unsafeToForeign, readString)
 import Foreign.Object as FO
@@ -88,12 +90,17 @@ startGraphQL { port } schema run = do
   _ <- F.listen { port: F.Port port, host: F.Host "0.0.0.0" } server
   pure server
 
-runSimple :: forall a. Om {} () a -> Aff a
-runSimple = runOm {} { exception: \err -> liftEffect (throwException err) }
+type SimpleErrs = (argumentCoercion :: String)
+
+runSimple :: forall a. Om {} SimpleErrs a -> Aff a
+runSimple = runOm {}
+  { exception: \err -> liftEffect (throwException err)
+  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  }
 
 startSimple
   :: forall gql
    . { port :: Int }
-  -> Schema {} () gql
+  -> Schema {} SimpleErrs gql
   -> Aff F.Fastify
 startSimple opts schema = startGraphQL opts schema runSimple

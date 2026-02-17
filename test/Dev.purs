@@ -12,6 +12,7 @@ import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Console (log)
 import Effect.Exception (throwException)
+import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
 import Prospero (class IsGql, class FromInputValue, Object, Enum, Union, Interface, Scalar, Schema, mkSchemaWithMutations, ID(..), genericFromInputValue, startGraphQL)
@@ -323,7 +324,7 @@ findUserById id = pure (findById id users)
 type Ctx = { requestCount :: Ref Int }
 
 type Errs :: Row Type
-type Errs = ()
+type Errs = (argumentCoercion :: String)
 
 -- Queries
 
@@ -427,7 +428,10 @@ schema :: forall gql. Schema Ctx Errs gql
 schema = mkSchemaWithMutations queries mutations
 
 runOm' :: Ref Int -> Om Ctx Errs ~> Aff
-runOm' ref = runOm { requestCount: ref } { exception: \err -> liftEffect (throwException err) }
+runOm' ref = runOm { requestCount: ref }
+  { exception: \err -> liftEffect (throwException err)
+  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  }
 
 -- Server
 

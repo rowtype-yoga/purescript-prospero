@@ -115,7 +115,7 @@ queries =
 type Ctx = {}
 
 type Errs :: Row Type
-type Errs = ()
+type Errs = (argumentCoercion :: String)
 
 testSchema :: forall gql. Schema Ctx Errs gql
 testSchema = mkSchema (queries :: Queries Ctx Errs)
@@ -2480,7 +2480,7 @@ partialHandler :: F.FastifyRequest -> F.FastifyReply -> Aff Unit
 partialHandler _ reply =
   F.sendJson (unsafeToForeign { "data": { hello: "world" }, errors: [ { message: "something broke" } ] }) reply
 
-gqlTestSchema :: forall ctx errs gql. Schema ctx errs gql
+gqlTestSchema :: forall gql. Schema Ctx Errs gql
 gqlTestSchema = makeSchema @ClientQueries
   { hello: pure "world"
   , characters: pure [ alice, bob ]

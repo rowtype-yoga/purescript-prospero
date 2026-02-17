@@ -34,9 +34,12 @@ import Data.Map as Map
 import Data.Tuple.Nested ((/\))
 import Data.Either (Either(..), note)
 import Data.Maybe (Maybe(..), isJust)
-import Effect.Aff as Aff
 import Prospero.InputValue (InputError(..))
-import Yoga.Om (Om, fromAff)
+import Control.Monad.Error.Class (throwError)
+import Data.Variant (Variant)
+import Data.Variant as V
+import Effect.Exception (Error)
+import Yoga.Om (Om)
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Prim.Row as Row
 import Prim.RowList as RL
@@ -207,13 +210,17 @@ else instance
   , GqlSchemaArgs ctx errs argsRL
   , GqlSchema ctx errs a gql
   , ToGqlArgs argsRL argsGql
+  , Row.Cons "argumentCoercion" String errs_ errs
   ) =>
   GqlSchema ctx errs (Record args -> a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve f = FunctionStep \inputMap ->
     case fromInputRecord (Proxy :: _ argsRL) inputMap of
-      Left err -> OmStep (fromAff (Aff.throwError (Aff.error (show err))))
+      Left err -> OmStep (throwError (throwVariant (show err)))
       Right args -> resolve @ctx @errs (f args)
+    where
+    throwVariant :: String -> Variant (exception :: Error | errs)
+    throwVariant = unsafeCoerce <<< V.inj (Proxy :: _ "argumentCoercion")
 
 -- Record instance (anonymous objects)
 else instance

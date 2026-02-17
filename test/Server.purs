@@ -12,6 +12,7 @@ import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Fetch (Method(..), fetch)
+import Effect.Exception as Exn
 import Prospero (class IsGql, Object, Schema, mkSchema, serveGraphQL)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
@@ -33,6 +34,8 @@ bob = Character { name: "Bob", age: 25 }
 
 -- Resolvers
 
+type Errs = (argumentCoercion :: String)
+
 type Queries ctx errs =
   { characters :: Om ctx errs (Array Character)
   , character :: { name :: String } -> Om ctx errs (Maybe Character)
@@ -52,11 +55,14 @@ queries =
 
 -- Schema
 
-schema :: forall gql. Schema {} () gql
-schema = mkSchema (queries :: Queries {} ())
+schema :: forall gql. Schema {} Errs gql
+schema = mkSchema (queries :: Queries {} Errs)
 
-runOm' :: forall a. Om {} () a -> Aff a
-runOm' = runOm {} { exception: \err -> liftEffect (throwException err) }
+runOm' :: forall a. Om {} Errs a -> Aff a
+runOm' = runOm {}
+  { exception: \err -> liftEffect (throwException err)
+  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  }
 
 -- Server
 

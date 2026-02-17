@@ -27,6 +27,9 @@ var pure = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
 var runSimple = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
     exception: function (err) {
         return liftEffect(Effect_Exception.throwException(err));
+    },
+    argumentCoercion: function (msg) {
+        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
     }
 });
 var readForeignString = function (f) {
@@ -37,7 +40,7 @@ var readForeignString = function (f) {
     if (v instanceof Data_Either.Right) {
         return new Data_Maybe.Just(v.value0);
     };
-    throw new Error("Failed pattern match at Prospero.Fastify (line 65, column 23 - line 67, column 20): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Fastify (line 67, column 23 - line 69, column 20): " + [ v.constructor.name ]);
 };
 var graphqlHandler = function (schema) {
     return function (run) {
@@ -69,9 +72,9 @@ var graphqlHandler = function (schema) {
                                 return Yoga_Fastify_Fastify.sendJson(Prospero_ResponseValue.responseValueToForeign(Prospero_GraphQLError.responseToResponseValue(resp)))(reply);
                             });
                         };
-                        throw new Error("Failed pattern match at Prospero.Fastify (line 39, column 15 - line 45, column 84): " + [ v.constructor.name ]);
+                        throw new Error("Failed pattern match at Prospero.Fastify (line 41, column 15 - line 47, column 84): " + [ v.constructor.name ]);
                     };
-                    throw new Error("Failed pattern match at Prospero.Fastify (line 35, column 3 - line 45, column 84): " + [ bodyForeign.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Fastify (line 37, column 3 - line 47, column 84): " + [ bodyForeign.constructor.name ]);
                 });
             };
         };
@@ -103,7 +106,7 @@ var graphqlGetHandler = function (schema) {
                             return Yoga_Fastify_Fastify.sendJson(Prospero_ResponseValue.responseValueToForeign(Prospero_GraphQLError.responseToResponseValue(resp)))(reply);
                         });
                     };
-                    throw new Error("Failed pattern match at Prospero.Fastify (line 54, column 3 - line 62, column 82): " + [ v.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Fastify (line 56, column 3 - line 64, column 82): " + [ v.constructor.name ]);
                 });
             };
         };

@@ -10,7 +10,7 @@ import Effect.Aff (launchAff_)
 import Effect.Class.Console as Console
 import Prospero.Client (QueryResult(..), runQuery)
 import Effect.Class (liftEffect)
-import Prospero.Fastify (serveGraphQL, runSimple)
+import Prospero.Fastify (serveGraphQL, runSimple, SimpleErrs)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
 import Prospero.RootResolver (Schema, makeSchema)
@@ -31,7 +31,7 @@ instance IsGql Object "User" User
 
 -- Server implementation — makeSchema @Queries derives Om types
 
-schema :: forall ctx errs gql. Schema ctx errs gql
+schema :: forall gql. Schema {} SimpleErrs gql
 schema = makeSchema @Queries
   { hello: pure "world"
   , users: pure

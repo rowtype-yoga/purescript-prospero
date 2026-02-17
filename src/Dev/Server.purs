@@ -8,14 +8,14 @@ import Effect (Effect)
 import Effect.Aff (launchAff_)
 import Effect.Class.Console (log)
 import Prospero.RootResolver (Schema, makeSchema)
-import Prospero.Fastify (startSimple)
+import Prospero.Fastify (startSimple, SimpleErrs)
 
 main :: Effect Unit
 main = launchAff_ do
   _ <- startSimple { port: 4000 } schema
   log "Server running on http://localhost:4000/graphql"
 
-schema :: forall ctx errs gql. Schema ctx errs gql
+schema :: forall gql. Schema {} SimpleErrs gql
 schema = makeSchema @Queries
   { hello: pure "world"
   , characters: pure [ alice, bob ]

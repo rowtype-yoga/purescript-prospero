@@ -134,7 +134,9 @@ queryWith wrappers schema queryStr = executeRequestWith wrappers schema
   { query: queryStr, operationName: Nothing, variables: Nothing }
 
 variantMessage :: forall r. Variant (exception :: Exn.Error | r) -> String
-variantMessage = on (Proxy :: _ "exception") Exn.message (\_ -> "Unknown error")
+variantMessage = on (Proxy :: _ "exception") Exn.message variantValue
+
+foreign import variantValue :: forall r. Variant r -> String
 
 -- Convert ResponseValue back to InputValue for variable handling
 responseToInput :: ResponseValue -> InputValue
