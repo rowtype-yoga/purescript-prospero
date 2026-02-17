@@ -43,13 +43,14 @@ var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
 var un = /* #__PURE__ */ Data_Newtype.un();
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
+var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
+var runLayer = /* #__PURE__ */ Yoga_Om_Layer.runLayer();
 var keys1 = /* #__PURE__ */ Record_Studio_Keys.keys1();
 var keys11 = /* #__PURE__ */ keys1(/* #__PURE__ */ Record_Studio_Keys.keysRLCons({
     reflectSymbol: function () {
         return "characterTable";
     }
 })(Record_Studio_Keys.keysRLNil));
-var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Effect_Aff.bindAff);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
@@ -109,35 +110,40 @@ var alice = {
     name: "Alice",
     age: 30
 };
-var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ (function () {
-    var appLayer = Yoga_Om_Layer.provide()()()()()()()()()(keys1(Record_Studio_Keys.keysRLNil))(keys11)(keys11)(characterRepoLayer)(characterTableLayer([ alice, bob ]));
-    return bind1(runOm({})({
-        exception: function (err) {
-            return liftEffect(Effect_Exception.throwException(err));
-        }
-    })(Yoga_Om_Layer.runLayer()({})(appLayer)))(function (v) {
-        var run = runOm({
-            characterRepo: v.characterRepo
-        })({
+var main = /* #__PURE__ */ (function () {
+    var buildLayer = function (layer) {
+        return runOm({})({
             exception: function (err) {
                 return liftEffect(Effect_Exception.throwException(err));
-            },
-            argumentCoercion: function (msg) {
-                return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
             }
-        });
-        return bind1(liftEffect(fastify({})))(function (server) {
-            return discard(liftEffect(Prospero_Fastify.serveGraphQL(schema)(run)(server)))(function () {
-                return bind1(listen({
-                    port: 4000,
-                    host: "0.0.0.0"
-                })(server))(function () {
-                    return log("Server running on http://localhost:4000/graphql");
+        })(runLayer({})(layer));
+    };
+    return Effect_Aff.launchAff_((function () {
+        var appLayer = Yoga_Om_Layer.provide()()()()()()()()()(keys1(Record_Studio_Keys.keysRLNil))(keys11)(keys11)(characterRepoLayer)(characterTableLayer([ alice, bob ]));
+        return bind1(buildLayer(appLayer))(function (v) {
+            var run = runOm({
+                characterRepo: v.characterRepo
+            })({
+                exception: function (err) {
+                    return liftEffect(Effect_Exception.throwException(err));
+                },
+                argumentCoercion: function (msg) {
+                    return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
+                }
+            });
+            return bind1(liftEffect(fastify({})))(function (server) {
+                return discard(liftEffect(Prospero_Fastify.serveGraphQL(schema)(run)(server)))(function () {
+                    return bind1(listen({
+                        port: 4000,
+                        host: "0.0.0.0"
+                    })(server))(function () {
+                        return log("Server running on http://localhost:4000/graphql");
+                    });
                 });
             });
         });
-    });
-})());
+    })());
+})();
 export {
     main,
     schema,

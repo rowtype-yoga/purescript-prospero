@@ -18,7 +18,6 @@ import Prospero.Fastify (serveGraphQL)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, ask, fromAff, runOm)
-import Yoga.Om as Om
 import Yoga.Om.Layer (OmLayer, makeLayer, runLayer, (>->))
 
 -- Server
@@ -26,9 +25,7 @@ import Yoga.Om.Layer (OmLayer, makeLayer, runLayer, (>->))
 main :: Effect Unit
 main = launchAff_ do
   let appLayer = characterRepoLayer >-> characterTableLayer [ alice, bob ]
-  { characterRepo } <- Om.runOm {}
-    { exception: \err -> liftEffect (throwException err) }
-    (runLayer {} appLayer)
+  { characterRepo } <- buildLayer appLayer
   let
     run :: forall a. Om Ctx Errs a -> Aff a
     run = runOm { characterRepo }
@@ -39,6 +36,10 @@ main = launchAff_ do
   serveGraphQL schema run server # liftEffect
   _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
   log "Server running on http://localhost:4000/graphql"
+  where
+  buildLayer layer = runOm {}
+    { exception: \err -> liftEffect (throwException err) }
+    (runLayer {} layer)
 
 -- Schema
 
