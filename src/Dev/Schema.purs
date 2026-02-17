@@ -1,5 +1,6 @@
 module Dev.Schema where
 
+import Prelude
 import Data.Maybe (Maybe)
 import Data.Newtype (class Newtype)
 import Prospero.GqlQuery (GqlQuery)
