@@ -4,7 +4,6 @@ import * as Control_Bind from "../Control.Bind/index.js";
 import * as Data_Array from "../Data.Array/index.js";
 import * as Data_Array_NonEmpty from "../Data.Array.NonEmpty/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
-import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Monoid from "../Data.Monoid/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
@@ -61,19 +60,16 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Control_Bind.bi
     }
 })))(function (result) {
     return liftEffect($foreign.setResult((function () {
-        if (result.data instanceof Data_Maybe.Just && result.errors instanceof Data_Maybe.Nothing) {
-            return render(result.data.value0);
+        if (result instanceof Prospero_Client.Success) {
+            return render(result.value0);
         };
-        if (result.data instanceof Data_Maybe.Just && result.errors instanceof Data_Maybe.Just) {
-            return render(result.data.value0) + ("\x0a\x0aerrors:\x0a" + renderErrors(result.errors.value0));
+        if (result instanceof Prospero_Client.PartialSuccess) {
+            return render(result.value0) + ("\x0a\x0aerrors:\x0a" + renderErrors(result.value1));
         };
-        if (result.data instanceof Data_Maybe.Nothing && result.errors instanceof Data_Maybe.Just) {
-            return "errors:\x0a" + renderErrors(result.errors.value0);
+        if (result instanceof Prospero_Client.Failure) {
+            return "errors:\x0a" + renderErrors(result.value0);
         };
-        if (result.data instanceof Data_Maybe.Nothing && result.errors instanceof Data_Maybe.Nothing) {
-            return "no data";
-        };
-        throw new Error("Failed pattern match at Dev.Client (line 17, column 26 - line 21, column 34): " + [ result.data.constructor.name, result.errors.constructor.name ]);
+        throw new Error("Failed pattern match at Dev.Client (line 16, column 26 - line 19, column 53): " + [ result.constructor.name ]);
     })()));
 }));
 export {

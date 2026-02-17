@@ -58,7 +58,7 @@ import Test.Spec.Runner (runSpec)
 import Yoga.JSON (readJSON_)
 import Yoga.Om (Om, fromAff, inParallel)
 import Prospero.GqlQuery (GqlQuery)
-import Prospero.Client (Selection(..), select, withArgs, query, runSelection) as Client
+import Prospero.Client (Selection(..), QueryResult(..), select, withArgs, query, runSelection) as Client
 import Test.Server (serverSpec)
 
 newtype Character = Character { name :: String, age :: Int }
@@ -1641,24 +1641,27 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         address <- F.listen { port: F.Port 0 } server
         result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"hello")
         F.close server
-        result."data" `shouldEqual` Just { hello: "world" }
-        result.errors `shouldEqual` Nothing
+        case result of
+          Client.Success d -> d.hello `shouldEqual` "world"
+          _ -> fail "expected Success"
 
       it "runs nested query against server" do
         server <- liftEffect startTestServer
         address <- F.listen { port: F.Port 0 } server
         result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"characters { name age }")
         F.close server
-        (map _.characters result."data") `shouldEqual` Just [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
-        result.errors `shouldEqual` Nothing
+        case result of
+          Client.Success d -> d.characters `shouldEqual` [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
+          _ -> fail "expected Success"
 
       it "returns errors from server" do
         server <- liftEffect startTestServer
         address <- F.listen { port: F.Port 0 } server
         result <- Client.runSelection (address <> "/graphql") (Client.Selection "{ !invalid }" :: Client.Selection Unit { hello :: String })
         F.close server
-        result."data" `shouldEqual` Nothing
-        (isJust result.errors) `shouldEqual` true
+        case result of
+          Client.Failure _ -> pure unit
+          _ -> fail "expected Failure"
 
       it "returns partial data with errors" do
         server <- liftEffect (F.fastify {})
@@ -1666,8 +1669,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         address <- F.listen { port: F.Port 0 } server
         result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"hello")
         F.close server
-        result."data" `shouldEqual` Just { hello: "world" }
-        (isJust result.errors) `shouldEqual` true
+        case result of
+          Client.PartialSuccess d _ -> d.hello `shouldEqual` "world"
+          _ -> fail "expected PartialSuccess"
 
     serverSpec
 

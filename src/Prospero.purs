@@ -24,6 +24,7 @@ module Prospero
   , module Prospero.Relay
   , module Prospero.Directive
   , module Prospero.GqlQuery
+  , module Prospero.Client
   , module Yoga.Om
   ) where
 
@@ -52,4 +53,5 @@ import Prospero.CacheControl (cacheControl, cacheControlFor)
 import Prospero.Federation (EntityResolver, EntityResolvers, EntityDef)
 import Prospero.Relay (PageInfo(..), Edge(..), Connection(..), ConnectionArgs, connectionFromArray, mkConnection, emptyConnection)
 import Prospero.Directive (CustomDirective, DirectiveLocation(..), withDirectives)
+import Prospero.Client (ClientError, QueryResult(..), select, withArgs, runSelection, runQuery)
 import Yoga.Om (Om, runOm, ask, fromAff, inParallel)

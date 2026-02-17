@@ -4,21 +4,19 @@ import Prelude
 
 import Data.Array as Array
 import Data.Array.NonEmpty as NEA
-import Data.Maybe (Maybe(..))
 import Dev.Schema (Queries)
 import Effect (Effect)
 import Effect.Aff (launchAff_)
 import Effect.Class (liftEffect)
-import Prospero.Client (query, runSelection)
+import Prospero.Client (QueryResult(..), query, runSelection)
 
 main :: Effect Unit
 main = launchAff_ do
   result <- runSelection "/graphql" (q @"hello characters { name age }")
-  liftEffect $ setResult case result."data", result.errors of
-    Just d, Nothing -> render d
-    Just d, Just errs -> render d <> "\n\nerrors:\n" <> renderErrors errs
-    Nothing, Just errs -> "errors:\n" <> renderErrors errs
-    Nothing, Nothing -> "no data"
+  liftEffect $ setResult case result of
+    Success d -> render d
+    PartialSuccess d errs -> render d <> "\n\nerrors:\n" <> renderErrors errs
+    Failure errs -> "errors:\n" <> renderErrors errs
   where
   q = query @Queries
 

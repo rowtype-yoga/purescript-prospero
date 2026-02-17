@@ -49,6 +49,36 @@ var intercalate = /* #__PURE__ */ Data_Array.intercalate(Data_Monoid.monoidStrin
 var Selection = function (x) {
     return x;
 };
+var Success = /* #__PURE__ */ (function () {
+    function Success(value0) {
+        this.value0 = value0;
+    };
+    Success.create = function (value0) {
+        return new Success(value0);
+    };
+    return Success;
+})();
+var PartialSuccess = /* #__PURE__ */ (function () {
+    function PartialSuccess(value0, value1) {
+        this.value0 = value0;
+        this.value1 = value1;
+    };
+    PartialSuccess.create = function (value0) {
+        return function (value1) {
+            return new PartialSuccess(value0, value1);
+        };
+    };
+    return PartialSuccess;
+})();
+var Failure = /* #__PURE__ */ (function () {
+    function Failure(value0) {
+        this.value0 = value0;
+    };
+    Failure.create = function (value0) {
+        return new Failure(value0);
+    };
+    return Failure;
+})();
 var wrapResultRecordFunction = function () {
     return {};
 };
@@ -357,21 +387,35 @@ var runSelection = function (dictReadForeign) {
                         return throwError(Effect_Exception.error(show(v2.value0)));
                     };
                     if (v2 instanceof Data_Either.Right) {
-                        return pure({
-                            data: v2.value0.data,
-                            errors: bind1(v2.value0.errors)(Data_Array_NonEmpty.fromArray)
-                        });
+                        return pure((function () {
+                            var v3 = bind1(v2.value0.errors)(Data_Array_NonEmpty.fromArray);
+                            if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Nothing) {
+                                return new Success(v2.value0.data.value0);
+                            };
+                            if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Just) {
+                                return new PartialSuccess(v2.value0.data.value0, v3.value0);
+                            };
+                            if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Just) {
+                                return new Failure(v3.value0);
+                            };
+                            if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Nothing) {
+                                return new Failure(Data_Array_NonEmpty.singleton({
+                                    message: "No data returned"
+                                }));
+                            };
+                            throw new Error("Failed pattern match at Prospero.Client (line 89, column 12 - line 93, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                        })());
                     };
-                    throw new Error("Failed pattern match at Prospero.Client (line 86, column 3 - line 89, column 78): " + [ v2.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Client (line 86, column 3 - line 93, column 94): " + [ v2.constructor.name ]);
                 });
             });
         };
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $159 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($160) {
-        return $foreign.jsonToGraphQLArgs($159($160));
+    var $167 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($168) {
+        return $foreign.jsonToGraphQLArgs($167($168));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -441,6 +485,9 @@ export {
     jsonToGraphQLArgs
 } from "./foreign.js";
 export {
+    Success,
+    PartialSuccess,
+    Failure,
     Selection,
     select,
     withArgs,

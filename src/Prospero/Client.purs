@@ -6,7 +6,7 @@ import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
-import Data.Maybe (Maybe)
+import Data.Maybe (Maybe(..))
 import Data.Newtype (class Newtype)
 import Data.String.Common (split) as String
 import Data.String.Pattern (Pattern(..))
@@ -28,10 +28,10 @@ import Yoga.Om (Om)
 
 type ClientError = { message :: String }
 
-type QueryResult r =
-  { "data" :: Maybe (Record r)
-  , errors :: Maybe (NonEmptyArray ClientError)
-  }
+data QueryResult r
+  = Success (Record r)
+  | PartialSuccess (Record r) (NonEmptyArray ClientError)
+  | Failure (NonEmptyArray ClientError)
 
 newtype Selection (parent :: Type) (result :: Type) = Selection String
 
@@ -86,7 +86,11 @@ runSelection url (Selection q) = do
   case read foreign_ of
     Left errs -> throwError (error (show errs))
     Right (r :: { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }) ->
-      pure { "data": r."data", errors: r.errors >>= NonEmptyArray.fromArray }
+      pure case r."data", r.errors >>= NonEmptyArray.fromArray of
+        Just d, Nothing -> Success d
+        Just d, Just errs -> PartialSuccess d errs
+        Nothing, Just errs -> Failure errs
+        Nothing, Nothing -> Failure (NonEmptyArray.singleton { message: "No data returned" })
 
 runQuery
   :: forall @q @fields qRow qRL resultRL result
