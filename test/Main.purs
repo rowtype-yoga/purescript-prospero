@@ -27,6 +27,7 @@ import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.DataLoader as DL
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, described, deprecated, cost, maxAge, private, named, nameType, excluded)
+import Type.Function (type (#))
 import Prospero.CacheControl as CC
 import Prospero.Subscription as Sub
 import Prospero.SDL (toSDL, federationSDL)
@@ -2177,9 +2178,9 @@ noIntrospectionSchema :: forall gql. Schema Ctx Errs gql
 noIntrospectionSchema = mkSchema' { introspection: false } (queries :: Queries Ctx Errs)
 
 newtype Profile = Profile
-  { displayName :: Described "The user's display name" String
-  , oldField :: Deprecated "Use displayName instead" String
-  , bio :: Described "A short biography" (Deprecated "No longer supported" String)
+  { displayName :: String # Described "The user's display name"
+  , oldField :: String # Deprecated "Use displayName instead"
+  , bio :: String # Deprecated "No longer supported" # Described "A short biography"
   }
 
 derive instance Newtype Profile _
@@ -2208,7 +2209,7 @@ instance IsGql Object "CostPost" CostPost
 
 newtype CostUser = CostUser
   { name :: String
-  , posts :: Cost 5 (Array CostPost)
+  , posts :: Array CostPost # Cost 5
   }
 
 derive instance Newtype CostUser _
@@ -2263,7 +2264,7 @@ cacheControlSchema :: forall gql. Schema Ctx Errs gql
 cacheControlSchema = mkSchema
   ( { posts: maxAge @60 (pure [ CachedPost { title: "Hello" } ] :: Om Ctx Errs (Array CachedPost))
     , me: private (pure "Alice" :: Om Ctx Errs String)
-    } :: { posts :: MaxAge 60 (Om Ctx Errs (Array CachedPost)), me :: Private (Om Ctx Errs String) }
+    } :: { posts :: Om Ctx Errs (Array CachedPost) # MaxAge 60, me :: Om Ctx Errs String # Private }
   )
 
 uploadSchema :: forall gql. Schema Ctx Errs gql
@@ -2333,20 +2334,20 @@ federatedSchema = do
 namedRecordSchema :: forall gql. Schema Ctx Errs gql
 namedRecordSchema = mkSchema
   ( { author: nameType @"Author" (pure { name: "Bob", age: 42 })
-    } :: { author :: Name "Author" (Om Ctx Errs { name :: String, age :: Int }) }
+    } :: { author :: Om Ctx Errs { name :: String, age :: Int } # Name "Author" }
   )
 
 excludedSchema :: forall gql. Schema Ctx Errs gql
 excludedSchema = mkSchema
   ( { visible: pure "hello" :: Om Ctx Errs String
     , secret: excluded (pure "hidden" :: Om Ctx Errs String)
-    } :: { visible :: Om Ctx Errs String, secret :: Excluded (Om Ctx Errs String) }
+    } :: { visible :: Om Ctx Errs String, secret :: Om Ctx Errs String # Excluded }
   )
 
 renamedSchema :: forall gql. Schema Ctx Errs gql
 renamedSchema = mkSchema
   ( { displayName: named @"display_name" (pure "Alice" :: Om Ctx Errs String)
-    } :: { displayName :: Named "display_name" (Om Ctx Errs String) }
+    } :: { displayName :: Om Ctx Errs String # Named "display_name" }
   )
 
 dummyType :: GqlType
