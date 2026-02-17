@@ -25,9 +25,7 @@ import Yoga.Om.Layer (OmLayer, makeLayer, runLayer, (>->))
 
 main :: Effect Unit
 main = launchAff_ do
-  let
-    appLayer :: OmLayer () () (Record (CharacterRepoL ()))
-    appLayer = characterRepoLayer >-> characterTableLayer [ alice, bob ]
+  let appLayer = characterRepoLayer >-> characterTableLayer [ alice, bob ]
   { characterRepo } <- Om.runOm {}
     { exception: \err -> liftEffect (throwException err) }
     (runLayer {} appLayer)
@@ -67,7 +65,7 @@ type CharacterRepo =
 
 type CharacterRepoL r = (characterRepo :: CharacterRepo | r)
 
-characterRepoLayer :: forall r. OmLayer (CharacterTableL r) () (Record (CharacterRepoL ()))
+characterRepoLayer :: OmLayer (CharacterTableL ()) () (Record (CharacterRepoL ()))
 characterRepoLayer = makeLayer do
   { characterTable } <- ask
   pure { characterRepo: makeCharacterRepo characterTable }
@@ -85,7 +83,7 @@ makeCharacterRepo ref =
 type CharacterTable = Ref (Array Character)
 type CharacterTableL r = (characterTable :: CharacterTable | r)
 
-characterTableLayer :: forall r. Array Character -> OmLayer r () (Record (CharacterTableL ()))
+characterTableLayer :: Array Character -> OmLayer () () (Record (CharacterTableL ()))
 characterTableLayer initial = makeLayer do
   ref <- Ref.new initial # liftEffect
   pure { characterTable: ref }
