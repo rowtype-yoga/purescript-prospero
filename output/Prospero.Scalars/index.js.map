@@ -1,1 +1,1 @@
-{"file":"index.js","mappings":";;;;;;;;AASA,SAAA;WAAA;;AAIA;AAEA,uBAAA;oBACmB;QACf;YAAY;;QACZ;YAAS;;QACT;;;AARJ,WAAA;;;;;;;AACA,YAAA;;;;;;;;;;AASA,wBAAA;IACmB,8CAAnB","names":[],"sources":["../../src/Prospero/Scalars.purs"],"version":3}
+{"file":"index.js","mappings":";;;;;;;;;AASA,SAAA;WAAA;;AAIA;AAEA,uBAAA;oBACmB;QACf;YAAY;;QACZ;YAAS;;QACT,4BAAW;;;AARf,WAAA;;;;;;;AACA,YAAA;;;;;;;;;;AASA,wBAAA;IACmB,8CAAnB","names":[],"sources":["../../src/Prospero/Scalars.purs"],"version":3}

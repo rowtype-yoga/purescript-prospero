@@ -32,7 +32,10 @@ import Prelude
 import Data.Array as Array
 import Data.Map as Map
 import Data.Tuple.Nested ((/\))
+import Data.Either (Either(..), note)
 import Data.Maybe (Maybe(..), isJust)
+import Effect.Aff as Aff
+import Yoga.Om (Om, fromAff)
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Prim.Row as Row
 import Prim.RowList as RL
@@ -55,8 +58,6 @@ import Prospero.Types as T
 import Record (get) as Record
 import Type.Proxy (Proxy(..))
 import Unsafe.Coerce (unsafeCoerce)
-
-import Yoga.Om (Om)
 
 -- | Maps a PureScript type to its GraphQL type-level representation and runtime behavior.
 -- | The fundep `a -> gql` means the GraphQL schema shape is fully determined by the PureScript type.
@@ -210,8 +211,8 @@ else instance
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve f = FunctionStep \inputMap ->
     case fromInputRecord (Proxy :: _ argsRL) inputMap of
-      Nothing -> PureStep NullValue
-      Just args -> resolve @ctx @errs (f args)
+      Left err -> OmStep (fromAff (Aff.throwError (Aff.error err)))
+      Right args -> resolve @ctx @errs (f args)
 
 -- Record instance (anonymous objects)
 else instance
@@ -581,11 +582,11 @@ instance (GqlEnumResolve a, GqlEnumResolve b) => GqlEnumResolve (Sum a b) where
     Just a -> Just (Inl a)
     Nothing -> Inr <$> enumFromString @b s
 
-genericFromInputValue :: forall a rep. Generic a rep => GqlEnumResolve rep => InputValue -> Maybe a
+genericFromInputValue :: forall a rep. Generic a rep => GqlEnumResolve rep => InputValue -> Either String a
 genericFromInputValue = case _ of
-  InputEnum s -> to <$> enumFromString @rep s
-  InputString s -> to <$> enumFromString @rep s
-  _ -> Nothing
+  InputEnum s -> note ("Unknown enum value '" <> s <> "'") (to <$> enumFromString @rep s)
+  InputString s -> note ("Unknown enum value '" <> s <> "'") (to <$> enumFromString @rep s)
+  v -> Left ("Expected enum value, got " <> show v)
 
 -- Union support via Generic
 

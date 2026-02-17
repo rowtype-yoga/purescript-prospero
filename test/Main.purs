@@ -19,7 +19,7 @@ import Effect.Class (liftEffect)
 import Prospero.Fastify (runSimple, serveGraphQL)
 import Yoga.Fastify.Fastify as F
 import Effect.Ref as Ref
-import Data.Either (Either(..))
+import Data.Either (Either(..), isLeft)
 import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
 import Prospero.InputValue (class FromInputValue, fromInputValue, newtypeFromInputValue, InputValue(InputString, InputInt, InputNumber, InputBoolean, InputEnum, InputList, InputNull))
 import Prospero.InputValue (InputValue(..)) as IV
@@ -447,12 +447,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result `shouldEqual` EnumValue "NewHope"
 
       it "parses enum as input via FromInputValue" do
-        let parsed = fromInputValue (InputEnum "Empire") :: Maybe Episode
-        parsed `shouldEqual` Just Empire
+        let parsed = fromInputValue (InputEnum "Empire") :: Either String Episode
+        parsed `shouldEqual` Right Empire
 
       it "rejects unknown enum value" do
-        let parsed = fromInputValue (InputEnum "Unknown") :: Maybe Episode
-        parsed `shouldEqual` Nothing
+        let parsed = fromInputValue (InputEnum "Unknown") :: Either String Episode
+        isLeft parsed `shouldEqual` true
 
       it "resolves enum in schema field" do
         result <- runTestOm $ executeQuery enumSchema [ field "episode" [] ]
@@ -637,12 +637,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           ]
 
       it "parses ID as argument from string" do
-        let parsed = fromInputValue (InputString "abc") :: Maybe ID
-        parsed `shouldEqual` Just (ID "abc")
+        let parsed = fromInputValue (InputString "abc") :: Either String ID
+        parsed `shouldEqual` Right (ID "abc")
 
       it "parses ID as argument from int" do
-        let parsed = fromInputValue (InputInt 42) :: Maybe ID
-        parsed `shouldEqual` Just (ID "42")
+        let parsed = fromInputValue (InputInt 42) :: Either String ID
+        parsed `shouldEqual` Right (ID "42")
 
     describe "Interfaces" do
       it "resolves interface type" do
@@ -865,6 +865,29 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp <- runTestOm $ Http.queryWith [ W.maxDepth 10, W.maxFields 1 ] testSchema "{ characters { name age } }"
         resp."data" `shouldEqual` NullValue
         (Array.length resp.errors > 0) `shouldEqual` true
+
+    describe "Input error reporting" do
+      it "returns error for wrong argument type" do
+        resp <- runTestOm $ Http.query testSchema """{ character(name: 42) { name } }"""
+        resp."data" `shouldEqual` NullValue
+        (Array.length resp.errors) `shouldEqual` 1
+
+      it "error message describes the type mismatch" do
+        resp <- runTestOm $ Http.query testSchema """{ character(name: 42) { name } }"""
+        case Array.head resp.errors of
+          Just err -> (String.contains (String.Pattern "name") err.message) `shouldEqual` true
+          Nothing -> fail "Expected an error"
+
+      it "returns error for missing required argument" do
+        resp <- runTestOm $ Http.query testSchema """{ character { name } }"""
+        resp."data" `shouldEqual` NullValue
+        (Array.length resp.errors) `shouldEqual` 1
+
+      it "missing argument error mentions field name" do
+        resp <- runTestOm $ Http.query testSchema """{ character { name } }"""
+        case Array.head resp.errors of
+          Just err -> (String.contains (String.Pattern "name") err.message) `shouldEqual` true
+          Nothing -> fail "Expected an error"
 
     describe "Schema transforms" do
       it "renames a type" do

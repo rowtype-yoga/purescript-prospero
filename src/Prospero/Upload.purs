@@ -5,7 +5,7 @@ module Prospero.Upload
 
 import Prelude
 
-import Data.Maybe (Maybe(..))
+import Data.Either (Either(..))
 import Data.Newtype (class Newtype)
 import Effect (Effect)
 import Foreign (Foreign)
@@ -22,8 +22,8 @@ derive instance Newtype Upload _
 instance IsGql Scalar "Upload" Upload
 instance FromInputValue Upload where
   fromInputValue = case _ of
-    InputString s -> Just (Upload s)
-    _ -> Nothing
+    InputString s -> Right (Upload s)
+    v -> Left ("Expected Upload (String), got " <> show v)
 
 -- | File metadata returned by multipart parsing
 type UploadedFile =

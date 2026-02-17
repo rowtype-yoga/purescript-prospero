@@ -23,7 +23,10 @@ import Prospero.Parser (parseOperation)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.RootResolver (Schema, executeOperationWith)
 import Prospero.Wrapper (Wrapper(..), OverallWrapper, ValidationWrapper, ExecutionWrapper, FieldWrapper(..))
-import Yoga.Om (Om)
+import Data.Variant (Variant, on)
+import Effect.Exception (Error, message) as Exn
+import Type.Proxy (Proxy(..))
+import Yoga.Om (Om, handleErrors')
 
 type GraphQLRequest =
   { query :: String
@@ -82,8 +85,9 @@ executeRequestWith wrappers schema req = applyOverallWrappers overallWrappers in
       if not (Array.null validationErrors) then pure (mkErrorResponse validationErrors)
       else do
         let execute sels = executeOperationWith fieldWrapperFns schema (op { selections = sels })
-        result <- applyExecutionWrappers executionWrappers execute op.selections
-        pure (mkResponse result)
+        handleErrors' (\err -> pure (mkErrorResponse [ mkError (variantMessage err) ])) do
+          result <- applyExecutionWrappers executionWrappers execute op.selections
+          pure (mkResponse result)
 
   extractOverall = case _ of
     WrapOverall f -> Just f
@@ -129,6 +133,9 @@ query schema queryStr = executeRequest schema
 queryWith :: forall ctx errs gql. Array (Wrapper ctx errs) -> Schema ctx errs gql -> String -> Om ctx errs GraphQLResponse
 queryWith wrappers schema queryStr = executeRequestWith wrappers schema
   { query: queryStr, operationName: Nothing, variables: Nothing }
+
+variantMessage :: forall r. Variant (exception :: Exn.Error | r) -> String
+variantMessage = on (Proxy :: _ "exception") Exn.message (\_ -> "Unknown error")
 
 -- Convert ResponseValue back to InputValue for variable handling
 responseToInput :: ResponseValue -> InputValue

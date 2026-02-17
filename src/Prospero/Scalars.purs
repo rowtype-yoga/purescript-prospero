@@ -2,7 +2,7 @@ module Prospero.Scalars where
 
 import Prelude
 
-import Data.Maybe (Maybe(..))
+import Data.Either (Either(..))
 import Prospero.InputValue (InputValue(..), class FromInputValue)
 import Prospero.ResponseValue (ResponseValue(..))
 
@@ -15,9 +15,9 @@ derive newtype instance Show ID
 
 instance FromInputValue ID where
   fromInputValue = case _ of
-    InputString s -> Just (ID s)
-    InputInt i -> Just (ID (show i))
-    _ -> Nothing
+    InputString s -> Right (ID s)
+    InputInt i -> Right (ID (show i))
+    v -> Left ("Expected ID (String or Int), got " <> show v)
 
 idToResponseValue :: ID -> ResponseValue
 idToResponseValue (ID s) = StringValue s
