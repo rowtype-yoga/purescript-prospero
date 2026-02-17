@@ -18,14 +18,16 @@ import Prospero.Fastify (serveGraphQL)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, ask, fromAff, runOm)
-import Yoga.Om.Layer (OmLayer, makeLayer, runLayer, (>->))
 
 -- Server
+--
+type Ctx = { characterRepo :: CharacterRepo }
+type Errs = (argumentCoercion :: String)
 
 main :: Effect Unit
 main = launchAff_ do
-  let appLayer = characterRepoLayer >-> characterTableLayer [ alice, bob ]
-  { characterRepo } <- buildLayer appLayer
+  table <- Ref.new [ alice, bob ] # liftEffect
+  let characterRepo = makeCharacterRepo table
   let
     run :: forall a. Om Ctx Errs a -> Aff a
     run = runOm { characterRepo }
@@ -36,16 +38,8 @@ main = launchAff_ do
   serveGraphQL schema run server # liftEffect
   _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
   log "Server running on http://localhost:4000/graphql"
-  where
-  buildLayer layer = runOm {}
-    { exception: \err -> liftEffect (throwException err) }
-    (runLayer {} layer)
 
 -- Schema
-
-type Ctx = { characterRepo :: CharacterRepo }
-type Errs = (argumentCoercion :: String)
-
 schema :: forall gql. GraphQL Ctx Errs gql
 schema = graphql @Queries
   { hello: pure "world"
@@ -64,13 +58,6 @@ type CharacterRepo =
   , findByName :: String -> Aff (Maybe Character)
   }
 
-type CharacterRepoL r = (characterRepo :: CharacterRepo | r)
-
-characterRepoLayer :: OmLayer (CharacterTableL ()) () (Record (CharacterRepoL ()))
-characterRepoLayer = makeLayer do
-  { characterTable } <- ask
-  pure { characterRepo: makeCharacterRepo characterTable }
-
 makeCharacterRepo :: CharacterTable -> CharacterRepo
 makeCharacterRepo ref =
   { findAll: Ref.read ref # liftEffect
@@ -82,12 +69,6 @@ makeCharacterRepo ref =
 -- Table
 
 type CharacterTable = Ref (Array Character)
-type CharacterTableL r = (characterTable :: CharacterTable | r)
-
-characterTableLayer :: Array Character -> OmLayer () () (Record (CharacterTableL ()))
-characterTableLayer initial = makeLayer do
-  ref <- Ref.new initial # liftEffect
-  pure { characterTable: ref }
 
 -- Data
 
