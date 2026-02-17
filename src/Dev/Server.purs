@@ -10,7 +10,7 @@ import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Class.Console (log)
-import Effect.Exception (throwException)
+import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
@@ -27,8 +27,10 @@ type Errs = (argumentCoercion :: String)
 main :: Effect Unit
 main = launchAff_ do
   table <- Ref.new [ alice, bob ] # liftEffect
-  let repo = makeCharacterRepo table
-  let run = makeRunner repo
+  let characterRepo = makeCharacterRepo table
+  let
+    run :: forall a. Om Ctx Errs a -> Aff a
+    run = runOm { characterRepo } handleErrors
   server <- F.fastify {} # liftEffect
   serveGraphQL schema run server # liftEffect
   _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
@@ -46,10 +48,10 @@ schema = graphql @Queries
       characterRepo.findByName name # fromAff
   }
 
--- Runner
+-- Errors
 
-makeRunner :: CharacterRepo -> (forall a. Om Ctx Errs a -> Aff a)
-makeRunner characterRepo = runOm { characterRepo }
+handleErrors :: forall a. { exception :: Error -> Aff a, argumentCoercion :: String -> Aff a }
+handleErrors =
   { exception: \err -> liftEffect (throwException err)
   , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
   }
