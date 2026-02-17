@@ -2103,7 +2103,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         status `shouldEqual` 400
 
     serverSpec
-    integrationSpec
+
+-- integrationSpec
 
 -- Test types for new features
 

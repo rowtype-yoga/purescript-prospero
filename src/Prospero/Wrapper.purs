@@ -16,13 +16,14 @@ module Prospero.Wrapper
   , maxFields
   , maxCost
   , maxCostFor
+  , validateLimits
+  , validateLimitsFor
   , timeout
   , logSlowFields
   ) where
 
 import Prelude
 
-import Data.Array as Array
 import Data.DateTime.Instant (unInstant)
 import Data.Either (Either)
 import Data.Int as Int
@@ -32,11 +33,11 @@ import Effect.Class (liftEffect)
 import Effect.Console as Console
 import Effect.Now as Now
 import Data.Maybe (Maybe(..))
-import Prospero.Execution (Selection(..))
+import Prospero.Execution (Selection)
 import Prospero.GraphQLError (GraphQLError, GraphQLResponse, mkError, mkErrorResponse)
-import Prospero.Types (GqlType(..))
-import Prospero.Types as T
+import Prospero.Types (GqlType)
 import Prospero.ResponseValue (ResponseValue)
+import Prospero.Validation (measureDepth, countFields, analyzeSelections)
 import Yoga.Om (Om, delay, race)
 
 -- | Overall wrapper: wraps the entire query processing pipeline
@@ -128,70 +129,39 @@ logSlowFields thresholdMs = WrapField
   )
 
 -- | Pre-built wrapper: reject queries exceeding a cost budget
--- | Uses the `cost` field on GqlField (populated via the Cost metadata wrapper)
--- | List fields multiply their child cost by 10
 maxCost :: forall ctx errs. GqlType -> Int -> Wrapper ctx errs
 maxCost schemaType limit = WrapValidation \inner selections -> do
-  let totalCost = estimateCost schemaType selections
-  if totalCost > limit then [ mkError ("Query cost " <> show totalCost <> " exceeds maximum " <> show limit) ]
+  let metrics = analyzeSelections schemaType selections
+  if metrics.cost > limit then [ mkError ("Query cost " <> show metrics.cost <> " exceeds maximum " <> show limit) ]
   else inner selections
 
 maxCostFor :: forall ctx errs gql. { query :: GqlType | gql } -> Int -> Wrapper ctx errs
 maxCostFor schema = maxCost schema.query
 
-estimateCost :: GqlType -> Array Selection -> Int
-estimateCost schemaType selections = Array.foldl (\acc sel -> acc + selCost sel) 0 selections
-  where
-  selCost = case _ of
-    Field fi subs -> do
-      let field = lookupField fi.fieldName schemaType
-      let
-        fieldCost = case field of
-          Just f -> f.cost
-          Nothing -> 1
-      let
-        fieldType = case field of
-          Just f -> f."type"
-          Nothing -> schemaType
-      let multiplier = if isList fieldType then 10 else 1
-      fieldCost + multiplier * estimateCost fieldType subs
-    FieldWithArgs fi _ subs -> do
-      let field = lookupField fi.fieldName schemaType
-      let
-        fieldCost = case field of
-          Just f -> f.cost
-          Nothing -> 1
-      let
-        fieldType = case field of
-          Just f -> f."type"
-          Nothing -> schemaType
-      let multiplier = if isList fieldType then 10 else 1
-      fieldCost + multiplier * estimateCost fieldType subs
+-- | Pre-built wrapper: check depth, field count, and cost in a single pass
+validateLimits
+  :: forall ctx errs
+   . GqlType
+  -> { maxDepth :: Maybe Int, maxFields :: Maybe Int, maxCost :: Maybe Int }
+  -> Wrapper ctx errs
+validateLimits schemaType limits = WrapValidation \inner selections -> do
+  let metrics = analyzeSelections schemaType selections
+  let
+    depthErrors = case limits.maxDepth of
+      Just limit | metrics.depth > limit ->
+        [ mkError ("Query depth " <> show metrics.depth <> " exceeds maximum " <> show limit) ]
+      _ -> []
+  let
+    fieldErrors = case limits.maxFields of
+      Just limit | metrics.fieldCount > limit ->
+        [ mkError ("Field count " <> show metrics.fieldCount <> " exceeds maximum " <> show limit) ]
+      _ -> []
+  let
+    costErrors = case limits.maxCost of
+      Just limit | metrics.cost > limit ->
+        [ mkError ("Query cost " <> show metrics.cost <> " exceeds maximum " <> show limit) ]
+      _ -> []
+  depthErrors <> fieldErrors <> costErrors <> inner selections
 
-lookupField :: String -> GqlType -> Maybe T.GqlField
-lookupField name = case _ of
-  NonNullType inner -> lookupField name inner
-  NamedType r -> Array.find (\f -> f.name == name) r.fields
-  ListType inner -> lookupField name inner
-
-isList :: GqlType -> Boolean
-isList = case _ of
-  NonNullType inner -> isList inner
-  ListType _ -> true
-  _ -> false
-
-measureDepth :: Array Selection -> Int
-measureDepth selections
-  | Array.null selections = 0
-  | otherwise = 1 + Array.foldl max 0 (map childDepth selections)
-      where
-      childDepth = case _ of
-        Field _ subs -> measureDepth subs
-        FieldWithArgs _ _ subs -> measureDepth subs
-
-countFields :: Array Selection -> Int
-countFields = Array.foldl (\acc sel -> acc + countSel sel) 0
-  where
-  countSel = case _ of
-    Field _ subs -> 1 + countFields subs
-    FieldWithArgs _ _ subs -> 1 + countFields subs
+validateLimitsFor :: forall ctx errs gql. { query :: GqlType | gql } -> { maxDepth :: Maybe Int, maxFields :: Maybe Int, maxCost :: Maybe Int } -> Wrapper ctx errs
+validateLimitsFor schema = validateLimits schema.query

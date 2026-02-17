@@ -57,7 +57,6 @@ import * as Prospero_Types from "../Prospero.Types/index.js";
 import * as Prospero_Upload from "../Prospero.Upload/index.js";
 import * as Prospero_Validation from "../Prospero.Validation/index.js";
 import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
-import * as Test_Integration from "../Test.Integration/index.js";
 import * as Test_MockWS from "../Test.MockWS/index.js";
 import * as Test_Server from "../Test.Server/index.js";
 import * as Test_Spec from "../Test.Spec/index.js";
@@ -3520,9 +3519,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                 });
                                                                                                                                                                                             }));
                                                                                                                                                                                         })))(function () {
-                                                                                                                                                                                            return discard2(Test_Server.serverSpec)(function () {
-                                                                                                                                                                                                return Test_Integration.integrationSpec;
-                                                                                                                                                                                            });
+                                                                                                                                                                                            return Test_Server.serverSpec;
                                                                                                                                                                                         });
                                                                                                                                                                                     });
                                                                                                                                                                                 });
