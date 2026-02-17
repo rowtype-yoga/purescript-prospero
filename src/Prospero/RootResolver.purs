@@ -1,22 +1,12 @@
-module Prospero.RootResolver
-  ( Schema
-  , mkSchema
-  , mkSchema'
-  , mkSchemaWithMutations
-  , mkSchemaWithSubscriptions
-  , mkSchemaFull
-  , withMutations
-  , withSubscriptions
-  , withFederation
-  , executeQuery
-  , executeOperation
-  , executeOperationWith
-  ) where
+module Prospero.RootResolver where
 
 import Prelude
 
 import Data.Map as Map
 import Data.Maybe (Maybe(..))
+import Prim.Row as Row
+import Prim.RowList as RL
+import Prim.RowList (class RowToList)
 import Prospero.Execution (Selection, FieldWrapperFn, executeStep)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.ResponseValue (ResponseValue(..))
@@ -28,6 +18,31 @@ import Prospero.Types (GqlType(..))
 import Type.Proxy (Proxy(..))
 import Yoga.Om (Om)
 
+-- | Extracts the row from a Record type
+class RecordRow (rec :: Type) (row :: Row Type) | rec -> row
+
+instance RecordRow (Record row) row
+
+-- | Derives the Om-wrapped implementation row from a pure schema row.
+-- | Plain fields get wrapped in Om, function fields get their return type wrapped.
+class ImplType (ctx :: Type) (errs :: Row Type) (schemaRL :: RL.RowList Type) (implRow :: Row Type) | ctx errs schemaRL -> implRow
+
+instance ImplType ctx errs RL.Nil ()
+
+else instance
+  ( ImplType ctx errs tail tailImpl
+  , Row.Cons name (Record args -> Om ctx errs result) tailImpl implRow
+  , Row.Lacks name tailImpl
+  ) =>
+  ImplType ctx errs (RL.Cons name (Record args -> result) tail) implRow
+
+else instance
+  ( ImplType ctx errs tail tailImpl
+  , Row.Cons name (Om ctx errs ty) tailImpl implRow
+  , Row.Lacks name tailImpl
+  ) =>
+  ImplType ctx errs (RL.Cons name ty tail) implRow
+
 type Schema :: Type -> Row Type -> Type -> Type
 type Schema ctx errs schemaGql =
   { query :: GqlType
@@ -38,12 +53,22 @@ type Schema ctx errs schemaGql =
   , subscriptionStep :: Maybe (Step ctx errs)
   }
 
+makeSchema
+  :: forall @schema schemaRow schemaRL ctx errs implRow qGql
+   . RecordRow schema schemaRow
+  => RowToList schemaRow schemaRL
+  => ImplType ctx errs schemaRL implRow
+  => GqlSchema ctx errs (Record implRow) qGql
+  => Record implRow
+  -> Schema ctx errs qGql
+makeSchema = mkSchemaOpts { introspection: true }
+
 mkSchema
   :: forall ctx errs q qGql
    . GqlSchema ctx errs (Record q) qGql
   => Record q
   -> Schema ctx errs qGql
-mkSchema = mkSchema' { introspection: true }
+mkSchema = mkSchemaOpts { introspection: true }
 
 mkSchema'
   :: forall ctx errs q qGql
@@ -51,7 +76,15 @@ mkSchema'
   => { introspection :: Boolean }
   -> Record q
   -> Schema ctx errs qGql
-mkSchema' opts queries = do
+mkSchema' = mkSchemaOpts
+
+mkSchemaOpts
+  :: forall ctx errs q qGql
+   . GqlSchema ctx errs (Record q) qGql
+  => { introspection :: Boolean }
+  -> Record q
+  -> Schema ctx errs qGql
+mkSchemaOpts opts queries = do
   let
     base =
       { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))

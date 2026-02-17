@@ -128,6 +128,7 @@ export {
 export {
     executeOperation,
     executeQuery,
+    makeSchema,
     mkSchema,
     mkSchema$prime,
     mkSchemaFull,

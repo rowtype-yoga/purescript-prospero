@@ -15,6 +15,22 @@ import * as Type_Proxy from "../Type.Proxy/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 var $$delete = /* #__PURE__ */ Data_Map_Internal["delete"](Data_Ord.ordString);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
+var recordRowRecord = {};
+var implTypeNilRow = {};
+var implTypeConsRecordFunctio = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var implTypeCons = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
 var stripIntrospection = function (schema) {
     var stripped = (function () {
         if (schema.queryStep instanceof Prospero_Step.ObjectStep) {
@@ -149,6 +165,26 @@ var mkSchemaWithMutations = function (dictGqlSchema) {
         };
     };
 };
+var mkSchemaOpts = function (dictGqlSchema) {
+    var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
+    var resolve = Prospero_Schema.resolve(dictGqlSchema);
+    return function (opts) {
+        return function (queries) {
+            var base = {
+                query: renameGqlType("Query")(toGqlType(Type_Proxy["Proxy"].value)),
+                mutation: Data_Maybe.Nothing.value,
+                subscription: Data_Maybe.Nothing.value,
+                queryStep: renameStep("Query")(resolve(queries)),
+                mutationStep: Data_Maybe.Nothing.value,
+                subscriptionStep: Data_Maybe.Nothing.value
+            };
+            if (opts.introspection) {
+                return Prospero_Introspection.injectIntrospection(base);
+            };
+            return base;
+        };
+    };
+};
 var mkSchemaFull = function (dictGqlSchema) {
     var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
     var resolve = Prospero_Schema.resolve(dictGqlSchema);
@@ -176,29 +212,23 @@ var mkSchemaFull = function (dictGqlSchema) {
     };
 };
 var mkSchema$prime = function (dictGqlSchema) {
-    var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
-    var resolve = Prospero_Schema.resolve(dictGqlSchema);
-    return function (opts) {
-        return function (queries) {
-            var base = {
-                query: renameGqlType("Query")(toGqlType(Type_Proxy["Proxy"].value)),
-                mutation: Data_Maybe.Nothing.value,
-                subscription: Data_Maybe.Nothing.value,
-                queryStep: renameStep("Query")(resolve(queries)),
-                mutationStep: Data_Maybe.Nothing.value,
-                subscriptionStep: Data_Maybe.Nothing.value
-            };
-            if (opts.introspection) {
-                return Prospero_Introspection.injectIntrospection(base);
-            };
-            return base;
-        };
-    };
+    return mkSchemaOpts(dictGqlSchema);
 };
 var mkSchema = function (dictGqlSchema) {
-    return mkSchema$prime(dictGqlSchema)({
+    return mkSchemaOpts(dictGqlSchema)({
         introspection: true
     });
+};
+var makeSchema = function () {
+    return function () {
+        return function () {
+            return function (dictGqlSchema) {
+                return mkSchemaOpts(dictGqlSchema)({
+                    introspection: true
+                });
+            };
+        };
+    };
 };
 var executeQuery = function (schema) {
     return function (selections) {
@@ -218,7 +248,7 @@ var executeOperationWith = function (fieldWrappers) {
                 if (schema.mutationStep instanceof Data_Maybe.Nothing) {
                     return pure(Prospero_ResponseValue.NullValue.value);
                 };
-                throw new Error("Failed pattern match at Prospero.RootResolver (line 159, column 15 - line 161, column 30): " + [ schema.mutationStep.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.RootResolver (line 192, column 15 - line 194, column 30): " + [ schema.mutationStep.constructor.name ]);
             };
             if (op.operationType instanceof Prospero_Parser_AST.Subscription) {
                 if (schema.subscriptionStep instanceof Data_Maybe.Just) {
@@ -227,24 +257,33 @@ var executeOperationWith = function (fieldWrappers) {
                 if (schema.subscriptionStep instanceof Data_Maybe.Nothing) {
                     return pure(Prospero_ResponseValue.NullValue.value);
                 };
-                throw new Error("Failed pattern match at Prospero.RootResolver (line 162, column 19 - line 164, column 30): " + [ schema.subscriptionStep.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.RootResolver (line 195, column 19 - line 197, column 30): " + [ schema.subscriptionStep.constructor.name ]);
             };
-            throw new Error("Failed pattern match at Prospero.RootResolver (line 157, column 48 - line 164, column 30): " + [ op.operationType.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.RootResolver (line 190, column 48 - line 197, column 30): " + [ op.operationType.constructor.name ]);
         };
     };
 };
 var executeOperation = /* #__PURE__ */ executeOperationWith([  ]);
 export {
+    makeSchema,
     mkSchema,
     mkSchema$prime,
+    mkSchemaOpts,
     mkSchemaWithMutations,
     mkSchemaWithSubscriptions,
     mkSchemaFull,
     withMutations,
     withSubscriptions,
-    withFederation,
+    stripIntrospection,
     executeQuery,
     executeOperation,
-    executeOperationWith
+    executeOperationWith,
+    renameGqlType,
+    renameStep,
+    withFederation,
+    recordRowRecord,
+    implTypeNilRow,
+    implTypeConsRecordFunctio,
+    implTypeCons
 };
 //# sourceMappingURL=index.js.map
