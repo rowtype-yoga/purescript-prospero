@@ -5,6 +5,7 @@ import Prelude
 import Data.Generic.Rep (class Generic)
 import Data.Array as Array
 import Data.Map as Map
+import Foreign (unsafeToForeign)
 import Foreign.Object as Object
 import Data.Maybe (Maybe(..), isJust)
 import Data.Newtype (class Newtype)
@@ -1659,6 +1660,15 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result."data" `shouldEqual` Nothing
         (isJust result.errors) `shouldEqual` true
 
+      it "returns partial data with errors" do
+        server <- liftEffect (F.fastify {})
+        liftEffect $ F.post (F.RouteURL "/graphql") partialHandler server
+        address <- F.listen { port: F.Port 0 } server
+        result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"hello")
+        F.close server
+        result."data" `shouldEqual` Just { hello: "world" }
+        (isJust result.errors) `shouldEqual` true
+
     serverSpec
 
 -- Test types for new features
@@ -1958,3 +1968,7 @@ startTestServer = do
   server <- F.fastify {}
   serveGraphQL (mkSchema (serverQueries :: ServerQueries Ctx Errs)) runSimple server
   pure server
+
+partialHandler :: F.FastifyRequest -> F.FastifyReply -> Aff Unit
+partialHandler _ reply =
+  F.sendJson (unsafeToForeign { "data": { hello: "world" }, errors: [ { message: "something broke" } ] }) reply
