@@ -1640,7 +1640,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         address <- F.listen { port: F.Port 0 } server
         result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"hello")
         F.close server
-        result."data".hello `shouldEqual` "world"
+        result."data" `shouldEqual` Just { hello: "world" }
         result.errors `shouldEqual` Nothing
 
       it "runs nested query against server" do
@@ -1648,8 +1648,16 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         address <- F.listen { port: F.Port 0 } server
         result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"characters { name age }")
         F.close server
-        result."data".characters `shouldEqual` [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
+        (map _.characters result."data") `shouldEqual` Just [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
         result.errors `shouldEqual` Nothing
+
+      it "returns errors from server" do
+        server <- liftEffect startTestServer
+        address <- F.listen { port: F.Port 0 } server
+        result <- Client.runSelection (address <> "/graphql") (Client.Selection "{ !invalid }" :: Client.Selection Unit { hello :: String })
+        F.close server
+        result."data" `shouldEqual` Nothing
+        (isJust result.errors) `shouldEqual` true
 
     serverSpec
 

@@ -3,6 +3,7 @@ module Dev.Client where
 import Prelude
 
 import Data.Array as Array
+import Data.Maybe (fromMaybe)
 import Dev.Schema (Queries)
 import Effect (Effect)
 import Effect.Aff (launchAff_)
@@ -13,7 +14,7 @@ main :: Effect Unit
 main = launchAff_ do
   result <- runSelection "/graphql" (q @"hello characters { name age }")
   liftEffect do
-    setResult (render result."data")
+    setResult (render (fromMaybe { hello: "", characters: [] } result."data"))
   where
   q = query @Queries
 

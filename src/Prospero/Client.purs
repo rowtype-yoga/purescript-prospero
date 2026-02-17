@@ -29,7 +29,7 @@ import Yoga.Om (Om)
 type ClientError = { message :: String }
 
 type QueryResult r =
-  { "data" :: Record r
+  { "data" :: Maybe (Record r)
   , errors :: Maybe (NonEmptyArray ClientError)
   }
 
@@ -75,7 +75,7 @@ query = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
 
 runSelection
   :: forall @a result
-   . ReadForeign { "data" :: Record result, errors :: Maybe (Array ClientError) }
+   . ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
   => String
   -> Selection a (Record result)
   -> Aff (QueryResult result)
@@ -85,7 +85,7 @@ runSelection url (Selection q) = do
   foreign_ <- json
   case read foreign_ of
     Left errs -> throwError (error (show errs))
-    Right (r :: { "data" :: Record result, errors :: Maybe (Array ClientError) }) ->
+    Right (r :: { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }) ->
       pure { "data": r."data", errors: r.errors >>= NonEmptyArray.fromArray }
 
 runQuery
@@ -94,7 +94,7 @@ runQuery
   => RowToList qRow qRL
   => ParseGql fields "Query" qRL resultRL
   => ListToRow resultRL result
-  => ReadForeign { "data" :: Record result, errors :: Maybe (Array ClientError) }
+  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
   => IsSymbol fields
   => String
   -> Aff (QueryResult result)

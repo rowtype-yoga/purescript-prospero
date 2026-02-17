@@ -3,6 +3,7 @@ import * as $foreign from "./foreign.js";
 import * as Control_Bind from "../Control.Bind/index.js";
 import * as Data_Array from "../Data.Array/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
+import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Monoid from "../Data.Monoid/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
@@ -24,7 +25,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Control_Bind.bi
     reflectSymbol: function () {
         return "data";
     }
-})(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
+})(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
     reflectSymbol: function () {
         return "characters";
     }
@@ -40,7 +41,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Control_Bind.bi
     reflectSymbol: function () {
         return "hello";
     }
-})(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())()()))(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
+})(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())()())))(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
     reflectSymbol: function () {
         return "errors";
     }
@@ -53,7 +54,10 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Control_Bind.bi
         return "hello characters { name age }";
     }
 })))(function (result) {
-    return liftEffect($foreign.setResult(render(result.data)));
+    return liftEffect($foreign.setResult(render(Data_Maybe.fromMaybe({
+        hello: "",
+        characters: [  ]
+    })(result.data))));
 }));
 export {
     setResult
