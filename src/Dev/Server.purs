@@ -4,7 +4,7 @@ import Prelude
 
 import Data.Array (filter, head)
 import Data.Maybe (Maybe)
-import Data.Newtype (un)
+import Data.Newtype (class Newtype, un)
 import Dev.Schema (Character(..), Queries)
 import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
@@ -21,21 +21,24 @@ import Yoga.Om (Om, ask, runOm)
 
 -- Context
 
-type CharacterRepo =
-  { findAll :: Effect (Array Character)
-  , findByName :: String -> Effect (Maybe Character)
+type Errs = (argumentCoercion :: String)
+
+newtype CharacterRepo = CharacterRepo
+  { findAll :: Om Ctx Errs (Array Character)
+  , findByName :: String -> Om Ctx Errs (Maybe Character)
   }
 
+derive instance Newtype CharacterRepo _
+
 type Ctx = { characterRepo :: CharacterRepo }
-type Errs = (argumentCoercion :: String)
 
 -- Repo
 
 makeCharacterRepo :: Ref (Array Character) -> CharacterRepo
-makeCharacterRepo ref =
-  { findAll: Ref.read ref
+makeCharacterRepo ref = CharacterRepo
+  { findAll: Ref.read ref # liftEffect
   , findByName: \name -> do
-      chars <- Ref.read ref
+      chars <- Ref.read ref # liftEffect
       pure (head (filter (\c -> (un Character c).name == name) chars))
   }
 
@@ -46,10 +49,10 @@ schema = graphql @Queries
   { hello: pure "world"
   , characters: do
       { characterRepo } <- ask
-      characterRepo.findAll # liftEffect
+      (un CharacterRepo characterRepo).findAll
   , character: \{ name } -> do
       { characterRepo } <- ask
-      characterRepo.findByName name # liftEffect
+      (un CharacterRepo characterRepo).findByName name
   }
 
 -- Server
