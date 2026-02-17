@@ -4,7 +4,7 @@ import Prelude
 
 import Data.Array (filter, head)
 import Data.Maybe (Maybe)
-import Data.Newtype (class Newtype, un)
+import Data.Newtype (un)
 import Dev.Schema (Character(..), Queries)
 import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
@@ -17,30 +17,46 @@ import Effect.Ref as Ref
 import Prospero.Fastify (serveGraphQL)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, ask, runOm)
+import Yoga.Om (Om, ask, fromAff, runOm)
+import Yoga.Om as Om
+import Yoga.Om.Layer (OmLayer, makeLayer, runLayer, (>->))
 
--- Context
+-- Table
 
-type Errs = (argumentCoercion :: String)
+type CharacterTable = Ref (Array Character)
+type CharacterTableL r = (characterTable :: CharacterTable | r)
 
-newtype CharacterRepo = CharacterRepo
-  { findAll :: Om Ctx Errs (Array Character)
-  , findByName :: String -> Om Ctx Errs (Maybe Character)
-  }
-
-derive instance Newtype CharacterRepo _
-
-type Ctx = { characterRepo :: CharacterRepo }
+characterTableLayer :: forall r. Array Character -> OmLayer r () (Record (CharacterTableL ()))
+characterTableLayer initial = makeLayer do
+  ref <- Ref.new initial # liftEffect
+  pure { characterTable: ref }
 
 -- Repo
 
-makeCharacterRepo :: Ref (Array Character) -> CharacterRepo
-makeCharacterRepo ref = CharacterRepo
+type CharacterRepo =
+  { findAll :: Aff (Array Character)
+  , findByName :: String -> Aff (Maybe Character)
+  }
+
+type CharacterRepoL r = (characterRepo :: CharacterRepo | r)
+
+makeCharacterRepo :: CharacterTable -> CharacterRepo
+makeCharacterRepo ref =
   { findAll: Ref.read ref # liftEffect
   , findByName: \name -> do
       chars <- Ref.read ref # liftEffect
       pure (head (filter (\c -> (un Character c).name == name) chars))
   }
+
+characterRepoLayer :: forall r. OmLayer (CharacterTableL r) () (Record (CharacterRepoL ()))
+characterRepoLayer = makeLayer do
+  { characterTable } <- ask
+  pure { characterRepo: makeCharacterRepo characterTable }
+
+-- Context
+
+type Ctx = { characterRepo :: CharacterRepo }
+type Errs = (argumentCoercion :: String)
 
 -- Schema
 
@@ -49,10 +65,10 @@ schema = graphql @Queries
   { hello: pure "world"
   , characters: do
       { characterRepo } <- ask
-      (un CharacterRepo characterRepo).findAll
+      characterRepo.findAll # fromAff
   , character: \{ name } -> do
       { characterRepo } <- ask
-      (un CharacterRepo characterRepo).findByName name
+      characterRepo.findByName name # fromAff
   }
 
 -- Server
@@ -65,11 +81,15 @@ bob = Character { name: "Bob", age: 25 }
 
 main :: Effect Unit
 main = launchAff_ do
-  ref <- Ref.new [ alice, bob ] # liftEffect
-  let repo = makeCharacterRepo ref
+  let
+    appLayer :: OmLayer () () (Record (CharacterRepoL ()))
+    appLayer = characterRepoLayer >-> characterTableLayer [ alice, bob ]
+  { characterRepo } <- Om.runOm {}
+    { exception: \err -> liftEffect (throwException err) }
+    (runLayer {} appLayer)
   let
     run :: forall a. Om Ctx Errs a -> Aff a
-    run = runOm { characterRepo: repo }
+    run = runOm { characterRepo }
       { exception: \err -> liftEffect (throwException err)
       , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
       }

@@ -65,7 +65,8 @@
             },
             "yoga-fastify",
             "yoga-json",
-            "yoga-om"
+            "yoga-om",
+            "yoga-om-layer"
           ]
         },
         "test": {
@@ -781,6 +782,30 @@
           "variant"
         ]
       },
+      "yoga-om-layer": {
+        "git": "https://github.com/rowtype-yoga/purescript-yoga-om-layer.git",
+        "ref": "v1.1.1",
+        "dependencies": [
+          "aff",
+          "aff-retry",
+          "arrays",
+          "effect",
+          "exceptions",
+          "foldable-traversable",
+          "maybe",
+          "nullable",
+          "ordered-collections",
+          "parallel",
+          "prelude",
+          "record",
+          "record-studio",
+          "refs",
+          "transformers",
+          "type-equality",
+          "unsafe-coerce",
+          "yoga-om"
+        ]
+      },
       "yoga-options": {
         "git": "https://github.com/rowtype-yoga/purescript-yoga-options.git",
         "ref": "v0.1.0",
@@ -813,6 +838,26 @@
         "tailrec",
         "transformers",
         "unsafe-coerce"
+      ]
+    },
+    "aff-retry": {
+      "type": "registry",
+      "version": "2.0.0",
+      "integrity": "sha256-rKZNcP4IKSyBFQBVzrCvE0ULoJt0N/uDLLJ0dPotr4k=",
+      "dependencies": [
+        "aff",
+        "arrays",
+        "datetime",
+        "effect",
+        "either",
+        "exceptions",
+        "integers",
+        "maybe",
+        "newtype",
+        "numbers",
+        "prelude",
+        "random",
+        "transformers"
       ]
     },
     "ansi": {
@@ -1542,6 +1587,16 @@
         "tuples"
       ]
     },
+    "random": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-7sZRo6P9UIiXDZ9s2QL9T8h3wlIwLdQrR4+oZKOijQw=",
+      "dependencies": [
+        "effect",
+        "integers",
+        "prelude"
+      ]
+    },
     "record": {
       "type": "registry",
       "version": "4.0.0",
@@ -1965,6 +2020,31 @@
         "uncurried-transformers",
         "unsafe-coerce",
         "variant"
+      ]
+    },
+    "yoga-om-layer": {
+      "type": "git",
+      "url": "https://github.com/rowtype-yoga/purescript-yoga-om-layer.git",
+      "rev": "231eabc525fe05dcdc1d46397e3eee579f488d8d",
+      "dependencies": [
+        "aff",
+        "aff-retry",
+        "arrays",
+        "effect",
+        "exceptions",
+        "foldable-traversable",
+        "maybe",
+        "nullable",
+        "ordered-collections",
+        "parallel",
+        "prelude",
+        "record",
+        "record-studio",
+        "refs",
+        "transformers",
+        "type-equality",
+        "unsafe-coerce",
+        "yoga-om"
       ]
     },
     "yoga-options": {
