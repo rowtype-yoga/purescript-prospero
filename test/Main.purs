@@ -1640,14 +1640,14 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         address <- F.listen { port: F.Port 0 } server
         result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"hello")
         F.close server
-        result.hello `shouldEqual` "world"
+        result."data".hello `shouldEqual` "world"
 
       it "runs nested query against server" do
         server <- liftEffect startTestServer
         address <- F.listen { port: F.Port 0 } server
         result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"characters { name age }")
         F.close server
-        result.characters `shouldEqual` [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
+        result."data".characters `shouldEqual` [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
 
     serverSpec
 

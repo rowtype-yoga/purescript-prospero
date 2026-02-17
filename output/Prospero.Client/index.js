@@ -4,9 +4,11 @@ import * as Control_Applicative from "../Control.Applicative/index.js";
 import * as Control_Bind from "../Control.Bind/index.js";
 import * as Control_Monad_Error_Class from "../Control.Monad.Error.Class/index.js";
 import * as Data_Array from "../Data.Array/index.js";
+import * as Data_Array_NonEmpty from "../Data.Array.NonEmpty/index.js";
 import * as Data_Either from "../Data.Either/index.js";
 import * as Data_HTTP_Method from "../Data.HTTP.Method/index.js";
 import * as Data_List_Types from "../Data.List.Types/index.js";
+import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Monoid from "../Data.Monoid/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_String_Common from "../Data.String.Common/index.js";
@@ -41,7 +43,8 @@ var fetch = /* #__PURE__ */ Fetch.fetch()()(/* #__PURE__ */ Fetch_Internal_Reque
 var throwError = /* #__PURE__ */ Control_Monad_Error_Class.throwError(Effect_Aff.monadThrowAff);
 var show = /* #__PURE__ */ Data_Show.show(/* #__PURE__ */ Data_List_Types.showNonEmptyList(Foreign.showForeignError));
 var pure = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
-var bind1 = /* #__PURE__ */ Control_Bind.bind(Control_Bind.bindArray);
+var bind1 = /* #__PURE__ */ Control_Bind.bind(Data_Maybe.bindMaybe);
+var bind2 = /* #__PURE__ */ Control_Bind.bind(Control_Bind.bindArray);
 var intercalate = /* #__PURE__ */ Data_Array.intercalate(Data_Monoid.monoidString);
 var Selection = function (x) {
     return x;
@@ -354,18 +357,21 @@ var runSelection = function (dictReadForeign) {
                         return throwError(Effect_Exception.error(show(v2.value0)));
                     };
                     if (v2 instanceof Data_Either.Right) {
-                        return pure(v2.value0.data);
+                        return pure({
+                            data: v2.value0.data,
+                            errors: bind1(v2.value0.errors)(Data_Array_NonEmpty.fromArray)
+                        });
                     };
-                    throw new Error("Failed pattern match at Prospero.Client (line 77, column 3 - line 79, column 62): " + [ v2.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Client (line 86, column 3 - line 89, column 78): " + [ v2.constructor.name ]);
                 });
             });
         };
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $158 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($159) {
-        return $foreign.jsonToGraphQLArgs($158($159));
+    var $159 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($160) {
+        return $foreign.jsonToGraphQLArgs($159($160));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -377,7 +383,7 @@ var withArgs = function (dictWriteForeign) {
     };
 };
 var normalizeFieldList = function (s) {
-    var words = bind1(Data_String_Common.split(",")(s))(Data_String_Common.split(" "));
+    var words = bind2(Data_String_Common.split(",")(s))(Data_String_Common.split(" "));
     return intercalate(" ")(Data_Array.filter(function (v) {
         return v !== "";
     })(words));

@@ -13,7 +13,7 @@ main :: Effect Unit
 main = launchAff_ do
   result <- runSelection "/graphql" (q @"hello characters { name age }")
   liftEffect do
-    setResult (render result)
+    setResult (render result."data")
   where
   q = query @Queries
 

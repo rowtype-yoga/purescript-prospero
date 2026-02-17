@@ -3,6 +3,8 @@ module Prospero.Client where
 import Prelude
 
 import Data.Array as Array
+import Data.Array.NonEmpty (NonEmptyArray)
+import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Maybe (Maybe)
 import Data.Newtype (class Newtype)
@@ -23,6 +25,13 @@ import Type.Proxy (Proxy(..))
 import Type.RowList (class ListToRow)
 import Yoga.JSON (class ReadForeign, class WriteForeign, writeJSON, read)
 import Yoga.Om (Om)
+
+type ClientError = { message :: String }
+
+type QueryResult r =
+  { "data" :: Record r
+  , errors :: Maybe (NonEmptyArray ClientError)
+  }
 
 newtype Selection (parent :: Type) (result :: Type) = Selection String
 
@@ -66,17 +75,18 @@ query = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
 
 runSelection
   :: forall @a result
-   . ReadForeign { "data" :: Record result }
+   . ReadForeign { "data" :: Record result, errors :: Maybe (Array ClientError) }
   => String
   -> Selection a (Record result)
-  -> Aff (Record result)
+  -> Aff (QueryResult result)
 runSelection url (Selection q) = do
   let body = writeJSON { query: "query " <> q }
   { json } <- fetch url { method: POST, body, headers: { "Content-Type": "application/json" } }
   foreign_ <- json
   case read foreign_ of
     Left errs -> throwError (error (show errs))
-    Right (r :: { "data" :: Record result }) -> pure r."data"
+    Right (r :: { "data" :: Record result, errors :: Maybe (Array ClientError) }) ->
+      pure { "data": r."data", errors: r.errors >>= NonEmptyArray.fromArray }
 
 runQuery
   :: forall @q @fields qRow qRL resultRL result
@@ -84,10 +94,10 @@ runQuery
   => RowToList qRow qRL
   => ParseGql fields "Query" qRL resultRL
   => ListToRow resultRL result
-  => ReadForeign { "data" :: Record result }
+  => ReadForeign { "data" :: Record result, errors :: Maybe (Array ClientError) }
   => IsSymbol fields
   => String
-  -> Aff (Record result)
+  -> Aff (QueryResult result)
 runQuery url = runSelection url (query @q @fields)
 
 renderGql :: forall @sym. IsSymbol sym => Proxy sym -> String
