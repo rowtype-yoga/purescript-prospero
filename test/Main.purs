@@ -1216,6 +1216,24 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         resp."data" `shouldEqual` NullValue
         (Array.length resp.errors > 0) `shouldEqual` true
 
+    describe "Combined validation (validateLimits)" do
+      it "rejects query exceeding depth limit" do
+        resp <- runTestOm $ Http.queryWith [ W.validateLimits costSchema.query { maxDepth: Just 1, maxFields: Nothing, maxCost: Nothing } ] costSchema "{ users { name posts { title } } }"
+        resp."data" `shouldEqual` NullValue
+        (Array.length resp.errors > 0) `shouldEqual` true
+
+      it "passes when within all limits" do
+        resp <- runTestOm $ Http.queryWith [ W.validateLimits costSchema.query { maxDepth: Just 10, maxFields: Just 100, maxCost: Just 1000 } ] costSchema "{ health }"
+        resp.errors `shouldEqual` []
+
+      it "reports multiple violations" do
+        resp <- runTestOm $ Http.queryWith [ W.validateLimits costSchema.query { maxDepth: Just 1, maxFields: Just 1, maxCost: Just 1 } ] costSchema "{ users { name posts { title } } }"
+        (Array.length resp.errors >= 2) `shouldEqual` true
+
+      it "skips unconfigured limits" do
+        resp <- runTestOm $ Http.queryWith [ W.validateLimits costSchema.query { maxDepth: Nothing, maxFields: Nothing, maxCost: Just 1000 } ] costSchema "{ users { name } }"
+        resp.errors `shouldEqual` []
+
     describe "Persisted queries" do
       it "caches and serves query by hash" do
         cache <- PQ.mkCache # liftEffect
