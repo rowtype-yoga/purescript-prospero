@@ -33,7 +33,7 @@ import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, I
 import Prospero.RootResolver (Schema, makeSchema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, mkSchemaFull, withMutations, withSubscriptions, withFederation, executeQuery, executeOperation, class ImplType, class RecordRow)
 import Prospero.Scalars (ID(..))
 import Prospero.Schema (class GqlSchema, genericFromInputValue)
-import Prospero.InputValue (class FromInputValue, InputValue(InputString, InputInt, InputNumber, InputBoolean, InputEnum, InputList, InputNull), newtypeFromInputValue)
+import Prospero.InputValue (class FromInputValue, InputValue(InputString, InputInt, InputNumber, InputBoolean, InputEnum, InputList, InputNull), InputError(..), newtypeFromInputValue)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.GraphQLError (GraphQLResponse, GraphQLError, mkError, mkErrorAt, mkErrorWithExtensions, mkErrorWithCode, mkResponse, mkErrorResponse, mkResponseWithErrors, responseToResponseValue)
 import Prospero.Types (GqlType(..), GqlTypeKind(Scalar, Object, Interface, Union, Enum, List, NonNull), GqlField, GqlInputValue)

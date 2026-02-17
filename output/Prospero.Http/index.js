@@ -63,7 +63,7 @@ var responseToInput = function (v) {
     if (v instanceof Prospero_ResponseValue.ObjectValue) {
         return new Prospero_InputValue.InputObject(fromFoldable(toUnfoldable(map1(responseToInput)(v.value0))));
     };
-    throw new Error("Failed pattern match at Prospero.Http (line 142, column 19 - line 150, column 107): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Http (line 141, column 19 - line 149, column 107): " + [ v.constructor.name ]);
 };
 var encodeResponse = Prospero_GraphQLError.responseToResponseValue;
 var decodeRequest = function (v) {
@@ -178,19 +178,21 @@ var executeRequestWith = function (wrappers) {
                     if ($58) {
                         return pure(Prospero_GraphQLError.mkErrorResponse(validationErrors));
                     };
-                    var execute = function (sels) {
-                        return Prospero_RootResolver.executeOperationWith(fieldWrapperFns)(schema)({
-                            operationType: v.value0.operationType,
-                            selections: sels
-                        });
-                    };
                     return Yoga_Om["handleErrors$prime"](function (err) {
                         return pure(Prospero_GraphQLError.mkErrorResponse([ Prospero_GraphQLError.mkError(variantMessage(err)) ]));
-                    })(bind1(applyExecutionWrappers(executionWrappers)(execute)(v.value0.selections))(function (result) {
-                        return pure(Prospero_GraphQLError.mkResponse(result));
-                    }));
+                    })((function () {
+                        var execute = function (sels) {
+                            return Prospero_RootResolver.executeOperationWith(fieldWrapperFns)(schema)({
+                                operationType: v.value0.operationType,
+                                selections: sels
+                            });
+                        };
+                        return bind1(applyExecutionWrappers(executionWrappers)(execute)(v.value0.selections))(function (result) {
+                            return pure(Prospero_GraphQLError.mkResponse(result));
+                        });
+                    })());
                 };
-                throw new Error("Failed pattern match at Prospero.Http (line 81, column 20 - line 90, column 35): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Http (line 81, column 20 - line 89, column 33): " + [ v.constructor.name ]);
             };
             return applyOverallWrappers(overallWrappers)(inner)(req.query);
         };

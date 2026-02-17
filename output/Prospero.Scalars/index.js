@@ -5,7 +5,6 @@ import * as Data_Show from "../Data.Show/index.js";
 import * as Prospero_InputValue from "../Prospero.InputValue/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 var show = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
-var show1 = /* #__PURE__ */ Data_Show.show(Prospero_InputValue.showInputValue);
 var compare = /* #__PURE__ */ Data_Ord.compare(Data_Ord.ordString);
 var ID = function (x) {
     return x;
@@ -19,7 +18,10 @@ var fromInputValueID = {
         if (v instanceof Prospero_InputValue.InputInt) {
             return new Data_Either.Right(show(v.value0));
         };
-        return new Data_Either.Left("Expected ID (String or Int), got " + show1(v));
+        return new Data_Either.Left(new Prospero_InputValue.TypeMismatch({
+            expected: "ID",
+            got: v
+        }));
     }
 };
 var eqID = {

@@ -9,7 +9,7 @@ import Data.Either (Either(..))
 import Data.Newtype (class Newtype)
 import Effect (Effect)
 import Foreign (Foreign)
-import Prospero.InputValue (class FromInputValue, InputValue(..))
+import Prospero.InputValue (class FromInputValue, InputValue(..), InputError(..))
 import Prospero.Metadata (class IsGql, Scalar)
 import Yoga.Fastify.Fastify as F
 
@@ -23,7 +23,7 @@ instance IsGql Scalar "Upload" Upload
 instance FromInputValue Upload where
   fromInputValue = case _ of
     InputString s -> Right (Upload s)
-    v -> Left ("Expected Upload (String), got " <> show v)
+    v -> Left (TypeMismatch { expected: "Upload", got: v })
 
 -- | File metadata returned by multipart parsing
 type UploadedFile =

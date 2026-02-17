@@ -21,7 +21,7 @@ import Yoga.Fastify.Fastify as F
 import Effect.Ref as Ref
 import Data.Either (Either(..), isLeft)
 import Prospero.Execution (Selection(..), executeStep, field, fieldWithArgs)
-import Prospero.InputValue (class FromInputValue, fromInputValue, newtypeFromInputValue, InputValue(InputString, InputInt, InputNumber, InputBoolean, InputEnum, InputList, InputNull))
+import Prospero.InputValue (class FromInputValue, fromInputValue, newtypeFromInputValue, InputValue(InputString, InputInt, InputNumber, InputBoolean, InputEnum, InputList, InputNull), InputError)
 import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
@@ -448,11 +448,11 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result `shouldEqual` EnumValue "NewHope"
 
       it "parses enum as input via FromInputValue" do
-        let parsed = fromInputValue (InputEnum "Empire") :: Either String Episode
+        let parsed = fromInputValue (InputEnum "Empire") :: Either InputError Episode
         parsed `shouldEqual` Right Empire
 
       it "rejects unknown enum value" do
-        let parsed = fromInputValue (InputEnum "Unknown") :: Either String Episode
+        let parsed = fromInputValue (InputEnum "Unknown") :: Either InputError Episode
         isLeft parsed `shouldEqual` true
 
       it "resolves enum in schema field" do
@@ -638,11 +638,11 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           ]
 
       it "parses ID as argument from string" do
-        let parsed = fromInputValue (InputString "abc") :: Either String ID
+        let parsed = fromInputValue (InputString "abc") :: Either InputError ID
         parsed `shouldEqual` Right (ID "abc")
 
       it "parses ID as argument from int" do
-        let parsed = fromInputValue (InputInt 42) :: Either String ID
+        let parsed = fromInputValue (InputInt 42) :: Either InputError ID
         parsed `shouldEqual` Right (ID "42")
 
     describe "Interfaces" do

@@ -102,6 +102,42 @@ var InputNull = /* #__PURE__ */ (function () {
     InputNull.value = new InputNull();
     return InputNull;
 })();
+var MissingArgument = /* #__PURE__ */ (function () {
+    function MissingArgument(value0) {
+        this.value0 = value0;
+    };
+    MissingArgument.create = function (value0) {
+        return new MissingArgument(value0);
+    };
+    return MissingArgument;
+})();
+var TypeMismatch = /* #__PURE__ */ (function () {
+    function TypeMismatch(value0) {
+        this.value0 = value0;
+    };
+    TypeMismatch.create = function (value0) {
+        return new TypeMismatch(value0);
+    };
+    return TypeMismatch;
+})();
+var ArgumentError = /* #__PURE__ */ (function () {
+    function ArgumentError(value0) {
+        this.value0 = value0;
+    };
+    ArgumentError.create = function (value0) {
+        return new ArgumentError(value0);
+    };
+    return ArgumentError;
+})();
+var UnknownEnumValue = /* #__PURE__ */ (function () {
+    function UnknownEnumValue(value0) {
+        this.value0 = value0;
+    };
+    UnknownEnumValue.create = function (value0) {
+        return new UnknownEnumValue(value0);
+    };
+    return UnknownEnumValue;
+})();
 var showInputValue = {
     show: function (v) {
         if (v instanceof InputString) {
@@ -132,12 +168,32 @@ var showInputValue = {
     }
 };
 var show4 = /* #__PURE__ */ Data_Show.show(showInputValue);
+var showInputError = {
+    show: function (v) {
+        if (v instanceof MissingArgument) {
+            return "Missing required argument '" + (v.value0 + "'");
+        };
+        if (v instanceof TypeMismatch) {
+            return "Expected " + (v.value0.expected + (", got " + show4(v.value0.got)));
+        };
+        if (v instanceof ArgumentError) {
+            return "Argument '" + (v.value0.argument + ("': " + Data_Show.show(showInputError)(v.value0.error)));
+        };
+        if (v instanceof UnknownEnumValue) {
+            return "Unknown enum value '" + (v.value0 + "'");
+        };
+        throw new Error("Failed pattern match at Prospero.InputValue (line 52, column 10 - line 56, column 69): " + [ v.constructor.name ]);
+    }
+};
 var fromInputValueString = {
     fromInputValue: function (v) {
         if (v instanceof InputString) {
             return new Data_Either.Right(v.value0);
         };
-        return new Data_Either.Left("Expected String, got " + show4(v));
+        return new Data_Either.Left(new TypeMismatch({
+            expected: "String",
+            got: v
+        }));
     }
 };
 var fromInputValueNumber = {
@@ -145,7 +201,10 @@ var fromInputValueNumber = {
         if (v instanceof InputNumber) {
             return new Data_Either.Right(v.value0);
         };
-        return new Data_Either.Left("Expected Number, got " + show4(v));
+        return new Data_Either.Left(new TypeMismatch({
+            expected: "Number",
+            got: v
+        }));
     }
 };
 var fromInputValueInt = {
@@ -153,7 +212,10 @@ var fromInputValueInt = {
         if (v instanceof InputInt) {
             return new Data_Either.Right(v.value0);
         };
-        return new Data_Either.Left("Expected Int, got " + show4(v));
+        return new Data_Either.Left(new TypeMismatch({
+            expected: "Int",
+            got: v
+        }));
     }
 };
 var fromInputValueBoolean = {
@@ -161,7 +223,10 @@ var fromInputValueBoolean = {
         if (v instanceof InputBoolean) {
             return new Data_Either.Right(v.value0);
         };
-        return new Data_Either.Left("Expected Boolean, got " + show4(v));
+        return new Data_Either.Left(new TypeMismatch({
+            expected: "Boolean",
+            got: v
+        }));
     }
 };
 var fromInputRecordNilRow = {
@@ -202,6 +267,7 @@ var eqInputValue = {
         };
     }
 };
+var eq4 = /* #__PURE__ */ Data_Eq.eq(eqInputValue);
 var ordInputValue = {
     compare: function (x) {
         return function (y) {
@@ -278,6 +344,25 @@ var ordInputValue = {
         return eqInputValue;
     }
 };
+var eqInputError = {
+    eq: function (x) {
+        return function (y) {
+            if (x instanceof MissingArgument && y instanceof MissingArgument) {
+                return x.value0 === y.value0;
+            };
+            if (x instanceof TypeMismatch && y instanceof TypeMismatch) {
+                return x.value0.expected === y.value0.expected && eq4(x.value0.got)(y.value0.got);
+            };
+            if (x instanceof ArgumentError && y instanceof ArgumentError) {
+                return x.value0.argument === y.value0.argument && Data_Eq.eq(eqInputError)(x.value0.error)(y.value0.error);
+            };
+            if (x instanceof UnknownEnumValue && y instanceof UnknownEnumValue) {
+                return x.value0 === y.value0;
+            };
+            return false;
+        };
+    }
+};
 var fromInputValue = function (dict) {
     return dict.fromInputValue;
 };
@@ -288,7 +373,10 @@ var fromInputValueArray = function (dictFromInputValue) {
             if (v instanceof InputList) {
                 return traverse(fromInputValue1)(v.value0);
             };
-            return new Data_Either.Left("Expected List, got " + show4(v));
+            return new Data_Either.Left(new TypeMismatch({
+                expected: "List",
+                got: v
+            }));
         }
     };
 };
@@ -319,9 +407,12 @@ var fromInputRecordCons = function (dictIsSymbol) {
                         fromInputRecord: function (v) {
                             return function (m) {
                                 var key = reflectSymbol(Type_Proxy["Proxy"].value);
-                                return bind(Data_Either.note("Missing required argument '" + (key + "'"))(lookup(key)(m)))(function (val) {
+                                return bind(Data_Either.note(new MissingArgument(key))(lookup(key)(m)))(function (val) {
                                     return bind(lmap(function (err) {
-                                        return "Argument '" + (key + ("': " + err));
+                                        return new ArgumentError({
+                                            argument: key,
+                                            error: err
+                                        });
                                     })(fromInputValue1(val)))(function (parsed) {
                                         return bind(fromInputRecord1(Type_Proxy["Proxy"].value)(m))(function (rest) {
                                             return new Data_Either.Right(Record_Builder.build(insert1(Type_Proxy["Proxy"].value)(parsed))(rest));
@@ -344,7 +435,10 @@ var fromInputValueRecord = function () {
                 if (v instanceof InputObject) {
                     return fromInputRecord1(Type_Proxy["Proxy"].value)(v.value0);
                 };
-                return new Data_Either.Left("Expected Object, got " + show4(v));
+                return new Data_Either.Left(new TypeMismatch({
+                    expected: "Object",
+                    got: v
+                }));
             }
         };
     };
@@ -371,10 +465,16 @@ export {
     InputObject,
     InputList,
     InputNull,
+    MissingArgument,
+    TypeMismatch,
+    ArgumentError,
+    UnknownEnumValue,
     newtypeFromInputValue,
     eqInputValue,
     ordInputValue,
     showInputValue,
+    eqInputError,
+    showInputError,
     fromInputValueString,
     fromInputValueInt,
     fromInputValueNumber,

@@ -331,12 +331,14 @@ var gqlSchemaRecordGqlNonNull3 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #_
     }
 })(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()());
 var mkSchemaWithMutations = /* #__PURE__ */ Prospero_RootResolver.mkSchemaWithMutations(gqlSchemaRecordGqlNonNull2)(gqlSchemaRecordGqlNonNull3);
+var showEither1 = /* #__PURE__ */ Data_Either.showEither(Prospero_InputValue.showInputError);
+var eqEither1 = /* #__PURE__ */ Data_Either.eqEither(Prospero_InputValue.eqInputError);
 var shouldEqual6 = /* #__PURE__ */ shouldEqual(Data_Show.showBoolean)(Data_Eq.eqBoolean);
 var discard3 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
 var elem = /* #__PURE__ */ Data_Array.elem(Data_Eq.eqString);
 var mkSchema2 = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons4(gqlSchemaOm1)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
 var fromInputValue = /* #__PURE__ */ Prospero_InputValue.fromInputValue(Prospero_Scalars.fromInputValueID);
-var shouldEqual7 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ showEither(Prospero_Scalars.showID))(/* #__PURE__ */ eqEither(Prospero_Scalars.eqID));
+var shouldEqual7 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ showEither1(Prospero_Scalars.showID))(/* #__PURE__ */ eqEither1(Prospero_Scalars.eqID));
 var resolve2 = /* #__PURE__ */ Prospero_Schema.resolve(gqlSchema2);
 var showArray1 = /* #__PURE__ */ Data_Show.showArray(Prospero_GraphQLError.showPathSegment);
 var eqArray1 = /* #__PURE__ */ Data_Eq.eqArray(Prospero_GraphQLError.eqPathSegment);
@@ -725,7 +727,7 @@ var eqEpisode = {
         };
     }
 };
-var shouldEqual19 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ showEither(showEpisode))(/* #__PURE__ */ eqEither(eqEpisode));
+var shouldEqual19 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ showEither1(showEpisode))(/* #__PURE__ */ eqEither1(eqEpisode));
 var uppercaseDirective = /* #__PURE__ */ (function () {
     return {
         name: "uppercase",
@@ -2174,8 +2176,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1550 = k === "exists";
-                                                                                                                    if ($1550) {
+                                                                                                                    var $1552 = k === "exists";
+                                                                                                                    if ($1552) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;

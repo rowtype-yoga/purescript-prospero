@@ -83,11 +83,10 @@ executeRequestWith wrappers schema req = applyOverallWrappers overallWrappers in
     Right op -> do
       let validationErrors = applyValidationWrappers validationWrappers op.selections
       if not (Array.null validationErrors) then pure (mkErrorResponse validationErrors)
-      else do
+      else handleErrors' (\err -> pure (mkErrorResponse [ mkError (variantMessage err) ])) do
         let execute sels = executeOperationWith fieldWrapperFns schema (op { selections = sels })
-        handleErrors' (\err -> pure (mkErrorResponse [ mkError (variantMessage err) ])) do
-          result <- applyExecutionWrappers executionWrappers execute op.selections
-          pure (mkResponse result)
+        result <- applyExecutionWrappers executionWrappers execute op.selections
+        pure (mkResponse result)
 
   extractOverall = case _ of
     WrapOverall f -> Just f

@@ -35,6 +35,7 @@ import Data.Tuple.Nested ((/\))
 import Data.Either (Either(..), note)
 import Data.Maybe (Maybe(..), isJust)
 import Effect.Aff as Aff
+import Prospero.InputValue (InputError(..))
 import Yoga.Om (Om, fromAff)
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Prim.Row as Row
@@ -211,7 +212,7 @@ else instance
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve f = FunctionStep \inputMap ->
     case fromInputRecord (Proxy :: _ argsRL) inputMap of
-      Left err -> OmStep (fromAff (Aff.throwError (Aff.error err)))
+      Left err -> OmStep (fromAff (Aff.throwError (Aff.error (show err))))
       Right args -> resolve @ctx @errs (f args)
 
 -- Record instance (anonymous objects)
@@ -582,11 +583,11 @@ instance (GqlEnumResolve a, GqlEnumResolve b) => GqlEnumResolve (Sum a b) where
     Just a -> Just (Inl a)
     Nothing -> Inr <$> enumFromString @b s
 
-genericFromInputValue :: forall a rep. Generic a rep => GqlEnumResolve rep => InputValue -> Either String a
+genericFromInputValue :: forall a rep. Generic a rep => GqlEnumResolve rep => InputValue -> Either InputError a
 genericFromInputValue = case _ of
-  InputEnum s -> note ("Unknown enum value '" <> s <> "'") (to <$> enumFromString @rep s)
-  InputString s -> note ("Unknown enum value '" <> s <> "'") (to <$> enumFromString @rep s)
-  v -> Left ("Expected enum value, got " <> show v)
+  InputEnum s -> note (UnknownEnumValue s) (to <$> enumFromString @rep s)
+  InputString s -> note (UnknownEnumValue s) (to <$> enumFromString @rep s)
+  v -> Left (TypeMismatch { expected: "Enum", got: v })
 
 -- Union support via Generic
 

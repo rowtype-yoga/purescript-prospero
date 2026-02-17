@@ -95,6 +95,10 @@ export {
     queryWith
 } from "../Prospero.Http/index.js";
 export {
+    ArgumentError,
+    MissingArgument,
+    TypeMismatch,
+    UnknownEnumValue,
     InputBoolean,
     InputEnum,
     InputInt,

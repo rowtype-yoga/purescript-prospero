@@ -2,8 +2,8 @@ module Prospero.InputValue where
 
 import Prelude
 
-import Data.Bifunctor (lmap)
 import Data.Either (Either(..), note)
+import Data.Bifunctor (lmap)
 import Data.Map (Map)
 import Data.Map as Map
 import Data.Maybe (Maybe(..))
@@ -40,24 +40,39 @@ instance Show InputValue where
     InputList vs -> "InputList " <> show vs
     InputNull -> "InputNull"
 
+data InputError
+  = MissingArgument String
+  | TypeMismatch { expected :: String, got :: InputValue }
+  | ArgumentError { argument :: String, error :: InputError }
+  | UnknownEnumValue String
+
+derive instance Eq InputError
+
+instance Show InputError where
+  show = case _ of
+    MissingArgument name -> "Missing required argument '" <> name <> "'"
+    TypeMismatch { expected, got } -> "Expected " <> expected <> ", got " <> show got
+    ArgumentError { argument, error } -> "Argument '" <> argument <> "': " <> show error
+    UnknownEnumValue value -> "Unknown enum value '" <> value <> "'"
+
 class FromInputValue a where
-  fromInputValue :: InputValue -> Either String a
+  fromInputValue :: InputValue -> Either InputError a
 
 instance FromInputValue String where
   fromInputValue (InputString s) = Right s
-  fromInputValue v = Left ("Expected String, got " <> show v)
+  fromInputValue v = Left (TypeMismatch { expected: "String", got: v })
 
 instance FromInputValue Int where
   fromInputValue (InputInt i) = Right i
-  fromInputValue v = Left ("Expected Int, got " <> show v)
+  fromInputValue v = Left (TypeMismatch { expected: "Int", got: v })
 
 instance FromInputValue Number where
   fromInputValue (InputNumber n) = Right n
-  fromInputValue v = Left ("Expected Number, got " <> show v)
+  fromInputValue v = Left (TypeMismatch { expected: "Number", got: v })
 
 instance FromInputValue Boolean where
   fromInputValue (InputBoolean b) = Right b
-  fromInputValue v = Left ("Expected Boolean, got " <> show v)
+  fromInputValue v = Left (TypeMismatch { expected: "Boolean", got: v })
 
 instance FromInputValue a => FromInputValue (Maybe a) where
   fromInputValue InputNull = Right Nothing
@@ -65,7 +80,7 @@ instance FromInputValue a => FromInputValue (Maybe a) where
 
 instance FromInputValue a => FromInputValue (Array a) where
   fromInputValue (InputList vs) = traverse fromInputValue vs
-  fromInputValue v = Left ("Expected List, got " <> show v)
+  fromInputValue v = Left (TypeMismatch { expected: "List", got: v })
 
 instance
   ( RowToList r rl
@@ -73,14 +88,14 @@ instance
   ) =>
   FromInputValue (Record r) where
   fromInputValue (InputObject m) = fromInputRecord (Proxy :: _ rl) m
-  fromInputValue v = Left ("Expected Object, got " <> show v)
+  fromInputValue v = Left (TypeMismatch { expected: "Object", got: v })
 
-newtypeFromInputValue :: forall a r rl. Newtype a (Record r) => RowToList r rl => FromInputRecord rl r => InputValue -> Either String a
+newtypeFromInputValue :: forall a r rl. Newtype a (Record r) => RowToList r rl => FromInputRecord rl r => InputValue -> Either InputError a
 newtypeFromInputValue v = wrap <$> fromInputValue v
 
 class FromInputRecord :: RL.RowList Type -> Row Type -> Constraint
 class FromInputRecord rl r | rl -> r where
-  fromInputRecord :: Proxy rl -> Map String InputValue -> Either String (Record r)
+  fromInputRecord :: Proxy rl -> Map String InputValue -> Either InputError (Record r)
 
 instance FromInputRecord RL.Nil () where
   fromInputRecord _ _ = Right {}
@@ -95,7 +110,7 @@ instance
   FromInputRecord (RL.Cons name ty tail) r where
   fromInputRecord _ m = do
     let key = reflectSymbol (Proxy :: _ name)
-    val <- note ("Missing required argument '" <> key <> "'") (Map.lookup key m)
-    parsed <- lmap (\err -> "Argument '" <> key <> "': " <> err) (fromInputValue val)
+    val <- note (MissingArgument key) (Map.lookup key m)
+    parsed <- lmap (\err -> ArgumentError { argument: key, error: err }) (fromInputValue val)
     rest <- fromInputRecord (Proxy :: _ tail) m
     Right (Builder.build (Builder.insert (Proxy :: _ name) parsed) rest)
