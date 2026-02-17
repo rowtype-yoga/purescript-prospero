@@ -2,12 +2,13 @@ module Dev.Schema where
 
 import Data.Maybe (Maybe)
 import Data.Newtype (class Newtype)
+import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
 
 type Queries =
-  { hello :: String
-  , characters :: Array Character
-  , character :: { name :: String } -> Maybe Character
+  { hello :: GqlQuery Unit String
+  , characters :: GqlQuery Unit (Array Character)
+  , character :: GqlQuery { name :: String } (Maybe Character)
   }
 
 newtype Character = Character { name :: String, age :: Int }

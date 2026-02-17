@@ -12,6 +12,7 @@ import Prospero.Parser.AST (OperationType(..))
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Federation (EntityResolvers, injectFederation)
 import Prospero.Introspection (injectIntrospection)
+import Prospero.GqlQuery (GqlQuery)
 import Prospero.Schema (class GqlSchema, toGqlType, resolve)
 import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..))
@@ -34,14 +35,14 @@ else instance
   , Row.Cons name (Record args -> Om ctx errs result) tailImpl implRow
   , Row.Lacks name tailImpl
   ) =>
-  ImplType ctx errs (RL.Cons name (Record args -> result) tail) implRow
+  ImplType ctx errs (RL.Cons name (GqlQuery (Record args) result) tail) implRow
 
 else instance
   ( ImplType ctx errs tail tailImpl
   , Row.Cons name (Om ctx errs ty) tailImpl implRow
   , Row.Lacks name tailImpl
   ) =>
-  ImplType ctx errs (RL.Cons name ty tail) implRow
+  ImplType ctx errs (RL.Cons name (GqlQuery Unit ty) tail) implRow
 
 type Schema :: Type -> Row Type -> Type -> Type
 type Schema ctx errs schemaGql =

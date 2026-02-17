@@ -56,6 +56,7 @@ import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Yoga.JSON (readJSON_)
 import Yoga.Om (Om, fromAff, inParallel)
+import Prospero.GqlQuery (GqlQuery)
 import Prospero.Client (Selection(..), select, withArgs, query, runSelection) as Client
 import Test.Server (serverSpec)
 
@@ -1918,9 +1919,9 @@ parseType str = do
 -- Client-side query type (no Om, no server concerns)
 
 type ClientQueries =
-  { hello :: String
-  , characters :: Array Character
-  , character :: Maybe Character
+  { hello :: GqlQuery Unit String
+  , characters :: GqlQuery Unit (Array Character)
+  , character :: GqlQuery Unit (Maybe Character)
   }
 
 -- Server-side queries (used by startTestServer)

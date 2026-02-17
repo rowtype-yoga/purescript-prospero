@@ -23,9 +23,11 @@ module Prospero
   , module Prospero.Federation
   , module Prospero.Relay
   , module Prospero.Directive
+  , module Prospero.GqlQuery
   , module Yoga.Om
   ) where
 
+import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, described, deprecated, cost, maxAge, private, named, nameType, excluded)
 import Prospero.RootResolver (Schema, makeSchema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, mkSchemaFull, withMutations, withSubscriptions, withFederation, executeQuery, executeOperation, class ImplType, class RecordRow)
 import Prospero.Scalars (ID(..))

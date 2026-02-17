@@ -13,6 +13,7 @@ import Control.Monad.Error.Class (throwError)
 import Effect.Aff (Aff)
 import Effect.Exception (error)
 import Fetch (Method(..), fetch)
+import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql)
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
@@ -21,7 +22,6 @@ import Prim.TypeError (class Fail, Text, Beside, Quote, Above)
 import Type.Proxy (Proxy(..))
 import Type.RowList (class ListToRow)
 import Yoga.JSON (class ReadForeign, class WriteForeign, writeJSON, read)
-import Yoga.Om (Om)
 
 newtype Selection (parent :: Type) (result :: Type) = Selection String
 
@@ -413,10 +413,9 @@ else instance FindField parentName tail name ty => FindField parentName (RL.Cons
 
 class UnwrapField (fieldType :: Type) (childType :: Type) | fieldType -> childType
 
-instance UnwrapField a child => UnwrapField (Om ctx errs a) child
+instance UnwrapField a child => UnwrapField (GqlQuery args a) child
 else instance UnwrapField a child => UnwrapField (Array a) child
 else instance UnwrapField a child => UnwrapField (Maybe a) child
-else instance UnwrapField a child => UnwrapField (Record args -> a) child
 else instance UnwrapField a a
 
 class ChildRecord (childType :: Type) (childName :: Symbol) (childInner :: Row Type) | childType -> childName childInner
@@ -431,14 +430,12 @@ else instance ScalarResult Int Int
 else instance ScalarResult Number Number
 else instance ScalarResult Boolean Boolean
 else instance ScalarResult a r => ScalarResult (Maybe a) (Maybe r)
-else instance ScalarResult a r => ScalarResult (Om ctx errs a) r
-else instance ScalarResult a r => ScalarResult (Record args -> a) r
+else instance ScalarResult a r => ScalarResult (GqlQuery args a) r
 else instance ScalarResult a a
 
 class WrapResult (fieldType :: Type) (selResult :: Type) (resultType :: Type) | fieldType selResult -> resultType
 
-instance WrapResult a selResult resultType => WrapResult (Om ctx errs a) selResult resultType
-else instance WrapResult a selResult resultType => WrapResult (Record args -> a) selResult resultType
+instance WrapResult a selResult resultType => WrapResult (GqlQuery args a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Array a) selResult (Array resultType)
 else instance WrapResult a selResult resultType => WrapResult (Maybe a) selResult (Maybe resultType)
 else instance WrapResult a selResult selResult
