@@ -3,7 +3,8 @@ module Dev.Client where
 import Prelude
 
 import Data.Array as Array
-import Data.Maybe (fromMaybe)
+import Data.Array.NonEmpty as NEA
+import Data.Maybe (Maybe(..))
 import Dev.Schema (Queries)
 import Effect (Effect)
 import Effect.Aff (launchAff_)
@@ -13,8 +14,11 @@ import Prospero.Client (query, runSelection)
 main :: Effect Unit
 main = launchAff_ do
   result <- runSelection "/graphql" (q @"hello characters { name age }")
-  liftEffect do
-    setResult (render (fromMaybe { hello: "", characters: [] } result."data"))
+  liftEffect $ setResult case result."data", result.errors of
+    Just d, Nothing -> render d
+    Just d, Just errs -> render d <> "\n\nerrors:\n" <> renderErrors errs
+    Nothing, Just errs -> "errors:\n" <> renderErrors errs
+    Nothing, Nothing -> "no data"
   where
   q = query @Queries
 
@@ -27,5 +31,7 @@ render r = Array.intercalate "\n"
   ]
   where
   renderChar c = "  - " <> c.name <> " (age " <> show c.age <> ")"
+
+renderErrors errs = Array.intercalate "\n" (map (\e -> "  - " <> e.message) (NEA.toArray errs))
 
 foreign import setResult :: String -> Effect Unit

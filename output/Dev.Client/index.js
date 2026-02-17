@@ -2,6 +2,7 @@
 import * as $foreign from "./foreign.js";
 import * as Control_Bind from "../Control.Bind/index.js";
 import * as Data_Array from "../Data.Array/index.js";
+import * as Data_Array_NonEmpty from "../Data.Array.NonEmpty/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Monoid from "../Data.Monoid/index.js";
@@ -10,11 +11,16 @@ import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Prospero_Client from "../Prospero.Client/index.js";
 import * as Yoga_JSON from "../Yoga.JSON/index.js";
-var show = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
 var intercalate = /* #__PURE__ */ Data_Array.intercalate(Data_Monoid.monoidString);
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
+var show = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
 var readForeignRecord = /* #__PURE__ */ Yoga_JSON.readForeignRecord();
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
+var renderErrors = function (errs) {
+    return intercalate("\x0a")(map(function (e) {
+        return "  - " + e.message;
+    })(Data_Array_NonEmpty.toArray(errs)));
+};
 var render = function (r) {
     var renderChar = function (c) {
         return "  - " + (c.name + (" (age " + (show(c.age) + ")")));
@@ -54,16 +60,28 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Control_Bind.bi
         return "hello characters { name age }";
     }
 })))(function (result) {
-    return liftEffect($foreign.setResult(render(Data_Maybe.fromMaybe({
-        hello: "",
-        characters: [  ]
-    })(result.data))));
+    return liftEffect($foreign.setResult((function () {
+        if (result.data instanceof Data_Maybe.Just && result.errors instanceof Data_Maybe.Nothing) {
+            return render(result.data.value0);
+        };
+        if (result.data instanceof Data_Maybe.Just && result.errors instanceof Data_Maybe.Just) {
+            return render(result.data.value0) + ("\x0a\x0aerrors:\x0a" + renderErrors(result.errors.value0));
+        };
+        if (result.data instanceof Data_Maybe.Nothing && result.errors instanceof Data_Maybe.Just) {
+            return "errors:\x0a" + renderErrors(result.errors.value0);
+        };
+        if (result.data instanceof Data_Maybe.Nothing && result.errors instanceof Data_Maybe.Nothing) {
+            return "no data";
+        };
+        throw new Error("Failed pattern match at Dev.Client (line 17, column 26 - line 21, column 34): " + [ result.data.constructor.name, result.errors.constructor.name ]);
+    })()));
 }));
 export {
     setResult
 } from "./foreign.js";
 export {
     main,
-    render
+    render,
+    renderErrors
 };
 //# sourceMappingURL=index.js.map
