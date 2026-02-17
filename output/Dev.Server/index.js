@@ -35,11 +35,11 @@ var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema()(CharacterIsSymbol)(/
 })(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
+var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
 var un = /* #__PURE__ */ Data_Newtype.un();
-var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Effect_Aff.bindAff);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
@@ -67,6 +67,18 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */
         });
     }
 });
+var makeRunner = function (characterRepo) {
+    return runOm({
+        characterRepo: characterRepo
+    })({
+        exception: function (err) {
+            return liftEffect(Effect_Exception.throwException(err));
+        },
+        argumentCoercion: function (msg) {
+            return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
+        }
+    });
+};
 var makeCharacterRepo = function (ref) {
     return {
         findAll: liftEffect(Effect_Ref.read(ref)),
@@ -88,17 +100,8 @@ var alice = {
     age: 30
 };
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ bind1(/* #__PURE__ */ liftEffect(/* #__PURE__ */ Effect_Ref["new"]([ alice, bob ])))(function (table) {
-    var characterRepo = makeCharacterRepo(table);
-    var run = runOm({
-        characterRepo: characterRepo
-    })({
-        exception: function (err) {
-            return liftEffect(Effect_Exception.throwException(err));
-        },
-        argumentCoercion: function (msg) {
-            return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
-        }
-    });
+    var repo = makeCharacterRepo(table);
+    var run = makeRunner(repo);
     return bind1(liftEffect(fastify({})))(function (server) {
         return discard(liftEffect(Prospero_Fastify.serveGraphQL(schema)(run)(server)))(function () {
             return bind1(listen({
@@ -113,6 +116,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ bind1(/* #__PUR
 export {
     main,
     schema,
+    makeRunner,
     makeCharacterRepo,
     alice,
     bob

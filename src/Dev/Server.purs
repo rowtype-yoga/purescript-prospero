@@ -27,13 +27,8 @@ type Errs = (argumentCoercion :: String)
 main :: Effect Unit
 main = launchAff_ do
   table <- Ref.new [ alice, bob ] # liftEffect
-  let characterRepo = makeCharacterRepo table
-  let
-    run :: forall a. Om Ctx Errs a -> Aff a
-    run = runOm { characterRepo }
-      { exception: \err -> liftEffect (throwException err)
-      , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
-      }
+  let repo = makeCharacterRepo table
+  let run = makeRunner repo
   server <- F.fastify {} # liftEffect
   serveGraphQL schema run server # liftEffect
   _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
@@ -49,6 +44,14 @@ schema = graphql @Queries
   , character: \{ name } -> do
       { characterRepo } <- ask
       characterRepo.findByName name # fromAff
+  }
+
+-- Runner
+
+makeRunner :: CharacterRepo -> (forall a. Om Ctx Errs a -> Aff a)
+makeRunner characterRepo = runOm { characterRepo }
+  { exception: \err -> liftEffect (throwException err)
+  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
   }
 
 -- Repo
