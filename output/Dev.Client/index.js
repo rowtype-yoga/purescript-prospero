@@ -69,7 +69,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Control_Bind.bi
         if (result instanceof Prospero_Client.Failure) {
             return "errors:\x0a" + renderErrors(result.value0);
         };
-        throw new Error("Failed pattern match at Dev.Client (line 16, column 26 - line 19, column 53): " + [ result.constructor.name ]);
+        throw new Error("Failed pattern match at Dev.Client (line 17, column 26 - line 20, column 53): " + [ result.constructor.name ]);
     })()));
 }));
 export {

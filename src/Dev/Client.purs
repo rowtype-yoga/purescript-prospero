@@ -3,6 +3,7 @@ module Dev.Client where
 import Prelude
 
 import Data.Array as Array
+import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NEA
 import Dev.Schema (Queries)
 import Effect (Effect)
@@ -30,6 +31,7 @@ render r = Array.intercalate "\n"
   where
   renderChar c = "  - " <> c.name <> " (age " <> show c.age <> ")"
 
+renderErrors :: NonEmptyArray { message :: String } -> String
 renderErrors errs = Array.intercalate "\n" (map (\e -> "  - " <> e.message) (NEA.toArray errs))
 
 foreign import setResult :: String -> Effect Unit
