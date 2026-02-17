@@ -6,16 +6,15 @@ import Prelude
 
 import Data.Maybe (Maybe(..))
 import Data.Newtype (class Newtype)
+import Data.String (contains, Pattern(..))
 import Effect (Effect)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
-import Promise (Promise)
-import Promise.Aff (toAffE)
+import Fetch (Method(..), fetch)
 import Prospero (class IsGql, Object, Schema, mkSchema, serveGraphQL)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
-
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, runOm)
 
@@ -105,7 +104,7 @@ serverSpec =
       address <- F.listen { port: F.Port 0 } server
       resp <- httpPost (address <> "/graphql") """{"query":"{ invalid !@# }"}"""
       F.close server
-      assertContains "errors" resp
+      contains (Pattern "errors") resp `shouldEqual` true
 
     it "serves introspection __typename" do
       server <- liftEffect startServer
@@ -122,14 +121,11 @@ serverSpec =
       resp `shouldEqual` """{"data":{"hello":"world"}}"""
 
 httpPost :: String -> String -> Aff String
-httpPost url body = httpPostImpl url body # toAffE
+httpPost url body = do
+  { text } <- fetch url { method: POST, body, headers: { "Content-Type": "application/json" } }
+  text
 
 httpGet :: String -> Aff String
-httpGet url = httpGetImpl url # toAffE
-
-assertContains :: String -> String -> Aff Unit
-assertContains needle haystack = assertContainsImpl needle haystack # toAffE
-
-foreign import httpPostImpl :: String -> String -> Effect (Promise String)
-foreign import httpGetImpl :: String -> Effect (Promise String)
-foreign import assertContainsImpl :: String -> String -> Effect (Promise Unit)
+httpGet url = do
+  { text } <- fetch url {}
+  text
