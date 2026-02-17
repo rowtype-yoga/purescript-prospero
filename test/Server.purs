@@ -13,7 +13,7 @@ import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Fetch (Method(..), fetch)
 import Effect.Exception as Exn
-import Prospero (class IsGql, Object, Schema, mkSchema, serveGraphQL)
+import Prospero (class IsGql, Object, GraphQL, mkGraphQL, serveGraphQL)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 import Yoga.Fastify.Fastify as F
@@ -55,8 +55,8 @@ queries =
 
 -- Schema
 
-schema :: forall gql. Schema {} Errs gql
-schema = mkSchema (queries :: Queries {} Errs)
+schema :: forall gql. GraphQL {} Errs gql
+schema = mkGraphQL (queries :: Queries {} Errs)
 
 runOm' :: forall a. Om {} Errs a -> Aff a
 runOm' = runOm {}

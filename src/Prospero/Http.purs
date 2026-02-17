@@ -21,7 +21,7 @@ import Prospero.GraphQLError (GraphQLResponse, mkError, mkErrorResponse, mkRespo
 import Prospero.InputValue (InputValue(..))
 import Prospero.Parser (parseOperation)
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, executeOperationWith)
+import Prospero.RootResolver (GraphQL, executeOperationWith)
 import Prospero.Wrapper (Wrapper(..), OverallWrapper, ValidationWrapper, ExecutionWrapper, FieldWrapper(..))
 import Data.Variant (Variant, on)
 import Effect.Exception (Error, message) as Exn
@@ -57,14 +57,14 @@ encodeResponse :: GraphQLResponse -> ResponseValue
 encodeResponse = responseToResponseValue
 
 -- | Execute a GraphQL request against a schema, returning a structured response
-executeRequest :: forall ctx errs gql. Schema ctx errs gql -> GraphQLRequest -> Om ctx errs GraphQLResponse
+executeRequest :: forall ctx errs gql. GraphQL ctx errs gql -> GraphQLRequest -> Om ctx errs GraphQLResponse
 executeRequest = executeRequestWith []
 
 -- | Execute a GraphQL request with wrappers applied
 executeRequestWith
   :: forall ctx errs gql
    . Array (Wrapper ctx errs)
-  -> Schema ctx errs gql
+  -> GraphQL ctx errs gql
   -> GraphQLRequest
   -> Om ctx errs GraphQLResponse
 executeRequestWith wrappers schema req = applyOverallWrappers overallWrappers inner req.query
@@ -124,12 +124,12 @@ applyExecutionWrappers
 applyExecutionWrappers ws inner = Array.foldl (\acc w -> w acc) inner ws
 
 -- | Execute a GraphQL query string against a schema
-query :: forall ctx errs gql. Schema ctx errs gql -> String -> Om ctx errs GraphQLResponse
+query :: forall ctx errs gql. GraphQL ctx errs gql -> String -> Om ctx errs GraphQLResponse
 query schema queryStr = executeRequest schema
   { query: queryStr, operationName: Nothing, variables: Nothing }
 
 -- | Execute a GraphQL query string with wrappers
-queryWith :: forall ctx errs gql. Array (Wrapper ctx errs) -> Schema ctx errs gql -> String -> Om ctx errs GraphQLResponse
+queryWith :: forall ctx errs gql. Array (Wrapper ctx errs) -> GraphQL ctx errs gql -> String -> Om ctx errs GraphQLResponse
 queryWith wrappers schema queryStr = executeRequestWith wrappers schema
   { query: queryStr, operationName: Nothing, variables: Nothing }
 

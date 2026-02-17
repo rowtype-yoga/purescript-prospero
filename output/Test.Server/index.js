@@ -123,7 +123,7 @@ var queries = {
     },
     hello: /* #__PURE__ */ pure("world")
 };
-var schema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var schema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "character";
     }

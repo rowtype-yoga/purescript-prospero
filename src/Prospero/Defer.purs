@@ -19,7 +19,7 @@ import Prospero.GraphQLError (GraphQLResponse, mkResponse, mkErrorResponse, mkEr
 import Prospero.InputValue (InputValue)
 import Prospero.Parser (parseOperationWithDefer, DeferredFragment)
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, executeOperation)
+import Prospero.RootResolver (GraphQL, executeOperation)
 import Yoga.Om (Om)
 
 type DeferPatch ctx errs =
@@ -36,7 +36,7 @@ type DeferredResponse ctx errs =
 
 executeWithDefer
   :: forall ctx errs gql
-   . Schema ctx errs gql
+   . GraphQL ctx errs gql
   -> String
   -> Map.Map String InputValue
   -> DeferredResponse ctx errs
@@ -57,7 +57,7 @@ executeWithDefer schema queryStr variables =
 
 mkPatch
   :: forall ctx errs gql
-   . Schema ctx errs gql
+   . GraphQL ctx errs gql
   -> DeferredFragment
   -> DeferPatch ctx errs
 mkPatch schema frag =

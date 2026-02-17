@@ -108,7 +108,7 @@ var usersIsSymbol = {
         return "users";
     }
 };
-var makeSchema = /* #__PURE__ */ Prospero_RootResolver.makeSchema()()()(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(greetingIsSymbol)(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var graphql = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(greetingIsSymbol)(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "todos";
     }
@@ -218,7 +218,7 @@ var appSchema = function (todosRef) {
                 return pure("Added: " + v.title);
             });
         }
-    })(makeSchema({
+    })(graphql({
         users: pure([ {
             name: "Alice",
             email: "alice@app.com"

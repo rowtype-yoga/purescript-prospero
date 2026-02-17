@@ -14,7 +14,7 @@ import * as Data_String_CodeUnits from "../Data.String.CodeUnits/index.js";
 import * as Data_String_Common from "../Data.String.Common/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
-import * as Effect_Console from "../Effect.Console/index.js";
+import * as Effect_Class_Console from "../Effect.Class.Console/index.js";
 import * as Effect_Exception from "../Effect.Exception/index.js";
 import * as Effect_Ref from "../Effect.Ref/index.js";
 import * as Prospero_Fastify from "../Prospero.Fastify/index.js";
@@ -23,6 +23,7 @@ import * as Prospero_Metadata from "../Prospero.Metadata/index.js";
 import * as Prospero_RootResolver from "../Prospero.RootResolver/index.js";
 import * as Prospero_Scalars from "../Prospero.Scalars/index.js";
 import * as Prospero_Schema from "../Prospero.Schema/index.js";
+import * as Yoga_Fastify_Fastify from "../Yoga.Fastify.Fastify/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 var ActiveIsSymbol = {
     reflectSymbol: function () {
@@ -215,7 +216,10 @@ var gqlSchemaArgsCons6 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(autho
 var gqlSchemaArgsCons7 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(/* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil));
 var gqlSchemaArgsCons8 = /* #__PURE__ */ gqlSchemaArgsCons(gqlSchemaArgsCons5);
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
+var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Effect_Aff.bindAff);
+var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
+var log = /* #__PURE__ */ Effect_Class_Console.log(Effect_Aff.monadEffectAff);
 var Active = /* #__PURE__ */ (function () {
     function Active() {
 
@@ -375,7 +379,7 @@ var genericStatus_ = {
         if (x instanceof Data_Generic_Rep.Inr && x.value0 instanceof Data_Generic_Rep.Inr) {
             return Banned.value;
         };
-        throw new Error("Failed pattern match at Test.Dev (line 25, column 1 - line 25, column 33): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 26, column 1 - line 26, column 33): " + [ x.constructor.name ]);
     },
     from: function (x) {
         if (x instanceof Active) {
@@ -387,7 +391,7 @@ var genericStatus_ = {
         if (x instanceof Banned) {
             return new Data_Generic_Rep.Inr(new Data_Generic_Rep.Inr(Data_Generic_Rep.NoArguments.value));
         };
-        throw new Error("Failed pattern match at Test.Dev (line 25, column 1 - line 25, column 33): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 26, column 1 - line 26, column 33): " + [ x.constructor.name ]);
     }
 };
 var genericSearchResult_ = {
@@ -401,7 +405,7 @@ var genericSearchResult_ = {
         if (x instanceof Data_Generic_Rep.Inr && x.value0 instanceof Data_Generic_Rep.Inr) {
             return new CommentResult(x.value0.value0);
         };
-        throw new Error("Failed pattern match at Test.Dev (line 114, column 1 - line 114, column 39): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 115, column 1 - line 115, column 39): " + [ x.constructor.name ]);
     },
     from: function (x) {
         if (x instanceof UserResult) {
@@ -413,7 +417,7 @@ var genericSearchResult_ = {
         if (x instanceof CommentResult) {
             return new Data_Generic_Rep.Inr(new Data_Generic_Rep.Inr(x.value0));
         };
-        throw new Error("Failed pattern match at Test.Dev (line 114, column 1 - line 114, column 39): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 115, column 1 - line 115, column 39): " + [ x.constructor.name ]);
     }
 };
 var genericRole_ = {
@@ -427,7 +431,7 @@ var genericRole_ = {
         if (x instanceof Data_Generic_Rep.Inr && x.value0 instanceof Data_Generic_Rep.Inr) {
             return Viewer.value;
         };
-        throw new Error("Failed pattern match at Test.Dev (line 34, column 1 - line 34, column 31): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 35, column 1 - line 35, column 31): " + [ x.constructor.name ]);
     },
     from: function (x) {
         if (x instanceof Admin) {
@@ -439,7 +443,7 @@ var genericRole_ = {
         if (x instanceof Viewer) {
             return new Data_Generic_Rep.Inr(new Data_Generic_Rep.Inr(Data_Generic_Rep.NoArguments.value));
         };
-        throw new Error("Failed pattern match at Test.Dev (line 34, column 1 - line 34, column 31): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 35, column 1 - line 35, column 31): " + [ x.constructor.name ]);
     }
 };
 var genericEpisode_ = {
@@ -453,7 +457,7 @@ var genericEpisode_ = {
         if (x instanceof Data_Generic_Rep.Inr && x.value0 instanceof Data_Generic_Rep.Inr) {
             return Jedi.value;
         };
-        throw new Error("Failed pattern match at Test.Dev (line 43, column 1 - line 43, column 34): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 44, column 1 - line 44, column 34): " + [ x.constructor.name ]);
     },
     from: function (x) {
         if (x instanceof NewHope) {
@@ -465,7 +469,7 @@ var genericEpisode_ = {
         if (x instanceof Jedi) {
             return new Data_Generic_Rep.Inr(new Data_Generic_Rep.Inr(Data_Generic_Rep.NoArguments.value));
         };
-        throw new Error("Failed pattern match at Test.Dev (line 43, column 1 - line 43, column 34): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Dev (line 44, column 1 - line 44, column 34): " + [ x.constructor.name ]);
     }
 };
 var gqlSchema2 = /* #__PURE__ */ gqlSchema(UserIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindObjectGqlN(UserIsSymbol)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
@@ -571,7 +575,7 @@ var showStatus = function (v) {
     if (v instanceof Banned) {
         return "Banned";
     };
-    throw new Error("Failed pattern match at Test.Dev (line 302, column 14 - line 305, column 21): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Test.Dev (line 303, column 14 - line 306, column 21): " + [ v.constructor.name ]);
 };
 var showRole = function (v) {
     if (v instanceof Admin) {
@@ -583,7 +587,7 @@ var showRole = function (v) {
     if (v instanceof Viewer) {
         return "Viewer";
     };
-    throw new Error("Failed pattern match at Test.Dev (line 296, column 12 - line 299, column 21): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Test.Dev (line 297, column 12 - line 300, column 21): " + [ v.constructor.name ]);
 };
 var runOm$prime = function (ref) {
     return runOm({
@@ -607,11 +611,11 @@ var parseStatus = function (v) {
     return Active.value;
 };
 var findById = function (targetId) {
-    var $1021 = Data_Array.filter(function (v) {
+    var $1024 = Data_Array.filter(function (v) {
         return eq(v.id)(targetId);
     });
-    return function ($1022) {
-        return Data_Array.head($1021($1022));
+    return function ($1025) {
+        return Data_Array.head($1024($1025));
     };
 };
 var eve = /* #__PURE__ */ (function () {
@@ -826,7 +830,7 @@ var mutations = {
             if (v1 instanceof Data_Maybe.Just) {
                 return true;
             };
-            throw new Error("Failed pattern match at Test.Dev (line 420, column 33 - line 422, column 21): " + [ v1.constructor.name ]);
+            throw new Error("Failed pattern match at Test.Dev (line 421, column 33 - line 423, column 21): " + [ v1.constructor.name ]);
         })());
     }
 };
@@ -897,7 +901,7 @@ var queries = {
         });
     })
 };
-var schema = /* #__PURE__ */ Prospero_RootResolver.mkSchemaWithMutations(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var schema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQLWithMutations(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "comments";
     }
@@ -983,11 +987,16 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.mkSchemaWithMutations(/* #__P
     }
 })(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ fromInputRecordCons(fromInputRecordCons1)()())(gqlSchemaArgsCons8)(gqlSchemaOm3)()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons8))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()()))(queries)(mutations);
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ bind1(/* #__PURE__ */ liftEffect(/* #__PURE__ */ Effect_Ref["new"](0)))(function (ref) {
-    return bind1(Prospero_Fastify.startGraphQL({
-        port: 4000
-    })(schema)(runOm$prime(ref)))(function () {
-        return discard(liftEffect(Effect_Console.log("GraphQL running on http://localhost:4000/graphql")))(function () {
-            return liftEffect(Effect_Console.log("Run 'bunx vite --config dev/vite.config.js' for GraphiQL"));
+    return bind1(liftEffect(fastify({})))(function (server) {
+        return discard(liftEffect(Prospero_Fastify.serveGraphQL(schema)(runOm$prime(ref))(server)))(function () {
+            return bind1(listen({
+                port: 4000,
+                host: "0.0.0.0"
+            })(server))(function () {
+                return discard(log("GraphQL running on http://localhost:4000/graphql"))(function () {
+                    return log("Run 'bunx vite --config dev/vite.config.js' for GraphiQL");
+                });
+            });
         });
     });
 }));

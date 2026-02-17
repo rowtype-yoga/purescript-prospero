@@ -125,7 +125,7 @@ var withSubscriptions = function (dictGqlSchema) {
         };
     };
 };
-var mkSchemaWithSubscriptions = function (dictGqlSchema) {
+var mkGraphQLWithSubscriptions = function (dictGqlSchema) {
     var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
     var resolve = Prospero_Schema.resolve(dictGqlSchema);
     return function (dictGqlSchema1) {
@@ -145,7 +145,7 @@ var mkSchemaWithSubscriptions = function (dictGqlSchema) {
         };
     };
 };
-var mkSchemaWithMutations = function (dictGqlSchema) {
+var mkGraphQLWithMutations = function (dictGqlSchema) {
     var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
     var resolve = Prospero_Schema.resolve(dictGqlSchema);
     return function (dictGqlSchema1) {
@@ -165,7 +165,7 @@ var mkSchemaWithMutations = function (dictGqlSchema) {
         };
     };
 };
-var mkSchemaOpts = function (dictGqlSchema) {
+var mkGraphQLOpts = function (dictGqlSchema) {
     var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
     var resolve = Prospero_Schema.resolve(dictGqlSchema);
     return function (opts) {
@@ -185,7 +185,7 @@ var mkSchemaOpts = function (dictGqlSchema) {
         };
     };
 };
-var mkSchemaFull = function (dictGqlSchema) {
+var mkGraphQLFull = function (dictGqlSchema) {
     var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
     var resolve = Prospero_Schema.resolve(dictGqlSchema);
     return function (dictGqlSchema1) {
@@ -211,19 +211,19 @@ var mkSchemaFull = function (dictGqlSchema) {
         };
     };
 };
-var mkSchema$prime = function (dictGqlSchema) {
-    return mkSchemaOpts(dictGqlSchema);
+var mkGraphQL$prime = function (dictGqlSchema) {
+    return mkGraphQLOpts(dictGqlSchema);
 };
-var mkSchema = function (dictGqlSchema) {
-    return mkSchemaOpts(dictGqlSchema)({
+var mkGraphQL = function (dictGqlSchema) {
+    return mkGraphQLOpts(dictGqlSchema)({
         introspection: true
     });
 };
-var makeSchema = function () {
+var graphql = function () {
     return function () {
         return function () {
             return function (dictGqlSchema) {
-                return mkSchemaOpts(dictGqlSchema)({
+                return mkGraphQLOpts(dictGqlSchema)({
                     introspection: true
                 });
             };
@@ -265,13 +265,13 @@ var executeOperationWith = function (fieldWrappers) {
 };
 var executeOperation = /* #__PURE__ */ executeOperationWith([  ]);
 export {
-    makeSchema,
-    mkSchema,
-    mkSchema$prime,
-    mkSchemaOpts,
-    mkSchemaWithMutations,
-    mkSchemaWithSubscriptions,
-    mkSchemaFull,
+    graphql,
+    mkGraphQL,
+    mkGraphQL$prime,
+    mkGraphQLOpts,
+    mkGraphQLWithMutations,
+    mkGraphQLWithSubscriptions,
+    mkGraphQLFull,
     withMutations,
     withSubscriptions,
     stripIntrospection,

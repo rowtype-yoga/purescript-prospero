@@ -281,7 +281,7 @@ var MessageIsSymbol = {
         return "Message";
     }
 };
-var mkSchemaWithSubscriptions = /* #__PURE__ */ Prospero_RootResolver.mkSchemaWithSubscriptions(gqlSchemaRecordGqlNonNull2)(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var mkGraphQLWithSubscriptions = /* #__PURE__ */ Prospero_RootResolver.mkGraphQLWithSubscriptions(gqlSchemaRecordGqlNonNull2)(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "newMessage";
     }
@@ -294,8 +294,8 @@ var mkSchemaWithSubscriptions = /* #__PURE__ */ Prospero_RootResolver.mkSchemaWi
         return "text";
     }
 })(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()))))()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
-var mkSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(gqlSchemaRecordGqlNonNull2);
-var mkSchema1 = /* #__PURE__ */ Prospero_RootResolver.mkSchema(gqlSchemaRecordGqlNonNull1);
+var mkGraphQL = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(gqlSchemaRecordGqlNonNull2);
+var mkGraphQL1 = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(gqlSchemaRecordGqlNonNull1);
 var describe = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIdentity);
 var discard2 = /* #__PURE__ */ discard(/* #__PURE__ */ Test_Spec.bindSpecT(Data_Identity.bindIdentity));
 var it = /* #__PURE__ */ Test_Spec.it(Data_Identity.monadIdentity)(Test_Spec.exampleMUnit);
@@ -330,13 +330,13 @@ var gqlSchemaRecordGqlNonNull3 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #_
         return "greet";
     }
 })(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()());
-var mkSchemaWithMutations = /* #__PURE__ */ Prospero_RootResolver.mkSchemaWithMutations(gqlSchemaRecordGqlNonNull2)(gqlSchemaRecordGqlNonNull3);
+var mkGraphQLWithMutations = /* #__PURE__ */ Prospero_RootResolver.mkGraphQLWithMutations(gqlSchemaRecordGqlNonNull2)(gqlSchemaRecordGqlNonNull3);
 var showEither1 = /* #__PURE__ */ Data_Either.showEither(Prospero_InputValue.showInputError);
 var eqEither1 = /* #__PURE__ */ Data_Either.eqEither(Prospero_InputValue.eqInputError);
 var shouldEqual6 = /* #__PURE__ */ shouldEqual(Data_Show.showBoolean)(Data_Eq.eqBoolean);
 var discard3 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
 var elem = /* #__PURE__ */ Data_Array.elem(Data_Eq.eqString);
-var mkSchema2 = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons4(gqlSchemaOm1)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
+var mkGraphQL2 = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons4(gqlSchemaOm1)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
 var fromInputValue = /* #__PURE__ */ Prospero_InputValue.fromInputValue(Prospero_Scalars.fromInputValueID);
 var shouldEqual7 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ showEither1(Prospero_Scalars.showID))(/* #__PURE__ */ eqEither1(Prospero_Scalars.eqID));
 var resolve2 = /* #__PURE__ */ Prospero_Schema.resolve(gqlSchema2);
@@ -741,7 +741,7 @@ var uppercaseDirective = /* #__PURE__ */ (function () {
         }
     };
 })();
-var uploadSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var uploadSchema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "uploadFile";
     }
@@ -753,7 +753,7 @@ var uploadSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ *
 var testResolve = /* #__PURE__ */ Prospero_Schema.resolve(gqlSchema1);
 var runTestOm = Prospero_Fastify.runSimple;
 var runTestAff = Prospero_Fastify.runSimple;
-var renamedSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons2(/* #__PURE__ */ Prospero_Schema.gqlSchemaNamed(gqlSchemaOm))()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Metadata.hasGqlDescriptionNamed(Prospero_Metadata.hasGqlDescription))(/* #__PURE__ */ Prospero_Metadata.hasGqlDeprecatedNamed(Prospero_Metadata.hasGqlDeprecated))(/* #__PURE__ */ Prospero_Metadata.hasGqlCostNamed(Prospero_Metadata.hasGqlCost))(/* #__PURE__ */ Prospero_Metadata.hasGqlCacheControlNamed(Prospero_Metadata.hasGqlCacheControl))(/* #__PURE__ */ Prospero_Metadata.hasGqlNameNamed({
+var renamedSchema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons2(/* #__PURE__ */ Prospero_Schema.gqlSchemaNamed(gqlSchemaOm))()(Prospero_Schema.gqlFieldArgs)(/* #__PURE__ */ Prospero_Metadata.hasGqlDescriptionNamed(Prospero_Metadata.hasGqlDescription))(/* #__PURE__ */ Prospero_Metadata.hasGqlDeprecatedNamed(Prospero_Metadata.hasGqlDeprecated))(/* #__PURE__ */ Prospero_Metadata.hasGqlCostNamed(Prospero_Metadata.hasGqlCost))(/* #__PURE__ */ Prospero_Metadata.hasGqlCacheControlNamed(Prospero_Metadata.hasGqlCacheControl))(/* #__PURE__ */ Prospero_Metadata.hasGqlNameNamed({
     reflectSymbol: function () {
         return "display_name";
     }
@@ -761,7 +761,7 @@ var renamedSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ 
     displayName: /* #__PURE__ */ Prospero_Metadata.named(/* #__PURE__ */ pure("Alice"))
 });
 var relaySchema = /* #__PURE__ */ (function () {
-    return Prospero_RootResolver.mkSchema(gqlSchemaRecordGqlNonNull(gqlSchemaFieldsCons3(Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaConnectionGqlNon(gqlSchema(RelayUserIsSymbol)(Prospero_Schema.gqlSchemaByKindObjectGqlN(RelayUserIsSymbol)()()(gqlSchemaFieldsCons1)))))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
+    return Prospero_RootResolver.mkGraphQL(gqlSchemaRecordGqlNonNull(gqlSchemaFieldsCons3(Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaConnectionGqlNon(gqlSchema(RelayUserIsSymbol)(Prospero_Schema.gqlSchemaByKindObjectGqlN(RelayUserIsSymbol)()()(gqlSchemaFieldsCons1)))))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
         users: pure(Prospero_Relay.connectionFromArray([ {
             name: "Alice",
             age: 30
@@ -776,7 +776,7 @@ var relaySchema = /* #__PURE__ */ (function () {
         }))
     });
 })();
-var profileSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var profileSchema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "profile";
     }
@@ -825,7 +825,7 @@ var parseType = function (str) {
         return v.type;
     });
 };
-var nodeSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var nodeSchema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "node";
     }
@@ -835,7 +835,7 @@ var nodeSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ 
         label: "x"
     })
 });
-var namedRecordSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var namedRecordSchema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "author";
     }
@@ -876,7 +876,7 @@ var multiFederatedSchema = /* #__PURE__ */ (function () {
             return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
         }
     }) ]);
-    return Prospero_RootResolver.withFederation(entityResolvers)(Prospero_RootResolver.mkSchema(gqlSchemaRecordGqlNonNull(gqlSchemaFieldsCons5(Prospero_Schema.gqlSchemaFieldsCons({
+    return Prospero_RootResolver.withFederation(entityResolvers)(Prospero_RootResolver.mkGraphQL(gqlSchemaRecordGqlNonNull(gqlSchemaFieldsCons5(Prospero_Schema.gqlSchemaFieldsCons({
         reflectSymbol: function () {
             return "review";
         }
@@ -892,7 +892,7 @@ var multiFederatedSchema = /* #__PURE__ */ (function () {
         })
     }));
 })();
-var inputObjectSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var inputObjectSchema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "createUser";
     }
@@ -901,7 +901,7 @@ var inputObjectSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PUR
         return pure("Created: " + v.input.name);
     }
 });
-var idSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var idSchema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "userId";
     }
@@ -923,7 +923,7 @@ var federatedSchema = /* #__PURE__ */ (function () {
             return new Prospero_Step.PureStep(Prospero_ResponseValue.NullValue.value);
         }
     }) ]);
-    return Prospero_RootResolver.withFederation(entityResolvers)(Prospero_RootResolver.mkSchema(gqlSchemaRecordGqlNonNull(gqlSchemaFieldsCons5(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
+    return Prospero_RootResolver.withFederation(entityResolvers)(Prospero_RootResolver.mkGraphQL(gqlSchemaRecordGqlNonNull(gqlSchemaFieldsCons5(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
         product: pure({
             upc: "abc",
             name: "Widget",
@@ -984,7 +984,7 @@ var extractDirectiveNames = /* #__PURE__ */ (function () {
     };
 })();
 var expectedSDL = /* #__PURE__ */ Data_String_Common.joinWith("\x0a\x0a")([ /* #__PURE__ */ Data_String_Common.joinWith("\x0a")([ "type Query {", "  character(name: String!): Character", "  characters: [Character!]!", "}" ]), /* #__PURE__ */ Data_String_Common.joinWith("\x0a")([ "type Character {", "  age: Int!", "  name: String!", "}" ]) ]);
-var excludedSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var excludedSchema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "secret";
     }
@@ -997,7 +997,7 @@ var excludedSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__
     secret: /* #__PURE__ */ Prospero_Metadata.excluded(/* #__PURE__ */ pure("hidden"))
 });
 var enumSchema = /* #__PURE__ */ (function () {
-    return Prospero_RootResolver.mkSchema(gqlSchemaRecordGqlNonNull(Prospero_Schema.gqlSchemaFieldsCons({
+    return Prospero_RootResolver.mkGraphQL(gqlSchemaRecordGqlNonNull(Prospero_Schema.gqlSchemaFieldsCons({
         reflectSymbol: function () {
             return "episode";
         }
@@ -1016,14 +1016,14 @@ var dummyType = /* #__PURE__ */ (function () {
         keys: [  ]
     });
 })();
-var dateSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var dateSchema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "date";
     }
 })(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ gqlSchema(DateTimeIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindScalarGqlN(DateTimeIsSymbol)())))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()))({
     date: /* #__PURE__ */ pure("2024-01-01")
 });
-var costSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var costSchema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "health";
     }
@@ -1045,7 +1045,7 @@ var contains = function (needle) {
         return Data_Maybe.isJust(Data_String_CodePoints.indexOf(needle)(haystack));
     };
 };
-var cacheControlSchema = /* #__PURE__ */ Prospero_RootResolver.mkSchema(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var cacheControlSchema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "me";
     }
@@ -1064,7 +1064,7 @@ var bob = {
     age: 25
 };
 var unionSchema = /* #__PURE__ */ (function () {
-    return Prospero_RootResolver.mkSchema(gqlSchemaRecordGqlNonNull(Prospero_Schema.gqlSchemaFieldsCons({
+    return Prospero_RootResolver.mkGraphQL(gqlSchemaRecordGqlNonNull(Prospero_Schema.gqlSchemaFieldsCons({
         reflectSymbol: function () {
             return "search";
         }
@@ -1076,7 +1076,7 @@ var alice = {
     name: "Alice",
     age: 30
 };
-var gqlTestSchema = /* #__PURE__ */ Prospero_RootResolver.makeSchema()()()(gqlSchemaRecordGqlNonNull1)({
+var gqlTestSchema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(gqlSchemaRecordGqlNonNull1)({
     hello: /* #__PURE__ */ pure("world"),
     characters: /* #__PURE__ */ pure([ alice, bob ]),
     character: function (v) {
@@ -1110,15 +1110,15 @@ var queries = {
         })());
     }
 };
-var noIntrospectionSchema = /* #__PURE__ */ Prospero_RootResolver["mkSchema$prime"](gqlSchemaRecordGqlNonNull2)({
+var noIntrospectionSchema = /* #__PURE__ */ Prospero_RootResolver["mkGraphQL$prime"](gqlSchemaRecordGqlNonNull2)({
     introspection: false
 })(queries);
 var subscriptionSchema = function (source) {
-    return mkSchemaWithSubscriptions(queries)({
+    return mkGraphQLWithSubscriptions(queries)({
         newMessage: source
     });
 };
-var testSchema = /* #__PURE__ */ mkSchema(queries);
+var testSchema = /* #__PURE__ */ mkGraphQL(queries);
 var serverQueries = {
     hello: /* #__PURE__ */ pure("world"),
     characters: /* #__PURE__ */ pure([ alice, bob ]),
@@ -1136,7 +1136,7 @@ var serverQueries = {
 };
 var startTestServer = function __do() {
     var server = fastify({})();
-    Prospero_Fastify.serveGraphQL(mkSchema1(serverQueries))(Prospero_Fastify.runSimple)(server)();
+    Prospero_Fastify.serveGraphQL(mkGraphQL1(serverQueries))(Prospero_Fastify.runSimple)(server)();
     return server;
 };
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runner.runSpec()([ Test_Spec_Reporter_Console.consoleReporter ])(/* #__PURE__ */ describe("Prospero")(/* #__PURE__ */ discard2(/* #__PURE__ */ describe("Schema resolution")(/* #__PURE__ */ discard2(/* #__PURE__ */ it("resolves scalar fields")(/* #__PURE__ */ (function () {
@@ -1362,7 +1362,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                 var mutations = {
                                                     greet: pure("hello")
                                                 };
-                                                var schema = mkSchemaWithMutations(queries)(mutations);
+                                                var schema = mkGraphQLWithMutations(queries)(mutations);
                                                 var v = Prospero_Parser.parseOperation("mutation { greet }")(Data_Map_Internal.empty);
                                                 if (v instanceof Data_Either.Left) {
                                                     return fail(v.value0);
@@ -1553,7 +1553,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                 })());
                                             })))(function () {
                                                 return discard2(describe("ID scalar")(discard2(it("resolves ID field")((function () {
-                                                    var schema = mkSchema2({
+                                                    var schema = mkGraphQL2({
                                                         id: pure("abc-123")
                                                     });
                                                     return bind1(runTestOm(Prospero_RootResolver.executeQuery(schema)([ Prospero_Execution.field("id")([  ]) ])))(function (result) {
@@ -2535,7 +2535,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                 };
                                                                                                                                             };
                                                                                                                                             return bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
-                                                                                                                                                var schema = mkSchemaWithSubscriptions(queries)({
+                                                                                                                                                var schema = mkGraphQLWithSubscriptions(queries)({
                                                                                                                                                     newMessage: source
                                                                                                                                                 });
                                                                                                                                                 return discard3(liftEffect(Prospero_GraphQLWS.handleGraphQLWS(schema)(runTestAff)(handler)(ws)))(function () {
@@ -2554,7 +2554,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                     return pure1(Effect_Ref.write(true)(unsubbed));
                                                                                                                                                 };
                                                                                                                                                 return bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
-                                                                                                                                                    var schema = mkSchemaWithSubscriptions(queries)({
+                                                                                                                                                    var schema = mkGraphQLWithSubscriptions(queries)({
                                                                                                                                                         newMessage: source
                                                                                                                                                     });
                                                                                                                                                     return discard3(liftEffect(Prospero_GraphQLWS.handleGraphQLWS(schema)(runTestAff)(handler)(ws)))(function () {
@@ -2589,7 +2589,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                     var mutations = {
                                                                                                                                                         greet: pure("hello")
                                                                                                                                                     };
-                                                                                                                                                    var schema = mkSchemaWithMutations(queries)(mutations);
+                                                                                                                                                    var schema = mkGraphQLWithMutations(queries)(mutations);
                                                                                                                                                     return discard3(liftEffect(Prospero_GraphQLWS.handleGraphQLWS(schema)(runTestAff)(handler)(ws)))(function () {
                                                                                                                                                         return discard3(liftEffect(Test_MockWS.mockReceive(ws)("{\"type\":\"subscribe\",\"id\":\"m1\",\"payload\":{\"query\":\"mutation { greet }\"}}")))(function () {
                                                                                                                                                             return discard3(Effect_Aff.delay(100.0))(function () {
@@ -2634,7 +2634,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                         return pure1(Effect_Ref.write(true)(unsubbed));
                                                                                                                                                                     };
                                                                                                                                                                     return bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
-                                                                                                                                                                        var schema = mkSchemaWithSubscriptions(queries)({
+                                                                                                                                                                        var schema = mkGraphQLWithSubscriptions(queries)({
                                                                                                                                                                             newMessage: source
                                                                                                                                                                         });
                                                                                                                                                                         return discard3(liftEffect(Prospero_GraphQLWS.handleGraphQLWS(schema)(runTestAff)(handler)(ws)))(function () {
@@ -2731,7 +2731,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                             return discard2(describe("Chainable schema API")(discard2(it("withMutations adds mutation support")((function () {
                                                                                                                                                 var schema = withMutations({
                                                                                                                                                     greet: pure("hello")
-                                                                                                                                                })(mkSchema(queries));
+                                                                                                                                                })(mkGraphQL(queries));
                                                                                                                                                 var v = Prospero_Parser.parseOperation("mutation { greet }")(Data_Map_Internal.empty);
                                                                                                                                                 if (v instanceof Data_Either.Left) {
                                                                                                                                                     return fail(v.value0);
@@ -2748,7 +2748,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                 return it("withMutations includes mutations in introspection")((function () {
                                                                                                                                                     var schema = withMutations({
                                                                                                                                                         greet: pure("hello")
-                                                                                                                                                    })(mkSchema(queries));
+                                                                                                                                                    })(mkGraphQL(queries));
                                                                                                                                                     return bind1(runTestOm(Prospero_RootResolver.executeQuery(schema)([ Prospero_Execution.field("__schema")([ Prospero_Execution.field("mutationType")([ Prospero_Execution.field("name")([  ]) ]) ]) ])))(function (result) {
                                                                                                                                                         return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
                                                                                                                                                             "__schema": new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
@@ -2948,7 +2948,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                             })));
                                                                                                                                                                         }));
                                                                                                                                                                     })))(function () {
-                                                                                                                                                                        return discard2(describe("Introspection toggle")(discard2(it("disables introspection with mkSchema'")(bind1(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ __schema { queryType { name } } }")))(function (resp) {
+                                                                                                                                                                        return discard2(describe("Introspection toggle")(discard2(it("disables introspection with mkGraphQL'")(bind1(runTestOm(Prospero_Http.query(noIntrospectionSchema)("{ __schema { queryType { name } } }")))(function (resp) {
                                                                                                                                                                             return discard3(shouldEqual1(resp.data)(new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
                                                                                                                                                                                 "__schema": Prospero_ResponseValue.NullValue.value
                                                                                                                                                                             }))))(function () {
@@ -3288,14 +3288,14 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                     });
                                                                                                                                                                                 })))(function () {
                                                                                                                                                                                     return discard2(describe("Custom directives")(discard2(it("withDirectives adds custom directive to introspection")((function () {
-                                                                                                                                                                                        var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkSchema(queries));
+                                                                                                                                                                                        var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkGraphQL(queries));
                                                                                                                                                                                         return bind1(runTestOm(Prospero_Http.query(schema)("{ __schema { directives { name } } }")))(function (resp) {
                                                                                                                                                                                             var names = extractDirectiveNames(resp.data);
                                                                                                                                                                                             return shouldEqual6(elem("uppercase")(names))(true);
                                                                                                                                                                                         });
                                                                                                                                                                                     })()))(function () {
                                                                                                                                                                                         return discard2(it("withDirectives preserves builtin directives")((function () {
-                                                                                                                                                                                            var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkSchema(queries));
+                                                                                                                                                                                            var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkGraphQL(queries));
                                                                                                                                                                                             return bind1(runTestOm(Prospero_Http.query(schema)("{ __schema { directives { name } } }")))(function (resp) {
                                                                                                                                                                                                 var names = extractDirectiveNames(resp.data);
                                                                                                                                                                                                 return discard3(shouldEqual6(elem("skip")(names))(true))(function () {
@@ -3304,7 +3304,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                             });
                                                                                                                                                                                         })()))(function () {
                                                                                                                                                                                             return discard2(it("withDirectives includes directive locations")((function () {
-                                                                                                                                                                                                var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkSchema(queries));
+                                                                                                                                                                                                var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkGraphQL(queries));
                                                                                                                                                                                                 return bind1(runTestOm(Prospero_Http.query(schema)("{ __schema { directives { name locations } } }")))(function (resp) {
                                                                                                                                                                                                     return shouldEqual10(resp.errors)([  ]);
                                                                                                                                                                                                 });
@@ -3321,7 +3321,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                             };
                                                                                                                                                                                                         }
                                                                                                                                                                                                     };
-                                                                                                                                                                                                    var schema = Prospero_Directive.withDirectives([ directive ])(mkSchema(queries));
+                                                                                                                                                                                                    var schema = Prospero_Directive.withDirectives([ directive ])(mkGraphQL(queries));
                                                                                                                                                                                                     return bind1(runTestOm(Prospero_Http.query(schema)("{ __schema { directives { name } } }")))(function (resp) {
                                                                                                                                                                                                         var names = extractDirectiveNames(resp.data);
                                                                                                                                                                                                         return shouldEqual6(elem("auth")(names))(true);
@@ -3350,7 +3350,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                 };
                                                                                                                                                                                                             }
                                                                                                                                                                                                         };
-                                                                                                                                                                                                        var schema = Prospero_Directive.withDirectives([ d1, d2 ])(mkSchema(queries));
+                                                                                                                                                                                                        var schema = Prospero_Directive.withDirectives([ d1, d2 ])(mkGraphQL(queries));
                                                                                                                                                                                                         return bind1(runTestOm(Prospero_Http.query(schema)("{ __schema { directives { name } } }")))(function (resp) {
                                                                                                                                                                                                             var names = extractDirectiveNames(resp.data);
                                                                                                                                                                                                             return discard3(shouldEqual6(elem("log")(names))(true))(function () {
@@ -3361,7 +3361,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                         });
                                                                                                                                                                                                     })()))(function () {
                                                                                                                                                                                                         return it("custom directive description appears in introspection")((function () {
-                                                                                                                                                                                                            var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkSchema(queries));
+                                                                                                                                                                                                            var schema = Prospero_Directive.withDirectives([ uppercaseDirective ])(mkGraphQL(queries));
                                                                                                                                                                                                             return bind1(runTestOm(Prospero_Http.query(schema)("{ __schema { directives { name description } } }")))(function (resp) {
                                                                                                                                                                                                                 return shouldEqual10(resp.errors)([  ]);
                                                                                                                                                                                                             });
@@ -3514,7 +3514,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                 });
                                                                                                                                                                                             });
                                                                                                                                                                                         })))(function () {
-                                                                                                                                                                                            return discard2(describe("Client (makeSchema @GqlQuery)")(discard2(it("serves queries via makeSchema")(bind1(liftEffect(startGqlTestServer))(function (server) {
+                                                                                                                                                                                            return discard2(describe("Client (graphql @GqlQuery)")(discard2(it("serves queries via graphql")(bind1(liftEffect(startGqlTestServer))(function (server) {
                                                                                                                                                                                                 return bind1(listen({
                                                                                                                                                                                                     port: 0
                                                                                                                                                                                                 })(server))(function (address) {
@@ -3528,7 +3528,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                     });
                                                                                                                                                                                                 });
                                                                                                                                                                                             })))(function () {
-                                                                                                                                                                                                return discard2(it("serves nested queries via makeSchema")(bind1(liftEffect(startGqlTestServer))(function (server) {
+                                                                                                                                                                                                return discard2(it("serves nested queries via graphql")(bind1(liftEffect(startGqlTestServer))(function (server) {
                                                                                                                                                                                                     return bind1(listen({
                                                                                                                                                                                                         port: 0
                                                                                                                                                                                                     })(server))(function (address) {
@@ -3548,7 +3548,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                         });
                                                                                                                                                                                                     });
                                                                                                                                                                                                 })))(function () {
-                                                                                                                                                                                                    return it("generates SDL from makeSchema")((function () {
+                                                                                                                                                                                                    return it("generates SDL from graphql")((function () {
                                                                                                                                                                                                         var sdl = Prospero_SDL.toSDL(gqlTestSchema);
                                                                                                                                                                                                         return discard3(shouldEqual6(contains("type Query")(sdl))(true))(function () {
                                                                                                                                                                                                             return discard3(shouldEqual6(contains("hello: String!")(sdl))(true))(function () {

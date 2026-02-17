@@ -30,7 +30,7 @@ module Prospero
 
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, described, deprecated, cost, maxAge, private, named, nameType, excluded)
-import Prospero.RootResolver (Schema, makeSchema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, mkSchemaFull, withMutations, withSubscriptions, withFederation, executeQuery, executeOperation, class ImplType, class RecordRow)
+import Prospero.RootResolver (GraphQL, graphql, mkGraphQL, mkGraphQL', mkGraphQLWithMutations, mkGraphQLWithSubscriptions, mkGraphQLFull, withMutations, withSubscriptions, withFederation, executeQuery, executeOperation, class ImplType, class RecordRow)
 import Prospero.Scalars (ID(..))
 import Prospero.Schema (class GqlSchema, genericFromInputValue)
 import Prospero.InputValue (class FromInputValue, InputValue(InputString, InputInt, InputNumber, InputBoolean, InputEnum, InputList, InputNull), InputError(..), newtypeFromInputValue)
@@ -39,7 +39,7 @@ import Prospero.GraphQLError (GraphQLResponse, GraphQLError, mkError, mkErrorAt,
 import Prospero.Types (GqlType(..), GqlTypeKind(Scalar, Object, Interface, Union, Enum, List, NonNull), GqlField, GqlInputValue)
 import Prospero.SDL (toSDL, federationSDL)
 import Prospero.Http (query, queryWith, executeRequest, executeRequestWith)
-import Prospero.Fastify (serveGraphQL, startGraphQL, startSimple, runSimple)
+import Prospero.Fastify (serveGraphQL, runSimple, SimpleErrs)
 import Prospero.Wrapper (Wrapper, FieldWrapper(..), maxDepth, maxFields, maxCost, maxCostFor, validateLimits, validateLimitsFor, timeout, logSlowFields)
 import Prospero.DataLoader (DataLoader, mkDataLoader, load)
 import Prospero.Subscription (EventSource, mkEventSource, emit, subscribe)

@@ -71,9 +71,7 @@ export {
 } from "../Prospero.Directive/index.js";
 export {
     runSimple,
-    serveGraphQL,
-    startGraphQL,
-    startSimple
+    serveGraphQL
 } from "../Prospero.Fastify/index.js";
 export {
     mkError,
@@ -143,12 +141,12 @@ export {
 export {
     executeOperation,
     executeQuery,
-    makeSchema,
-    mkSchema,
-    mkSchema$prime,
-    mkSchemaFull,
-    mkSchemaWithMutations,
-    mkSchemaWithSubscriptions,
+    graphql,
+    mkGraphQL,
+    mkGraphQL$prime,
+    mkGraphQLFull,
+    mkGraphQLWithMutations,
+    mkGraphQLWithSubscriptions,
     withFederation,
     withMutations,
     withSubscriptions

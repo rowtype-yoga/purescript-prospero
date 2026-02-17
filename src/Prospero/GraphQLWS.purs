@@ -24,7 +24,7 @@ import Prospero.InputValue (InputValue(..))
 import Prospero.Parser (parseOperation)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.ResponseValue (ResponseValue(..), foreignToResponseValue, responseValueToForeign)
-import Prospero.RootResolver (Schema, executeOperation)
+import Prospero.RootResolver (GraphQL, executeOperation)
 import Prospero.WebSocket as WS
 import Yoga.JSON (parseJSON, writeJSON)
 import Yoga.Om (Om)
@@ -38,7 +38,7 @@ type SubscriptionHandler =
 
 handleGraphQLWS
   :: forall ctx errs gql
-   . Schema ctx errs gql
+   . GraphQL ctx errs gql
   -> (forall a. Om ctx errs a -> Aff a)
   -> SubscriptionHandler
   -> WS.WebSocket
@@ -68,7 +68,7 @@ handleGraphQLWS schema run onSubscribe ws = do
 
 handleSubscribe
   :: forall ctx errs gql
-   . Schema ctx errs gql
+   . GraphQL ctx errs gql
   -> (forall a. Om ctx errs a -> Aff a)
   -> SubscriptionHandler
   -> WS.WebSocket

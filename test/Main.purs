@@ -49,7 +49,7 @@ import Prospero.Directive as Dir
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, makeSchema, mkSchema, mkSchema', mkSchemaWithMutations, mkSchemaWithSubscriptions, withMutations, withFederation, executeQuery, executeOperation)
+import Prospero.RootResolver (GraphQL, graphql, mkGraphQL, mkGraphQL', mkGraphQLWithMutations, mkGraphQLWithSubscriptions, withMutations, withFederation, executeQuery, executeOperation)
 import Prospero.Federation (EntityResolvers)
 import Prospero.Step (Step(..))
 import Test.Spec (describe, it)
@@ -117,14 +117,14 @@ type Ctx = {}
 type Errs :: Row Type
 type Errs = (argumentCoercion :: String)
 
-testSchema :: forall gql. Schema Ctx Errs gql
-testSchema = mkSchema (queries :: Queries Ctx Errs)
+testSchema :: forall gql. GraphQL Ctx Errs gql
+testSchema = mkGraphQL (queries :: Queries Ctx Errs)
 
-enumSchema :: forall gql. Schema Ctx Errs gql
-enumSchema = mkSchema { episode: pure Empire :: Om Ctx Errs Episode }
+enumSchema :: forall gql. GraphQL Ctx Errs gql
+enumSchema = mkGraphQL { episode: pure Empire :: Om Ctx Errs Episode }
 
-unionSchema :: forall gql. Schema Ctx Errs gql
-unionSchema = mkSchema { search: pure (AsDroid bob) :: Om Ctx Errs SearchResult }
+unionSchema :: forall gql. GraphQL Ctx Errs gql
+unionSchema = mkGraphQL { search: pure (AsDroid bob) :: Om Ctx Errs SearchResult }
 
 testResolve :: Character -> Step Ctx Errs
 testResolve = resolve
@@ -433,7 +433,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
       it "executes mutation against mutation step" do
         let mutations = { greet: pure "hello" :: Om Ctx Errs String }
-        let schema = mkSchemaWithMutations (queries :: Queries Ctx Errs) mutations
+        let schema = mkGraphQLWithMutations (queries :: Queries Ctx Errs) mutations
         case parseOperation "mutation { greet }" Map.empty of
           Left err -> fail err
           Right op -> do
@@ -622,7 +622,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "ID scalar" do
       it "resolves ID field" do
-        let schema = mkSchema ({ id: pure (ID "abc-123") } :: { id :: Om Ctx Errs ID })
+        let schema = mkGraphQL ({ id: pure (ID "abc-123") } :: { id :: Om Ctx Errs ID })
         result <- runTestOm $ executeQuery schema [ field "id" [] ]
         result `shouldEqual` ObjectValue
           (Object.fromHomogeneous { id: StringValue "abc-123" })
@@ -1353,7 +1353,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             Ref.write (Just info.fieldName) received
             pure (pure unit)
         source <- Sub.mkEventSource # liftEffect
-        let schema = mkSchemaWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
+        let schema = mkGraphQLWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
         GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
         MockWS.mockReceive ws """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
         fieldName <- Ref.read received # liftEffect
@@ -1364,7 +1364,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         unsubbed <- Ref.new false # liftEffect
         let handler _ = pure (Ref.write true unsubbed)
         source <- Sub.mkEventSource # liftEffect
-        let schema = mkSchemaWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
+        let schema = mkGraphQLWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
         GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
         MockWS.mockReceive ws """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
         MockWS.mockReceive ws """{"type":"complete","id":"sub1"}""" # liftEffect
@@ -1384,7 +1384,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         ws <- MockWS.mkMockWS # liftEffect
         let handler _ = pure (pure unit)
         let mutations = { greet: pure "hello" :: Om Ctx Errs String }
-        let schema = mkSchemaWithMutations (queries :: Queries Ctx Errs) mutations
+        let schema = mkGraphQLWithMutations (queries :: Queries Ctx Errs) mutations
         GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
         MockWS.mockReceive ws """{"type":"subscribe","id":"m1","payload":{"query":"mutation { greet }"}}""" # liftEffect
         delay (Milliseconds 100.0)
@@ -1415,7 +1415,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         unsubbed <- Ref.new false # liftEffect
         let handler _ = pure (Ref.write true unsubbed)
         source <- Sub.mkEventSource # liftEffect
-        let schema = mkSchemaWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
+        let schema = mkGraphQLWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
         GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
         MockWS.mockReceive ws """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
         MockWS.mockClose ws # liftEffect
@@ -1484,7 +1484,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
     describe "Chainable schema API" do
       it "withMutations adds mutation support" do
         let
-          schema = mkSchema (queries :: Queries Ctx Errs)
+          schema = mkGraphQL (queries :: Queries Ctx Errs)
             # withMutations { greet: pure "hello" :: Om Ctx Errs String }
         case parseOperation "mutation { greet }" Map.empty of
           Left err -> fail err
@@ -1495,7 +1495,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
       it "withMutations includes mutations in introspection" do
         let
-          schema = mkSchema (queries :: Queries Ctx Errs)
+          schema = mkGraphQL (queries :: Queries Ctx Errs)
             # withMutations { greet: pure "hello" :: Om Ctx Errs String }
         result <- runTestOm $ executeQuery schema
           [ field "__schema" [ field "mutationType" [ field "name" [] ] ] ]
@@ -1721,7 +1721,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           (Object.fromHomogeneous { visible: StringValue "hello" })
 
     describe "Introspection toggle" do
-      it "disables introspection with mkSchema'" do
+      it "disables introspection with mkGraphQL'" do
         resp <- runTestOm $ Http.query noIntrospectionSchema "{ __schema { queryType { name } } }"
         resp.data `shouldEqual` ObjectValue
           (Object.fromHomogeneous { __schema: NullValue })
@@ -1933,20 +1933,20 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "Custom directives" do
       it "withDirectives adds custom directive to introspection" do
-        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
+        let schema = mkGraphQL (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
         resp <- runTestOm $ Http.query schema "{ __schema { directives { name } } }"
         let names = extractDirectiveNames resp.data
         (Array.elem "uppercase" names) `shouldEqual` true
 
       it "withDirectives preserves builtin directives" do
-        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
+        let schema = mkGraphQL (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
         resp <- runTestOm $ Http.query schema "{ __schema { directives { name } } }"
         let names = extractDirectiveNames resp.data
         (Array.elem "skip" names) `shouldEqual` true
         (Array.elem "include" names) `shouldEqual` true
 
       it "withDirectives includes directive locations" do
-        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
+        let schema = mkGraphQL (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
         resp <- runTestOm $ Http.query schema "{ __schema { directives { name locations } } }"
         resp.errors `shouldEqual` []
 
@@ -1959,7 +1959,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             , args: []
             , apply: \_ action -> action
             }
-        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ directive ]
+        let schema = mkGraphQL (queries :: Queries Ctx Errs) # Dir.withDirectives [ directive ]
         resp <- runTestOm $ Http.query schema "{ __schema { directives { name } } }"
         let names = extractDirectiveNames resp.data
         (Array.elem "auth" names) `shouldEqual` true
@@ -1980,7 +1980,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             , args: []
             , apply: \_ action -> action
             }
-        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ d1, d2 ]
+        let schema = mkGraphQL (queries :: Queries Ctx Errs) # Dir.withDirectives [ d1, d2 ]
         resp <- runTestOm $ Http.query schema "{ __schema { directives { name } } }"
         let names = extractDirectiveNames resp.data
         (Array.elem "log" names) `shouldEqual` true
@@ -1988,7 +1988,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         (Array.elem "skip" names) `shouldEqual` true
 
       it "custom directive description appears in introspection" do
-        let schema = mkSchema (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
+        let schema = mkGraphQL (queries :: Queries Ctx Errs) # Dir.withDirectives [ uppercaseDirective ]
         resp <- runTestOm $ Http.query schema "{ __schema { directives { name description } } }"
         resp.errors `shouldEqual` []
 
@@ -2103,8 +2103,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let Client.Selection q = Client.query @ClientQueries @"character { name }"
         q `shouldEqual` "{ character { name } }"
 
-    describe "Client (makeSchema @GqlQuery)" do
-      it "serves queries via makeSchema" do
+    describe "Client (graphql @GqlQuery)" do
+      it "serves queries via graphql" do
         server <- liftEffect startGqlTestServer
         address <- F.listen { port: F.Port 0 } server
         result <- Client.runQuery @ClientQueries @"hello" (address <> "/graphql")
@@ -2113,7 +2113,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Client.Success d -> d.hello `shouldEqual` "world"
           _ -> fail "expected Success"
 
-      it "serves nested queries via makeSchema" do
+      it "serves nested queries via graphql" do
         server <- liftEffect startGqlTestServer
         address <- F.listen { port: F.Port 0 } server
         result <- Client.runQuery @ClientQueries @"characters { name age }" (address <> "/graphql")
@@ -2122,7 +2122,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Client.Success d -> d.characters `shouldEqual` [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
           _ -> fail "expected Success"
 
-      it "generates SDL from makeSchema" do
+      it "generates SDL from graphql" do
         let sdl = toSDL gqlTestSchema
         (sdl # contains "type Query") `shouldEqual` true
         (sdl # contains "hello: String!") `shouldEqual` true
@@ -2165,17 +2165,17 @@ newtype DateTime = DateTime String
 derive instance Newtype DateTime _
 instance IsGql Scalar "DateTime" DateTime
 
-idSchema :: forall gql. Schema Ctx Errs gql
-idSchema = mkSchema ({ userId: pure (ID "x") } :: { userId :: Om Ctx Errs ID })
+idSchema :: forall gql. GraphQL Ctx Errs gql
+idSchema = mkGraphQL ({ userId: pure (ID "x") } :: { userId :: Om Ctx Errs ID })
 
-nodeSchema :: forall gql. Schema Ctx Errs gql
-nodeSchema = mkSchema ({ node: pure (Node { id: ID "1", label: "x" }) } :: { node :: Om Ctx Errs Node })
+nodeSchema :: forall gql. GraphQL Ctx Errs gql
+nodeSchema = mkGraphQL ({ node: pure (Node { id: ID "1", label: "x" }) } :: { node :: Om Ctx Errs Node })
 
-dateSchema :: forall gql. Schema Ctx Errs gql
-dateSchema = mkSchema ({ date: pure (DateTime "2024-01-01") } :: { date :: Om Ctx Errs DateTime })
+dateSchema :: forall gql. GraphQL Ctx Errs gql
+dateSchema = mkGraphQL ({ date: pure (DateTime "2024-01-01") } :: { date :: Om Ctx Errs DateTime })
 
-noIntrospectionSchema :: forall gql. Schema Ctx Errs gql
-noIntrospectionSchema = mkSchema' { introspection: false } (queries :: Queries Ctx Errs)
+noIntrospectionSchema :: forall gql. GraphQL Ctx Errs gql
+noIntrospectionSchema = mkGraphQL' { introspection: false } (queries :: Queries Ctx Errs)
 
 newtype Profile = Profile
   { displayName :: String # Described "The user's display name"
@@ -2186,8 +2186,8 @@ newtype Profile = Profile
 derive instance Newtype Profile _
 instance IsGql Object "Profile" Profile
 
-profileSchema :: forall gql. Schema Ctx Errs gql
-profileSchema = mkSchema
+profileSchema :: forall gql. GraphQL Ctx Errs gql
+profileSchema = mkGraphQL
   ( { profile: pure
         ( Profile
             { displayName: described @"The user's display name" "Alice"
@@ -2215,8 +2215,8 @@ newtype CostUser = CostUser
 derive instance Newtype CostUser _
 instance IsGql Object "CostUser" CostUser
 
-costSchema :: forall gql. Schema Ctx Errs gql
-costSchema = mkSchema
+costSchema :: forall gql. GraphQL Ctx Errs gql
+costSchema = mkGraphQL
   ( { users: pure
         [ CostUser { name: "Alice", posts: cost @5 [ CostPost { title: "Hello" } ] }
         ]
@@ -2233,8 +2233,8 @@ instance IsGql InputObject "CreateUserInput" CreateUserInput
 instance FromInputValue CreateUserInput where
   fromInputValue = newtypeFromInputValue
 
-inputObjectSchema :: forall gql. Schema Ctx Errs gql
-inputObjectSchema = mkSchema
+inputObjectSchema :: forall gql. GraphQL Ctx Errs gql
+inputObjectSchema = mkGraphQL
   ( { createUser: \{ input } -> do
         let (CreateUserInput u) = input
         pure ("Created: " <> u.name)
@@ -2248,8 +2248,8 @@ newtype Message = Message { text :: String, from :: String }
 derive instance Newtype Message _
 instance IsGql Object "Message" Message
 
-subscriptionSchema :: forall gql. Sub.EventSource Message -> Schema Ctx Errs gql
-subscriptionSchema source = mkSchemaWithSubscriptions
+subscriptionSchema :: forall gql. Sub.EventSource Message -> GraphQL Ctx Errs gql
+subscriptionSchema source = mkGraphQLWithSubscriptions
   (queries :: Queries Ctx Errs)
   ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
 
@@ -2260,15 +2260,15 @@ newtype CachedPost = CachedPost { title :: String }
 derive instance Newtype CachedPost _
 instance IsGql Object "CachedPost" CachedPost
 
-cacheControlSchema :: forall gql. Schema Ctx Errs gql
-cacheControlSchema = mkSchema
+cacheControlSchema :: forall gql. GraphQL Ctx Errs gql
+cacheControlSchema = mkGraphQL
   ( { posts: maxAge @60 (pure [ CachedPost { title: "Hello" } ] :: Om Ctx Errs (Array CachedPost))
     , me: private (pure "Alice" :: Om Ctx Errs String)
     } :: { posts :: Om Ctx Errs (Array CachedPost) # MaxAge 60, me :: Om Ctx Errs String # Private }
   )
 
-uploadSchema :: forall gql. Schema Ctx Errs gql
-uploadSchema = mkSchema
+uploadSchema :: forall gql. GraphQL Ctx Errs gql
+uploadSchema = mkGraphQL
   ( { uploadFile: \{ file } -> do
         let (Upload filename) = file
         pure ("Uploaded: " <> filename)
@@ -2287,7 +2287,7 @@ newtype Review = Review { id :: String, body :: String }
 derive instance Newtype Review _
 instance IsGql Object "Review" Review
 
-multiFederatedSchema :: forall gql. Schema Ctx Errs gql
+multiFederatedSchema :: forall gql. GraphQL Ctx Errs gql
 multiFederatedSchema = do
   let
     entityResolvers :: EntityResolvers Ctx Errs
@@ -2305,14 +2305,14 @@ multiFederatedSchema = do
               _ -> PureStep NullValue
           }
       ]
-  mkSchema
+  mkGraphQL
     ( { product: pure (Product { upc: "abc", name: "Widget", price: 100 })
       , review: pure (Review { id: "r1", body: "Great!" })
       } :: { product :: Om Ctx Errs Product, review :: Om Ctx Errs Review }
     )
     # withFederation entityResolvers
 
-federatedSchema :: forall gql. Schema Ctx Errs gql
+federatedSchema :: forall gql. GraphQL Ctx Errs gql
 federatedSchema = do
   let
     entityResolvers :: EntityResolvers Ctx Errs
@@ -2324,28 +2324,28 @@ federatedSchema = do
               _ -> PureStep NullValue
           }
       ]
-  mkSchema
+  mkGraphQL
     ( { product: pure (Product { upc: "abc", name: "Widget", price: 100 })
       } :: { product :: Om Ctx Errs Product }
     )
     # withFederation entityResolvers
 
 -- Zero-boilerplate: no newtype, no IsGql, no derive
-namedRecordSchema :: forall gql. Schema Ctx Errs gql
-namedRecordSchema = mkSchema
+namedRecordSchema :: forall gql. GraphQL Ctx Errs gql
+namedRecordSchema = mkGraphQL
   ( { author: nameType @"Author" (pure { name: "Bob", age: 42 })
     } :: { author :: Om Ctx Errs { name :: String, age :: Int } # Name "Author" }
   )
 
-excludedSchema :: forall gql. Schema Ctx Errs gql
-excludedSchema = mkSchema
+excludedSchema :: forall gql. GraphQL Ctx Errs gql
+excludedSchema = mkGraphQL
   ( { visible: pure "hello" :: Om Ctx Errs String
     , secret: excluded (pure "hidden" :: Om Ctx Errs String)
     } :: { visible :: Om Ctx Errs String, secret :: Om Ctx Errs String # Excluded }
   )
 
-renamedSchema :: forall gql. Schema Ctx Errs gql
-renamedSchema = mkSchema
+renamedSchema :: forall gql. GraphQL Ctx Errs gql
+renamedSchema = mkGraphQL
   ( { displayName: named @"display_name" (pure "Alice" :: Om Ctx Errs String)
     } :: { displayName :: Om Ctx Errs String # Named "display_name" }
   )
@@ -2415,8 +2415,8 @@ newtype RelayUser = RelayUser { name :: String, age :: Int }
 derive instance Newtype RelayUser _
 instance IsGql Object "RelayUser" RelayUser
 
-relaySchema :: forall gql. Schema Ctx Errs gql
-relaySchema = mkSchema
+relaySchema :: forall gql. GraphQL Ctx Errs gql
+relaySchema = mkGraphQL
   ( { users: pure
         ( Relay.connectionFromArray
             [ RelayUser { name: "Alice", age: 30 }
@@ -2473,15 +2473,15 @@ serverQueries =
 startTestServer :: Effect F.Fastify
 startTestServer = do
   server <- F.fastify {}
-  serveGraphQL (mkSchema (serverQueries :: ServerQueries Ctx Errs)) runSimple server
+  serveGraphQL (mkGraphQL (serverQueries :: ServerQueries Ctx Errs)) runSimple server
   pure server
 
 partialHandler :: F.FastifyRequest -> F.FastifyReply -> Aff Unit
 partialHandler _ reply =
   F.sendJson (unsafeToForeign { "data": { hello: "world" }, errors: [ { message: "something broke" } ] }) reply
 
-gqlTestSchema :: forall gql. Schema Ctx Errs gql
-gqlTestSchema = makeSchema @ClientQueries
+gqlTestSchema :: forall gql. GraphQL Ctx Errs gql
+gqlTestSchema = graphql @ClientQueries
   { hello: pure "world"
   , characters: pure [ alice, bob ]
   , character: \{ name } ->

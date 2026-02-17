@@ -2,26 +2,75 @@ module Dev.Server where
 
 import Prelude
 
-import Data.Maybe (Maybe(..))
-import Dev.Schema (Queries, alice, bob)
+import Data.Array (filter, head)
+import Data.Maybe (Maybe)
+import Data.Newtype (un)
+import Dev.Schema (Character(..), Queries)
 import Effect (Effect)
-import Effect.Aff (launchAff_)
+import Effect.Aff (Aff, launchAff_)
+import Effect.Class (liftEffect)
 import Effect.Class.Console (log)
-import Prospero.RootResolver (Schema, makeSchema)
-import Prospero.Fastify (startSimple, SimpleErrs)
+import Effect.Exception (throwException)
+import Effect.Exception as Exn
+import Effect.Ref (Ref)
+import Effect.Ref as Ref
+import Prospero.Fastify (serveGraphQL)
+import Prospero.RootResolver (GraphQL, graphql)
+import Yoga.Fastify.Fastify as F
+import Yoga.Om (Om, ask, runOm)
+
+-- Context
+
+type CharacterRepo =
+  { findAll :: Effect (Array Character)
+  , findByName :: String -> Effect (Maybe Character)
+  }
+
+type Ctx = { characterRepo :: CharacterRepo }
+type Errs = (argumentCoercion :: String)
+
+-- Repo
+
+makeCharacterRepo :: Ref (Array Character) -> CharacterRepo
+makeCharacterRepo ref =
+  { findAll: Ref.read ref
+  , findByName: \name -> do
+      chars <- Ref.read ref
+      pure (head (filter (\c -> (un Character c).name == name) chars))
+  }
+
+-- Schema
+
+schema :: forall gql. GraphQL Ctx Errs gql
+schema = graphql @Queries
+  { hello: pure "world"
+  , characters: do
+      { characterRepo } <- ask
+      characterRepo.findAll # liftEffect
+  , character: \{ name } -> do
+      { characterRepo } <- ask
+      characterRepo.findByName name # liftEffect
+  }
+
+-- Server
+
+alice :: Character
+alice = Character { name: "Alice", age: 30 }
+
+bob :: Character
+bob = Character { name: "Bob", age: 25 }
 
 main :: Effect Unit
 main = launchAff_ do
-  _ <- startSimple { port: 4000 } schema
+  ref <- Ref.new [ alice, bob ] # liftEffect
+  let repo = makeCharacterRepo ref
+  let
+    run :: forall a. Om Ctx Errs a -> Aff a
+    run = runOm { characterRepo: repo }
+      { exception: \err -> liftEffect (throwException err)
+      , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+      }
+  server <- F.fastify {} # liftEffect
+  serveGraphQL schema run server # liftEffect
+  _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
   log "Server running on http://localhost:4000/graphql"
-
-schema :: forall gql. Schema {} SimpleErrs gql
-schema = makeSchema @Queries
-  { hello: pure "world"
-  , characters: pure [ alice, bob ]
-  , character: \{ name } ->
-      pure case name of
-        "Alice" -> Just alice
-        "Bob" -> Just bob
-        _ -> Nothing
-  }

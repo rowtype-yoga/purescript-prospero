@@ -1,1 +1,1 @@
-{"file":"index.js","mappings":";AAcA,gBAAA;WAAA;;AAEA,wBAAA;gBAAA;eAAA;;;AACA,oCAAA;AAKA,UACM;UAAkB;SAAY;;AAJpC,YACQ;UAAkB;SAAc","names":[],"sources":["../../src/Dev/Schema.purs"],"version":3}
+{"file":"index.js","mappings":";AAeA,gBAAA;WAAA;;AAEA,wBAAA;gBAAA;eAAA;;;AACA,oCAAA","names":[],"sources":["../../src/Dev/Schema.purs"],"version":3}

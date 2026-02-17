@@ -8,18 +8,8 @@ var newtypeCharacter_ = {
     }
 };
 var isGqlObject$34Character$34Cha = {};
-var bob = {
-    name: "Bob",
-    age: 25
-};
-var alice = {
-    name: "Alice",
-    age: 30
-};
 export {
     Character,
-    alice,
-    bob,
     newtypeCharacter_,
     isGqlObject$34Character$34Cha
 };

@@ -22,7 +22,7 @@ import Prospero.GqlQuery (GqlQuery)
 import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Metadata (class IsGql, Object)
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema, makeSchema, withMutations, withFederation)
+import Prospero.RootResolver (GraphQL, graphql, withMutations, withFederation)
 import Prospero.SDL (toSDL, federationSDL)
 import Prospero.Schema (resolve)
 import Prospero.Step (Step(..))
@@ -58,7 +58,7 @@ type AppMutations ctx errs =
 
 -- One schema, everything wired together
 
-appSchema :: forall gql. Ref.Ref (Array Todo) -> Schema {} SimpleErrs gql
+appSchema :: forall gql. Ref.Ref (Array Todo) -> GraphQL {} SimpleErrs gql
 appSchema todosRef = do
   let
     entityResolvers :: EntityResolvers {} SimpleErrs
@@ -71,7 +71,7 @@ appSchema todosRef = do
               _ -> PureStep NullValue
           }
       ]
-  makeSchema @AppQueries
+  graphql @AppQueries
     { users: pure [ User { name: "Alice", email: "alice@app.com" }, User { name: "Bob", email: "bob@app.com" } ]
     , user: \{ name } -> pure case name of
         "Alice" -> Just (User { name: "Alice", email: "alice@app.com" })

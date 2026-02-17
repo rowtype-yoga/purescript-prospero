@@ -13,7 +13,7 @@ import Effect.Class (liftEffect)
 import Prospero.Fastify (serveGraphQL, runSimple, SimpleErrs)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
-import Prospero.RootResolver (Schema, makeSchema)
+import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
 
 -- Pure schema — shared by server and client, no effects
@@ -29,10 +29,10 @@ newtype User = User { name :: String, age :: Int, email :: String }
 derive instance Newtype User _
 instance IsGql Object "User" User
 
--- Server implementation — makeSchema @Queries derives Om types
+-- Server implementation — graphql @Queries derives Om types
 
-schema :: forall gql. Schema {} SimpleErrs gql
-schema = makeSchema @Queries
+schema :: forall gql. GraphQL {} SimpleErrs gql
+schema = graphql @Queries
   { hello: pure "world"
   , users: pure
       [ User { name: "Alice", age: 30, email: "alice@example.com" }

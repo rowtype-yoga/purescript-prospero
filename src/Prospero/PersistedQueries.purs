@@ -16,7 +16,7 @@ import Prospero.Crypto (sha256)
 import Prospero.GraphQLError (GraphQLResponse, mkErrorResponse, mkError)
 import Prospero.Http (GraphQLRequest)
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (Schema)
+import Prospero.RootResolver (GraphQL)
 import Yoga.Om (Om)
 
 type PersistedQueryCache = Ref.Ref (Map.Map String String)
@@ -27,8 +27,8 @@ mkCache = Ref.new Map.empty
 persistedQueries
   :: forall ctx errs gql
    . PersistedQueryCache
-  -> (Schema ctx errs gql -> GraphQLRequest -> Om ctx errs GraphQLResponse)
-  -> Schema ctx errs gql
+  -> (GraphQL ctx errs gql -> GraphQLRequest -> Om ctx errs GraphQLResponse)
+  -> GraphQL ctx errs gql
   -> GraphQLRequest
   -> ResponseValue
   -> Om ctx errs GraphQLResponse

@@ -44,8 +44,8 @@ else instance
   ) =>
   ImplType ctx errs (RL.Cons name (GqlQuery Unit ty) tail) implRow
 
-type Schema :: Type -> Row Type -> Type -> Type
-type Schema ctx errs schemaGql =
+type GraphQL :: Type -> Row Type -> Type -> Type
+type GraphQL ctx errs schemaGql =
   { query :: GqlType
   , mutation :: Maybe GqlType
   , subscription :: Maybe GqlType
@@ -54,38 +54,38 @@ type Schema ctx errs schemaGql =
   , subscriptionStep :: Maybe (Step ctx errs)
   }
 
-makeSchema
+graphql
   :: forall @schema schemaRow schemaRL ctx errs implRow qGql
    . RecordRow schema schemaRow
   => RowToList schemaRow schemaRL
   => ImplType ctx errs schemaRL implRow
   => GqlSchema ctx errs (Record implRow) qGql
   => Record implRow
-  -> Schema ctx errs qGql
-makeSchema = mkSchemaOpts { introspection: true }
+  -> GraphQL ctx errs qGql
+graphql = mkGraphQLOpts { introspection: true }
 
-mkSchema
+mkGraphQL
   :: forall ctx errs q qGql
    . GqlSchema ctx errs (Record q) qGql
   => Record q
-  -> Schema ctx errs qGql
-mkSchema = mkSchemaOpts { introspection: true }
+  -> GraphQL ctx errs qGql
+mkGraphQL = mkGraphQLOpts { introspection: true }
 
-mkSchema'
+mkGraphQL'
   :: forall ctx errs q qGql
    . GqlSchema ctx errs (Record q) qGql
   => { introspection :: Boolean }
   -> Record q
-  -> Schema ctx errs qGql
-mkSchema' = mkSchemaOpts
+  -> GraphQL ctx errs qGql
+mkGraphQL' = mkGraphQLOpts
 
-mkSchemaOpts
+mkGraphQLOpts
   :: forall ctx errs q qGql
    . GqlSchema ctx errs (Record q) qGql
   => { introspection :: Boolean }
   -> Record q
-  -> Schema ctx errs qGql
-mkSchemaOpts opts queries = do
+  -> GraphQL ctx errs qGql
+mkGraphQLOpts opts queries = do
   let
     base =
       { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
@@ -97,14 +97,14 @@ mkSchemaOpts opts queries = do
       }
   if opts.introspection then injectIntrospection base else base
 
-mkSchemaWithMutations
+mkGraphQLWithMutations
   :: forall ctx errs q m qGql mGql
    . GqlSchema ctx errs (Record q) qGql
   => GqlSchema ctx errs (Record m) mGql
   => Record q
   -> Record m
-  -> Schema ctx errs qGql
-mkSchemaWithMutations queries mutations = injectIntrospection
+  -> GraphQL ctx errs qGql
+mkGraphQLWithMutations queries mutations = injectIntrospection
   { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
   , mutation: Just (renameGqlType "Mutation" (toGqlType @ctx @errs (Proxy :: _ (Record m))))
   , subscription: Nothing
@@ -113,14 +113,14 @@ mkSchemaWithMutations queries mutations = injectIntrospection
   , subscriptionStep: Nothing
   }
 
-mkSchemaWithSubscriptions
+mkGraphQLWithSubscriptions
   :: forall ctx errs q s qGql sGql
    . GqlSchema ctx errs (Record q) qGql
   => GqlSchema ctx errs (Record s) sGql
   => Record q
   -> Record s
-  -> Schema ctx errs qGql
-mkSchemaWithSubscriptions queries subscriptions = injectIntrospection
+  -> GraphQL ctx errs qGql
+mkGraphQLWithSubscriptions queries subscriptions = injectIntrospection
   { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
   , mutation: Nothing
   , subscription: Just (renameGqlType "Subscription" (toGqlType @ctx @errs (Proxy :: _ (Record s))))
@@ -129,7 +129,7 @@ mkSchemaWithSubscriptions queries subscriptions = injectIntrospection
   , subscriptionStep: Just (renameStep "Subscription" (resolve @ctx @errs subscriptions))
   }
 
-mkSchemaFull
+mkGraphQLFull
   :: forall ctx errs q m s qGql mGql sGql
    . GqlSchema ctx errs (Record q) qGql
   => GqlSchema ctx errs (Record m) mGql
@@ -137,8 +137,8 @@ mkSchemaFull
   => Record q
   -> Record m
   -> Record s
-  -> Schema ctx errs qGql
-mkSchemaFull queries mutations subscriptions = injectIntrospection
+  -> GraphQL ctx errs qGql
+mkGraphQLFull queries mutations subscriptions = injectIntrospection
   { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
   , mutation: Just (renameGqlType "Mutation" (toGqlType @ctx @errs (Proxy :: _ (Record m))))
   , subscription: Just (renameGqlType "Subscription" (toGqlType @ctx @errs (Proxy :: _ (Record s))))
@@ -151,8 +151,8 @@ withMutations
   :: forall ctx errs m mGql gql
    . GqlSchema ctx errs (Record m) mGql
   => Record m
-  -> Schema ctx errs gql
-  -> Schema ctx errs gql
+  -> GraphQL ctx errs gql
+  -> GraphQL ctx errs gql
 withMutations mutations schema = injectIntrospection (stripIntrospection schema)
   { mutation = Just (renameGqlType "Mutation" (toGqlType @ctx @errs (Proxy :: _ (Record m))))
   , mutationStep = Just (renameStep "Mutation" (resolve @ctx @errs mutations))
@@ -162,21 +162,21 @@ withSubscriptions
   :: forall ctx errs s sGql gql
    . GqlSchema ctx errs (Record s) sGql
   => Record s
-  -> Schema ctx errs gql
-  -> Schema ctx errs gql
+  -> GraphQL ctx errs gql
+  -> GraphQL ctx errs gql
 withSubscriptions subscriptions schema = injectIntrospection (stripIntrospection schema)
   { subscription = Just (renameGqlType "Subscription" (toGqlType @ctx @errs (Proxy :: _ (Record s))))
   , subscriptionStep = Just (renameStep "Subscription" (resolve @ctx @errs subscriptions))
   }
 
-stripIntrospection :: forall ctx errs gql. Schema ctx errs gql -> Schema ctx errs gql
+stripIntrospection :: forall ctx errs gql. GraphQL ctx errs gql -> GraphQL ctx errs gql
 stripIntrospection schema = schema { queryStep = stripped }
   where
   stripped = case schema.queryStep of
     ObjectStep name fields -> ObjectStep name (Map.delete "__schema" (Map.delete "__type" fields))
     other -> other
 
-executeQuery :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> Array Selection -> Om ctx errs ResponseValue
+executeQuery :: forall ctx errs schemaGql. GraphQL ctx errs schemaGql -> Array Selection -> Om ctx errs ResponseValue
 executeQuery schema selections = executeStep [] selections schema.queryStep
 
 type ParsedOperation =
@@ -184,10 +184,10 @@ type ParsedOperation =
   , selections :: Array Selection
   }
 
-executeOperation :: forall ctx errs schemaGql. Schema ctx errs schemaGql -> ParsedOperation -> Om ctx errs ResponseValue
+executeOperation :: forall ctx errs schemaGql. GraphQL ctx errs schemaGql -> ParsedOperation -> Om ctx errs ResponseValue
 executeOperation = executeOperationWith []
 
-executeOperationWith :: forall ctx errs schemaGql. Array (FieldWrapperFn ctx errs) -> Schema ctx errs schemaGql -> ParsedOperation -> Om ctx errs ResponseValue
+executeOperationWith :: forall ctx errs schemaGql. Array (FieldWrapperFn ctx errs) -> GraphQL ctx errs schemaGql -> ParsedOperation -> Om ctx errs ResponseValue
 executeOperationWith fieldWrappers schema op = case op.operationType of
   Query -> executeStep fieldWrappers op.selections schema.queryStep
   Mutation -> case schema.mutationStep of
@@ -208,5 +208,5 @@ renameStep name = case _ of
   ObjectStep _ fields -> ObjectStep name fields
   s -> s
 
-withFederation :: forall ctx errs gql. EntityResolvers ctx errs -> Schema ctx errs gql -> Schema ctx errs gql
+withFederation :: forall ctx errs gql. EntityResolvers ctx errs -> GraphQL ctx errs gql -> GraphQL ctx errs gql
 withFederation resolvers schema = injectIntrospection (stripIntrospection (injectFederation resolvers schema))

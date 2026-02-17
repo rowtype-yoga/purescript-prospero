@@ -10,12 +10,13 @@ import Data.String (Pattern(..), contains, toLower)
 import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
-import Effect.Console (log)
+import Effect.Class.Console (log)
 import Effect.Exception (throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero (class IsGql, class FromInputValue, Object, Enum, Union, Interface, Scalar, Schema, mkSchemaWithMutations, ID(..), genericFromInputValue, startGraphQL)
+import Prospero (class IsGql, class FromInputValue, Object, Enum, Union, Interface, Scalar, GraphQL, mkGraphQLWithMutations, ID(..), genericFromInputValue, serveGraphQL)
+import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, ask, runOm)
 
 -- Enums
@@ -424,8 +425,8 @@ mutations =
 
 -- Schema
 
-schema :: forall gql. Schema Ctx Errs gql
-schema = mkSchemaWithMutations queries mutations
+schema :: forall gql. GraphQL Ctx Errs gql
+schema = mkGraphQLWithMutations queries mutations
 
 runOm' :: Ref Int -> Om Ctx Errs ~> Aff
 runOm' ref = runOm { requestCount: ref }
@@ -438,6 +439,8 @@ runOm' ref = runOm { requestCount: ref }
 main :: Effect Unit
 main = launchAff_ do
   ref <- Ref.new 0 # liftEffect
-  _ <- startGraphQL { port: 4000 } schema (runOm' ref)
-  liftEffect $ log "GraphQL running on http://localhost:4000/graphql"
-  liftEffect $ log "Run 'bunx vite --config dev/vite.config.js' for GraphiQL"
+  server <- F.fastify {} # liftEffect
+  serveGraphQL schema (runOm' ref) server # liftEffect
+  _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
+  log "GraphQL running on http://localhost:4000/graphql"
+  log "Run 'bunx vite --config dev/vite.config.js' for GraphiQL"
