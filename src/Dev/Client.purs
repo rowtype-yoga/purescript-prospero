@@ -11,9 +11,11 @@ import Prospero.Client (query, runSelection)
 
 main :: Effect Unit
 main = launchAff_ do
-  result <- runSelection "/graphql" (query @Queries @"hello characters { name age }")
+  result <- runSelection "/graphql" (q @"hello characters { name age }")
   liftEffect do
     setResult (render result)
+  where
+  q = query @Queries
 
 render :: { hello :: String, characters :: Array { name :: String, age :: Int } } -> String
 render r = Array.intercalate "\n"

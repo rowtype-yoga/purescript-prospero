@@ -46,6 +46,12 @@ var intercalate = /* #__PURE__ */ Data_Array.intercalate(Data_Monoid.monoidStrin
 var Selection = function (x) {
     return x;
 };
+var wrapResultRecordFunction = function () {
+    return {};
+};
+var wrapResultOm = function () {
+    return {};
+};
 var wrapResultMaybeMaybe = function () {
     return {};
 };
@@ -56,6 +62,12 @@ var wrapResultArrayArray = function () {
     return {};
 };
 var wrapResult = {};
+var unwrapFieldRecordFunction = function () {
+    return {};
+};
+var unwrapFieldOm = function () {
+    return {};
+};
 var unwrapFieldMaybe = function () {
     return {};
 };
@@ -79,6 +91,12 @@ var skipSpaces = function () {
     };
 };
 var scalarResultStringString = {};
+var scalarResultRecordFunctio = function () {
+    return {};
+};
+var scalarResultOm = function () {
+    return {};
+};
 var scalarResultNumberNumber = {};
 var scalarResultMaybeMaybe = function () {
     return {};
@@ -338,16 +356,16 @@ var runSelection = function (dictReadForeign) {
                     if (v2 instanceof Data_Either.Right) {
                         return pure(v2.value0.data);
                     };
-                    throw new Error("Failed pattern match at Prospero.Client (line 76, column 3 - line 78, column 62): " + [ v2.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Client (line 77, column 3 - line 79, column 62): " + [ v2.constructor.name ]);
                 });
             });
         };
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $152 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($153) {
-        return $foreign.jsonToGraphQLArgs($152($153));
+    var $158 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($159) {
+        return $foreign.jsonToGraphQLArgs($158($159));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -468,8 +486,10 @@ export {
     findFieldCons1,
     findFieldCons,
     unwrapFieldGqlQuery,
+    unwrapFieldOm,
     unwrapFieldArray,
     unwrapFieldMaybe,
+    unwrapFieldRecordFunction,
     unwrapField,
     childRecordRecord$34Object$34,
     childRecord,
@@ -479,8 +499,12 @@ export {
     scalarResultBooleanBoolea,
     scalarResultMaybeMaybe,
     scalarResultGqlQuery,
+    scalarResultOm,
+    scalarResultRecordFunctio,
     scalarResult,
     wrapResultGqlQuery,
+    wrapResultOm,
+    wrapResultRecordFunction,
     wrapResultArrayArray,
     wrapResultMaybeMaybe,
     wrapResult,
