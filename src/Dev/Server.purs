@@ -3,7 +3,7 @@ module Dev.Server where
 import Prelude
 
 import Data.Maybe (Maybe(..))
-import Dev.Schema (Queries, Character(..), alice, bob)
+import Dev.Schema (Queries, alice, bob)
 import Effect (Effect)
 import Effect.Aff (launchAff_)
 import Effect.Class.Console (log)

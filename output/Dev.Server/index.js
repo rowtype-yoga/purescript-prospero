@@ -2,6 +2,7 @@
 import * as Control_Applicative from "../Control.Applicative/index.js";
 import * as Control_Bind from "../Control.Bind/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
+import * as Dev_Schema from "../Dev.Schema/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class_Console from "../Effect.Class.Console/index.js";
 import * as Prospero_Fastify from "../Prospero.Fastify/index.js";
@@ -10,30 +11,12 @@ import * as Prospero_Metadata from "../Prospero.Metadata/index.js";
 import * as Prospero_RootResolver from "../Prospero.RootResolver/index.js";
 import * as Prospero_Schema from "../Prospero.Schema/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
-var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
-var gqlSchemaRecordGqlNonNull = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull();
-var gqlSchemaFieldsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
-    reflectSymbol: function () {
-        return "character";
-    }
-});
 var nameIsSymbol = {
     reflectSymbol: function () {
         return "name";
     }
 };
 var gqlSchemaArgsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
-var gqlSchemaRecordFunction = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordFunction()(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons);
-var gqlSchemaFieldsCons1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
-    reflectSymbol: function () {
-        return "characters";
-    }
-});
-var gqlSchemaFieldsCons2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
-    reflectSymbol: function () {
-        return "hello";
-    }
-});
 var CharacterIsSymbol = {
     reflectSymbol: function () {
         return "Character";
@@ -44,70 +27,42 @@ var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema()(CharacterIsSymbol)(/
         return "age";
     }
 })(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
+var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var log = /* #__PURE__ */ Effect_Class_Console.log(Effect_Aff.monadEffectAff);
-var Character = function (x) {
-    return x;
-};
-var newtypeCharacter_ = {
-    Coercible0: function () {
-        return undefined;
+var schema = /* #__PURE__ */ Prospero_RootResolver.makeSchema()()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "character";
     }
-};
-var isGqlObject$34Character$34Cha = {};
-var bob = {
-    name: "Bob",
-    age: 25
-};
-var alice = {
-    name: "Alice",
-    age: 30
-};
-var queries = {
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordFunction()(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema)()))())()(/* #__PURE__ */ Prospero_Schema.gqlFieldArgsRecordFunctio()(gqlSchemaArgsCons))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "characters";
+    }
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "hello";
+    }
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()()))({
     hello: /* #__PURE__ */ pure("world"),
-    characters: /* #__PURE__ */ pure([ alice, bob ]),
+    characters: /* #__PURE__ */ pure([ Dev_Schema.alice, Dev_Schema.bob ]),
     character: function (v) {
         return pure((function () {
             if (v.name === "Alice") {
-                return new Data_Maybe.Just(alice);
+                return new Data_Maybe.Just(Dev_Schema.alice);
             };
             if (v.name === "Bob") {
-                return new Data_Maybe.Just(bob);
+                return new Data_Maybe.Just(Dev_Schema.bob);
             };
             return Data_Maybe.Nothing.value;
         })());
     }
-};
-var schema = function (dictGqlSchema) {
-    var gqlSchemaFieldsCons3 = gqlSchemaFieldsCons(gqlSchemaRecordFunction(dictGqlSchema)())();
-    return function (dictGqlFieldArgs) {
-        var gqlSchemaFieldsCons4 = gqlSchemaFieldsCons3(dictGqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded);
-        return function (dictGqlSchema1) {
-            var gqlSchemaFieldsCons5 = gqlSchemaFieldsCons1(dictGqlSchema1)();
-            return function (dictGqlFieldArgs1) {
-                var gqlSchemaFieldsCons6 = gqlSchemaFieldsCons5(dictGqlFieldArgs1)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded);
-                return function (dictGqlSchema2) {
-                    var gqlSchemaFieldsCons7 = gqlSchemaFieldsCons2(dictGqlSchema2)();
-                    return function (dictGqlFieldArgs2) {
-                        return Prospero_RootResolver.mkSchema(gqlSchemaRecordGqlNonNull(gqlSchemaFieldsCons4(gqlSchemaFieldsCons6(gqlSchemaFieldsCons7(dictGqlFieldArgs2)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()()))(queries);
-                    };
-                };
-            };
-        };
-    };
-};
+});
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff)(/* #__PURE__ */ Prospero_Fastify.startSimple({
     port: 4000
-})(/* #__PURE__ */ schema(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema)()))(/* #__PURE__ */ Prospero_Schema.gqlFieldArgsRecordFunctio()(gqlSchemaArgsCons))(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema)))(Prospero_Schema.gqlFieldArgsOm)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))(Prospero_Schema.gqlFieldArgsOm)))(function () {
+})(schema))(function () {
     return log("Server running on http://localhost:4000/graphql");
 }));
 export {
     main,
-    schema,
-    queries,
-    Character,
-    alice,
-    bob,
-    newtypeCharacter_,
-    isGqlObject$34Character$34Cha
+    schema
 };
 //# sourceMappingURL=index.js.map
