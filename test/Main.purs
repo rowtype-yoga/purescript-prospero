@@ -1641,6 +1641,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"hello")
         F.close server
         result."data".hello `shouldEqual` "world"
+        result.errors `shouldEqual` Nothing
 
       it "runs nested query against server" do
         server <- liftEffect startTestServer
@@ -1648,6 +1649,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"characters { name age }")
         F.close server
         result."data".characters `shouldEqual` [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
+        result.errors `shouldEqual` Nothing
 
     serverSpec
 

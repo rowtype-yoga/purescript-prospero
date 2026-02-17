@@ -2,6 +2,7 @@
 import * as Control_Applicative from "../Control.Applicative/index.js";
 import * as Control_Bind from "../Control.Bind/index.js";
 import * as Data_Array from "../Data.Array/index.js";
+import * as Data_Array_NonEmpty_Internal from "../Data.Array.NonEmpty.Internal/index.js";
 import * as Data_Either from "../Data.Either/index.js";
 import * as Data_Eq from "../Data.Eq/index.js";
 import * as Data_Foldable from "../Data.Foldable/index.js";
@@ -420,8 +421,9 @@ var readForeignFieldsCons1 = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
     }
 })(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(messageIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()()))))(Yoga_JSON.readForeignFieldsNilRowRo)()();
 var runSelection = /* #__PURE__ */ Prospero_Client.runSelection(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(helloIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()()))(readForeignFieldsCons1)()()));
+var shouldEqual18 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(/* #__PURE__ */ Data_Array_NonEmpty_Internal.showNonEmptyArray(/* #__PURE__ */ showRecord(/* #__PURE__ */ Data_Show.showRecordFieldsConsNil(messageIsSymbol)(Data_Show.showString)))))(/* #__PURE__ */ Data_Maybe.eqMaybe(/* #__PURE__ */ Data_Array_NonEmpty_Internal.eqNonEmptyArray(/* #__PURE__ */ eqRec(/* #__PURE__ */ eqRowCons(messageIsSymbol)(Data_Eq.eqString)))));
 var runSelection1 = /* #__PURE__ */ Prospero_Client.runSelection(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(charactersIsSymbol)(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(ageIsSymbol)(Yoga_JSON.readForeignInt)(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(nameIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())()())))(Yoga_JSON.readForeignFieldsNilRowRo)()()))(readForeignFieldsCons1)()()));
-var shouldEqual18 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(/* #__PURE__ */ showRecord(/* #__PURE__ */ Data_Show.showRecordFieldsCons(ageIsSymbol)(/* #__PURE__ */ Data_Show.showRecordFieldsConsNil(nameIsSymbol)(Data_Show.showString))(Data_Show.showInt))))(/* #__PURE__ */ Data_Eq.eqArray(/* #__PURE__ */ eqRec(/* #__PURE__ */ Data_Eq.eqRowCons(/* #__PURE__ */ eqRowCons(nameIsSymbol)(Data_Eq.eqString))()(ageIsSymbol)(Data_Eq.eqInt))));
+var shouldEqual19 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(/* #__PURE__ */ showRecord(/* #__PURE__ */ Data_Show.showRecordFieldsCons(ageIsSymbol)(/* #__PURE__ */ Data_Show.showRecordFieldsConsNil(nameIsSymbol)(Data_Show.showString))(Data_Show.showInt))))(/* #__PURE__ */ Data_Eq.eqArray(/* #__PURE__ */ eqRec(/* #__PURE__ */ Data_Eq.eqRowCons(/* #__PURE__ */ eqRowCons(nameIsSymbol)(Data_Eq.eqString))()(ageIsSymbol)(Data_Eq.eqInt))));
 var RelayUser = function (x) {
     return x;
 };
@@ -667,7 +669,7 @@ var eqEpisode = {
         };
     }
 };
-var shouldEqual19 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(showEpisode))(/* #__PURE__ */ Data_Maybe.eqMaybe(eqEpisode));
+var shouldEqual20 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(showEpisode))(/* #__PURE__ */ Data_Maybe.eqMaybe(eqEpisode));
 var uppercaseDirective = /* #__PURE__ */ (function () {
     return {
         name: "uppercase",
@@ -1257,11 +1259,11 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                 })()))(function () {
                                     return discard2(it("parses enum as input via FromInputValue")((function () {
                                         var parsed = fromInputValue1(new Prospero_InputValue.InputEnum("Empire"));
-                                        return shouldEqual19(parsed)(new Data_Maybe.Just(Empire.value));
+                                        return shouldEqual20(parsed)(new Data_Maybe.Just(Empire.value));
                                     })()))(function () {
                                         return discard2(it("rejects unknown enum value")((function () {
                                             var parsed = fromInputValue1(new Prospero_InputValue.InputEnum("Unknown"));
-                                            return shouldEqual19(parsed)(Data_Maybe.Nothing.value);
+                                            return shouldEqual20(parsed)(Data_Maybe.Nothing.value);
                                         })()))(function () {
                                             return discard2(it("resolves enum in schema field")(bind(runTestOm(Prospero_RootResolver.executeQuery(enumSchema)([ Prospero_Execution.field("episode")([  ]) ])))(function (result) {
                                                 return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
@@ -2657,7 +2659,9 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                             })(server))(function (address) {
                                                                                                                                                                                                                                 return bind(runSelection(address + "/graphql")(query3))(function (result) {
                                                                                                                                                                                                                                     return discard3(Yoga_Fastify_Fastify.close(server))(function () {
-                                                                                                                                                                                                                                        return shouldEqual2(result.data.hello)("world");
+                                                                                                                                                                                                                                        return discard3(shouldEqual2(result.data.hello)("world"))(function () {
+                                                                                                                                                                                                                                            return shouldEqual18(result.errors)(Data_Maybe.Nothing.value);
+                                                                                                                                                                                                                                        });
                                                                                                                                                                                                                                     });
                                                                                                                                                                                                                                 });
                                                                                                                                                                                                                             });
@@ -2668,13 +2672,15 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                                 })(server))(function (address) {
                                                                                                                                                                                                                                     return bind(runSelection1(address + "/graphql")(query1))(function (result) {
                                                                                                                                                                                                                                         return discard3(Yoga_Fastify_Fastify.close(server))(function () {
-                                                                                                                                                                                                                                            return shouldEqual18(result.data.characters)([ {
+                                                                                                                                                                                                                                            return discard3(shouldEqual19(result.data.characters)([ {
                                                                                                                                                                                                                                                 name: "Alice",
                                                                                                                                                                                                                                                 age: 30
                                                                                                                                                                                                                                             }, {
                                                                                                                                                                                                                                                 name: "Bob",
                                                                                                                                                                                                                                                 age: 25
-                                                                                                                                                                                                                                            } ]);
+                                                                                                                                                                                                                                            } ]))(function () {
+                                                                                                                                                                                                                                                return shouldEqual18(result.errors)(Data_Maybe.Nothing.value);
+                                                                                                                                                                                                                                            });
                                                                                                                                                                                                                                         });
                                                                                                                                                                                                                                     });
                                                                                                                                                                                                                                 });
