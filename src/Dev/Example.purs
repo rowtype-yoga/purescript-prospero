@@ -5,10 +5,10 @@ import Prelude
 import Data.Array (filter, head, snoc)
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Foldable (traverse_)
-import Data.Generic.Rep (class Generic)
 import Data.Maybe (Maybe)
-import Data.Newtype (class Newtype, un)
+import Data.Newtype (un)
 import Data.String (Pattern(..), contains, toLower)
+import Dev.Example.Types (Email(..), Post(..), Role(..), SearchResult(..), User(..), mkPost)
 import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
@@ -20,14 +20,10 @@ import Effect.Ref as Ref
 import Prospero.Client (QueryClient, queryClient)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
-import Prospero.InputValue (class FromInputValue)
-import Prospero.Metadata (class IsGql, Deprecated, Enum, Object, Scalar, Union, deprecated)
 import Prospero.Om (query) as Om
 import Prospero.RootResolver (GraphQL, graphql, withMutations, withSubscriptions)
-import Prospero.Schema (genericFromInputValue)
 import Prospero.Subscription (EventSource)
 import Prospero.Subscription as Sub
-import Type.Function (type (#))
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, ask, fromAff, onError, runOmsInOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
@@ -59,60 +55,6 @@ main = launchAff_ do
         ]
     , newPostSource: newPostSourceLayer
     }
-
--- Enums
-
-data Role = Admin | Editor | Viewer
-
-derive instance Generic Role _
-derive instance Eq Role
-
-instance Show Role where
-  show Admin = "admin"
-  show Editor = "editor"
-  show Viewer = "viewer"
-
-instance FromInputValue Role where
-  fromInputValue = genericFromInputValue
-
-instance IsGql Enum "Role" Role
-
--- Custom scalars
-
-newtype Email = Email String
-
-derive instance Newtype Email _
-instance IsGql Scalar "Email" Email
-
--- Object types
-
-newtype User = User
-  { name :: String
-  , age :: Int
-  , email :: Email
-  , role :: Role
-  }
-
-derive instance Newtype User _
-instance IsGql Object "User" User
-
-newtype Post = Post
-  { title :: String
-  , author :: String # Deprecated "Use the author query instead"
-  }
-
-derive instance Newtype Post _
-instance IsGql Object "Post" Post
-
-mkPost :: String -> String -> Post
-mkPost title author = Post { title, author: deprecated @"Use the author query instead" author }
-
--- Unions
-
-data SearchResult = UserResult User | PostResult Post
-
-derive instance Generic SearchResult _
-instance IsGql Union "SearchResult" SearchResult
 
 -- Service layer
 

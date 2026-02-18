@@ -99,46 +99,6 @@ var renderProviderDeps = function () {
         };
     };
 };
-var renderMissingDepTrueAbove = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function () {
-                    return function () {
-                        return function () {
-                            return function () {
-                                return function () {
-                                    return {};
-                                };
-                            };
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
-var renderMissingDepFalseAbov = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function () {
-                    return function () {
-                        return function () {
-                            return function () {
-                                return function () {
-                                    return function () {
-                                        return {};
-                                    };
-                                };
-                            };
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
 var renderDepTreeNilText$34$34 = {};
 var renderDepTreeConsNil = function () {
     return function () {
@@ -166,9 +126,19 @@ var renderDepTreeConsAbove = function () {
         };
     };
 };
-var renderDepChildNodeTrue = function () {
+var renderDepChildNodeTrueAbo = function () {
     return function () {
-        return {};
+        return function () {
+            return function () {
+                return function () {
+                    return function () {
+                        return function () {
+                            return {};
+                        };
+                    };
+                };
+            };
+        };
     };
 };
 var renderDepChildNodeFalseAb = function () {
@@ -188,13 +158,6 @@ var renderDepChildNodeFalseAb = function () {
         };
     };
 };
-var reflectTypeUnit$34Unit$34True = {};
-var reflectTypeString$34String$34 = {};
-var reflectTypeNumber$34Number$34 = {};
-var reflectTypeInt$34Int$34True = {};
-var reflectTypeChar$34Char$34True = {};
-var reflectTypeBoolean$34Boolea = {};
-var reflectType$34$34False = {};
 var printLayersRLNilText$34$34 = {};
 var printLayersRL = function () {
     return {};
@@ -456,10 +419,10 @@ var withCache = function (layerId) {
                             });
                         });
                     };
-                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 206, column 7 - line 211, column 20): " + [ cached.constructor.name ]);
+                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 204, column 7 - line 209, column 20): " + [ cached.constructor.name ]);
                 });
             };
-            throw new Error("Failed pattern match at Yoga.Om.Layer (line 202, column 3 - line 211, column 20): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Yoga.Om.Layer (line 200, column 3 - line 209, column 20): " + [ v.constructor.name ]);
         });
     };
 };
@@ -844,16 +807,7 @@ export {
     boxTop,
     boxMid,
     boxBot,
-    reflectTypeString$34String$34,
-    reflectTypeInt$34Int$34True,
-    reflectTypeBoolean$34Boolea,
-    reflectTypeNumber$34Number$34,
-    reflectTypeUnit$34Unit$34True,
-    reflectTypeChar$34Char$34True,
-    reflectType$34$34False,
-    renderDepChildNodeTrue,
-    renderMissingDepTrueAbove,
-    renderMissingDepFalseAbov,
+    renderDepChildNodeTrueAbo,
     renderDepChildNodeFalseAb,
     isNotProvidedNotProvidedT,
     isNotProvidedFalse,
