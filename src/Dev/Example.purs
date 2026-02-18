@@ -14,7 +14,7 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (QueryClient, query_, queryClient)
+import Prospero.Client (QueryClient(..), QueryResult(..), queryClient, runQuery)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
@@ -28,32 +28,52 @@ import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLa
 
 main :: Effect Unit
 main = launchAff_ do
-  scoped handleErrors appLayer \{ client } -> do
-    client # query_ @"hello" \d ->
-      Console.log d.hello
-    client # query_ @"users { name age }" \d ->
-      traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) d.users
-    client # query_ @"hello users { name email }" \d -> do
-      Console.log d.hello
-      traverse_ (\u -> Console.log (u.name <> " <" <> u.email <> ">")) d.users
-    client # query_ @"users { name }" \d ->
-      traverse_ (\u -> Console.log u.name) d.users
+  scoped handleErrors appLayer \{ service } -> do
+    greeting <- service.hello
+    Console.log greeting
+    users <- service.users
+    traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) users
 
 appLayer
   :: OmLayer (scope :: Scope) Errs
-       { client :: QueryClient Queries
+       { service :: UserService
+       , client :: QueryClient Queries
        , server :: F.Fastify
        , userRepo :: UserRepo
        , userTable :: Ref (Array User)
        }
 appLayer = wireLayers
-  { client: clientLayer
+  { service: serviceLayer
+  , client: clientLayer
   , server: serverLayer
   , userRepo: userRepoLayer
   , userTable: userTableLayer
       [ User { name: "Alice", age: 30, email: "alice@example.com" }
       , User { name: "Bob", age: 25, email: "bob@example.com" }
       ]
+  }
+
+-- Service layer
+
+type UserService =
+  { hello :: Aff String
+  , users :: Aff (Array { name :: String, age :: Int })
+  }
+
+serviceLayer :: OmLayer (client :: QueryClient Queries, scope :: Scope) () { service :: UserService }
+serviceLayer = makeLayer do
+  { client } <- ask
+  pure { service: makeUserService client }
+
+makeUserService :: QueryClient Queries -> UserService
+makeUserService client = do
+  let url = un QueryClient client
+  { hello: runQuery @Queries @"hello" url <#> case _ of
+      Success d -> d.hello
+      _ -> ""
+  , users: runQuery @Queries @"users { name age }" url <#> case _ of
+      Success d -> d.users
+      _ -> []
   }
 
 -- Client layer
