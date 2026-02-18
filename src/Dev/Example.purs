@@ -32,14 +32,14 @@ main = launchAff_ do
     address <- F.listen { port: F.Port 0 } server
     let client = queryClient @Queries (address <> "/graphql")
 
-    query_ @"hello" client \d ->
+    client # query_ @"hello" \d ->
       Console.log d.hello
-    query_ @"users { name age }" client \d ->
+    client # query_ @"users { name age }" \d ->
       traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) d.users
-    query_ @"hello users { name email }" client \d -> do
+    client # query_ @"hello users { name email }" \d -> do
       Console.log d.hello
       traverse_ (\u -> Console.log (u.name <> " <" <> u.email <> ">")) d.users
-    query_ @"users { name }" client \d ->
+    client # query_ @"users { name }" \d ->
       traverse_ (\u -> Console.log u.name) d.users
 
 appLayer :: OmLayer (scope :: Scope) Errs { server :: F.Fastify, userRepo :: UserRepo, userTable :: Ref (Array User) }

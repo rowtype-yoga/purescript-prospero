@@ -224,26 +224,26 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Yoga_Om_Layer.s
         port: 0
     })(v.server))(function (address) {
         var client = Prospero_Client.queryClient(address + "/graphql");
-        return discard2(query_1(client)(function (d) {
+        return discard2(query_1(function (d) {
             return log(d.hello);
-        }))(function () {
-            return discard2(query_2(client)(function (d) {
+        })(client))(function () {
+            return discard2(query_2(function (d) {
                 return traverse_(function (u) {
                     return log(u.name + (", age " + show(u.age)));
                 })(d.users);
-            }))(function () {
-                return discard2(query_3(client)(function (d) {
+            })(client))(function () {
+                return discard2(query_3(function (d) {
                     return discard2(log(d.hello))(function () {
                         return traverse_(function (u) {
                             return log(u.name + (" <" + (u.email + ">")));
                         })(d.users);
                     });
-                }))(function () {
-                    return query_4(client)(function (d) {
+                })(client))(function () {
+                    return query_4(function (d) {
                         return traverse_(function (u) {
                             return log(u.name);
                         })(d.users);
-                    });
+                    })(client);
                 });
             });
         });

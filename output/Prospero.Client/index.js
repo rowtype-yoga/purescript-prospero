@@ -514,8 +514,8 @@ var query_ = function () {
                     var runQuery_2 = runQuery_1(dictReadForeign);
                     return function (dictIsSymbol) {
                         var runQuery_3 = runQuery_2(dictIsSymbol);
-                        return function (v) {
-                            return function (f) {
+                        return function (f) {
+                            return function (v) {
                                 return runQuery_3(v)(f);
                             };
                         };

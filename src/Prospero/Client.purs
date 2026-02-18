@@ -136,11 +136,10 @@ query_
   => ListToRow resultRL result
   => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
   => IsSymbol fields
-  => QueryClient q
-  -> (Record result -> Aff Unit)
+  => (Record result -> Aff Unit)
+  -> QueryClient q
   -> Aff Unit
-
-query_ (QueryClient url) f = runQuery_ @q @fields url f
+query_ f (QueryClient url) = runQuery_ @q @fields url f
 
 renderGql :: forall @sym. IsSymbol sym => Proxy sym -> String
 renderGql _ = do
