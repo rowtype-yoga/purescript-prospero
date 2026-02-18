@@ -29,7 +29,7 @@ import Prospero.Subscription (EventSource)
 import Prospero.Subscription as Sub
 import Type.Function (type (#))
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, ask, fromAff, runOmsInOm)
+import Yoga.Om (Om, ask, fromAff, onError, runOmsInOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
 
 -- App
@@ -124,8 +124,16 @@ type UserService =
 serviceLayer :: OmLayer (client :: QueryClient Queries, scope :: Scope) () { service :: UserService }
 serviceLayer = makeLayer do
   service <- runOmsInOm handleErrors
-    { hello: Om.query @Queries @"hello" <#> _.hello
-    , users: Om.query @Queries @"users { name age }" <#> _.users
+    { hello:
+        ( Om.query @Queries @"hello"
+            # onError @"partialSuccess" \{ "data": d } -> pure d
+        )
+          <#> _.hello
+    , users:
+        ( Om.query @Queries @"users { name age }"
+            # onError @"partialSuccess" \{ "data": d } -> pure d
+        )
+          <#> _.users
     }
   pure { service }
 
