@@ -17,7 +17,7 @@ import Effect.Ref as Ref
 import Prospero.Fastify (serveGraphQL)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, ask, fromAff, runOm)
+import Yoga.Om (ask, fromAff, runOm)
 
 -- Server
 --
@@ -28,11 +28,8 @@ main :: Effect Unit
 main = launchAff_ do
   table <- Ref.new [ alice, bob ] # liftEffect
   let characterRepo = makeCharacterRepo table
-  let
-    run :: forall a. Om Ctx Errs a -> Aff a
-    run = runOm { characterRepo } handleErrors
   server <- F.fastify {} # liftEffect
-  serveGraphQL schema run server # liftEffect
+  serveGraphQL schema (runOm { characterRepo } handleErrors) server # liftEffect
   _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
   log "Server running on http://localhost:4000/graphql"
 
