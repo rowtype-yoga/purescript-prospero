@@ -17,6 +17,7 @@ import * as Prospero_Client from "../Prospero.Client/index.js";
 import * as Prospero_Fastify from "../Prospero.Fastify/index.js";
 import * as Prospero_InputValue from "../Prospero.InputValue/index.js";
 import * as Prospero_Metadata from "../Prospero.Metadata/index.js";
+import * as Prospero_Om from "../Prospero.Om/index.js";
 import * as Prospero_RootResolver from "../Prospero.RootResolver/index.js";
 import * as Prospero_Schema from "../Prospero.Schema/index.js";
 import * as Record_Studio_Keys from "../Record.Studio.Keys/index.js";
@@ -26,6 +27,7 @@ import * as Yoga_Om from "../Yoga.Om/index.js";
 import * as Yoga_Om_Layer from "../Yoga.Om.Layer/index.js";
 var mapFlipped = /* #__PURE__ */ Data_Functor.mapFlipped(Yoga_Om.functorOm);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
+var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var helloIsSymbol = {
     reflectSymbol: function () {
         return "hello";
@@ -60,16 +62,15 @@ var usersIsSymbol = {
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
-var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
+var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
+var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
+var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
+var discard1 = /* #__PURE__ */ discard(Yoga_Om.bindOm);
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
 var un = /* #__PURE__ */ Data_Newtype.un();
 var show = /* #__PURE__ */ Data_Show.show(/* #__PURE__ */ Data_Array_NonEmpty_Internal.showNonEmptyArray(Data_Show.showString));
 var map = /* #__PURE__ */ Data_Functor.map(Data_Array_NonEmpty_Internal.functorNonEmptyArray);
-var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
-var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
-var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
-var discard1 = /* #__PURE__ */ discard(Yoga_Om.bindOm);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
 var topoWire1 = /* #__PURE__ */ Yoga_Om_Layer.topoWire1()()()()();
 var userTableIsSymbol = {
@@ -98,7 +99,7 @@ var serverIsSymbol = {
 var keysRLCons2 = /* #__PURE__ */ Record_Studio_Keys.keysRLCons(userRepoIsSymbol);
 var keysRLCons3 = /* #__PURE__ */ keysRLCons2(keysRLCons1);
 var keysRLCons4 = /* #__PURE__ */ Record_Studio_Keys.keysRLCons(serverIsSymbol);
-var omQuery = /* #__PURE__ */ Prospero_Client.omQuery()()()();
+var query = /* #__PURE__ */ Prospero_Om.query()()()();
 var readForeignRecord = /* #__PURE__ */ Yoga_JSON.readForeignRecord();
 var readForeignFieldsCons = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
     reflectSymbol: function () {
@@ -114,10 +115,10 @@ var readForeignFieldsCons1 = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
         return "message";
     }
 })(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()()))))(Yoga_JSON.readForeignFieldsNilRowRo)()();
-var omQuery1 = /* #__PURE__ */ omQuery(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(helloIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))(helloIsSymbol);
+var query1 = /* #__PURE__ */ query(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(helloIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))(helloIsSymbol);
 var discard2 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
 var log = /* #__PURE__ */ Effect_Class_Console.log(Effect_Aff.monadEffectAff);
-var omQuery2 = /* #__PURE__ */ omQuery(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(usersIsSymbol)(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(ageIsSymbol)(Yoga_JSON.readForeignInt)(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(nameIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())()())))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))({
+var query2 = /* #__PURE__ */ query(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(usersIsSymbol)(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(ageIsSymbol)(Yoga_JSON.readForeignInt)(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(nameIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())()())))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))({
     reflectSymbol: function () {
         return "users { name age }";
     }
@@ -140,6 +141,14 @@ var userTableLayer = function (initial) {
         };
     }));
 };
+var serverHandleErrors = {
+    exception: function (err) {
+        return liftEffect1(Effect_Exception.throwException(err));
+    },
+    argumentCoercion: function (msg) {
+        return liftEffect1(Effect_Exception.throwException(Effect_Exception.error(msg)));
+    }
+};
 var schema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(helloIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "user";
@@ -155,6 +164,24 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */
         });
     }
 });
+var serverLayer = /* #__PURE__ */ (function () {
+    var release = function (v) {
+        return Yoga_Fastify_Fastify.close(v.server);
+    };
+    var acquire = bind(ask)(function (v) {
+        var run = runOm({
+            userRepo: v.userRepo
+        })(serverHandleErrors);
+        return bind(liftEffect(fastify({})))(function (server) {
+            return discard1(liftEffect(Prospero_Fastify.serveGraphQL(schema)(run)(server)))(function () {
+                return pure({
+                    server: server
+                });
+            });
+        });
+    });
+    return Yoga_Om_Layer.makeScopedLayer(acquire)(release);
+})();
 var makeUserRepo = function (ref) {
     return {
         findAll: liftEffect1(Effect_Ref.read(ref)),
@@ -185,24 +212,6 @@ var handleErrors = {
         })(errs)))));
     }
 };
-var serverLayer = /* #__PURE__ */ (function () {
-    var release = function (v) {
-        return Yoga_Fastify_Fastify.close(v.server);
-    };
-    var acquire = bind(ask)(function (v) {
-        var run = runOm({
-            userRepo: v.userRepo
-        })(handleErrors);
-        return bind(liftEffect(fastify({})))(function (server) {
-            return discard1(liftEffect(Prospero_Fastify.serveGraphQL(schema)(run)(server)))(function () {
-                return pure({
-                    server: server
-                });
-            });
-        });
-    });
-    return Yoga_Om_Layer.makeScopedLayer(acquire)(release);
-})();
 var clientLayer = /* #__PURE__ */ Yoga_Om_Layer.makeLayer(/* #__PURE__ */ bind(ask)(function (v) {
     return bind(Yoga_Om.fromAff(listen({
         port: 0
@@ -230,10 +239,10 @@ var appLayer = /* #__PURE__ */ Yoga_Om_Layer.wireLayers()(/* #__PURE__ */ topoWi
         email: "bob@example.com"
     } ])
 });
-var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Yoga_Om_Layer.scoped()()()(handleErrors)(appLayer)(function (ctx) {
-    return bind1(runOm(ctx)(handleErrors)(omQuery1))(function (v) {
+var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Yoga_Om_Layer.scoped()()()(serverHandleErrors)(appLayer)(function (ctx) {
+    return bind1(runOm(ctx)(handleErrors)(query1))(function (v) {
         return discard2(log(v.hello))(function () {
-            return bind1(runOm(ctx)(handleErrors)(omQuery2))(function (v1) {
+            return bind1(runOm(ctx)(handleErrors)(query2))(function (v1) {
                 return traverse_(function (u) {
                     return log(u.name + (", age " + show1(u.age)));
                 })(v1.users);
@@ -246,6 +255,7 @@ export {
     appLayer,
     clientLayer,
     serverLayer,
+    serverHandleErrors,
     User,
     schema,
     handleErrors,

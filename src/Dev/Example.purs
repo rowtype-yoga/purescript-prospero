@@ -14,7 +14,8 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (QueryClient, queryClient, omQuery)
+import Prospero.Client (QueryClient, queryClient)
+import Prospero.Om (query) as Om
 import Data.Array.NonEmpty (NonEmptyArray)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
@@ -29,19 +30,12 @@ import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLa
 
 main :: Effect Unit
 main = launchAff_ do
-  scoped handleErrors appLayer \ctx -> do
-    { hello: greeting } <- runOm ctx handleErrors (omQuery @"hello")
+  scoped serverHandleErrors appLayer \ctx -> do
+    { hello: greeting } <- runOm ctx handleErrors (Om.query @"hello")
     Console.log greeting
-    { users: allUsers } <- runOm ctx handleErrors (omQuery @"users { name age }")
+    { users: allUsers } <- runOm ctx handleErrors (Om.query @"users { name age }")
     traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) allUsers
 
-appLayer
-  :: OmLayer (scope :: Scope) Errs
-       { client :: QueryClient Queries
-       , server :: F.Fastify
-       , userRepo :: UserRepo
-       , userTable :: Ref (Array User)
-       }
 appLayer = wireLayers
   { client: clientLayer
   , server: serverLayer
@@ -62,18 +56,26 @@ clientLayer = makeLayer do
 
 -- Server layer
 
-serverLayer :: OmLayer (userRepo :: UserRepo, scope :: Scope) Errs { server :: F.Fastify }
+type ServerErrs = (argumentCoercion :: String)
+
+serverLayer :: OmLayer (userRepo :: UserRepo, scope :: Scope) ServerErrs { server :: F.Fastify }
 serverLayer = makeScopedLayer acquire release
   where
   acquire = do
     { userRepo } <- ask
     let
-      run :: forall a. Om Ctx Errs a -> Aff a
-      run = runOm { userRepo } handleErrors
+      run :: forall a. Om Ctx ServerErrs a -> Aff a
+      run = runOm { userRepo } serverHandleErrors
     server <- F.fastify {} # liftEffect
     server # serveGraphQL schema run # liftEffect
     pure { server }
   release { server } = F.close server
+
+serverHandleErrors :: forall a. { exception :: Error -> Aff a, argumentCoercion :: String -> Aff a }
+serverHandleErrors =
+  { exception: \err -> liftEffect (throwException err)
+  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  }
 
 -- Schema
 
@@ -91,7 +93,7 @@ instance IsGql Object "User" User
 type Ctx = { userRepo :: UserRepo }
 type Errs = (argumentCoercion :: String, queryError :: NonEmptyArray { message :: String })
 
-schema :: forall gql. GraphQL Ctx Errs gql
+schema :: forall gql. GraphQL Ctx ServerErrs gql
 schema = graphql @Queries
   { hello: pure "world"
   , users: do

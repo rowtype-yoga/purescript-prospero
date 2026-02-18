@@ -3,7 +3,6 @@ import * as $foreign from "./foreign.js";
 import * as Control_Applicative from "../Control.Applicative/index.js";
 import * as Control_Bind from "../Control.Bind/index.js";
 import * as Control_Monad_Error_Class from "../Control.Monad.Error.Class/index.js";
-import * as Control_Monad_Reader_Class from "../Control.Monad.Reader.Class/index.js";
 import * as Data_Array from "../Data.Array/index.js";
 import * as Data_Array_NonEmpty from "../Data.Array.NonEmpty/index.js";
 import * as Data_Either from "../Data.Either/index.js";
@@ -23,8 +22,6 @@ import * as Fetch_Internal_RequestBody from "../Fetch.Internal.RequestBody/index
 import * as Foreign from "../Foreign/index.js";
 import * as Type_Proxy from "../Type.Proxy/index.js";
 import * as Yoga_JSON from "../Yoga.JSON/index.js";
-import * as Yoga_Om from "../Yoga.Om/index.js";
-import * as Yoga_Om_Error from "../Yoga.Om.Error/index.js";
 var writeJSON = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ Yoga_JSON.writeForeignRecord()(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons({
     reflectSymbol: function () {
         return "query";
@@ -50,14 +47,6 @@ var pure = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Data_Maybe.bindMaybe);
 var bind2 = /* #__PURE__ */ Control_Bind.bind(Control_Bind.bindArray);
 var intercalate = /* #__PURE__ */ Data_Array.intercalate(Data_Monoid.monoidString);
-var bind3 = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
-var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
-var pure1 = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
-var $$throw = /* #__PURE__ */ Yoga_Om["throw"](/* #__PURE__ */ Yoga_Om_Error.singletonVariantRecord()()()({
-    reflectSymbol: function () {
-        return "queryError";
-    }
-}))(Yoga_Om.monadThrowVariantExceptio);
 var Selection = function (x) {
     return x;
 };
@@ -423,19 +412,19 @@ var runSelection = function (dictReadForeign) {
                                     message: "No data returned"
                                 }));
                             };
-                            throw new Error("Failed pattern match at Prospero.Client (line 90, column 12 - line 94, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                            throw new Error("Failed pattern match at Prospero.Client (line 89, column 12 - line 93, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
                         })());
                     };
-                    throw new Error("Failed pattern match at Prospero.Client (line 87, column 3 - line 94, column 94): " + [ v2.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Client (line 86, column 3 - line 93, column 94): " + [ v2.constructor.name ]);
                 });
             });
         };
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $221 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($222) {
-        return $foreign.jsonToGraphQLArgs($221($222));
+    var $195 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($196) {
+        return $foreign.jsonToGraphQLArgs($195($196));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -522,37 +511,6 @@ var query = function () {
         };
     };
 };
-var query1 = /* #__PURE__ */ query()()()();
-var omQuery = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function (dictReadForeign) {
-                    var query2 = query1(dictReadForeign);
-                    return function (dictIsSymbol) {
-                        var query3 = query2(dictIsSymbol);
-                        return bind3(ask)(function (v) {
-                            return bind3(Yoga_Om.fromAff(query3(v.client)))(function (result) {
-                                if (result instanceof Success) {
-                                    return pure1(result.value0);
-                                };
-                                if (result instanceof PartialSuccess) {
-                                    return pure1(result.value0);
-                                };
-                                if (result instanceof Failure) {
-                                    return $$throw({
-                                        queryError: result.value0
-                                    });
-                                };
-                                throw new Error("Failed pattern match at Prospero.Client (line 169, column 3 - line 172, column 47): " + [ result.constructor.name ]);
-                            });
-                        });
-                    };
-                };
-            };
-        };
-    };
-};
 var runQuery_ = function () {
     return function () {
         return function () {
@@ -616,7 +574,6 @@ export {
     queryClient,
     query,
     query_,
-    omQuery,
     renderGql,
     normalizeFieldList,
     recordRowRecord,
