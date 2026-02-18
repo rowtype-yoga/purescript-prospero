@@ -46,7 +46,7 @@ var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Yoga_Om.bindOm);
-var topoWire1 = /* #__PURE__ */ Yoga_Om_Layer.topoWire1()()()();
+var topoWire1 = /* #__PURE__ */ Yoga_Om_Layer.topoWire1()()()()();
 var characterTableIsSymbol = {
     reflectSymbol: function () {
         return "characterTable";

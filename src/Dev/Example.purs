@@ -2,21 +2,102 @@ module Dev.Example where
 
 import Prelude
 
+import Data.Array (filter, head)
 import Data.Foldable (traverse_)
-import Data.Maybe (Maybe(..))
-import Data.Newtype (class Newtype)
+import Data.Maybe (Maybe)
+import Data.Newtype (class Newtype, un)
 import Effect (Effect)
-import Effect.Aff (launchAff_)
-import Effect.Class.Console as Console
-import Prospero.Client (QueryResult(..), runQuery)
+import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
-import Prospero.Fastify (serveGraphQL, runSimple, SimpleErrs)
+import Effect.Class.Console as Console
+import Effect.Exception (Error, throwException)
+import Effect.Exception as Exn
+import Effect.Ref (Ref)
+import Effect.Ref as Ref
+import Prospero.Client (QueryResult(..), runQuery)
+import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
+import Yoga.Om (Om, ask, fromAff, runOm)
+import Yoga.Om.Layer (OmLayer, Scope, makeLayer, wireLayers, withScopedWith)
 
--- Pure schema — shared by server and client, no effects
+-- App
+
+main :: Effect Unit
+main = launchAff_ do
+  withScopedWith handleErrors appLayer \{ server } -> do
+    address <- F.listen { port: F.Port 0 } server
+
+    Console.log "=== Prospero Example ==="
+    Console.log ""
+
+    Console.log "--- query @Queries @\"hello\" ---"
+    r1 <- runQuery @Queries @"hello" (address <> "/graphql")
+    case r1 of
+      Success d -> Console.log ("  hello: " <> d.hello)
+      _ -> Console.log "  failed"
+    Console.log ""
+
+    Console.log "--- query @Queries @\"users { name age }\" ---"
+    r2 <- runQuery @Queries @"users { name age }" (address <> "/graphql")
+    case r2 of
+      Success d ->
+        traverse_ (\u -> Console.log ("  " <> u.name <> ", age " <> show u.age)) d.users
+      _ -> Console.log "  failed"
+    Console.log ""
+
+    Console.log "--- query @Queries @\"hello users { name email }\" ---"
+    r3 <- runQuery @Queries @"hello users { name email }" (address <> "/graphql")
+    case r3 of
+      Success d -> do
+        Console.log ("  hello: " <> d.hello)
+        traverse_ (\u -> Console.log ("  " <> u.name <> " <" <> u.email <> ">")) d.users
+      _ -> Console.log "  failed"
+    Console.log ""
+
+    Console.log "--- query @Queries @\"users { name }\" ---"
+    r4 <- runQuery @Queries @"users { name }" (address <> "/graphql")
+    case r4 of
+      Success d -> traverse_ (\u -> Console.log ("  " <> u.name)) d.users
+      _ -> Console.log "  failed"
+    Console.log ""
+
+    Console.log "--- invalid query → Failure ---"
+    r5 <- runQuery @Queries @"hello" (address <> "/graphql-typo")
+    case r5 of
+      Success _ -> Console.log "  unexpected success"
+      PartialSuccess _ _ -> Console.log "  partial success with errors"
+      Failure _ -> Console.log "  got Failure (as expected)"
+    Console.log ""
+
+    F.close server
+    Console.log "=== Done ==="
+
+appLayer :: OmLayer (scope :: Scope) Errs { server :: F.Fastify, userRepo :: UserRepo, userTable :: Ref (Array User) }
+appLayer = wireLayers
+  { server: serverLayer
+  , userRepo: userRepoLayer
+  , userTable: userTableLayer
+      [ User { name: "Alice", age: 30, email: "alice@example.com" }
+      , User { name: "Bob", age: 25, email: "bob@example.com" }
+      ]
+  }
+
+-- Server layer
+
+serverLayer :: OmLayer (userRepo :: UserRepo, scope :: Scope) Errs { server :: F.Fastify }
+serverLayer = makeLayer do
+  { userRepo } <- ask
+  let
+    run :: forall a. Om Ctx Errs a -> Aff a
+    run = runOm { userRepo } handleErrors
+  server <- F.fastify {} # liftEffect
+  server # serveGraphQL schema run # liftEffect
+  pure { server }
+
+-- Schema
 
 type Queries =
   { hello :: GqlQuery Unit String
@@ -29,76 +110,50 @@ newtype User = User { name :: String, age :: Int, email :: String }
 derive instance Newtype User _
 instance IsGql Object "User" User
 
--- Server implementation — graphql @Queries derives Om types
+type Ctx = { userRepo :: UserRepo }
+type Errs = (argumentCoercion :: String)
 
-schema :: forall gql. GraphQL {} SimpleErrs gql
+schema :: forall gql. GraphQL Ctx Errs gql
 schema = graphql @Queries
   { hello: pure "world"
-  , users: pure
-      [ User { name: "Alice", age: 30, email: "alice@example.com" }
-      , User { name: "Bob", age: 25, email: "bob@example.com" }
-      ]
-  , user: \{ name } ->
-      pure case name of
-        "Alice" -> Just (User { name: "Alice", age: 30, email: "alice@example.com" })
-        "Bob" -> Just (User { name: "Bob", age: 25, email: "bob@example.com" })
-        _ -> Nothing
+  , users: do
+      { userRepo } <- ask
+      userRepo.findAll # fromAff
+  , user: \{ name } -> do
+      { userRepo } <- ask
+      userRepo.findByName name # fromAff
   }
 
--- Client — type-safe queries with compile-time field validation
+-- Errors
 
-main :: Effect Unit
-main = launchAff_ do
-  server <- F.fastify {} # liftEffect
-  server # serveGraphQL schema runSimple # liftEffect
-  address <- F.listen { port: F.Port 0 } server
+handleErrors :: forall a. { exception :: Error -> Aff a, argumentCoercion :: String -> Aff a }
+handleErrors =
+  { exception: \err -> liftEffect (throwException err)
+  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  }
 
-  Console.log "=== Prospero Example ==="
-  Console.log ""
+-- Repo
 
-  -- 1. Scalar field
-  Console.log "--- query @Queries @\"hello\" ---"
-  r1 <- runQuery @Queries @"hello" (address <> "/graphql")
-  case r1 of
-    Success d -> Console.log ("  hello: " <> d.hello)
-    _ -> Console.log "  failed"
-  Console.log ""
+type UserRepo =
+  { findAll :: Aff (Array User)
+  , findByName :: String -> Aff (Maybe User)
+  }
 
-  -- 2. Nested selection (only name and age, not email)
-  Console.log "--- query @Queries @\"users { name age }\" ---"
-  r2 <- runQuery @Queries @"users { name age }" (address <> "/graphql")
-  case r2 of
-    Success d ->
-      traverse_ (\u -> Console.log ("  " <> u.name <> ", age " <> show u.age)) d.users
-    _ -> Console.log "  failed"
-  Console.log ""
+userRepoLayer :: OmLayer (userTable :: Ref (Array User), scope :: Scope) () { userRepo :: UserRepo }
+userRepoLayer = makeLayer do
+  { userTable } <- ask
+  pure { userRepo: makeUserRepo userTable }
 
-  -- 3. Multiple fields in one query
-  Console.log "--- query @Queries @\"hello users { name email }\" ---"
-  r3 <- runQuery @Queries @"hello users { name email }" (address <> "/graphql")
-  case r3 of
-    Success d -> do
-      Console.log ("  hello: " <> d.hello)
-      traverse_ (\u -> Console.log ("  " <> u.name <> " <" <> u.email <> ">")) d.users
-    _ -> Console.log "  failed"
-  Console.log ""
+makeUserRepo :: Ref (Array User) -> UserRepo
+makeUserRepo ref =
+  { findAll: Ref.read ref # liftEffect
+  , findByName: \name -> do
+      users <- Ref.read ref # liftEffect
+      pure (head (filter (\u -> (un User u).name == name) users))
+  }
 
-  -- 4. Just one field
-  Console.log "--- query @Queries @\"users { name }\" ---"
-  r4 <- runQuery @Queries @"users { name }" (address <> "/graphql")
-  case r4 of
-    Success d -> traverse_ (\u -> Console.log ("  " <> u.name)) d.users
-    _ -> Console.log "  failed"
-  Console.log ""
+-- Table
 
-  -- 5. Bad endpoint → Failure
-  Console.log "--- invalid query → Failure ---"
-  r5 <- runQuery @Queries @"hello" (address <> "/graphql-typo")
-  case r5 of
-    Success _ -> Console.log "  unexpected success"
-    PartialSuccess _ _ -> Console.log "  partial success with errors"
-    Failure _ -> Console.log "  got Failure (as expected)"
-  Console.log ""
-
-  F.close server
-  Console.log "=== Done ==="
+userTableLayer :: Array User -> OmLayer (scope :: Scope) () { userTable :: Ref (Array User) }
+userTableLayer initial = makeLayer do
+  Ref.new initial # liftEffect <#> \ref -> { userTable: ref }

@@ -82,26 +82,6 @@ var OmLayer = /* #__PURE__ */ (function () {
 var Scope = function (x) {
     return x;
 };
-var validateWiringRLNil = {};
-var validateWiringRLConsOmLay = function () {
-    return function () {
-        return function () {
-            return function () {
-                return {};
-            };
-        };
-    };
-};
-var validateReqsNil = {};
-var validateReqsCons = function () {
-    return function () {
-        return function () {
-            return {};
-        };
-    };
-};
-var validateReqFoundTrue = {};
-var validateReqFoundFalse = undefined;
 var topoWireNil = {
     topoWire: function (v) {
         return function (v1) {
@@ -115,6 +95,10 @@ var printLayersRLNilText$34$34 = {};
 var printLayersRL = function () {
     return {};
 };
+var printLayersASCIINilText$34$34 = {};
+var printLayersASCII = function () {
+    return {};
+};
 var printEdgesRLNilText$34$34 = {};
 var printEdgesRLConsOmLayerRe = function () {
     return function () {
@@ -125,22 +109,22 @@ var printEdgesRLConsOmLayerRe = function () {
         };
     };
 };
+var printEdgesASCIINilText$34$34 = {};
+var printEdgesASCIIConsOmLaye = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return {};
+                };
+            };
+        };
+    };
+};
 var hasLabelNilFalse = {};
 var hasLabelConsTrue = {};
 var hasLabelCons = function () {
     return {};
-};
-var hasAnyProviderNilFalse = {};
-var hasAnyProviderMatchTrueTr = {};
-var hasAnyProviderMatchFalse = function () {
-    return {};
-};
-var hasAnyProviderConsOmLayer = function () {
-    return function () {
-        return function () {
-            return {};
-        };
-    };
 };
 var functorParOmLayer = {
     map: function (f) {
@@ -178,6 +162,14 @@ var filterScopeConsCons = function () {
     return {};
 };
 var filterScopeCons$34scope$34Sco = {};
+var emitIncomingNilText$34$34 = {};
+var emitIncomingConsAboveText = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
 var emitEdgesNilText$34$34 = {};
 var emitEdgesConsAboveText = function () {
     return function () {
@@ -227,16 +219,6 @@ var applicativeParOmLayer = {
     Apply0: function () {
         return applyParOmLayer;
     }
-};
-var allReqsProvidedStepTrue = function () {
-    return {};
-};
-var allReqsProvidedStepFalseF = {};
-var allReqsProvidedNilTrue = {};
-var allReqsProvidedCons = function () {
-    return function () {
-        return {};
-    };
 };
 var allLabelsInNilTrue = {};
 var allLabelsInCons = function () {
@@ -314,10 +296,10 @@ var withCache = function (layerId) {
                             });
                         });
                     };
-                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 197, column 7 - line 202, column 20): " + [ cached.constructor.name ]);
+                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 193, column 7 - line 198, column 20): " + [ cached.constructor.name ]);
                 });
             };
-            throw new Error("Failed pattern match at Yoga.Om.Layer (line 193, column 3 - line 202, column 20): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Yoga.Om.Layer (line 189, column 3 - line 198, column 20): " + [ v.constructor.name ]);
         });
     };
 };
@@ -544,38 +526,40 @@ var topoWire1 = function () {
     return function () {
         return function () {
             return function () {
-                return function (dictIsSymbol) {
-                    var get = Record.get(dictIsSymbol)();
-                    return function () {
+                return function () {
+                    return function (dictIsSymbol) {
+                        var get = Record.get(dictIsSymbol)();
                         return function () {
                             return function () {
                                 return function () {
-                                    return function (dictKeys) {
-                                        var expand1 = expand(dictKeys);
-                                        return function (dictKeys1) {
-                                            return function (dictKeys2) {
-                                                return function () {
+                                    return function () {
+                                        return function (dictKeys) {
+                                            var expand1 = expand(dictKeys);
+                                            return function (dictKeys1) {
+                                                return function (dictKeys2) {
                                                     return function () {
                                                         return function () {
                                                             return function () {
                                                                 return function () {
                                                                     return function () {
-                                                                        return function (dictTopoWire) {
-                                                                            var topoWire2 = topoWire(dictTopoWire);
-                                                                            return {
-                                                                                topoWire: function (v) {
-                                                                                    return function (layers) {
-                                                                                        return function (acc) {
-                                                                                            var next = get(Type_Proxy["Proxy"].value)(layers);
-                                                                                            var combined = new OmLayer(freshId(Data_Unit.unit), bind(expandErr(buildLayer(acc)))(function (accProv) {
-                                                                                                return bind(widenCtx(accProv)(expand1(buildLayer(next))))(function (nextProv) {
-                                                                                                    return pure1(merge(accProv)(nextProv));
-                                                                                                });
-                                                                                            }));
-                                                                                            return topoWire2(Type_Proxy["Proxy"].value)(layers)(combined);
+                                                                        return function () {
+                                                                            return function (dictTopoWire) {
+                                                                                var topoWire2 = topoWire(dictTopoWire);
+                                                                                return {
+                                                                                    topoWire: function (v) {
+                                                                                        return function (layers) {
+                                                                                            return function (acc) {
+                                                                                                var next = get(Type_Proxy["Proxy"].value)(layers);
+                                                                                                var combined = new OmLayer(freshId(Data_Unit.unit), bind(expandErr(buildLayer(acc)))(function (accProv) {
+                                                                                                    return bind(widenCtx(accProv)(expand1(buildLayer(next))))(function (nextProv) {
+                                                                                                        return pure1(merge(accProv)(nextProv));
+                                                                                                    });
+                                                                                                }));
+                                                                                                return topoWire2(Type_Proxy["Proxy"].value)(layers)(combined);
+                                                                                            };
                                                                                         };
-                                                                                    };
-                                                                                }
+                                                                                    }
+                                                                                };
                                                                             };
                                                                         };
                                                                     };
@@ -687,19 +671,11 @@ export {
     printLayersRL,
     printEdgesRLNilText$34$34,
     printEdgesRLConsOmLayerRe,
-    allReqsProvidedNilTrue,
-    allReqsProvidedCons,
-    allReqsProvidedStepTrue,
-    allReqsProvidedStepFalseF,
-    hasAnyProviderNilFalse,
-    hasAnyProviderConsOmLayer,
-    hasAnyProviderMatchTrueTr,
-    hasAnyProviderMatchFalse,
-    validateWiringRLNil,
-    validateWiringRLConsOmLay,
-    validateReqsNil,
-    validateReqsCons,
-    validateReqFoundTrue,
-    validateReqFoundFalse
+    emitIncomingNilText$34$34,
+    emitIncomingConsAboveText,
+    printLayersASCIINilText$34$34,
+    printLayersASCII,
+    printEdgesASCIINilText$34$34,
+    printEdgesASCIIConsOmLaye
 };
 //# sourceMappingURL=index.js.map
