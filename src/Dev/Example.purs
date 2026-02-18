@@ -14,37 +14,52 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
+import Data.Array.NonEmpty (NonEmptyArray)
 import Prospero.Client (QueryClient, queryClient)
 import Prospero.Om (query) as Om
-import Data.Array.NonEmpty (NonEmptyArray)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
 import Prospero.RootResolver (GraphQL, graphql)
 
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, ask, fromAff, runOm)
+import Yoga.Om (Om, ask, fromAff, runOm, runOmRecord)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
 
 -- App
 
 main :: Effect Unit
 main = launchAff_ do
-  scoped serverHandleErrors appLayer \ctx -> do
-    { hello: greeting } <- runOm ctx handleErrors (Om.query @"hello")
-    Console.log greeting
-    { users: allUsers } <- runOm ctx handleErrors (Om.query @"users { name age }")
-    traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) allUsers
+  scoped serverHandleErrors appLayer \{ service } -> do
+    { hello, users } <- service
+    Console.log hello
+    traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) users
 
-appLayer = wireLayers
-  { client: clientLayer
-  , server: serverLayer
-  , userRepo: userRepoLayer
-  , userTable: userTableLayer
-      [ User { name: "Alice", age: 30, email: "alice@example.com" }
-      , User { name: "Bob", age: 25, email: "bob@example.com" }
-      ]
-  }
+  where
+  appLayer = wireLayers
+    { service: serviceLayer
+    , client: clientLayer
+    , server: serverLayer
+    , userRepo: userRepoLayer
+    , userTable: userTableLayer
+        [ User { name: "Alice", age: 30, email: "alice@example.com" }
+        , User { name: "Bob", age: 25, email: "bob@example.com" }
+        ]
+    }
+
+-- Service layer
+
+type UserService = Aff { hello :: String, users :: Array { name :: String, age :: Int } }
+
+serviceLayer :: OmLayer (client :: QueryClient Queries, scope :: Scope) () { service :: UserService }
+serviceLayer = makeLayer do
+  ctx <- ask
+  pure
+    { service: runOmRecord ctx handleErrors
+        { hello: Om.query @Queries @"hello" <#> _.hello
+        , users: Om.query @Queries @"users { name age }" <#> _.users
+        }
+    }
 
 -- Client layer
 
@@ -91,7 +106,6 @@ derive instance Newtype User _
 instance IsGql Object "User" User
 
 type Ctx = { userRepo :: UserRepo }
-type Errs = (argumentCoercion :: String, queryError :: NonEmptyArray { message :: String })
 
 schema :: forall gql. GraphQL Ctx ServerErrs gql
 schema = graphql @Queries

@@ -2,8 +2,73 @@
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Reflectable from "../Data.Reflectable/index.js";
 import * as Data_Symbol from "../Data.Symbol/index.js";
+import * as Safe_Coerce from "../Safe.Coerce/index.js";
 import * as Type_Proxy from "../Type.Proxy/index.js";
-import * as Unsafe_Coerce from "../Unsafe.Coerce/index.js";
+var coerce = /* #__PURE__ */ Safe_Coerce.coerce();
+var Private = function (x) {
+    return x;
+};
+var Named = function (x) {
+    return x;
+};
+var Name = function (x) {
+    return x;
+};
+var MaxAge = function (x) {
+    return x;
+};
+var Excluded = function (x) {
+    return x;
+};
+var Described = function (x) {
+    return x;
+};
+var Deprecated = function (x) {
+    return x;
+};
+var Cost = function (x) {
+    return x;
+};
+var newtypePrivate_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
+var newtypeNamed_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
+var newtypeName_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
+var newtypeMaxAge_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
+var newtypeExcluded_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
+var newtypeDescribed_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
+var newtypeDeprecated_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
+var newtypeCost_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
 var hasGqlNameNamed = function (dictIsSymbol) {
     var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
     return {
@@ -85,10 +150,10 @@ var hasGqlCacheControl = {
         };
     }
 };
-var $$private = Unsafe_Coerce.unsafeCoerce;
-var named = Unsafe_Coerce.unsafeCoerce;
-var nameType = Unsafe_Coerce.unsafeCoerce;
-var maxAge = Unsafe_Coerce.unsafeCoerce;
+var $$private = coerce;
+var named = coerce;
+var nameType = coerce;
+var maxAge = coerce;
 var gqlFieldName = function (dict) {
     return dict.gqlFieldName;
 };
@@ -231,17 +296,14 @@ var hasGqlCacheControlPrivate = function (dictHasGqlCacheControl) {
         }
     };
 };
-var excluded = Unsafe_Coerce.unsafeCoerce;
-var described = Unsafe_Coerce.unsafeCoerce;
-var deprecated = Unsafe_Coerce.unsafeCoerce;
-var cost = Unsafe_Coerce.unsafeCoerce;
+var excluded = coerce;
+var described = coerce;
+var deprecated = coerce;
+var cost = coerce;
 export {
-    gqlCacheControl,
-    gqlCost,
-    gqlDeprecationReason,
     gqlDescription,
-    gqlExcluded,
-    gqlFieldName,
+    gqlDeprecationReason,
+    gqlCost,
     described,
     deprecated,
     cost,
@@ -250,6 +312,9 @@ export {
     named,
     nameType,
     excluded,
+    gqlExcluded,
+    gqlFieldName,
+    gqlCacheControl,
     hasGqlDescriptionDescribe,
     hasGqlDescriptionNamed,
     hasGqlDescription,
@@ -261,6 +326,14 @@ export {
     hasGqlCostDeprecated,
     hasGqlCostNamed,
     hasGqlCost,
+    newtypeDescribed_,
+    newtypeDeprecated_,
+    newtypeCost_,
+    newtypeMaxAge_,
+    newtypePrivate_,
+    newtypeNamed_,
+    newtypeName_,
+    newtypeExcluded_,
     hasGqlExcludedExcluded,
     hasGqlExcluded,
     hasGqlNameNamed,

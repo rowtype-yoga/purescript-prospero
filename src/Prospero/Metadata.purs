@@ -1,10 +1,48 @@
-module Prospero.Metadata where
+module Prospero.Metadata
+  ( class HasGqlDescription
+  , gqlDescription
+  , class HasGqlDeprecated
+  , gqlDeprecationReason
+  , class IsGql
+  , Object
+  , Enum
+  , Union
+  , Interface
+  , Scalar
+  , InputObject
+  , class HasGqlCost
+  , gqlCost
+  , Described
+  , described
+  , Deprecated
+  , deprecated
+  , Cost
+  , cost
+  , MaxAge
+  , maxAge
+  , Private
+  , private
+  , Named
+  , named
+  , Name
+  , nameType
+  , Excluded
+  , excluded
+  , class HasGqlExcluded
+  , gqlExcluded
+  , class HasGqlName
+  , gqlFieldName
+  , CacheHint
+  , class HasGqlCacheControl
+  , gqlCacheControl
+  ) where
 
 import Data.Maybe (Maybe(..))
+import Data.Newtype (class Newtype)
 import Data.Reflectable (class Reflectable, reflectType)
 import Data.Symbol (class IsSymbol, reflectSymbol)
+import Safe.Coerce (coerce)
 import Type.Proxy (Proxy(..))
-import Unsafe.Coerce (unsafeCoerce)
 
 class HasGqlDescription :: Type -> Constraint
 class HasGqlDescription ty where
@@ -57,53 +95,69 @@ else instance HasGqlCost ty where
 
 -- Field-level metadata wrappers
 
-data Described :: Symbol -> Type -> Type
-data Described desc a
+newtype Described :: Symbol -> Type -> Type
+newtype Described desc a = Described a
+
+derive instance Newtype (Described desc a) _
 
 described :: forall @desc a. a -> Described desc a
-described = unsafeCoerce
+described = coerce
 
-data Deprecated :: Symbol -> Type -> Type
-data Deprecated reason a
+newtype Deprecated :: Symbol -> Type -> Type
+newtype Deprecated reason a = Deprecated a
+
+derive instance Newtype (Deprecated reason a) _
 
 deprecated :: forall @reason a. a -> Deprecated reason a
-deprecated = unsafeCoerce
+deprecated = coerce
 
-data Cost :: Int -> Type -> Type
-data Cost cost a
+newtype Cost :: Int -> Type -> Type
+newtype Cost cost a = Cost a
+
+derive instance Newtype (Cost cost a) _
 
 cost :: forall @cost a. a -> Cost cost a
-cost = unsafeCoerce
+cost = coerce
 
-data MaxAge :: Int -> Type -> Type
-data MaxAge seconds a
+newtype MaxAge :: Int -> Type -> Type
+newtype MaxAge seconds a = MaxAge a
+
+derive instance Newtype (MaxAge seconds a) _
 
 maxAge :: forall @seconds a. a -> MaxAge seconds a
-maxAge = unsafeCoerce
+maxAge = coerce
 
-data Private :: Type -> Type
-data Private a
+newtype Private :: Type -> Type
+newtype Private a = Private a
+
+derive instance Newtype (Private a) _
 
 private :: forall a. a -> Private a
-private = unsafeCoerce
+private = coerce
 
-data Named :: Symbol -> Type -> Type
-data Named gqlName a
+newtype Named :: Symbol -> Type -> Type
+newtype Named gqlName a = Named a
+
+derive instance Newtype (Named gqlName a) _
 
 named :: forall @gqlName a. a -> Named gqlName a
-named = unsafeCoerce
+named = coerce
 
-data Name :: Symbol -> Type -> Type
-data Name name a
+newtype Name :: Symbol -> Type -> Type
+newtype Name name a = Name a
+
+derive instance Newtype (Name name a) _
 
 nameType :: forall @name a. a -> Name name a
-nameType = unsafeCoerce
+nameType = coerce
 
-data Excluded :: Type -> Type
-data Excluded a
+newtype Excluded :: Type -> Type
+newtype Excluded a = Excluded a
+
+derive instance Newtype (Excluded a) _
 
 excluded :: forall a. a -> Excluded a
-excluded = unsafeCoerce
+excluded = coerce
 
 -- Field exclusion check
 

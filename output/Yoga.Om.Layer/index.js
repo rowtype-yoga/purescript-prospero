@@ -91,12 +91,91 @@ var topoWireNil = {
         };
     }
 };
+var renderProviderDepsNotProv = {};
+var renderProviderDeps = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var renderDepTreeNilText$34$34 = {};
+var renderDepTreeConsNil = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function () {
+                        return {};
+                    };
+                };
+            };
+        };
+    };
+};
+var renderDepTreeConsAbove = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function () {
+                        return function () {
+                            return {};
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
+var renderDepChildNodeTrueBes = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var renderDepChildNodeFalseAb = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function () {
+                        return function () {
+                            return function () {
+                                return function () {
+                                    return function () {
+                                        return {};
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
 var printLayersRLNilText$34$34 = {};
 var printLayersRL = function () {
     return {};
 };
 var printLayersASCIINilText$34$34 = {};
 var printLayersASCII = function () {
+    return {};
+};
+var printLayerDispatchTrueAbo = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return {};
+                };
+            };
+        };
+    };
+};
+var printLayerDispatchFalse = function () {
     return {};
 };
 var printEdgesRLNilText$34$34 = {};
@@ -114,17 +193,29 @@ var printEdgesASCIIConsOmLaye = function () {
     return function () {
         return function () {
             return function () {
-                return function () {
-                    return {};
-                };
+                return {};
             };
         };
     };
 };
+var isNotProvidedNotProvidedT = {};
+var isNotProvidedFalse = {};
 var hasLabelNilFalse = {};
 var hasLabelConsTrue = {};
 var hasLabelCons = function () {
     return {};
+};
+var hasDirectMissingOrTrueTru = {};
+var hasDirectMissingOrFalse = function () {
+    return {};
+};
+var hasDirectMissingNilFalse = {};
+var hasDirectMissingCons = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
 };
 var functorParOmLayer = {
     map: function (f) {
@@ -145,7 +236,7 @@ var findReadyConsOmLayerRecor = function () {
         };
     };
 };
-var findProviderNil$34$qmark$qmark$qmark$34 = {};
+var findProviderNilNotProvide = {};
 var findProviderMatchTrue = {};
 var findProviderMatchFalseCon = function () {
     return {};
@@ -157,19 +248,17 @@ var findProviderConsOmLayerRe = function () {
         };
     };
 };
+var findLayerReqsConsOmLayerR = function () {
+    return {};
+};
+var findLayerReqsCons = function () {
+    return {};
+};
 var filterScopeNilNil = {};
 var filterScopeConsCons = function () {
     return {};
 };
 var filterScopeCons$34scope$34Sco = {};
-var emitIncomingNilText$34$34 = {};
-var emitIncomingConsAboveText = function () {
-    return function () {
-        return function () {
-            return {};
-        };
-    };
-};
 var emitEdgesNilText$34$34 = {};
 var emitEdgesConsAboveText = function () {
     return function () {
@@ -179,6 +268,14 @@ var emitEdgesConsAboveText = function () {
                     return {};
                 };
             };
+        };
+    };
+};
+var dashesFor$34$34$34$34 = {};
+var dashesFor = function () {
+    return function () {
+        return function () {
+            return {};
         };
     };
 };
@@ -200,6 +297,25 @@ var checkAllLabelsExistNil = {};
 var checkAllLabelsExistCons = function () {
     return function () {
         return {};
+    };
+};
+var boxTop = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var boxMid = function () {
+    return function () {
+        return {};
+    };
+};
+var boxBot = function () {
+    return function () {
+        return function () {
+            return {};
+        };
     };
 };
 var applyParOmLayer = {
@@ -296,10 +412,10 @@ var withCache = function (layerId) {
                             });
                         });
                     };
-                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 194, column 7 - line 199, column 20): " + [ cached.constructor.name ]);
+                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 203, column 7 - line 208, column 20): " + [ cached.constructor.name ]);
                 });
             };
-            throw new Error("Failed pattern match at Yoga.Om.Layer (line 190, column 3 - line 199, column 20): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Yoga.Om.Layer (line 199, column 3 - line 208, column 20): " + [ v.constructor.name ]);
         });
     };
 };
@@ -666,7 +782,7 @@ export {
     filterScopeNilNil,
     filterScopeCons$34scope$34Sco,
     filterScopeConsCons,
-    findProviderNil$34$qmark$qmark$qmark$34,
+    findProviderNilNotProvide,
     findProviderConsOmLayerRe,
     findProviderMatchTrue,
     findProviderMatchFalseCon,
@@ -679,8 +795,28 @@ export {
     printLayersRL,
     printEdgesRLNilText$34$34,
     printEdgesRLConsOmLayerRe,
-    emitIncomingNilText$34$34,
-    emitIncomingConsAboveText,
+    dashesFor$34$34$34$34,
+    dashesFor,
+    boxTop,
+    boxMid,
+    boxBot,
+    renderDepChildNodeTrueBes,
+    renderDepChildNodeFalseAb,
+    isNotProvidedNotProvidedT,
+    isNotProvidedFalse,
+    hasDirectMissingNilFalse,
+    hasDirectMissingCons,
+    hasDirectMissingOrTrueTru,
+    hasDirectMissingOrFalse,
+    findLayerReqsConsOmLayerR,
+    findLayerReqsCons,
+    renderProviderDepsNotProv,
+    renderProviderDeps,
+    renderDepTreeNilText$34$34,
+    renderDepTreeConsNil,
+    renderDepTreeConsAbove,
+    printLayerDispatchFalse,
+    printLayerDispatchTrueAbo,
     printLayersASCIINilText$34$34,
     printLayersASCII,
     printEdgesASCIINilText$34$34,

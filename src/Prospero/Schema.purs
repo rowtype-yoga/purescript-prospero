@@ -59,6 +59,7 @@ import Prospero.Subscription (EventSource)
 import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.Types as T
+import Data.Newtype (unwrap)
 import Record (get) as Record
 import Type.Proxy (Proxy(..))
 import Unsafe.Coerce (unsafeCoerce)
@@ -174,35 +175,35 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Connection a) (Gql
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Described desc a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve described = resolve @ctx @errs (unsafeCoerce described :: a)
+  resolve = resolve @ctx @errs <<< unwrap
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Deprecated reason a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve deprecated = resolve @ctx @errs (unsafeCoerce deprecated :: a)
+  resolve = resolve @ctx @errs <<< unwrap
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Cost cost a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve c = resolve @ctx @errs (unsafeCoerce c :: a)
+  resolve = resolve @ctx @errs <<< unwrap
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (MaxAge seconds a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve m = resolve @ctx @errs (unsafeCoerce m :: a)
+  resolve = resolve @ctx @errs <<< unwrap
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Named gqlName a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve n = resolve @ctx @errs (unsafeCoerce n :: a)
+  resolve = resolve @ctx @errs <<< unwrap
 
 else instance (IsSymbol name, GqlSchema ctx errs a gql) => GqlSchema ctx errs (Name name a) gql where
   toGqlType _ = renameType (reflectSymbol (Proxy :: _ name)) (toGqlType @ctx @errs (Proxy :: _ a))
-  resolve n = renameObjectStep (reflectSymbol (Proxy :: _ name)) (resolve @ctx @errs (unsafeCoerce n :: a))
+  resolve n = renameObjectStep (reflectSymbol (Proxy :: _ name)) (resolve @ctx @errs (unwrap n))
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Excluded a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve e = resolve @ctx @errs (unsafeCoerce e :: a)
+  resolve = resolve @ctx @errs <<< unwrap
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Private a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve p = resolve @ctx @errs (unsafeCoerce p :: a)
+  resolve = resolve @ctx @errs <<< unwrap
 
 else instance
   ( RowToList args argsRL

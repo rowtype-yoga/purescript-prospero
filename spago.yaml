@@ -3,31 +3,7 @@ workspace:
     registry: 73.0.0
   extraPackages:
     yoga-om:
-      git: https://github.com/rowtype-yoga/purescript-yoga-om.git
-      ref: v1.2.2
-      dependencies:
-        - aff
-        - avar
-        - console
-        - control
-        - datetime
-        - effect
-        - either
-        - exceptions
-        - functions
-        - maybe
-        - newtype
-        - parallel
-        - prelude
-        - record
-        - record-studio
-        - tailrec
-        - transformers
-        - tuples
-        - typelevel-prelude
-        - uncurried-transformers
-        - unsafe-coerce
-        - variant
+      path: /Users/mark/Developer/purescript-yoga-om
     yoga-options:
       git: https://github.com/rowtype-yoga/purescript-yoga-options.git
       ref: v0.1.0

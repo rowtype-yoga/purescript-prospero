@@ -755,32 +755,7 @@
         ]
       },
       "yoga-om": {
-        "git": "https://github.com/rowtype-yoga/purescript-yoga-om.git",
-        "ref": "v1.2.2",
-        "dependencies": [
-          "aff",
-          "avar",
-          "console",
-          "control",
-          "datetime",
-          "effect",
-          "either",
-          "exceptions",
-          "functions",
-          "maybe",
-          "newtype",
-          "parallel",
-          "prelude",
-          "record",
-          "record-studio",
-          "tailrec",
-          "transformers",
-          "tuples",
-          "typelevel-prelude",
-          "uncurried-transformers",
-          "unsafe-coerce",
-          "variant"
-        ]
+        "path": "/Users/mark/Developer/purescript-yoga-om"
       },
       "yoga-om-layer": {
         "path": "/Users/mark/Developer/purescript-yoga-om-layer"
@@ -1973,11 +1948,11 @@
       ]
     },
     "yoga-om": {
-      "type": "git",
-      "url": "https://github.com/rowtype-yoga/purescript-yoga-om.git",
-      "rev": "e8bbc4375170bec698e9325dc7f621e4dd5c36de",
+      "type": "local",
+      "path": "/Users/mark/Developer/purescript-yoga-om",
       "dependencies": [
         "aff",
+        "aff-retry",
         "avar",
         "console",
         "control",
@@ -1992,6 +1967,7 @@
         "prelude",
         "record",
         "record-studio",
+        "refs",
         "tailrec",
         "transformers",
         "tuples",
