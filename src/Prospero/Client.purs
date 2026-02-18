@@ -24,7 +24,8 @@ import Prim.TypeError (class Fail, Text, Beside, Quote, Above)
 import Type.Proxy (Proxy(..))
 import Type.RowList (class ListToRow)
 import Yoga.JSON (class ReadForeign, class WriteForeign, writeJSON, read)
-import Yoga.Om (Om)
+import Prim.Row as Row
+import Yoga.Om (Om, ask, fromAff, throw)
 
 type ClientError = { message :: String }
 
@@ -152,6 +153,23 @@ query_
   -> QueryClient q
   -> Aff Unit
 query_ f (QueryClient url) = runQuery_ @q @fields url f
+
+omQuery
+  :: forall q @fields qRow qRL resultRL result ctxRest errs
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Query" qRL resultRL
+  => ListToRow resultRL result
+  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => IsSymbol fields
+  => Om { client :: QueryClient q | ctxRest } (queryError :: NonEmptyArray ClientError | errs) (Record result)
+omQuery = do
+  { client } <- ask
+  result <- query @fields client # fromAff
+  case result of
+    Success d -> pure d
+    PartialSuccess d _ -> pure d
+    Failure errs -> throw { queryError: errs }
 
 renderGql :: forall @sym. IsSymbol sym => Proxy sym -> String
 renderGql _ = do

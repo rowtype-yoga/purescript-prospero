@@ -14,7 +14,8 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (QueryClient, QueryResult(..), query, queryClient)
+import Prospero.Client (QueryClient, queryClient, omQuery)
+import Data.Array.NonEmpty (NonEmptyArray)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
@@ -28,55 +29,27 @@ import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLa
 
 main :: Effect Unit
 main = launchAff_ do
-  scoped handleErrors appLayer \{ service } -> do
-    greeting <- service.hello
+  scoped handleErrors appLayer \ctx -> do
+    { hello: greeting } <- runOm ctx handleErrors (omQuery @"hello")
     Console.log greeting
-    users <- service.users
-    traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) users
+    { users: allUsers } <- runOm ctx handleErrors (omQuery @"users { name age }")
+    traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) allUsers
 
 appLayer
   :: OmLayer (scope :: Scope) Errs
-       { service :: UserService
-       , client :: QueryClient Queries
+       { client :: QueryClient Queries
        , server :: F.Fastify
        , userRepo :: UserRepo
        , userTable :: Ref (Array User)
        }
 appLayer = wireLayers
-  { service: serviceLayer
-  , client: clientLayer
+  { client: clientLayer
   , server: serverLayer
   , userRepo: userRepoLayer
   , userTable: userTableLayer
       [ User { name: "Alice", age: 30, email: "alice@example.com" }
       , User { name: "Bob", age: 25, email: "bob@example.com" }
       ]
-  }
-
--- Service layer
-
-type UserService =
-  { hello :: Aff String
-  , users :: Aff (Array { name :: String, age :: Int })
-  }
-
-serviceLayer
-  :: OmLayer
-       (client :: QueryClient Queries, scope :: Scope)
-       ()
-       { service :: UserService }
-serviceLayer = makeLayer do
-  { client } <- ask
-  pure { service: makeUserService client }
-
-makeUserService :: QueryClient Queries -> UserService
-makeUserService client =
-  { hello: query @"hello" client <#> case _ of
-      Success d -> d.hello
-      _ -> ""
-  , users: query @"users { name age }" client <#> case _ of
-      Success d -> d.users
-      _ -> []
   }
 
 -- Client layer
@@ -116,7 +89,7 @@ derive instance Newtype User _
 instance IsGql Object "User" User
 
 type Ctx = { userRepo :: UserRepo }
-type Errs = (argumentCoercion :: String)
+type Errs = (argumentCoercion :: String, queryError :: NonEmptyArray { message :: String })
 
 schema :: forall gql. GraphQL Ctx Errs gql
 schema = graphql @Queries
@@ -131,10 +104,11 @@ schema = graphql @Queries
 
 -- Errors
 
-handleErrors :: forall a. { exception :: Error -> Aff a, argumentCoercion :: String -> Aff a }
+handleErrors :: forall a. { exception :: Error -> Aff a, argumentCoercion :: String -> Aff a, queryError :: NonEmptyArray { message :: String } -> Aff a }
 handleErrors =
   { exception: \err -> liftEffect (throwException err)
   , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  , queryError: \errs -> liftEffect (throwException (Exn.error (show (map _.message errs))))
   }
 
 -- Repo
