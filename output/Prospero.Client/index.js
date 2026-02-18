@@ -422,9 +422,9 @@ var runSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $189 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($190) {
-        return $foreign.jsonToGraphQLArgs($189($190));
+    var $195 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($196) {
+        return $foreign.jsonToGraphQLArgs($195($196));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -451,7 +451,20 @@ var renderGql = function (dictIsSymbol) {
         return normalizeFieldList(raw);
     };
 };
-var query = function () {
+var select = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function (dictIsSymbol) {
+                        return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
+                    };
+                };
+            };
+        };
+    };
+};
+var selection = function () {
     return function () {
         return function () {
             return function () {
@@ -462,7 +475,7 @@ var query = function () {
         };
     };
 };
-var query1 = /* #__PURE__ */ query()()()();
+var selection1 = /* #__PURE__ */ selection()()()();
 var runQuery = function () {
     return function () {
         return function () {
@@ -470,9 +483,9 @@ var runQuery = function () {
                 return function (dictReadForeign) {
                     var runSelection1 = runSelection(dictReadForeign);
                     return function (dictIsSymbol) {
-                        var query2 = query1(dictIsSymbol);
+                        var selection2 = selection1(dictIsSymbol);
                         return function (url) {
-                            return runSelection1(url)(query2);
+                            return runSelection1(url)(selection2);
                         };
                     };
                 };
@@ -481,6 +494,23 @@ var runQuery = function () {
     };
 };
 var runQuery1 = /* #__PURE__ */ runQuery()()()();
+var query = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function (dictReadForeign) {
+                    var runQuery2 = runQuery1(dictReadForeign);
+                    return function (dictIsSymbol) {
+                        var runQuery3 = runQuery2(dictIsSymbol);
+                        return function (v) {
+                            return runQuery3(v);
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
 var runQuery_ = function () {
     return function () {
         return function () {
@@ -525,19 +555,6 @@ var query_ = function () {
         };
     };
 };
-var select = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function () {
-                    return function (dictIsSymbol) {
-                        return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
-                    };
-                };
-            };
-        };
-    };
-};
 export {
     jsonToGraphQLArgs
 } from "./foreign.js";
@@ -549,12 +566,13 @@ export {
     select,
     withArgs,
     renderArgs,
-    query,
+    selection,
     runSelection,
     runQuery,
     runQuery_,
     QueryClient,
     queryClient,
+    query,
     query_,
     renderGql,
     normalizeFieldList,

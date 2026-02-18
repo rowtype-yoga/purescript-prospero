@@ -9,7 +9,7 @@ import Dev.Schema (Queries)
 import Effect (Effect)
 import Effect.Aff (launchAff_)
 import Effect.Class (liftEffect)
-import Prospero.Client (QueryResult(..), query, runSelection)
+import Prospero.Client (QueryResult(..), selection, runSelection)
 
 main :: Effect Unit
 main = launchAff_ do
@@ -19,7 +19,7 @@ main = launchAff_ do
     PartialSuccess d errs -> render d <> "\n\nerrors:\n" <> renderErrors errs
     Failure errs -> "errors:\n" <> renderErrors errs
   where
-  q = query @Queries
+  q = selection @Queries
 
 render :: { hello :: String, characters :: Array { name :: String, age :: Int } } -> String
 render r = Array.intercalate "\n"

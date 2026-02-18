@@ -61,7 +61,7 @@ import Yoga.Om (Om, fromAff, inParallel)
 import Prospero.GqlQuery (GqlQuery)
 import Data.Array.NonEmpty as NEA
 import Fetch (Method(..), fetch) as Fetch
-import Prospero.Client (Selection(..), QueryResult(..), select, withArgs, query, runQuery, runSelection) as Client
+import Prospero.Client (Selection(..), QueryResult(..), select, withArgs, selection, runQuery, runSelection) as Client
 import Test.Server (serverSpec)
 import Test.Integration (integrationSpec)
 
@@ -2022,21 +2022,21 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         q `shouldEqual` """(name: "Alice") { name }"""
 
       it "builds query for root query type" do
-        let Client.Selection q = Client.query @ClientQueries @"characters { name age }"
+        let Client.Selection q = Client.selection @ClientQueries @"characters { name age }"
         q `shouldEqual` "{ characters { name age } }"
 
       it "builds query for function-typed field" do
-        let Client.Selection q = Client.query @ClientQueries @"character { name }"
+        let Client.Selection q = Client.selection @ClientQueries @"character { name }"
         q `shouldEqual` "{ character { name } }"
 
       it "builds query for scalar root field" do
-        let Client.Selection q = Client.query @ClientQueries @"hello"
+        let Client.Selection q = Client.selection @ClientQueries @"hello"
         q `shouldEqual` "{ hello }"
 
       it "runs query against server" do
         server <- liftEffect startTestServer
         address <- F.listen { port: F.Port 0 } server
-        result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"hello")
+        result <- Client.runSelection (address <> "/graphql") (Client.selection @ClientQueries @"hello")
         F.close server
         case result of
           Client.Success d -> d.hello `shouldEqual` "world"
@@ -2045,7 +2045,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "runs nested query against server" do
         server <- liftEffect startTestServer
         address <- F.listen { port: F.Port 0 } server
-        result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"characters { name age }")
+        result <- Client.runSelection (address <> "/graphql") (Client.selection @ClientQueries @"characters { name age }")
         F.close server
         case result of
           Client.Success d -> d.characters `shouldEqual` [ { name: "Alice", age: 30 }, { name: "Bob", age: 25 } ]
@@ -2064,7 +2064,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         server <- liftEffect (F.fastify {})
         liftEffect $ F.post (F.RouteURL "/graphql") partialHandler server
         address <- F.listen { port: F.Port 0 } server
-        result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"hello")
+        result <- Client.runSelection (address <> "/graphql") (Client.selection @ClientQueries @"hello")
         F.close server
         case result of
           Client.PartialSuccess d _ -> d.hello `shouldEqual` "world"
@@ -2074,7 +2074,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         server <- liftEffect (F.fastify {})
         liftEffect $ F.post (F.RouteURL "/graphql") partialHandler server
         address <- F.listen { port: F.Port 0 } server
-        result <- Client.runSelection (address <> "/graphql") (Client.query @ClientQueries @"hello")
+        result <- Client.runSelection (address <> "/graphql") (Client.selection @ClientQueries @"hello")
         F.close server
         case result of
           Client.PartialSuccess _ errs ->
@@ -2100,7 +2100,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           _ -> fail "expected Success"
 
       it "builds query for GqlQuery with Record args" do
-        let Client.Selection q = Client.query @ClientQueries @"character { name }"
+        let Client.Selection q = Client.selection @ClientQueries @"character { name }"
         q `shouldEqual` "{ character { name } }"
 
     describe "Client (graphql @GqlQuery)" do

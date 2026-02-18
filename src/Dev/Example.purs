@@ -14,7 +14,7 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (QueryClient(..), QueryResult(..), queryClient, runQuery)
+import Prospero.Client (QueryClient, QueryResult(..), query, queryClient)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
@@ -60,18 +60,21 @@ type UserService =
   , users :: Aff (Array { name :: String, age :: Int })
   }
 
-serviceLayer :: OmLayer (client :: QueryClient Queries, scope :: Scope) () { service :: UserService }
+serviceLayer
+  :: OmLayer
+       (client :: QueryClient Queries, scope :: Scope)
+       ()
+       { service :: UserService }
 serviceLayer = makeLayer do
   { client } <- ask
   pure { service: makeUserService client }
 
 makeUserService :: QueryClient Queries -> UserService
-makeUserService client = do
-  let url = un QueryClient client
-  { hello: runQuery @Queries @"hello" url <#> case _ of
+makeUserService client =
+  { hello: query @"hello" client <#> case _ of
       Success d -> d.hello
       _ -> ""
-  , users: runQuery @Queries @"users { name age }" url <#> case _ of
+  , users: query @"users { name age }" client <#> case _ of
       Success d -> d.users
       _ -> []
   }

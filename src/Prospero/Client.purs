@@ -63,7 +63,7 @@ class RecordRow (rec :: Type) (row :: Row Type) | rec -> row
 
 instance RecordRow (Record row) row
 
-query
+selection
   :: forall @q @fields qRow qRL resultRL result
    . RecordRow q qRow
   => RowToList qRow qRL
@@ -71,7 +71,7 @@ query
   => ListToRow resultRL result
   => IsSymbol fields
   => Selection q (Record result)
-query = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
+selection = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
 
 runSelection
   :: forall @a result
@@ -102,7 +102,7 @@ runQuery
   => IsSymbol fields
   => String
   -> Aff (QueryResult result)
-runQuery url = runSelection url (query @q @fields)
+runQuery url = runSelection url (selection @q @fields)
 
 runQuery_
   :: forall @q @fields qRow qRL resultRL result
@@ -127,6 +127,18 @@ derive instance Newtype (QueryClient q) _
 
 queryClient :: forall @q. String -> QueryClient q
 queryClient url = QueryClient url
+
+query
+  :: forall q @fields qRow qRL resultRL result
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Query" qRL resultRL
+  => ListToRow resultRL result
+  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => IsSymbol fields
+  => QueryClient q
+  -> Aff (QueryResult result)
+query (QueryClient url) = runQuery @q @fields url
 
 query_
   :: forall q @fields qRow qRL resultRL result
