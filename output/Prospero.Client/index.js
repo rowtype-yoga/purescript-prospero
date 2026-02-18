@@ -13,6 +13,7 @@ import * as Data_Monoid from "../Data.Monoid/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_String_Common from "../Data.String.Common/index.js";
 import * as Data_Symbol from "../Data.Symbol/index.js";
+import * as Data_Unit from "../Data.Unit/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Exception from "../Effect.Exception/index.js";
 import * as Fetch from "../Fetch/index.js";
@@ -413,9 +414,9 @@ var runSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $167 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($168) {
-        return $foreign.jsonToGraphQLArgs($167($168));
+    var $177 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($178) {
+        return $foreign.jsonToGraphQLArgs($177($178));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -468,6 +469,31 @@ var runQuery = function () {
         };
     };
 };
+var runQuery1 = /* #__PURE__ */ runQuery()()()();
+var runQuery_ = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function (dictReadForeign) {
+                    var runQuery2 = runQuery1(dictReadForeign);
+                    return function (dictIsSymbol) {
+                        var runQuery3 = runQuery2(dictIsSymbol);
+                        return function (url) {
+                            return function (f) {
+                                return bind(runQuery3(url))(function (result) {
+                                    if (result instanceof Success) {
+                                        return f(result.value0);
+                                    };
+                                    return pure(Data_Unit.unit);
+                                });
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
 var select = function () {
     return function () {
         return function () {
@@ -495,6 +521,7 @@ export {
     query,
     runSelection,
     runQuery,
+    runQuery_,
     renderGql,
     normalizeFieldList,
     recordRowRecord,

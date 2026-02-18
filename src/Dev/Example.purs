@@ -14,7 +14,7 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (QueryResult(Success), runQuery)
+import Prospero.Client (runQuery_)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
@@ -29,29 +29,17 @@ main :: Effect Unit
 main = launchAff_ do
   scoped handleErrors appLayer \{ server } -> do
     address <- F.listen { port: F.Port 0 } server
+    let gql = address <> "/graphql"
 
-    r1 <- runQuery @Queries @"hello" (address <> "/graphql")
-    case r1 of
-      Success d -> Console.log d.hello
-      _ -> pure unit
-
-    r2 <- runQuery @Queries @"users { name age }" (address <> "/graphql")
-    case r2 of
-      Success d ->
-        traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) d.users
-      _ -> pure unit
-
-    r3 <- runQuery @Queries @"hello users { name email }" (address <> "/graphql")
-    case r3 of
-      Success d -> do
-        Console.log d.hello
-        traverse_ (\u -> Console.log (u.name <> " <" <> u.email <> ">")) d.users
-      _ -> pure unit
-
-    r4 <- runQuery @Queries @"users { name }" (address <> "/graphql")
-    case r4 of
-      Success d -> traverse_ (\u -> Console.log u.name) d.users
-      _ -> pure unit
+    runQuery_ @Queries @"hello" gql \d ->
+      Console.log d.hello
+    runQuery_ @Queries @"users { name age }" gql \d ->
+      traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) d.users
+    runQuery_ @Queries @"hello users { name email }" gql \d -> do
+      Console.log d.hello
+      traverse_ (\u -> Console.log (u.name <> " <" <> u.email <> ">")) d.users
+    runQuery_ @Queries @"users { name }" gql \d ->
+      traverse_ (\u -> Console.log u.name) d.users
 
 appLayer :: OmLayer (scope :: Scope) Errs { server :: F.Fastify, userRepo :: UserRepo, userTable :: Ref (Array User) }
 appLayer = wireLayers

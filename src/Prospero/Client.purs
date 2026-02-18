@@ -104,6 +104,23 @@ runQuery
   -> Aff (QueryResult result)
 runQuery url = runSelection url (query @q @fields)
 
+runQuery_
+  :: forall @q @fields qRow qRL resultRL result
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Query" qRL resultRL
+  => ListToRow resultRL result
+  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => IsSymbol fields
+  => String
+  -> (Record result -> Aff Unit)
+  -> Aff Unit
+runQuery_ url f = do
+  result <- runQuery @q @fields url
+  case result of
+    Success d -> f d
+    _ -> pure unit
+
 renderGql :: forall @sym. IsSymbol sym => Proxy sym -> String
 renderGql _ = do
   let raw = reflectSymbol (Proxy :: _ sym)

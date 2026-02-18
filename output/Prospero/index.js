@@ -36,6 +36,7 @@ export {
     PartialSuccess,
     Success,
     runQuery,
+    runQuery_,
     runSelection,
     select,
     withArgs

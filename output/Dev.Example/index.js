@@ -7,7 +7,6 @@ import * as Data_Foldable from "../Data.Foldable/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Newtype from "../Data.Newtype/index.js";
 import * as Data_Show from "../Data.Show/index.js";
-import * as Data_Unit from "../Data.Unit/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Class_Console from "../Effect.Class.Console/index.js";
@@ -90,7 +89,8 @@ var userRepoIsSymbol = {
 var keysRLCons1 = /* #__PURE__ */ Record_Studio_Keys.keysRLCons(userTableIsSymbol)(Record_Studio_Keys.keysRLNil);
 var keysRLCons2 = /* #__PURE__ */ Record_Studio_Keys.keysRLCons(userRepoIsSymbol);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
-var runQuery = /* #__PURE__ */ Prospero_Client.runQuery()()()();
+var discard2 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
+var runQuery_ = /* #__PURE__ */ Prospero_Client.runQuery_()()()();
 var readForeignRecord = /* #__PURE__ */ Yoga_JSON.readForeignRecord();
 var readForeignFieldsCons = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
     reflectSymbol: function () {
@@ -107,24 +107,23 @@ var readForeignFieldsCons2 = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
         return "message";
     }
 })(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()()))))(Yoga_JSON.readForeignFieldsNilRowRo)()();
-var runQuery1 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons1(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons2)()()))(helloIsSymbol);
-var discard2 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
+var runQuery_1 = /* #__PURE__ */ runQuery_(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons1(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons2)()()))(helloIsSymbol);
 var log = /* #__PURE__ */ Effect_Class_Console.log(Effect_Aff.monadEffectAff);
 var readForeignFieldsCons3 = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(usersIsSymbol);
 var readForeignFieldsCons4 = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(nameIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()();
-var runQuery2 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons3(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(ageIsSymbol)(Yoga_JSON.readForeignInt)(readForeignFieldsCons4)()())))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons2)()()))({
+var runQuery_2 = /* #__PURE__ */ runQuery_(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons3(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(ageIsSymbol)(Yoga_JSON.readForeignInt)(readForeignFieldsCons4)()())))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons2)()()))({
     reflectSymbol: function () {
         return "users { name age }";
     }
 });
 var traverse_ = /* #__PURE__ */ Data_Foldable.traverse_(Effect_Aff.applicativeAff)(Data_Foldable.foldableArray);
 var show = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
-var runQuery3 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons1(/* #__PURE__ */ readForeignFieldsCons3(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(emailIsSymbol)(Yoga_JSON.readForeignString)(readForeignFieldsCons4)()())))(Yoga_JSON.readForeignFieldsNilRowRo)()())()())))(readForeignFieldsCons2)()()))({
+var runQuery_3 = /* #__PURE__ */ runQuery_(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons1(/* #__PURE__ */ readForeignFieldsCons3(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(emailIsSymbol)(Yoga_JSON.readForeignString)(readForeignFieldsCons4)()())))(Yoga_JSON.readForeignFieldsNilRowRo)()())()())))(readForeignFieldsCons2)()()))({
     reflectSymbol: function () {
         return "hello users { name email }";
     }
 });
-var runQuery4 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons3(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(readForeignFieldsCons4)))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons2)()()))({
+var runQuery_4 = /* #__PURE__ */ runQuery_(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons3(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(readForeignFieldsCons4)))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons2)()()))({
     reflectSymbol: function () {
         return "users { name }";
     }
@@ -224,43 +223,26 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Yoga_Om_Layer.s
     return bind1(listen({
         port: 0
     })(v.server))(function (address) {
-        return bind1(runQuery1(address + "/graphql"))(function (r1) {
-            return discard2((function () {
-                if (r1 instanceof Prospero_Client.Success) {
-                    return log(r1.value0.hello);
-                };
-                return pure1(Data_Unit.unit);
-            })())(function () {
-                return bind1(runQuery2(address + "/graphql"))(function (r2) {
-                    return discard2((function () {
-                        if (r2 instanceof Prospero_Client.Success) {
-                            return traverse_(function (u) {
-                                return log(u.name + (", age " + show(u.age)));
-                            })(r2.value0.users);
-                        };
-                        return pure1(Data_Unit.unit);
-                    })())(function () {
-                        return bind1(runQuery3(address + "/graphql"))(function (r3) {
-                            return discard2((function () {
-                                if (r3 instanceof Prospero_Client.Success) {
-                                    return discard2(log(r3.value0.hello))(function () {
-                                        return traverse_(function (u) {
-                                            return log(u.name + (" <" + (u.email + ">")));
-                                        })(r3.value0.users);
-                                    });
-                                };
-                                return pure1(Data_Unit.unit);
-                            })())(function () {
-                                return bind1(runQuery4(address + "/graphql"))(function (r4) {
-                                    if (r4 instanceof Prospero_Client.Success) {
-                                        return traverse_(function (u) {
-                                            return log(u.name);
-                                        })(r4.value0.users);
-                                    };
-                                    return pure1(Data_Unit.unit);
-                                });
-                            });
-                        });
+        var gql = address + "/graphql";
+        return discard2(runQuery_1(gql)(function (d) {
+            return log(d.hello);
+        }))(function () {
+            return discard2(runQuery_2(gql)(function (d) {
+                return traverse_(function (u) {
+                    return log(u.name + (", age " + show(u.age)));
+                })(d.users);
+            }))(function () {
+                return discard2(runQuery_3(gql)(function (d) {
+                    return discard2(log(d.hello))(function () {
+                        return traverse_(function (u) {
+                            return log(u.name + (" <" + (u.email + ">")));
+                        })(d.users);
+                    });
+                }))(function () {
+                    return runQuery_4(gql)(function (d) {
+                        return traverse_(function (u) {
+                            return log(u.name);
+                        })(d.users);
                     });
                 });
             });
