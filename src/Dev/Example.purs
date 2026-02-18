@@ -14,7 +14,7 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (QueryResult(..), runQuery)
+import Prospero.Client (QueryResult(Success), runQuery)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
@@ -30,50 +30,30 @@ main = launchAff_ do
   withScopedWith handleErrors appLayer \{ server } -> do
     address <- F.listen { port: F.Port 0 } server
 
-    Console.log "=== Prospero Example ==="
-    Console.log ""
-
-    Console.log "--- query @Queries @\"hello\" ---"
     r1 <- runQuery @Queries @"hello" (address <> "/graphql")
     case r1 of
-      Success d -> Console.log ("  hello: " <> d.hello)
-      _ -> Console.log "  failed"
-    Console.log ""
+      Success d -> Console.log d.hello
+      _ -> pure unit
 
-    Console.log "--- query @Queries @\"users { name age }\" ---"
     r2 <- runQuery @Queries @"users { name age }" (address <> "/graphql")
     case r2 of
       Success d ->
-        traverse_ (\u -> Console.log ("  " <> u.name <> ", age " <> show u.age)) d.users
-      _ -> Console.log "  failed"
-    Console.log ""
+        traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) d.users
+      _ -> pure unit
 
-    Console.log "--- query @Queries @\"hello users { name email }\" ---"
     r3 <- runQuery @Queries @"hello users { name email }" (address <> "/graphql")
     case r3 of
       Success d -> do
-        Console.log ("  hello: " <> d.hello)
-        traverse_ (\u -> Console.log ("  " <> u.name <> " <" <> u.email <> ">")) d.users
-      _ -> Console.log "  failed"
-    Console.log ""
+        Console.log d.hello
+        traverse_ (\u -> Console.log (u.name <> " <" <> u.email <> ">")) d.users
+      _ -> pure unit
 
-    Console.log "--- query @Queries @\"users { name }\" ---"
     r4 <- runQuery @Queries @"users { name }" (address <> "/graphql")
     case r4 of
-      Success d -> traverse_ (\u -> Console.log ("  " <> u.name)) d.users
-      _ -> Console.log "  failed"
-    Console.log ""
-
-    Console.log "--- invalid query → Failure ---"
-    r5 <- runQuery @Queries @"hello" (address <> "/graphql-typo")
-    case r5 of
-      Success _ -> Console.log "  unexpected success"
-      PartialSuccess _ _ -> Console.log "  partial success with errors"
-      Failure _ -> Console.log "  got Failure (as expected)"
-    Console.log ""
+      Success d -> traverse_ (\u -> Console.log u.name) d.users
+      _ -> pure unit
 
     F.close server
-    Console.log "=== Done ==="
 
 appLayer :: OmLayer (scope :: Scope) Errs { server :: F.Fastify, userRepo :: UserRepo, userTable :: Ref (Array User) }
 appLayer = wireLayers
