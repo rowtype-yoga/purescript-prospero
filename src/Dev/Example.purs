@@ -23,7 +23,7 @@ import Prospero.Metadata (class IsGql, Object)
 import Prospero.RootResolver (GraphQL, graphql)
 
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, ask, fromAff, hoistOmRecord, runOm)
+import Yoga.Om (Om, ask, fromAff, runOms, runOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
 
 -- App
@@ -56,7 +56,7 @@ serviceLayer :: OmLayer (client :: QueryClient Queries, scope :: Scope) () { ser
 serviceLayer = makeLayer do
   ctx <- ask
   pure
-    { service: hoistOmRecord ctx handleErrors
+    { service: runOms ctx handleErrors
         { hello: Om.query @Queries @"hello" <#> _.hello
         , users: Om.query @Queries @"users { name age }" <#> _.users
         }

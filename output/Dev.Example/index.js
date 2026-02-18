@@ -84,7 +84,7 @@ var clientIsSymbol = {
 };
 var keysRLCons = /* #__PURE__ */ Record_Studio_Keys.keysRLCons(clientIsSymbol);
 var constMapping1 = /* #__PURE__ */ Heterogeneous_Mapping.constMapping(/* #__PURE__ */ Yoga_Om.mappingExpandAndRunOmReco()()()(/* #__PURE__ */ keys1(/* #__PURE__ */ keysRLCons(Record_Studio_Keys.keysRLNil)))());
-var hoistOmRecord = /* #__PURE__ */ Yoga_Om.hoistOmRecord()()()(/* #__PURE__ */ hmapRecord(/* #__PURE__ */ mapRecordWithIndexCons(constMapping)(/* #__PURE__ */ mapRecordWithIndexCons1(constMapping)(Heterogeneous_Mapping.mapRecordWithIndexNil)()())()()))(/* #__PURE__ */ hmapRecord(/* #__PURE__ */ mapRecordWithIndexCons(constMapping1)(/* #__PURE__ */ mapRecordWithIndexCons1(constMapping1)(Heterogeneous_Mapping.mapRecordWithIndexNil)()())()()));
+var runOms = /* #__PURE__ */ Yoga_Om.runOms()()()(/* #__PURE__ */ hmapRecord(/* #__PURE__ */ mapRecordWithIndexCons(constMapping)(/* #__PURE__ */ mapRecordWithIndexCons1(constMapping)(Heterogeneous_Mapping.mapRecordWithIndexNil)()())()()))(/* #__PURE__ */ hmapRecord(/* #__PURE__ */ mapRecordWithIndexCons(constMapping1)(/* #__PURE__ */ mapRecordWithIndexCons1(constMapping1)(Heterogeneous_Mapping.mapRecordWithIndexNil)()())()()));
 var query = /* #__PURE__ */ Prospero_Om.query()()()();
 var readForeignRecord = /* #__PURE__ */ Yoga_JSON.readForeignRecord();
 var readForeignFieldsCons = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
@@ -229,7 +229,7 @@ var handleErrors = {
 };
 var serviceLayer = /* #__PURE__ */ Yoga_Om_Layer.makeLayer(/* #__PURE__ */ bind(ask)(function (ctx) {
     return pure({
-        service: hoistOmRecord(ctx)(handleErrors)({
+        service: runOms(ctx)(handleErrors)({
             hello: mapFlipped(query1)(function (v) {
                 return v.hello;
             }),

@@ -42,10 +42,10 @@ var semigroupRWSET = /* #__PURE__ */ Uncurried_RWSET.semigroupRWSET(Data_Monoid.
 var identity = /* #__PURE__ */ Control_Category.identity(Control_Category.categoryFn);
 var disjointUnion = /* #__PURE__ */ Record.disjointUnion()();
 var identity1 = /* #__PURE__ */ Control_Category.identity(Record_Builder.categoryBuilder);
+var match = /* #__PURE__ */ Data_Variant.match()()();
 var bind = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var runRWSET = /* #__PURE__ */ Uncurried_RWSET.runRWSET(Effect_Aff.monadRecAff);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
-var match = /* #__PURE__ */ Data_Variant.match()()();
 var map = /* #__PURE__ */ Data_Functor.map(Effect_Aff.functorAff);
 var sequential = /* #__PURE__ */ Control_Parallel_Class.sequential(Effect_Aff.parallelAff);
 var throwError = /* #__PURE__ */ Control_Monad_Error_Class.throwError(Effect_Aff.monadThrowAff);
@@ -192,6 +192,27 @@ var sequenceOmRecord = function (dictHMap) {
         return function (actions) {
             var closed = hmap(CloseOmRows.value)(actions);
             return map1(Data_Function.flip(Record_Builder.build)({}))(hfoldlWithIndex(SequenceOm.value)(pure2(identity1))(closed));
+        };
+    };
+};
+var runOms = function () {
+    return function () {
+        return function () {
+            return function (dictHMap) {
+                var hmap = Heterogeneous_Mapping.hmap(dictHMap);
+                return function (dictHMap1) {
+                    var hmap1 = Heterogeneous_Mapping.hmap(dictHMap1);
+                    return function (ctx) {
+                        return function (handleErrs) {
+                            return function (actions) {
+                                var closed = hmap(CloseOmRows.value)(actions);
+                                var handleErr = match(handleErrs);
+                                return hmap1(new ExpandAndRun(ctx, handleErr))(closed);
+                            };
+                        };
+                    };
+                };
+            };
         };
     };
 };
@@ -416,27 +437,6 @@ var launchOm_ = function () {
     };
 };
 var inParallel = /* #__PURE__ */ Control_Parallel.parSequence(parallelParOmOm)(applicativeParOm)(Data_Traversable.traversableArray);
-var hoistOmRecord = function () {
-    return function () {
-        return function () {
-            return function (dictHMap) {
-                var hmap = Heterogeneous_Mapping.hmap(dictHMap);
-                return function (dictHMap1) {
-                    var hmap1 = Heterogeneous_Mapping.hmap(dictHMap1);
-                    return function (ctx) {
-                        return function (handleErrs) {
-                            return function (actions) {
-                                var closed = hmap(CloseOmRows.value)(actions);
-                                var handleErr = match(handleErrs);
-                                return hmap1(new ExpandAndRun(ctx, handleErr))(closed);
-                            };
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
 var expandErr = function () {
     return Unsafe_Coerce.unsafeCoerce;
 };
@@ -725,7 +725,7 @@ export {
     runOm,
     runOmRecord,
     sequenceOmRecord,
-    hoistOmRecord,
+    runOms,
     ExpandAndRun,
     SequenceOm,
     CloseOmRows,
