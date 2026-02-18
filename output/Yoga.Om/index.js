@@ -168,8 +168,8 @@ var throwLeftAs = function (dictMonadThrow) {
     var throwError2 = Control_Monad_Error_Class.throwError(dictMonadThrow);
     var pure3 = Control_Applicative.pure((dictMonadThrow.Monad0()).Applicative0());
     return function (toError) {
-        return Data_Either.either(function ($288) {
-            return throwError2(toError($288));
+        return Data_Either.either(function ($295) {
+            return throwError2(toError($295));
         })(pure3);
     };
 };
@@ -216,6 +216,26 @@ var runOms = function () {
         };
     };
 };
+var runOms1 = /* #__PURE__ */ runOms()()();
+var runOmsInOm = function () {
+    return function () {
+        return function () {
+            return function (dictHMap) {
+                var runOms2 = runOms1(dictHMap);
+                return function (dictHMap1) {
+                    var runOms3 = runOms2(dictHMap1);
+                    return function (handleErrs) {
+                        return function (actions) {
+                            return bind1(ask)(function (ctx) {
+                                return pure2(runOms3(ctx)(handleErrs)(actions));
+                            });
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
 var runOm = function () {
     return function () {
         return function () {
@@ -229,7 +249,7 @@ var runOm = function () {
                             if (v1.value1.value0 instanceof Data_Either.Left) {
                                 return match(errorHandlers)(v1.value1.value0.value0);
                             };
-                            throw new Error("Failed pattern match at Yoga.Om (line 387, column 29 - line 389, column 53): " + [ v1.constructor.name ]);
+                            throw new Error("Failed pattern match at Yoga.Om (line 388, column 29 - line 390, column 53): " + [ v1.constructor.name ]);
                         });
                     };
                 };
@@ -288,12 +308,12 @@ var altParOm = {
             };
             return readerT1(function (ctx) {
                 return alt(parallel(bind(parOmToAff(ctx)(x))(function (res) {
-                    return Data_Either.either(throwOut)(function ($289) {
-                        return pure(Data_Either.Right.create($289));
+                    return Data_Either.either(throwOut)(function ($296) {
+                        return pure(Data_Either.Right.create($296));
                     })(res);
                 })))(parallel(bind(parOmToAff(ctx)(y))(function (res) {
-                    return Data_Either.either(throwOut)(function ($290) {
-                        return pure(Data_Either.Right.create($290));
+                    return Data_Either.either(throwOut)(function ($297) {
+                        return pure(Data_Either.Right.create($297));
                     })(res);
                 })));
             });
@@ -321,7 +341,7 @@ var applyParOm = {
                                         });
                                     })(Yoga_Om_Error.parallelErrorToError(Yoga_Om_Error.newParallelError(res.value0)));
                                 };
-                                throw new Error("Failed pattern match at Yoga.Om (line 533, column 7 - line 538, column 38): " + [ res.constructor.name ]);
+                                throw new Error("Failed pattern match at Yoga.Om (line 548, column 7 - line 553, column 38): " + [ res.constructor.name ]);
                             });
                         };
                     };
@@ -370,12 +390,12 @@ var parallelParOmOm = {
                         if (res instanceof Data_Either.Left) {
                             return throwError(res.value0);
                         };
-                        throw new Error("Failed pattern match at Yoga.Om (line 563, column 1 - line 585, column 59): " + [ res.constructor.name ]);
+                        throw new Error("Failed pattern match at Yoga.Om (line 578, column 1 - line 600, column 59): " + [ res.constructor.name ]);
                     };
                     if (res instanceof Data_Either.Left) {
-                        var $244 = Yoga_Om_Error.toParallelError(res.value0);
-                        if ($244 instanceof Data_Maybe.Just) {
-                            return Effect_Aff_AVar.put(new Data_Either.Left(Yoga_Om_Error.getParallelError($244.value0)))(resultVar);
+                        var $251 = Yoga_Om_Error.toParallelError(res.value0);
+                        if ($251 instanceof Data_Maybe.Just) {
+                            return Effect_Aff_AVar.put(new Data_Either.Left(Yoga_Om_Error.getParallelError($251.value0)))(resultVar);
                         };
                         return v(true);
                     };
@@ -457,9 +477,9 @@ var expandCtx1 = /* #__PURE__ */ expandCtx();
 var expand = function () {
     return function () {
         return function (dictKeys) {
-            var $291 = expandCtx1(dictKeys);
-            return function ($292) {
-                return expandErr1($291($292));
+            var $298 = expandCtx1(dictKeys);
+            return function ($299) {
+                return expandErr1($298($299));
             };
         };
     };
@@ -511,7 +531,7 @@ var mappingExpandAndRunOmReco = function () {
                                     if (v2.value1.value0 instanceof Data_Either.Left) {
                                         return v.value1(v2.value1.value0.value0);
                                     };
-                                    throw new Error("Failed pattern match at Yoga.Om (line 453, column 31 - line 455, column 59): " + [ v2.constructor.name ]);
+                                    throw new Error("Failed pattern match at Yoga.Om (line 468, column 31 - line 470, column 59): " + [ v2.constructor.name ]);
                                 });
                             };
                         }
@@ -528,20 +548,20 @@ var error1 = /* #__PURE__ */ error(singletonVariantRecord);
 var $$throw = function (dictSingletonVariantRecord) {
     var error2 = error(dictSingletonVariantRecord);
     return function (dictMonadThrow) {
-        var $293 = Control_Monad_Error_Class.throwError(dictMonadThrow);
-        return function ($294) {
-            return $293(error2($294));
+        var $300 = Control_Monad_Error_Class.throwError(dictMonadThrow);
+        return function ($301) {
+            return $300(error2($301));
         };
     };
 };
 var throw1 = /* #__PURE__ */ $$throw(singletonVariantRecord)(monadThrowVariantExceptio);
 var fromAff = function (e) {
-    return bind1(lift($$try(e)))(Data_Either.either(function ($295) {
+    return bind1(lift($$try(e)))(Data_Either.either(function ($302) {
         return throw1((function (v) {
             return {
                 exception: v
             };
-        })($295));
+        })($302));
     })(pure2));
 };
 var handleErrors$prime = function (handle) {
@@ -556,7 +576,7 @@ var handleErrors$prime = function (handle) {
                 if (result instanceof Data_Either.Right) {
                     return pure2(result.value0);
                 };
-                throw new Error("Failed pattern match at Yoga.Om (line 218, column 3 - line 220, column 21): " + [ result.constructor.name ]);
+                throw new Error("Failed pattern match at Yoga.Om (line 219, column 3 - line 221, column 21): " + [ result.constructor.name ]);
             });
         });
     };
@@ -570,12 +590,12 @@ var mapError = function (dictIsSymbol) {
                 return function (f) {
                     return handleErrors$prime(function (variant) {
                         return on2(Type_Proxy["Proxy"].value)((function () {
-                            var $296 = inj1(Type_Proxy["Proxy"].value);
-                            return function ($297) {
-                                return throwError1($296(f($297)));
+                            var $303 = inj1(Type_Proxy["Proxy"].value);
+                            return function ($304) {
+                                return throwError1($303(f($304)));
                             };
-                        })())(function ($298) {
-                            return throwError1($298);
+                        })())(function ($305) {
+                            return throwError1($305);
                         })(variant);
                     });
                 };
@@ -601,8 +621,8 @@ var runReader = function (ctx) {
                     exception: exception
                 })));
             }
-        })(handleErrors$prime(function ($299) {
-            return pure2(Data_Either.Left.create($299));
+        })(handleErrors$prime(function ($306) {
+            return pure2(Data_Either.Left.create($306));
         })(map1(Data_Either.Right.create)(om)));
     };
 };
@@ -622,9 +642,9 @@ var unliftAffFn = function (om) {
 };
 var monadEffectOm = {
     liftEffect: /* #__PURE__ */ (function () {
-        var $300 = Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
-        return function ($301) {
-            return fromAff($300($301));
+        var $307 = Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
+        return function ($308) {
+            return fromAff($307($308));
         };
     })(),
     Monad0: function () {
@@ -695,9 +715,9 @@ var note = function (dictSingletonVariantRecord) {
 var delay = function (dictMonadAff) {
     var liftAff1 = Effect_Aff_Class.liftAff(dictMonadAff);
     return function (dictDuration) {
-        var $302 = Data_Time_Duration.fromDuration(dictDuration);
-        return function ($303) {
-            return liftAff1(Effect_Aff.delay($302($303)));
+        var $309 = Data_Time_Duration.fromDuration(dictDuration);
+        return function ($310) {
+            return liftAff1(Effect_Aff.delay($309($310)));
         };
     };
 };
@@ -726,6 +746,7 @@ export {
     runOmRecord,
     sequenceOmRecord,
     runOms,
+    runOmsInOm,
     ExpandAndRun,
     SequenceOm,
     CloseOmRows,
