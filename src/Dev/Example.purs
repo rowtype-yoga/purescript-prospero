@@ -14,7 +14,7 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (query_, queryClient)
+import Prospero.Client (QueryClient, query_, queryClient)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
@@ -28,10 +28,7 @@ import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLa
 
 main :: Effect Unit
 main = launchAff_ do
-  scoped handleErrors appLayer \{ server } -> do
-    address <- F.listen { port: F.Port 0 } server
-    let client = queryClient @Queries (address <> "/graphql")
-
+  scoped handleErrors appLayer \{ client } -> do
     client # query_ @"hello" \d ->
       Console.log d.hello
     client # query_ @"users { name age }" \d ->
@@ -42,15 +39,30 @@ main = launchAff_ do
     client # query_ @"users { name }" \d ->
       traverse_ (\u -> Console.log u.name) d.users
 
-appLayer :: OmLayer (scope :: Scope) Errs { server :: F.Fastify, userRepo :: UserRepo, userTable :: Ref (Array User) }
+appLayer
+  :: OmLayer (scope :: Scope) Errs
+       { client :: QueryClient Queries
+       , server :: F.Fastify
+       , userRepo :: UserRepo
+       , userTable :: Ref (Array User)
+       }
 appLayer = wireLayers
-  { server: serverLayer
+  { client: clientLayer
+  , server: serverLayer
   , userRepo: userRepoLayer
   , userTable: userTableLayer
       [ User { name: "Alice", age: 30, email: "alice@example.com" }
       , User { name: "Bob", age: 25, email: "bob@example.com" }
       ]
   }
+
+-- Client layer
+
+clientLayer :: OmLayer (server :: F.Fastify, scope :: Scope) () { client :: QueryClient Queries }
+clientLayer = makeLayer do
+  { server } <- ask
+  address <- F.listen { port: F.Port 0 } server # fromAff
+  pure { client: queryClient @Queries (address <> "/graphql") }
 
 -- Server layer
 
