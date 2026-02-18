@@ -9,12 +9,18 @@ var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
 var query1 = /* #__PURE__ */ Prospero_Client.query()()()();
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
-var $$throw = /* #__PURE__ */ Yoga_Om["throw"](/* #__PURE__ */ Yoga_Om_Error.singletonVariantRecord()()()({
+var singletonVariantRecord = /* #__PURE__ */ Yoga_Om_Error.singletonVariantRecord()()();
+var $$throw = /* #__PURE__ */ Yoga_Om["throw"](/* #__PURE__ */ singletonVariantRecord({
+    reflectSymbol: function () {
+        return "queryWarning";
+    }
+}))(Yoga_Om.monadThrowVariantExceptio);
+var throw1 = /* #__PURE__ */ Yoga_Om["throw"](/* #__PURE__ */ singletonVariantRecord({
     reflectSymbol: function () {
         return "queryError";
     }
 }))(Yoga_Om.monadThrowVariantExceptio);
-var query = function () {
+var queryStrict = function () {
     return function () {
         return function () {
             return function () {
@@ -29,15 +35,45 @@ var query = function () {
                                 };
                                 if (result instanceof Prospero_Client.PartialSuccess) {
                                     return $$throw({
-                                        queryError: result.value1
+                                        queryWarning: result.value1
                                     });
                                 };
                                 if (result instanceof Prospero_Client.Failure) {
-                                    return $$throw({
+                                    return throw1({
                                         queryError: result.value0
                                     });
                                 };
-                                throw new Error("Failed pattern match at Prospero.Om (line 26, column 3 - line 29, column 54): " + [ result.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Om (line 51, column 3 - line 54, column 54): " + [ result.constructor.name ]);
+                            });
+                        });
+                    };
+                };
+            };
+        };
+    };
+};
+var query = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function (dictReadForeign) {
+                    var query2 = query1(dictReadForeign);
+                    return function (dictIsSymbol) {
+                        var query3 = query2(dictIsSymbol);
+                        return bind(ask)(function (v) {
+                            return bind(Yoga_Om.fromAff(query3(v.client)))(function (result) {
+                                if (result instanceof Prospero_Client.Success) {
+                                    return pure(result.value0);
+                                };
+                                if (result instanceof Prospero_Client.PartialSuccess) {
+                                    return pure(result.value0);
+                                };
+                                if (result instanceof Prospero_Client.Failure) {
+                                    return throw1({
+                                        queryError: result.value0
+                                    });
+                                };
+                                throw new Error("Failed pattern match at Prospero.Om (line 29, column 3 - line 32, column 54): " + [ result.constructor.name ]);
                             });
                         });
                     };
@@ -47,6 +83,7 @@ var query = function () {
     };
 };
 export {
-    query
+    query,
+    queryStrict
 };
 //# sourceMappingURL=index.js.map

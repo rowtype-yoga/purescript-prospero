@@ -227,7 +227,12 @@ schema newPostSource =
 
 -- Errors
 
-handleErrors :: forall a. { exception :: Error -> Aff a, wrongArgumentType :: String -> Aff a, queryError :: NonEmptyArray { message :: String } -> Aff a }
+handleErrors
+  :: forall a
+   . { exception :: Error -> Aff a
+     , wrongArgumentType :: String -> Aff a
+     , queryError :: NonEmptyArray { message :: String } -> Aff a
+     }
 handleErrors =
   { exception: \err -> liftEffect (throwException err)
   , wrongArgumentType: \err -> liftEffect (throwException (Exn.error err))
