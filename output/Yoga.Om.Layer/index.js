@@ -82,40 +82,6 @@ var OmLayer = /* #__PURE__ */ (function () {
 var Scope = function (x) {
     return x;
 };
-var wireStepFalseConsOmLayerR = function (dictIsSymbol) {
-    return function () {
-        return function () {
-            return function () {
-                return function () {
-                    return function () {
-                        return function () {
-                            return {
-                                wireStepRL: function (v) {
-                                    return function (v1) {
-                                        return function (v2) {
-                                            return function (acc) {
-                                                return acc;
-                                            };
-                                        };
-                                    };
-                                }
-                            };
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
-var wireLayersRLNil = {
-    wireLayersRL: function (v) {
-        return function (v1) {
-            return function (acc) {
-                return acc;
-            };
-        };
-    }
-};
 var validateWiringRLNil = {};
 var validateWiringRLConsOmLay = function () {
     return function () {
@@ -280,34 +246,6 @@ var allLabelsInCons = function () {
         };
     };
 };
-var wireStepRL = function (dict) {
-    return dict.wireStepRL;
-};
-var wireLayersRLConsOmLayerRe = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function () {
-                    return function (dictWireStep) {
-                        var wireStepRL1 = wireStepRL(dictWireStep);
-                        return {
-                            wireLayersRL: function (proxy) {
-                                return function (layers) {
-                                    return function (acc) {
-                                        return wireStepRL1(Type_Proxy["Proxy"].value)(proxy)(layers)(acc);
-                                    };
-                                };
-                            }
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
-var wireLayersRL = function (dict) {
-    return dict.wireLayersRL;
-};
 var topoWire = function (dict) {
     return dict.topoWire;
 };
@@ -376,10 +314,10 @@ var withCache = function (layerId) {
                             });
                         });
                     };
-                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 201, column 7 - line 206, column 20): " + [ cached.constructor.name ]);
+                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 197, column 7 - line 202, column 20): " + [ cached.constructor.name ]);
                 });
             };
-            throw new Error("Failed pattern match at Yoga.Om.Layer (line 197, column 3 - line 206, column 20): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Yoga.Om.Layer (line 193, column 3 - line 202, column 20): " + [ v.constructor.name ]);
         });
     };
 };
@@ -658,56 +596,6 @@ var topoWire1 = function () {
         };
     };
 };
-var wireStepTrueConsOmLayerRe = function (dictIsSymbol) {
-    var get = Record.get(dictIsSymbol)();
-    return function () {
-        return function () {
-            return function () {
-                return function () {
-                    return function (dictKeys) {
-                        var expand1 = expand(dictKeys);
-                        return function (dictKeys1) {
-                            return function (dictKeys2) {
-                                return function () {
-                                    return function () {
-                                        return function () {
-                                            return function () {
-                                                return function () {
-                                                    return function () {
-                                                        return function (dictWireLayersRL) {
-                                                            var wireLayersRL1 = wireLayersRL(dictWireLayersRL);
-                                                            return {
-                                                                wireStepRL: function (v) {
-                                                                    return function (v1) {
-                                                                        return function (layers) {
-                                                                            return function (acc) {
-                                                                                var next = get(Type_Proxy["Proxy"].value)(layers);
-                                                                                var combined = new OmLayer(freshId(Data_Unit.unit), bind(expandErr(buildLayer(acc)))(function (accProv) {
-                                                                                    return bind(widenCtx(accProv)(expand1(buildLayer(next))))(function (nextProv) {
-                                                                                        return pure1(merge(accProv)(nextProv));
-                                                                                    });
-                                                                                }));
-                                                                                return wireLayersRL1(Type_Proxy["Proxy"].value)(layers)(combined);
-                                                                            };
-                                                                        };
-                                                                    };
-                                                                }
-                                                            };
-                                                        };
-                                                    };
-                                                };
-                                            };
-                                        };
-                                    };
-                                };
-                            };
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
 var addFinalizer = function (v) {
     return function (fin) {
         return Effect_Ref.modify_(function (v1) {
@@ -759,9 +647,7 @@ export {
     repeating,
     wireLayers,
     wireLayersDebug,
-    wireLayersRL,
     topoWire,
-    wireStepRL,
     functorOmLayer,
     applyOmLayer,
     applicativeOmLayer,
@@ -777,10 +663,6 @@ export {
     checkLabelExistsCons1,
     checkLabelExistsCons,
     checkLabelExistsNil,
-    wireLayersRLNil,
-    wireLayersRLConsOmLayerRe,
-    wireStepTrueConsOmLayerRe,
-    wireStepFalseConsOmLayerR,
     allLabelsInNilTrue,
     allLabelsInCons,
     findReadyDispatchTrue,
