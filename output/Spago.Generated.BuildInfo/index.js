@@ -2,8 +2,7 @@
 var spagoVersion = "1.0.3";
 var pursVersion = "0.15.15";
 var packages = {
-    prospero: "0.0.0",
-    "yoga-om-layer": "1.1.1"
+    prospero: "0.0.0"
 };
 export {
     packages,

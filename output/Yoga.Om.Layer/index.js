@@ -82,6 +82,31 @@ var OmLayer = /* #__PURE__ */ (function () {
 var Scope = function (x) {
     return x;
 };
+var wireStepFalseConsOmLayerR = function (dictIsSymbol) {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function () {
+                        return function () {
+                            return {
+                                wireStepRL: function (v) {
+                                    return function (v1) {
+                                        return function (v2) {
+                                            return function (acc) {
+                                                return acc;
+                                            };
+                                        };
+                                    };
+                                }
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
 var wireLayersRLNil = {
     wireLayersRL: function (v) {
         return function (v1) {
@@ -91,6 +116,26 @@ var wireLayersRLNil = {
         };
     }
 };
+var validateWiringRLNil = {};
+var validateWiringRLConsOmLay = function () {
+    return function () {
+        return function () {
+            return function () {
+                return {};
+            };
+        };
+    };
+};
+var validateReqsNil = {};
+var validateReqsCons = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var validateReqFoundTrue = {};
+var validateReqFoundFalse = undefined;
 var topoWireNil = {
     topoWire: function (v) {
         return function (v1) {
@@ -119,6 +164,18 @@ var hasLabelConsTrue = {};
 var hasLabelCons = function () {
     return {};
 };
+var hasAnyProviderNilFalse = {};
+var hasAnyProviderMatchTrueTr = {};
+var hasAnyProviderMatchFalse = function () {
+    return {};
+};
+var hasAnyProviderConsOmLayer = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
 var functorParOmLayer = {
     map: function (f) {
         return function (v) {
@@ -138,6 +195,7 @@ var findReadyConsOmLayerRecor = function () {
         };
     };
 };
+var findProviderNil$34$qmark$qmark$qmark$34 = {};
 var findProviderMatchTrue = {};
 var findProviderMatchFalseCon = function () {
     return {};
@@ -204,11 +262,46 @@ var applicativeParOmLayer = {
         return applyParOmLayer;
     }
 };
+var allReqsProvidedStepTrue = function () {
+    return {};
+};
+var allReqsProvidedStepFalseF = {};
+var allReqsProvidedNilTrue = {};
+var allReqsProvidedCons = function () {
+    return function () {
+        return {};
+    };
+};
 var allLabelsInNilTrue = {};
 var allLabelsInCons = function () {
     return function () {
         return function () {
             return {};
+        };
+    };
+};
+var wireStepRL = function (dict) {
+    return dict.wireStepRL;
+};
+var wireLayersRLConsOmLayerRe = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function (dictWireStep) {
+                        var wireStepRL1 = wireStepRL(dictWireStep);
+                        return {
+                            wireLayersRL: function (proxy) {
+                                return function (layers) {
+                                    return function (acc) {
+                                        return wireStepRL1(Type_Proxy["Proxy"].value)(proxy)(layers)(acc);
+                                    };
+                                };
+                            }
+                        };
+                    };
+                };
+            };
         };
     };
 };
@@ -283,10 +376,10 @@ var withCache = function (layerId) {
                             });
                         });
                     };
-                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 193, column 7 - line 198, column 20): " + [ cached.constructor.name ]);
+                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 201, column 7 - line 206, column 20): " + [ cached.constructor.name ]);
                 });
             };
-            throw new Error("Failed pattern match at Yoga.Om.Layer (line 189, column 3 - line 198, column 20): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Yoga.Om.Layer (line 197, column 3 - line 206, column 20): " + [ v.constructor.name ]);
         });
     };
 };
@@ -425,9 +518,7 @@ var runScopedWith = function () {
     };
 };
 var withScoped = /* #__PURE__ */ withScopedWith1({
-    exception: function (v) {
-        return pure3({});
-    }
+    exception: /* #__PURE__ */ Control_Monad_Error_Class.throwError(Effect_Aff.monadThrowAff)
 });
 var runScoped = function (layer) {
     return withScoped(layer)(pure3);
@@ -567,7 +658,7 @@ var topoWire1 = function () {
         };
     };
 };
-var wireLayersRLConsOmLayerRe = function (dictIsSymbol) {
+var wireStepTrueConsOmLayerRe = function (dictIsSymbol) {
     var get = Record.get(dictIsSymbol)();
     return function () {
         return function () {
@@ -586,16 +677,18 @@ var wireLayersRLConsOmLayerRe = function (dictIsSymbol) {
                                                         return function (dictWireLayersRL) {
                                                             var wireLayersRL1 = wireLayersRL(dictWireLayersRL);
                                                             return {
-                                                                wireLayersRL: function (v) {
-                                                                    return function (layers) {
-                                                                        return function (acc) {
-                                                                            var next = get(Type_Proxy["Proxy"].value)(layers);
-                                                                            var combined = new OmLayer(freshId(Data_Unit.unit), bind(expandErr(buildLayer(acc)))(function (accProv) {
-                                                                                return bind(widenCtx(accProv)(expand1(buildLayer(next))))(function (nextProv) {
-                                                                                    return pure1(merge(accProv)(nextProv));
-                                                                                });
-                                                                            }));
-                                                                            return wireLayersRL1(Type_Proxy["Proxy"].value)(layers)(combined);
+                                                                wireStepRL: function (v) {
+                                                                    return function (v1) {
+                                                                        return function (layers) {
+                                                                            return function (acc) {
+                                                                                var next = get(Type_Proxy["Proxy"].value)(layers);
+                                                                                var combined = new OmLayer(freshId(Data_Unit.unit), bind(expandErr(buildLayer(acc)))(function (accProv) {
+                                                                                    return bind(widenCtx(accProv)(expand1(buildLayer(next))))(function (nextProv) {
+                                                                                        return pure1(merge(accProv)(nextProv));
+                                                                                    });
+                                                                                }));
+                                                                                return wireLayersRL1(Type_Proxy["Proxy"].value)(layers)(combined);
+                                                                            };
                                                                         };
                                                                     };
                                                                 }
@@ -668,6 +761,7 @@ export {
     wireLayersDebug,
     wireLayersRL,
     topoWire,
+    wireStepRL,
     functorOmLayer,
     applyOmLayer,
     applicativeOmLayer,
@@ -685,6 +779,8 @@ export {
     checkLabelExistsNil,
     wireLayersRLNil,
     wireLayersRLConsOmLayerRe,
+    wireStepTrueConsOmLayerRe,
+    wireStepFalseConsOmLayerR,
     allLabelsInNilTrue,
     allLabelsInCons,
     findReadyDispatchTrue,
@@ -696,6 +792,7 @@ export {
     filterScopeNilNil,
     filterScopeCons$34scope$34Sco,
     filterScopeConsCons,
+    findProviderNil$34$qmark$qmark$qmark$34,
     findProviderConsOmLayerRe,
     findProviderMatchTrue,
     findProviderMatchFalseCon,
@@ -707,6 +804,20 @@ export {
     printLayersRLNilText$34$34,
     printLayersRL,
     printEdgesRLNilText$34$34,
-    printEdgesRLConsOmLayerRe
+    printEdgesRLConsOmLayerRe,
+    allReqsProvidedNilTrue,
+    allReqsProvidedCons,
+    allReqsProvidedStepTrue,
+    allReqsProvidedStepFalseF,
+    hasAnyProviderNilFalse,
+    hasAnyProviderConsOmLayer,
+    hasAnyProviderMatchTrueTr,
+    hasAnyProviderMatchFalse,
+    validateWiringRLNil,
+    validateWiringRLConsOmLay,
+    validateReqsNil,
+    validateReqsCons,
+    validateReqFoundTrue,
+    validateReqFoundFalse
 };
 //# sourceMappingURL=index.js.map
