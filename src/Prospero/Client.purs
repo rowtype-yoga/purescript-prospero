@@ -121,6 +121,27 @@ runQuery_ url f = do
     Success d -> f d
     _ -> pure unit
 
+newtype QueryClient q = QueryClient String
+
+derive instance Newtype (QueryClient q) _
+
+queryClient :: forall @q. String -> QueryClient q
+queryClient url = QueryClient url
+
+query_
+  :: forall q @fields qRow qRL resultRL result
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Query" qRL resultRL
+  => ListToRow resultRL result
+  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => IsSymbol fields
+  => QueryClient q
+  -> (Record result -> Aff Unit)
+  -> Aff Unit
+
+query_ (QueryClient url) f = runQuery_ @q @fields url f
+
 renderGql :: forall @sym. IsSymbol sym => Proxy sym -> String
 renderGql _ = do
   let raw = reflectSymbol (Proxy :: _ sym)

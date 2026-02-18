@@ -14,11 +14,12 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (runQuery_)
+import Prospero.Client (query_, queryClient)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
 import Prospero.RootResolver (GraphQL, graphql)
+
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, ask, fromAff, runOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
@@ -29,16 +30,16 @@ main :: Effect Unit
 main = launchAff_ do
   scoped handleErrors appLayer \{ server } -> do
     address <- F.listen { port: F.Port 0 } server
-    let gql = address <> "/graphql"
+    let client = queryClient @Queries (address <> "/graphql")
 
-    runQuery_ @Queries @"hello" gql \d ->
+    query_ @"hello" client \d ->
       Console.log d.hello
-    runQuery_ @Queries @"users { name age }" gql \d ->
+    query_ @"users { name age }" client \d ->
       traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) d.users
-    runQuery_ @Queries @"hello users { name email }" gql \d -> do
+    query_ @"hello users { name email }" client \d -> do
       Console.log d.hello
       traverse_ (\u -> Console.log (u.name <> " <" <> u.email <> ">")) d.users
-    runQuery_ @Queries @"users { name }" gql \d ->
+    query_ @"users { name }" client \d ->
       traverse_ (\u -> Console.log u.name) d.users
 
 appLayer :: OmLayer (scope :: Scope) Errs { server :: F.Fastify, userRepo :: UserRepo, userTable :: Ref (Array User) }

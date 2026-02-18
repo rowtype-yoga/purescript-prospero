@@ -50,6 +50,9 @@ var intercalate = /* #__PURE__ */ Data_Array.intercalate(Data_Monoid.monoidStrin
 var Selection = function (x) {
     return x;
 };
+var QueryClient = function (x) {
+    return x;
+};
 var Success = /* #__PURE__ */ (function () {
     function Success(value0) {
         this.value0 = value0;
@@ -357,6 +360,11 @@ var parseGql = function () {
         return {};
     };
 };
+var newtypeQueryClient_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
 var findFieldNil = undefined;
 var findFieldCons = function () {
     return {};
@@ -414,9 +422,9 @@ var runSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $177 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($178) {
-        return $foreign.jsonToGraphQLArgs($177($178));
+    var $189 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($190) {
+        return $foreign.jsonToGraphQLArgs($189($190));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -426,6 +434,9 @@ var withArgs = function (dictWriteForeign) {
             return renderArgs1(args) + (" " + v);
         };
     };
+};
+var queryClient = function (url) {
+    return url;
 };
 var normalizeFieldList = function (s) {
     var words = bind2(Data_String_Common.split(",")(s))(Data_String_Common.split(" "));
@@ -494,6 +505,26 @@ var runQuery_ = function () {
         };
     };
 };
+var runQuery_1 = /* #__PURE__ */ runQuery_()()()();
+var query_ = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function (dictReadForeign) {
+                    var runQuery_2 = runQuery_1(dictReadForeign);
+                    return function (dictIsSymbol) {
+                        var runQuery_3 = runQuery_2(dictIsSymbol);
+                        return function (v) {
+                            return function (f) {
+                                return runQuery_3(v)(f);
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
 var select = function () {
     return function () {
         return function () {
@@ -522,9 +553,13 @@ export {
     runSelection,
     runQuery,
     runQuery_,
+    QueryClient,
+    queryClient,
+    query_,
     renderGql,
     normalizeFieldList,
     recordRowRecord,
+    newtypeQueryClient_,
     parseGql$34$34Nil,
     parseGql,
     parseGqlTrimmed$34$34Nil,

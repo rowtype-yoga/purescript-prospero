@@ -35,6 +35,8 @@ export {
     Failure,
     PartialSuccess,
     Success,
+    queryClient,
+    query_,
     runQuery,
     runQuery_,
     runSelection,
