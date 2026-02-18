@@ -91,6 +91,15 @@ var wireLayersRLNil = {
         };
     }
 };
+var topoWireNil = {
+    topoWire: function (v) {
+        return function (v1) {
+            return function (acc) {
+                return acc;
+            };
+        };
+    }
+};
 var printLayersRLNilText$34$34 = {};
 var printLayersRL = function () {
     return {};
@@ -116,6 +125,18 @@ var functorParOmLayer = {
             return new ParOmLayer(map(f)(v.value0));
         };
     }
+};
+var findReadyNil = undefined;
+var findReadyDispatchTrue = {};
+var findReadyDispatchFalseCon = function () {
+    return {};
+};
+var findReadyConsOmLayerRecor = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
 };
 var findProviderMatchTrue = {};
 var findProviderMatchFalseCon = function () {
@@ -183,8 +204,19 @@ var applicativeParOmLayer = {
         return applyParOmLayer;
     }
 };
+var allLabelsInNilTrue = {};
+var allLabelsInCons = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
 var wireLayersRL = function (dict) {
     return dict.wireLayersRL;
+};
+var topoWire = function (dict) {
+    return dict.topoWire;
 };
 var toDynamic = Unsafe_Coerce.unsafeCoerce;
 var repeating = function (policy) {
@@ -251,10 +283,10 @@ var withCache = function (layerId) {
                             });
                         });
                     };
-                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 186, column 7 - line 191, column 20): " + [ cached.constructor.name ]);
+                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 193, column 7 - line 198, column 20): " + [ cached.constructor.name ]);
                 });
             };
-            throw new Error("Failed pattern match at Yoga.Om.Layer (line 182, column 3 - line 191, column 20): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Yoga.Om.Layer (line 189, column 3 - line 198, column 20): " + [ v.constructor.name ]);
         });
     };
 };
@@ -427,11 +459,11 @@ var applicativeOmLayer = {
 };
 var pure4 = /* #__PURE__ */ Control_Applicative.pure(applicativeOmLayer);
 var wireLayers = function () {
-    return function (dictWireLayersRL) {
-        var wireLayersRL1 = wireLayersRL(dictWireLayersRL);
+    return function (dictTopoWire) {
+        var topoWire2 = topoWire(dictTopoWire);
         return function (layers) {
             var seed = pure4({});
-            return wireLayersRL1(Type_Proxy["Proxy"].value)(layers)(seed);
+            return topoWire2(Type_Proxy["Proxy"].value)(layers)(seed);
         };
     };
 };
@@ -439,8 +471,8 @@ var wireLayers1 = /* #__PURE__ */ wireLayers();
 var wireLayersDebug = function () {
     return function () {
         return function () {
-            return function (dictWireLayersRL) {
-                return wireLayers1(dictWireLayersRL);
+            return function (dictTopoWire) {
+                return wireLayers1(dictTopoWire);
             };
         };
     };
@@ -478,6 +510,62 @@ var parallelParOmLayerOmLayer = {
     Apply1: function () {
         return applyParOmLayer;
     }
+};
+var topoWire1 = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function (dictIsSymbol) {
+                    var get = Record.get(dictIsSymbol)();
+                    return function () {
+                        return function () {
+                            return function () {
+                                return function () {
+                                    return function (dictKeys) {
+                                        var expand1 = expand(dictKeys);
+                                        return function (dictKeys1) {
+                                            return function (dictKeys2) {
+                                                return function () {
+                                                    return function () {
+                                                        return function () {
+                                                            return function () {
+                                                                return function () {
+                                                                    return function () {
+                                                                        return function (dictTopoWire) {
+                                                                            var topoWire2 = topoWire(dictTopoWire);
+                                                                            return {
+                                                                                topoWire: function (v) {
+                                                                                    return function (layers) {
+                                                                                        return function (acc) {
+                                                                                            var next = get(Type_Proxy["Proxy"].value)(layers);
+                                                                                            var combined = new OmLayer(freshId(Data_Unit.unit), bind(expandErr(buildLayer(acc)))(function (accProv) {
+                                                                                                return bind(widenCtx(accProv)(expand1(buildLayer(next))))(function (nextProv) {
+                                                                                                    return pure1(merge(accProv)(nextProv));
+                                                                                                });
+                                                                                            }));
+                                                                                            return topoWire2(Type_Proxy["Proxy"].value)(layers)(combined);
+                                                                                        };
+                                                                                    };
+                                                                                }
+                                                                            };
+                                                                        };
+                                                                    };
+                                                                };
+                                                            };
+                                                        };
+                                                    };
+                                                };
+                                            };
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
 };
 var wireLayersRLConsOmLayerRe = function (dictIsSymbol) {
     var get = Record.get(dictIsSymbol)();
@@ -579,6 +667,7 @@ export {
     wireLayers,
     wireLayersDebug,
     wireLayersRL,
+    topoWire,
     functorOmLayer,
     applyOmLayer,
     applicativeOmLayer,
@@ -596,6 +685,14 @@ export {
     checkLabelExistsNil,
     wireLayersRLNil,
     wireLayersRLConsOmLayerRe,
+    allLabelsInNilTrue,
+    allLabelsInCons,
+    findReadyDispatchTrue,
+    findReadyDispatchFalseCon,
+    findReadyNil,
+    findReadyConsOmLayerRecor,
+    topoWireNil,
+    topoWire1,
     filterScopeNilNil,
     filterScopeCons$34scope$34Sco,
     filterScopeConsCons,

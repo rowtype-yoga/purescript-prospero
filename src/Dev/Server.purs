@@ -30,9 +30,9 @@ main = launchAff_ do
 
 appLayer :: OmLayer (scope :: Scope) Errs { characterRepo :: CharacterRepo, characterTable :: CharacterTable, server :: F.Fastify }
 appLayer = wireLayers
-  { a_characterTable: characterTableLayer [ alice, bob ]
-  , b_characterRepo: characterRepoLayer
-  , c_server: serverLayer
+  { characterTable: characterTableLayer [ alice, bob ]
+  , characterRepo: characterRepoLayer
+  , server: serverLayer
   }
 
 -- Server layer

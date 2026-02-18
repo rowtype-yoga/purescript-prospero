@@ -80,28 +80,6 @@ workspace:
         - variant
         - yoga-http-api
         - yoga-json
-    yoga-om-layer:
-      git: https://github.com/rowtype-yoga/purescript-yoga-om-layer.git
-      ref: v1.1.1
-      dependencies:
-        - aff
-        - aff-retry
-        - arrays
-        - effect
-        - exceptions
-        - foldable-traversable
-        - maybe
-        - nullable
-        - ordered-collections
-        - parallel
-        - prelude
-        - record
-        - record-studio
-        - refs
-        - transformers
-        - type-equality
-        - unsafe-coerce
-        - yoga-om
     yoga-fastify-om:
       git: https://github.com/rowtype-yoga/purescript-yoga-fastify-om.git
       ref: v0.2.0

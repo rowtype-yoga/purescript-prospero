@@ -46,6 +46,12 @@ var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Yoga_Om.bindOm);
+var topoWire1 = /* #__PURE__ */ Yoga_Om_Layer.topoWire1()()()();
+var characterTableIsSymbol = {
+    reflectSymbol: function () {
+        return "characterTable";
+    }
+};
 var keys1 = /* #__PURE__ */ Record_Studio_Keys.keys1();
 var keysRLCons = /* #__PURE__ */ Record_Studio_Keys.keysRLCons({
     reflectSymbol: function () {
@@ -53,17 +59,14 @@ var keysRLCons = /* #__PURE__ */ Record_Studio_Keys.keysRLCons({
     }
 })(Record_Studio_Keys.keysRLNil);
 var keys11 = /* #__PURE__ */ keys1(keysRLCons);
-var keysRLCons1 = /* #__PURE__ */ Record_Studio_Keys.keysRLCons({
-    reflectSymbol: function () {
-        return "characterTable";
-    }
-});
-var keysRLCons2 = /* #__PURE__ */ keysRLCons1(Record_Studio_Keys.keysRLNil);
-var keysRLCons3 = /* #__PURE__ */ Record_Studio_Keys.keysRLCons({
+var characterRepoIsSymbol = {
     reflectSymbol: function () {
         return "characterRepo";
     }
-});
+};
+var keysRLCons1 = /* #__PURE__ */ Record_Studio_Keys.keysRLCons(characterTableIsSymbol);
+var keysRLCons2 = /* #__PURE__ */ keysRLCons1(Record_Studio_Keys.keysRLNil);
+var keysRLCons3 = /* #__PURE__ */ Record_Studio_Keys.keysRLCons(characterRepoIsSymbol);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
 var log = /* #__PURE__ */ Effect_Class_Console.log(Effect_Aff.monadEffectAff);
 var schema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
@@ -141,22 +144,14 @@ var alice = {
     name: "Alice",
     age: 30
 };
-var appLayer = /* #__PURE__ */ Yoga_Om_Layer.wireLayers()(/* #__PURE__ */ Yoga_Om_Layer.wireLayersRLConsOmLayerRe({
+var appLayer = /* #__PURE__ */ Yoga_Om_Layer.wireLayers()(/* #__PURE__ */ topoWire1(characterTableIsSymbol)()()()()(keys11)(keys11)(/* #__PURE__ */ keys1(Record_Studio_Keys.keysRLNil))()()()()()()(/* #__PURE__ */ topoWire1(characterRepoIsSymbol)()()()()(/* #__PURE__ */ keys1(/* #__PURE__ */ keysRLCons1(keysRLCons)))(keys11)(/* #__PURE__ */ keys1(keysRLCons2))()()()()()()(/* #__PURE__ */ topoWire1({
     reflectSymbol: function () {
-        return "a_characterTable";
+        return "server";
     }
-})()()()()(keys11)(keys11)(/* #__PURE__ */ keys1(Record_Studio_Keys.keysRLNil))()()()()()()(/* #__PURE__ */ Yoga_Om_Layer.wireLayersRLConsOmLayerRe({
-    reflectSymbol: function () {
-        return "b_characterRepo";
-    }
-})()()()()(/* #__PURE__ */ keys1(/* #__PURE__ */ keysRLCons1(keysRLCons)))(keys11)(/* #__PURE__ */ keys1(keysRLCons2))()()()()()()(/* #__PURE__ */ Yoga_Om_Layer.wireLayersRLConsOmLayerRe({
-    reflectSymbol: function () {
-        return "c_server";
-    }
-})()()()()(/* #__PURE__ */ keys1(/* #__PURE__ */ keysRLCons3(keysRLCons)))(keys11)(/* #__PURE__ */ keys1(/* #__PURE__ */ keysRLCons3(keysRLCons2)))()()()()()()(Yoga_Om_Layer.wireLayersRLNil))))({
-    a_characterTable: /* #__PURE__ */ characterTableLayer([ alice, bob ]),
-    b_characterRepo: characterRepoLayer,
-    c_server: serverLayer
+})()()()()(/* #__PURE__ */ keys1(/* #__PURE__ */ keysRLCons3(keysRLCons)))(keys11)(/* #__PURE__ */ keys1(/* #__PURE__ */ keysRLCons3(keysRLCons2)))()()()()()()(Yoga_Om_Layer.topoWireNil))))({
+    characterTable: /* #__PURE__ */ characterTableLayer([ alice, bob ]),
+    characterRepo: characterRepoLayer,
+    server: serverLayer
 });
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Yoga_Om_Layer.withScopedWith()()()(handleErrors)(appLayer)(function (v) {
     return bind1(listen({
