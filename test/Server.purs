@@ -69,7 +69,7 @@ runOm' = runOm {}
 startServer :: Effect F.Fastify
 startServer = do
   server <- F.fastify {}
-  serveGraphQL schema runOm' server
+  serveGraphQL schema server runOm'
   pure server
 
 -- Integration tests

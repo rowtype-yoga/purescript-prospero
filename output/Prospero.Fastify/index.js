@@ -107,8 +107,8 @@ var graphqlGetHandler = function (schema) {
     };
 };
 var serveGraphQL = function (schema) {
-    return function (run) {
-        return function (server) {
+    return function (server) {
+        return function (run) {
             return function __do() {
                 Yoga_Fastify_Fastify.post("/graphql")(graphqlHandler(schema)(run))(server)();
                 return Yoga_Fastify_Fastify.get("/graphql")(graphqlGetHandler(schema)(run))(server)();

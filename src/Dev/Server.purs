@@ -29,7 +29,7 @@ main = launchAff_ do
   table <- Ref.new [ alice, bob ] # liftEffect
   let characterRepo = makeCharacterRepo table
   server <- F.fastify {} # liftEffect
-  serveGraphQL schema (runOm { characterRepo } handleErrors) server # liftEffect
+  serveGraphQL schema server (runOm { characterRepo } handleErrors) # liftEffect
   _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
   log "Server running on http://localhost:4000/graphql"
 

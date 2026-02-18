@@ -69,10 +69,10 @@ readForeignString f = case runExcept (readString f) of
 serveGraphQL
   :: forall ctx errs gql
    . GraphQL ctx errs gql
-  -> (forall a. Om ctx errs a -> Aff a)
   -> F.Fastify
+  -> (forall a. Om ctx errs a -> Aff a)
   -> Effect Unit
-serveGraphQL schema run server = do
+serveGraphQL schema server run = do
   F.post (F.RouteURL "/graphql") (graphqlHandler schema run) server
   F.get (F.RouteURL "/graphql") (graphqlGetHandler schema run) server
 

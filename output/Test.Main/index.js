@@ -1093,7 +1093,7 @@ var gqlTestSchema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(gqlSchem
 });
 var startGqlTestServer = function __do() {
     var server = fastify({})();
-    Prospero_Fastify.serveGraphQL(gqlTestSchema)(Prospero_Fastify.runSimple)(server)();
+    Prospero_Fastify.serveGraphQL(gqlTestSchema)(server)(Prospero_Fastify.runSimple)();
     return server;
 };
 var queries = {
@@ -1136,7 +1136,7 @@ var serverQueries = {
 };
 var startTestServer = function __do() {
     var server = fastify({})();
-    Prospero_Fastify.serveGraphQL(mkGraphQL1(serverQueries))(Prospero_Fastify.runSimple)(server)();
+    Prospero_Fastify.serveGraphQL(mkGraphQL1(serverQueries))(server)(Prospero_Fastify.runSimple)();
     return server;
 };
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runner.runSpec()([ Test_Spec_Reporter_Console.consoleReporter ])(/* #__PURE__ */ describe("Prospero")(/* #__PURE__ */ discard2(/* #__PURE__ */ describe("Schema resolution")(/* #__PURE__ */ discard2(/* #__PURE__ */ it("resolves scalar fields")(/* #__PURE__ */ (function () {

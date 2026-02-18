@@ -94,7 +94,7 @@ startApp :: Effect { server :: F.Fastify, todos :: Ref.Ref (Array Todo) }
 startApp = do
   todos <- Ref.new []
   server <- F.fastify {}
-  serveGraphQL (appSchema todos) runSimple server
+  serveGraphQL (appSchema todos) server runSimple
   pure { server, todos }
 
 -- The test: one server, full journey

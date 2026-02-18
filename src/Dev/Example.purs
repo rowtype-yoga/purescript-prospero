@@ -50,7 +50,7 @@ schema = graphql @Queries
 main :: Effect Unit
 main = launchAff_ do
   server <- F.fastify {} # liftEffect
-  serveGraphQL schema runSimple server # liftEffect
+  serveGraphQL schema server runSimple # liftEffect
   address <- F.listen { port: F.Port 0 } server
 
   Console.log "=== Prospero Example ==="
