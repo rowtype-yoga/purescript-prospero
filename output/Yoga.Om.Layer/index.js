@@ -105,7 +105,9 @@ var renderDepTreeConsNil = function () {
         return function () {
             return function () {
                 return function () {
-                    return {};
+                    return function () {
+                        return {};
+                    };
                 };
             };
         };
@@ -124,15 +126,25 @@ var renderDepTreeConsAbove = function () {
         };
     };
 };
-var renderDepChildNodeTrueTex = function () {
+var renderDepChildNodeTrueBes = function () {
     return function () {
-        return {};
+        return function () {
+            return {};
+        };
     };
 };
 var renderDepChildNodeFalseAb = function () {
     return function () {
         return function () {
-            return {};
+            return function () {
+                return function () {
+                    return function () {
+                        return function () {
+                            return {};
+                        };
+                    };
+                };
+            };
         };
     };
 };
@@ -173,7 +185,11 @@ var printEdgesASCIIConsOmLaye = function () {
     return function () {
         return function () {
             return function () {
-                return {};
+                return function () {
+                    return function () {
+                        return {};
+                    };
+                };
             };
         };
     };
@@ -204,6 +220,7 @@ var functorParOmLayer = {
         };
     }
 };
+var firstProvLabelCons = {};
 var findReadyNil = undefined;
 var findReadyDispatchTrue = {};
 var findReadyDispatchFalseCon = function () {
@@ -392,10 +409,10 @@ var withCache = function (layerId) {
                             });
                         });
                     };
-                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 203, column 7 - line 208, column 20): " + [ cached.constructor.name ]);
+                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 204, column 7 - line 209, column 20): " + [ cached.constructor.name ]);
                 });
             };
-            throw new Error("Failed pattern match at Yoga.Om.Layer (line 199, column 3 - line 208, column 20): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Yoga.Om.Layer (line 200, column 3 - line 209, column 20): " + [ v.constructor.name ]);
         });
     };
 };
@@ -780,7 +797,7 @@ export {
     boxTop,
     boxMid,
     boxBot,
-    renderDepChildNodeTrueTex,
+    renderDepChildNodeTrueBes,
     renderDepChildNodeFalseAb,
     isNotProvidedNotProvidedT,
     isNotProvidedFalse,
@@ -795,6 +812,7 @@ export {
     renderDepTreeNilText$34$34,
     renderDepTreeConsNil,
     renderDepTreeConsAbove,
+    firstProvLabelCons,
     printLayerDispatchFalse,
     printLayerDispatchTrueAbo,
     printLayersASCIINilText$34$34,
