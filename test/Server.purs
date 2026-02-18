@@ -17,7 +17,7 @@ import Prospero (class IsGql, Object, GraphQL, mkGraphQL, serveGraphQL)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, runOm)
+import Yoga.Om (Om)
 
 -- Domain types
 
@@ -58,8 +58,8 @@ queries =
 schema :: forall gql. GraphQL {} Errs gql
 schema = mkGraphQL (queries :: Queries {} Errs)
 
-runOm' :: forall a. Om {} Errs a -> Aff a
-runOm' = runOm {}
+handleErrors :: forall a. { exception :: Exn.Error -> Aff a, argumentCoercion :: String -> Aff a }
+handleErrors =
   { exception: \err -> liftEffect (throwException err)
   , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
   }
@@ -69,7 +69,7 @@ runOm' = runOm {}
 startServer :: Effect F.Fastify
 startServer = do
   server <- F.fastify {}
-  server # serveGraphQL schema runOm'
+  server # serveGraphQL schema {} handleErrors
   pure server
 
 -- Integration tests

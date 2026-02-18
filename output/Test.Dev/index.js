@@ -73,9 +73,8 @@ var JediIsSymbol = {
     }
 };
 var gqlEnumResolveSum2 = /* #__PURE__ */ Prospero_Schema.gqlEnumResolveSum(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(NewHopeIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveSum(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(EmpireIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(JediIsSymbol)));
-var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
-var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var eq = /* #__PURE__ */ Data_Eq.eq(Prospero_Scalars.eqID);
+var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var un = /* #__PURE__ */ Data_Newtype.un();
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
@@ -218,6 +217,7 @@ var gqlSchemaArgsCons8 = /* #__PURE__ */ gqlSchemaArgsCons(gqlSchemaArgsCons5);
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Effect_Aff.bindAff);
+var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
 var log = /* #__PURE__ */ Effect_Class_Console.log(Effect_Aff.monadEffectAff);
 var Active = /* #__PURE__ */ (function () {
@@ -589,18 +589,6 @@ var showRole = function (v) {
     };
     throw new Error("Failed pattern match at Test.Dev (line 297, column 12 - line 300, column 21): " + [ v.constructor.name ]);
 };
-var runOm$prime = function (ref) {
-    return runOm({
-        requestCount: ref
-    })({
-        exception: function (err) {
-            return liftEffect(Effect_Exception.throwException(err));
-        },
-        argumentCoercion: function (msg) {
-            return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
-        }
-    });
-};
 var parseStatus = function (v) {
     if (v === "Inactive") {
         return Inactive.value;
@@ -652,6 +640,14 @@ var post5 = {
     author: diana,
     tags: [ "fp", "patterns", "purescript" ],
     createdAt: "2024-08-01T08:00:00Z"
+};
+var devHandleErrors = {
+    exception: function (err) {
+        return liftEffect(Effect_Exception.throwException(err));
+    },
+    argumentCoercion: function (msg) {
+        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
+    }
 };
 var charlie = /* #__PURE__ */ (function () {
     return {
@@ -988,7 +984,9 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQLWithMutations(/* #__
 })(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ fromInputRecordCons(fromInputRecordCons1)()())(gqlSchemaArgsCons8)(gqlSchemaOm3)()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons8))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()()))(queries)(mutations);
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ bind1(/* #__PURE__ */ liftEffect(/* #__PURE__ */ Effect_Ref["new"](0)))(function (ref) {
     return bind1(liftEffect(fastify({})))(function (server) {
-        return discard(liftEffect(Prospero_Fastify.serveGraphQL(schema)(runOm$prime(ref))(server)))(function () {
+        return discard(liftEffect(serveGraphQL(schema)({
+            requestCount: ref
+        })(devHandleErrors)(server)))(function () {
             return bind1(listen({
                 port: 4000,
                 host: "0.0.0.0"
@@ -1046,7 +1044,7 @@ export {
     queries,
     mutations,
     schema,
-    runOm$prime,
+    devHandleErrors,
     main,
     genericStatus_,
     eqStatus,

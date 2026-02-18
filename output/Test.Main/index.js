@@ -274,6 +274,7 @@ var helloIsSymbol = {
 var gqlSchemaRecordGqlNonNull1 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons8(/* #__PURE__ */ gqlSchemaFieldsCons9(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(helloIsSymbol)(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()());
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
+var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect.applicativeEffect);
 var gqlSchemaRecordGqlNonNull2 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons8(/* #__PURE__ */ gqlSchemaFieldsCons9(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()());
 var MessageIsSymbol = {
@@ -1093,7 +1094,7 @@ var gqlTestSchema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(gqlSchem
 });
 var startGqlTestServer = function __do() {
     var server = fastify({})();
-    Prospero_Fastify.serveGraphQL(gqlTestSchema)(Prospero_Fastify.runSimple)(server)();
+    serveGraphQL(gqlTestSchema)({})(Prospero_Fastify.simpleHandlers)(server)();
     return server;
 };
 var queries = {
@@ -1136,7 +1137,7 @@ var serverQueries = {
 };
 var startTestServer = function __do() {
     var server = fastify({})();
-    Prospero_Fastify.serveGraphQL(mkGraphQL1(serverQueries))(Prospero_Fastify.runSimple)(server)();
+    serveGraphQL(mkGraphQL1(serverQueries))({})(Prospero_Fastify.simpleHandlers)(server)();
     return server;
 };
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runner.runSpec()([ Test_Spec_Reporter_Console.consoleReporter ])(/* #__PURE__ */ describe("Prospero")(/* #__PURE__ */ discard2(/* #__PURE__ */ describe("Schema resolution")(/* #__PURE__ */ discard2(/* #__PURE__ */ it("resolves scalar fields")(/* #__PURE__ */ (function () {
@@ -2176,8 +2177,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1555 = k === "exists";
-                                                                                                                    if ($1555) {
+                                                                                                                    var $1558 = k === "exists";
+                                                                                                                    if ($1558) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;

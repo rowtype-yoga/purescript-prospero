@@ -66,7 +66,7 @@ var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var discard1 = /* #__PURE__ */ discard(Yoga_Om.bindOm);
-var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
+var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
 var un = /* #__PURE__ */ Data_Newtype.un();
@@ -178,9 +178,9 @@ var serverLayer = /* #__PURE__ */ (function () {
     };
     var acquire = bind(ask)(function (v) {
         return bind(liftEffect(fastify({})))(function (server) {
-            return discard1(liftEffect(Prospero_Fastify.serveGraphQL(schema)(runOm({
+            return discard1(liftEffect(serveGraphQL(schema)({
                 userRepo: v.userRepo
-            })(serverHandleErrors))(server)))(function () {
+            })(serverHandleErrors)(server)))(function () {
                 return pure({
                     server: server
                 });

@@ -17,7 +17,7 @@ import Effect.Ref (Ref)
 import Effect.Ref as Ref
 import Prospero (class IsGql, class FromInputValue, Object, Enum, Union, Interface, Scalar, GraphQL, mkGraphQLWithMutations, ID(..), genericFromInputValue, serveGraphQL)
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, ask, runOm)
+import Yoga.Om (Om, ask)
 
 -- Enums
 
@@ -428,8 +428,8 @@ mutations =
 schema :: forall gql. GraphQL Ctx Errs gql
 schema = mkGraphQLWithMutations queries mutations
 
-runOm' :: Ref Int -> Om Ctx Errs ~> Aff
-runOm' ref = runOm { requestCount: ref }
+devHandleErrors :: forall a. { exception :: Exn.Error -> Aff a, argumentCoercion :: String -> Aff a }
+devHandleErrors =
   { exception: \err -> liftEffect (throwException err)
   , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
   }
@@ -440,7 +440,7 @@ main :: Effect Unit
 main = launchAff_ do
   ref <- Ref.new 0 # liftEffect
   server <- F.fastify {} # liftEffect
-  server # serveGraphQL schema (runOm' ref) # liftEffect
+  server # serveGraphQL schema { requestCount: ref } devHandleErrors # liftEffect
   _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
   log "GraphQL running on http://localhost:4000/graphql"
   log "Run 'bunx vite --config dev/vite.config.js' for GraphiQL"

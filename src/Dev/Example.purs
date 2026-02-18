@@ -3,6 +3,7 @@ module Dev.Example where
 import Prelude
 
 import Data.Array (filter, head)
+import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Foldable (traverse_)
 import Data.Maybe (Maybe)
 import Data.Newtype (class Newtype, un)
@@ -14,16 +15,14 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Data.Array.NonEmpty (NonEmptyArray)
 import Prospero.Client (QueryClient, queryClient)
-import Prospero.Om (query) as Om
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object)
+import Prospero.Om (query) as Om
 import Prospero.RootResolver (GraphQL, graphql)
-
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (ask, fromAff, runOm, runOmsInOm)
+import Yoga.Om (ask, fromAff, runOmsInOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
 
 -- App
@@ -78,7 +77,7 @@ serverLayer = makeScopedLayer acquire release
   acquire = do
     { userRepo } <- ask
     server <- F.fastify {} # liftEffect
-    server # serveGraphQL schema (runOm { userRepo } serverHandleErrors) # liftEffect
+    server # serveGraphQL schema { userRepo } serverHandleErrors # liftEffect
     pure { server }
   release { server } = F.close server
 

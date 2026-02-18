@@ -122,6 +122,7 @@ var graphql = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ *
     }
 })(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons1)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema1)()))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons1))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(usersIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema1)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()()));
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
+var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
 var runQuery = /* #__PURE__ */ Prospero_Client.runQuery()()()();
@@ -250,7 +251,7 @@ var appSchema = function (todosRef) {
 var startApp = function __do() {
     var todos = Effect_Ref["new"]([  ])();
     var server = fastify({})();
-    Prospero_Fastify.serveGraphQL(appSchema(todos))(Prospero_Fastify.runSimple)(server)();
+    serveGraphQL(appSchema(todos))({})(Prospero_Fastify.simpleHandlers)(server)();
     return {
         server: server,
         todos: todos

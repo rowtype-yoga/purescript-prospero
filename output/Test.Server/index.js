@@ -22,7 +22,6 @@ import * as Test_Spec from "../Test.Spec/index.js";
 import * as Test_Spec_Assertions from "../Test.Spec.Assertions/index.js";
 import * as Yoga_Fastify_Fastify from "../Yoga.Fastify.Fastify/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
-var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var bind = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var fetch = /* #__PURE__ */ Fetch.fetch()();
 var toCoreRequestOptionsRowRo = /* #__PURE__ */ Fetch_Internal_Request.toCoreRequestOptionsRowRo()();
@@ -40,6 +39,7 @@ var fetch1 = /* #__PURE__ */ fetch(/* #__PURE__ */ toCoreRequestOptionsRowRo(/* 
     }
 })(Fetch_Internal_Request.toCoreRequestOptionsHelpe)()())()())()()));
 var fetch2 = /* #__PURE__ */ fetch(/* #__PURE__ */ toCoreRequestOptionsRowRo(Fetch_Internal_Request.toCoreRequestOptionsHelpe));
+var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var nameIsSymbol = {
     reflectSymbol: function () {
@@ -58,6 +58,7 @@ var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema()(CharacterIsSymbol)(/
     }
 })(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
+var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
 var discard2 = /* #__PURE__ */ discard(/* #__PURE__ */ Test_Spec.bindSpecT(Data_Identity.bindIdentity));
 var it = /* #__PURE__ */ Test_Spec.it(Data_Identity.monadIdentity)(Test_Spec.exampleMUnit);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
@@ -74,14 +75,6 @@ var newtypeCharacter_ = {
     }
 };
 var isGqlObject$34Character$34Cha = {};
-var runOm$prime = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
-    exception: function (err) {
-        return liftEffect(Effect_Exception.throwException(err));
-    },
-    argumentCoercion: function (msg) {
-        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
-    }
-});
 var httpPost = function (url) {
     return function (body) {
         return bind(fetch1(url)({
@@ -99,6 +92,14 @@ var httpGet = function (url) {
     return bind(fetch2(url)({}))(function (v) {
         return v.text;
     });
+};
+var handleErrors = {
+    exception: function (err) {
+        return liftEffect(Effect_Exception.throwException(err));
+    },
+    argumentCoercion: function (msg) {
+        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
+    }
 };
 var bob = {
     name: "Bob",
@@ -138,7 +139,7 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ Pro
 })(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()()))(queries);
 var startServer = function __do() {
     var server = Yoga_Fastify_Fastify.fastify()({})();
-    Prospero_Fastify.serveGraphQL(schema)(runOm$prime)(server)();
+    serveGraphQL(schema)({})(handleErrors)(server)();
     return server;
 };
 var serverSpec = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIdentity)("GraphQL Server (Fastify)")(/* #__PURE__ */ discard2(/* #__PURE__ */ it("serves a simple query")(/* #__PURE__ */ bind(/* #__PURE__ */ liftEffect(startServer))(function (server) {

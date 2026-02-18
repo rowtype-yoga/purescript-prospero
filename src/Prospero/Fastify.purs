@@ -1,8 +1,7 @@
 module Prospero.Fastify
-  ( graphqlHandler
-  , graphqlGetHandler
-  , serveGraphQL
+  ( serveGraphQL
   , runSimple
+  , simpleHandlers
   , SimpleErrs
   ) where
 
@@ -10,14 +9,18 @@ import Prelude
 
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
+import Data.Variant (class VariantMatchCases)
 import Effect (Effect)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
-import Effect.Exception (throwException)
+import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Control.Monad.Except (runExcept)
 import Foreign (Foreign, unsafeToForeign, readString)
 import Foreign.Object as FO
+import Prim.RowList (class RowToList)
+import Prim.Row (class Union)
+import Prospero.GraphQLError (GraphQLResponse)
 import Prospero.GraphQLError as GE
 import Prospero.Http as Http
 import Prospero.ResponseValue (foreignToResponseValue, responseValueToForeign)
@@ -25,10 +28,25 @@ import Prospero.RootResolver (GraphQL)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, runOm)
 
+serveGraphQL
+  :: forall ctx errs gql r rl err_
+   . RowToList (exception :: Error -> Aff GraphQLResponse | r) rl
+  => VariantMatchCases rl err_ (Aff GraphQLResponse)
+  => Union err_ () (exception :: Error | errs)
+  => GraphQL ctx errs gql
+  -> ctx
+  -> { exception :: Error -> Aff GraphQLResponse | r }
+  -> F.Fastify
+  -> Effect Unit
+serveGraphQL schema ctx handlers server = do
+  let run om = runOm ctx handlers om
+  F.post (F.RouteURL "/graphql") (graphqlHandler schema run) server
+  F.get (F.RouteURL "/graphql") (graphqlGetHandler schema run) server
+
 graphqlHandler
   :: forall ctx errs gql
    . GraphQL ctx errs gql
-  -> (forall a. Om ctx errs a -> Aff a)
+  -> (Om ctx errs GraphQLResponse -> Aff GraphQLResponse)
   -> F.RouteHandler
 graphqlHandler schema run req reply = do
   bodyForeign <- F.body req # liftEffect
@@ -47,7 +65,7 @@ graphqlHandler schema run req reply = do
 graphqlGetHandler
   :: forall ctx errs gql
    . GraphQL ctx errs gql
-  -> (forall a. Om ctx errs a -> Aff a)
+  -> (Om ctx errs GraphQLResponse -> Aff GraphQLResponse)
   -> F.RouteHandler
 graphqlGetHandler schema run req reply = do
   qs <- F.query req # liftEffect
@@ -66,20 +84,13 @@ readForeignString f = case runExcept (readString f) of
   Left _ -> Nothing
   Right s -> Just s
 
-serveGraphQL
-  :: forall ctx errs gql
-   . GraphQL ctx errs gql
-  -> (forall a. Om ctx errs a -> Aff a)
-  -> F.Fastify
-  -> Effect Unit
-serveGraphQL schema run server = do
-  F.post (F.RouteURL "/graphql") (graphqlHandler schema run) server
-  F.get (F.RouteURL "/graphql") (graphqlGetHandler schema run) server
-
 type SimpleErrs = (argumentCoercion :: String)
 
-runSimple :: forall a. Om {} SimpleErrs a -> Aff a
-runSimple = runOm {}
+simpleHandlers :: forall a. { exception :: Error -> Aff a, argumentCoercion :: String -> Aff a }
+simpleHandlers =
   { exception: \err -> liftEffect (throwException err)
   , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
   }
+
+runSimple :: forall a. Om {} SimpleErrs a -> Aff a
+runSimple = runOm {} simpleHandlers

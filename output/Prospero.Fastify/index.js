@@ -15,17 +15,19 @@ import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Yoga_Fastify_Fastify from "../Yoga.Fastify.Fastify/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
+var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
 var readString = /* #__PURE__ */ Foreign.readString(Data_Identity.monadIdentity);
 var bind = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var bindFlipped = /* #__PURE__ */ Control_Bind.bindFlipped(Data_Maybe.bindMaybe);
-var runSimple = /* #__PURE__ */ Yoga_Om.runOm()()()({})({
+var simpleHandlers = {
     exception: function (err) {
         return liftEffect(Effect_Exception.throwException(err));
     },
     argumentCoercion: function (msg) {
         return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
     }
-});
+};
+var runSimple = /* #__PURE__ */ runOm({})(simpleHandlers);
 var readForeignString = function (f) {
     var v = Control_Monad_Except.runExcept(readString(f));
     if (v instanceof Data_Either.Left) {
@@ -34,7 +36,7 @@ var readForeignString = function (f) {
     if (v instanceof Data_Either.Right) {
         return new Data_Maybe.Just(v.value0);
     };
-    throw new Error("Failed pattern match at Prospero.Fastify (line 65, column 23 - line 67, column 20): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Fastify (line 83, column 23 - line 85, column 20): " + [ v.constructor.name ]);
 };
 var graphqlHandler = function (schema) {
     return function (run) {
@@ -66,9 +68,9 @@ var graphqlHandler = function (schema) {
                                 return Yoga_Fastify_Fastify.sendJson(Prospero_ResponseValue.responseValueToForeign(Prospero_GraphQLError.responseToResponseValue(resp)))(reply);
                             });
                         };
-                        throw new Error("Failed pattern match at Prospero.Fastify (line 39, column 15 - line 45, column 84): " + [ v.constructor.name ]);
+                        throw new Error("Failed pattern match at Prospero.Fastify (line 57, column 15 - line 63, column 84): " + [ v.constructor.name ]);
                     };
-                    throw new Error("Failed pattern match at Prospero.Fastify (line 35, column 3 - line 45, column 84): " + [ bodyForeign.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Fastify (line 53, column 3 - line 63, column 84): " + [ bodyForeign.constructor.name ]);
                 });
             };
         };
@@ -100,26 +102,36 @@ var graphqlGetHandler = function (schema) {
                             return Yoga_Fastify_Fastify.sendJson(Prospero_ResponseValue.responseValueToForeign(Prospero_GraphQLError.responseToResponseValue(resp)))(reply);
                         });
                     };
-                    throw new Error("Failed pattern match at Prospero.Fastify (line 54, column 3 - line 62, column 82): " + [ v.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Fastify (line 72, column 3 - line 80, column 82): " + [ v.constructor.name ]);
                 });
             };
         };
     };
 };
-var serveGraphQL = function (schema) {
-    return function (run) {
-        return function (server) {
-            return function __do() {
-                Yoga_Fastify_Fastify.post("/graphql")(graphqlHandler(schema)(run))(server)();
-                return Yoga_Fastify_Fastify.get("/graphql")(graphqlGetHandler(schema)(run))(server)();
+var serveGraphQL = function () {
+    return function () {
+        return function () {
+            return function (schema) {
+                return function (ctx) {
+                    return function (handlers) {
+                        return function (server) {
+                            var run = function (om) {
+                                return runOm(ctx)(handlers)(om);
+                            };
+                            return function __do() {
+                                Yoga_Fastify_Fastify.post("/graphql")(graphqlHandler(schema)(run))(server)();
+                                return Yoga_Fastify_Fastify.get("/graphql")(graphqlGetHandler(schema)(run))(server)();
+                            };
+                        };
+                    };
+                };
             };
         };
     };
 };
 export {
-    graphqlHandler,
-    graphqlGetHandler,
     serveGraphQL,
-    runSimple
+    runSimple,
+    simpleHandlers
 };
 //# sourceMappingURL=index.js.map
