@@ -30,7 +30,7 @@ var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
 var map1 = /* #__PURE__ */ Data_Functor.map(Yoga_Om.functorOm);
 var inj = /* #__PURE__ */ Data_Variant.inj()({
     reflectSymbol: function () {
-        return "argumentCoercion";
+        return "wrongArgumentType";
     }
 });
 var throwError = /* #__PURE__ */ Control_Monad_Error_Class.throwError(Yoga_Om.monadThrowVariantExceptio);

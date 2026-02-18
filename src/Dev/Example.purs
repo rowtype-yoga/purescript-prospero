@@ -69,7 +69,7 @@ clientLayer = makeLayer do
 
 -- Server layer
 
-type ServerErrs = (argumentCoercion :: String)
+type ServerErrs = (wrongArgumentType :: String)
 
 serverLayer :: OmLayer (userRepo :: UserRepo, scope :: Scope) ServerErrs { server :: F.Fastify }
 serverLayer = makeScopedLayer acquire release
@@ -81,10 +81,10 @@ serverLayer = makeScopedLayer acquire release
     pure { server }
   release { server } = F.close server
 
-serverHandleErrors :: forall a. { exception :: Error -> Aff a, argumentCoercion :: String -> Aff a }
+serverHandleErrors :: forall a. { exception :: Error -> Aff a, wrongArgumentType :: String -> Aff a }
 serverHandleErrors =
   { exception: \err -> liftEffect (throwException err)
-  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  , wrongArgumentType: \err -> liftEffect (throwException (Exn.error (show err)))
   }
 
 -- Schema
@@ -115,10 +115,10 @@ schema = graphql @Queries
 
 -- Errors
 
-handleErrors :: forall a. { exception :: Error -> Aff a, argumentCoercion :: String -> Aff a, queryError :: NonEmptyArray { message :: String } -> Aff a }
+handleErrors :: forall a. { exception :: Error -> Aff a, wrongArgumentType :: String -> Aff a, queryError :: NonEmptyArray { message :: String } -> Aff a }
 handleErrors =
   { exception: \err -> liftEffect (throwException err)
-  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  , wrongArgumentType: \err -> liftEffect (throwException (Exn.error (show err)))
   , queryError: \errs -> liftEffect (throwException (Exn.error (show (map _.message errs))))
   }
 

@@ -115,7 +115,7 @@ queries =
 type Ctx = {}
 
 type Errs :: Row Type
-type Errs = (argumentCoercion :: String)
+type Errs = (wrongArgumentType :: String)
 
 testSchema :: forall gql. GraphQL Ctx Errs gql
 testSchema = mkGraphQL (queries :: Queries Ctx Errs)

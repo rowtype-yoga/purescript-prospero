@@ -140,7 +140,9 @@ var renderDepChildNodeFalseAb = function () {
                 return function () {
                     return function () {
                         return function () {
-                            return {};
+                            return function () {
+                                return {};
+                            };
                         };
                     };
                 };

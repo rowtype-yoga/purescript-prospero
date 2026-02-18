@@ -75,6 +75,7 @@ var JediIsSymbol = {
 var gqlEnumResolveSum2 = /* #__PURE__ */ Prospero_Schema.gqlEnumResolveSum(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(NewHopeIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveSum(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(EmpireIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(JediIsSymbol)));
 var eq = /* #__PURE__ */ Data_Eq.eq(Prospero_Scalars.eqID);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
+var show = /* #__PURE__ */ Data_Show.show(Data_Show.showString);
 var un = /* #__PURE__ */ Data_Newtype.un();
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
@@ -83,7 +84,7 @@ var elem = /* #__PURE__ */ Data_Array.elem(Data_Eq.eqString);
 var map1 = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
-var show = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
+var show1 = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
 var gqlSchemaRecordGqlNonNull = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull();
 var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema();
 var CommentIsSymbol = {
@@ -599,11 +600,11 @@ var parseStatus = function (v) {
     return Active.value;
 };
 var findById = function (targetId) {
-    var $1024 = Data_Array.filter(function (v) {
+    var $1025 = Data_Array.filter(function (v) {
         return eq(v.id)(targetId);
     });
-    return function ($1025) {
-        return Data_Array.head($1024($1025));
+    return function ($1026) {
+        return Data_Array.head($1025($1026));
     };
 };
 var eve = /* #__PURE__ */ (function () {
@@ -645,8 +646,8 @@ var devHandleErrors = {
     exception: function (err) {
         return liftEffect(Effect_Exception.throwException(err));
     },
-    argumentCoercion: function (msg) {
-        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
+    wrongArgumentType: function (err) {
+        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(show(err))));
     }
 };
 var charlie = /* #__PURE__ */ (function () {
@@ -893,7 +894,7 @@ var queries = {
         return bind(liftEffect1(Effect_Ref.modify(function (v) {
             return v + 1 | 0;
         })(ctx.requestCount)))(function (count) {
-            return pure("Requests served: " + show(count));
+            return pure("Requests served: " + show1(count));
         });
     })
 };

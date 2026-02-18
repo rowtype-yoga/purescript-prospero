@@ -34,7 +34,7 @@ bob = Character { name: "Bob", age: 25 }
 
 -- Resolvers
 
-type Errs = (argumentCoercion :: String)
+type Errs = (wrongArgumentType :: String)
 
 type Queries ctx errs =
   { characters :: Om ctx errs (Array Character)
@@ -58,10 +58,10 @@ queries =
 schema :: forall gql. GraphQL {} Errs gql
 schema = mkGraphQL (queries :: Queries {} Errs)
 
-handleErrors :: forall a. { exception :: Exn.Error -> Aff a, argumentCoercion :: String -> Aff a }
+handleErrors :: forall a. { exception :: Exn.Error -> Aff a, wrongArgumentType :: String -> Aff a }
 handleErrors =
   { exception: \err -> liftEffect (throwException err)
-  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  , wrongArgumentType: \err -> liftEffect (throwException (Exn.error (show err)))
   }
 
 -- Server

@@ -4,6 +4,7 @@ import * as Control_Monad_Except from "../Control.Monad.Except/index.js";
 import * as Data_Either from "../Data.Either/index.js";
 import * as Data_Identity from "../Data.Identity/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
+import * as Data_Show from "../Data.Show/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Exception from "../Effect.Exception/index.js";
@@ -15,6 +16,7 @@ import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Yoga_Fastify_Fastify from "../Yoga.Fastify.Fastify/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
+var show = /* #__PURE__ */ Data_Show.show(Data_Show.showString);
 var runOm = /* #__PURE__ */ Yoga_Om.runOm()()();
 var readString = /* #__PURE__ */ Foreign.readString(Data_Identity.monadIdentity);
 var bind = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
@@ -23,8 +25,8 @@ var simpleHandlers = {
     exception: function (err) {
         return liftEffect(Effect_Exception.throwException(err));
     },
-    argumentCoercion: function (msg) {
-        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
+    wrongArgumentType: function (err) {
+        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(show(err))));
     }
 };
 var runSimple = /* #__PURE__ */ runOm({})(simpleHandlers);

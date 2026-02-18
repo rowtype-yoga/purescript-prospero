@@ -84,12 +84,12 @@ readForeignString f = case runExcept (readString f) of
   Left _ -> Nothing
   Right s -> Just s
 
-type SimpleErrs = (argumentCoercion :: String)
+type SimpleErrs = (wrongArgumentType :: String)
 
-simpleHandlers :: forall a. { exception :: Error -> Aff a, argumentCoercion :: String -> Aff a }
+simpleHandlers :: forall a. { exception :: Error -> Aff a, wrongArgumentType :: String -> Aff a }
 simpleHandlers =
   { exception: \err -> liftEffect (throwException err)
-  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  , wrongArgumentType: \err -> liftEffect (throwException (Exn.error (show err)))
   }
 
 runSimple :: forall a. Om {} SimpleErrs a -> Aff a

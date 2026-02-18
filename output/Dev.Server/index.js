@@ -4,6 +4,7 @@ import * as Control_Bind from "../Control.Bind/index.js";
 import * as Control_Monad_Reader_Class from "../Control.Monad.Reader.Class/index.js";
 import * as Data_Array from "../Data.Array/index.js";
 import * as Data_Newtype from "../Data.Newtype/index.js";
+import * as Data_Show from "../Data.Show/index.js";
 import * as Dev_Schema from "../Dev.Schema/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
@@ -42,6 +43,7 @@ var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectA
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
 var un = /* #__PURE__ */ Data_Newtype.un();
+var show = /* #__PURE__ */ Data_Show.show(Data_Show.showString);
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Yoga_Om.bindOm);
@@ -108,8 +110,8 @@ var handleErrors = {
     exception: function (err) {
         return liftEffect(Effect_Exception.throwException(err));
     },
-    argumentCoercion: function (msg) {
-        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
+    wrongArgumentType: function (err) {
+        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(show(err))));
     }
 };
 var serverLayer = /* #__PURE__ */ (function () {

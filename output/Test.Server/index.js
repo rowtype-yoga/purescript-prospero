@@ -40,6 +40,7 @@ var fetch1 = /* #__PURE__ */ fetch(/* #__PURE__ */ toCoreRequestOptionsRowRo(/* 
 })(Fetch_Internal_Request.toCoreRequestOptionsHelpe)()())()())()()));
 var fetch2 = /* #__PURE__ */ fetch(/* #__PURE__ */ toCoreRequestOptionsRowRo(Fetch_Internal_Request.toCoreRequestOptionsHelpe));
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
+var show = /* #__PURE__ */ Data_Show.show(Data_Show.showString);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var nameIsSymbol = {
     reflectSymbol: function () {
@@ -97,8 +98,8 @@ var handleErrors = {
     exception: function (err) {
         return liftEffect(Effect_Exception.throwException(err));
     },
-    argumentCoercion: function (msg) {
-        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
+    wrongArgumentType: function (err) {
+        return liftEffect(Effect_Exception.throwException(Effect_Exception.error(show(err))));
     }
 };
 var bob = {

@@ -52,7 +52,7 @@ serverLayer = makeScopedLayer acquire release
 -- Schema
 
 type Ctx = { characterRepo :: CharacterRepo }
-type Errs = (argumentCoercion :: String)
+type Errs = (wrongArgumentType :: String)
 
 schema :: forall gql. GraphQL Ctx Errs gql
 schema = graphql @Queries
@@ -67,10 +67,10 @@ schema = graphql @Queries
 
 -- Errors
 
-handleErrors :: forall a. { exception :: Error -> Aff a, argumentCoercion :: String -> Aff a }
+handleErrors :: forall a. { exception :: Error -> Aff a, wrongArgumentType :: String -> Aff a }
 handleErrors =
   { exception: \err -> liftEffect (throwException err)
-  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  , wrongArgumentType: \err -> liftEffect (throwException (Exn.error (show err)))
   }
 
 -- Repo

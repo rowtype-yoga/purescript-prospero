@@ -325,7 +325,7 @@ findUserById id = pure (findById id users)
 type Ctx = { requestCount :: Ref Int }
 
 type Errs :: Row Type
-type Errs = (argumentCoercion :: String)
+type Errs = (wrongArgumentType :: String)
 
 -- Queries
 
@@ -428,10 +428,10 @@ mutations =
 schema :: forall gql. GraphQL Ctx Errs gql
 schema = mkGraphQLWithMutations queries mutations
 
-devHandleErrors :: forall a. { exception :: Exn.Error -> Aff a, argumentCoercion :: String -> Aff a }
+devHandleErrors :: forall a. { exception :: Exn.Error -> Aff a, wrongArgumentType :: String -> Aff a }
 devHandleErrors =
   { exception: \err -> liftEffect (throwException err)
-  , argumentCoercion: \msg -> liftEffect (throwException (Exn.error msg))
+  , wrongArgumentType: \err -> liftEffect (throwException (Exn.error (show err)))
   }
 
 -- Server

@@ -211,7 +211,7 @@ else instance
   , GqlSchemaArgs ctx errs argsRL
   , GqlSchema ctx errs a gql
   , ToGqlArgs argsRL argsGql
-  , Row.Cons "argumentCoercion" String errs_ errs
+  , Row.Cons "wrongArgumentType" String errs_ errs
   ) =>
   GqlSchema ctx errs (Record args -> a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
@@ -221,7 +221,7 @@ else instance
       Right args -> resolve @ctx @errs (f args)
     where
     throwVariant :: String -> Variant (exception :: Error | errs)
-    throwVariant = unsafeCoerce <<< V.inj (Proxy :: _ "argumentCoercion")
+    throwVariant = unsafeCoerce <<< V.inj (Proxy :: _ "wrongArgumentType")
 
 -- Record instance (anonymous objects)
 else instance

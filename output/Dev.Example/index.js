@@ -29,6 +29,7 @@ import * as Yoga_Om_Layer from "../Yoga.Om.Layer/index.js";
 var mapFlipped = /* #__PURE__ */ Data_Functor.mapFlipped(Yoga_Om.functorOm);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
+var show = /* #__PURE__ */ Data_Show.show(Data_Show.showString);
 var helloIsSymbol = {
     reflectSymbol: function () {
         return "hello";
@@ -70,7 +71,7 @@ var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
 var un = /* #__PURE__ */ Data_Newtype.un();
-var show = /* #__PURE__ */ Data_Show.show(/* #__PURE__ */ Data_Array_NonEmpty_Internal.showNonEmptyArray(Data_Show.showString));
+var show1 = /* #__PURE__ */ Data_Show.show(/* #__PURE__ */ Data_Array_NonEmpty_Internal.showNonEmptyArray(Data_Show.showString));
 var map = /* #__PURE__ */ Data_Functor.map(Data_Array_NonEmpty_Internal.functorNonEmptyArray);
 var hmapRecord = /* #__PURE__ */ Heterogeneous_Mapping.hmapRecord();
 var mapRecordWithIndexCons = /* #__PURE__ */ Heterogeneous_Mapping.mapRecordWithIndexCons(helloIsSymbol);
@@ -132,7 +133,7 @@ var keysRLCons7 = /* #__PURE__ */ keysRLCons6(keysRLCons5);
 var discard2 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
 var log = /* #__PURE__ */ Effect_Class_Console.log(Effect_Aff.monadEffectAff);
 var traverse_ = /* #__PURE__ */ Data_Foldable.traverse_(Effect_Aff.applicativeAff)(Data_Foldable.foldableArray);
-var show1 = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
+var show2 = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
 var User = function (x) {
     return x;
 };
@@ -153,8 +154,8 @@ var serverHandleErrors = {
     exception: function (err) {
         return liftEffect1(Effect_Exception.throwException(err));
     },
-    argumentCoercion: function (msg) {
-        return liftEffect1(Effect_Exception.throwException(Effect_Exception.error(msg)));
+    wrongArgumentType: function (err) {
+        return liftEffect1(Effect_Exception.throwException(Effect_Exception.error(show(err))));
     }
 };
 var schema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(helloIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
@@ -210,11 +211,11 @@ var handleErrors = {
     exception: function (err) {
         return liftEffect1(Effect_Exception.throwException(err));
     },
-    argumentCoercion: function (msg) {
-        return liftEffect1(Effect_Exception.throwException(Effect_Exception.error(msg)));
+    wrongArgumentType: function (err) {
+        return liftEffect1(Effect_Exception.throwException(Effect_Exception.error(show(err))));
     },
     queryError: function (errs) {
-        return liftEffect1(Effect_Exception.throwException(Effect_Exception.error(show(map(function (v) {
+        return liftEffect1(Effect_Exception.throwException(Effect_Exception.error(show1(map(function (v) {
             return v.message;
         })(errs)))));
     }
@@ -269,7 +270,7 @@ var main = /* #__PURE__ */ (function () {
             return bind1(v.service.users)(function (users) {
                 return discard2(log(hello))(function () {
                     return traverse_(function (u) {
-                        return log(u.name + (", age " + show1(u.age)));
+                        return log(u.name + (", age " + show2(u.age)));
                     })(users);
                 });
             });
