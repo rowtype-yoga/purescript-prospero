@@ -112,18 +112,24 @@ var handleErrors = {
         return liftEffect(Effect_Exception.throwException(Effect_Exception.error(msg)));
     }
 };
-var serverLayer = /* #__PURE__ */ Yoga_Om_Layer.makeLayer(/* #__PURE__ */ bind(ask)(function (v) {
-    var run = runOm({
-        characterRepo: v.characterRepo
-    })(handleErrors);
-    return bind(liftEffect1(fastify({})))(function (server) {
-        return discard(liftEffect1(Prospero_Fastify.serveGraphQL(schema)(run)(server)))(function () {
-            return pure({
-                server: server
+var serverLayer = /* #__PURE__ */ (function () {
+    var release = function (v) {
+        return Yoga_Fastify_Fastify.close(v.server);
+    };
+    var acquire = bind(ask)(function (v) {
+        var run = runOm({
+            characterRepo: v.characterRepo
+        })(handleErrors);
+        return bind(liftEffect1(fastify({})))(function (server) {
+            return discard(liftEffect1(Prospero_Fastify.serveGraphQL(schema)(run)(server)))(function () {
+                return pure({
+                    server: server
+                });
             });
         });
     });
-}));
+    return Yoga_Om_Layer.makeScopedLayer(acquire)(release);
+})();
 var characterTableLayer = function (initial) {
     return Yoga_Om_Layer.makeLayer(bind(liftEffect1(Effect_Ref["new"](initial)))(function (ref) {
         return pure({

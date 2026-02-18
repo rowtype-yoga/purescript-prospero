@@ -21,7 +21,7 @@ import Prospero.Metadata (class IsGql, Object)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, ask, fromAff, runOm)
-import Yoga.Om.Layer (OmLayer, Scope, makeLayer, scoped, wireLayers)
+import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
 
 -- App
 
@@ -53,8 +53,6 @@ main = launchAff_ do
       Success d -> traverse_ (\u -> Console.log u.name) d.users
       _ -> pure unit
 
-    F.close server
-
 appLayer :: OmLayer (scope :: Scope) Errs { server :: F.Fastify, userRepo :: UserRepo, userTable :: Ref (Array User) }
 appLayer = wireLayers
   { server: serverLayer
@@ -68,14 +66,17 @@ appLayer = wireLayers
 -- Server layer
 
 serverLayer :: OmLayer (userRepo :: UserRepo, scope :: Scope) Errs { server :: F.Fastify }
-serverLayer = makeLayer do
-  { userRepo } <- ask
-  let
-    run :: forall a. Om Ctx Errs a -> Aff a
-    run = runOm { userRepo } handleErrors
-  server <- F.fastify {} # liftEffect
-  server # serveGraphQL schema run # liftEffect
-  pure { server }
+serverLayer = makeScopedLayer acquire release
+  where
+  acquire = do
+    { userRepo } <- ask
+    let
+      run :: forall a. Om Ctx Errs a -> Aff a
+      run = runOm { userRepo } handleErrors
+    server <- F.fastify {} # liftEffect
+    server # serveGraphQL schema run # liftEffect
+    pure { server }
+  release { server } = F.close server
 
 -- Schema
 

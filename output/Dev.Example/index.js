@@ -185,18 +185,24 @@ var handleErrors = {
         return liftEffect1(Effect_Exception.throwException(Effect_Exception.error(msg)));
     }
 };
-var serverLayer = /* #__PURE__ */ Yoga_Om_Layer.makeLayer(/* #__PURE__ */ bind(ask)(function (v) {
-    var run = runOm({
-        userRepo: v.userRepo
-    })(handleErrors);
-    return bind(liftEffect(fastify({})))(function (server) {
-        return discard1(liftEffect(Prospero_Fastify.serveGraphQL(schema)(run)(server)))(function () {
-            return pure({
-                server: server
+var serverLayer = /* #__PURE__ */ (function () {
+    var release = function (v) {
+        return Yoga_Fastify_Fastify.close(v.server);
+    };
+    var acquire = bind(ask)(function (v) {
+        var run = runOm({
+            userRepo: v.userRepo
+        })(handleErrors);
+        return bind(liftEffect(fastify({})))(function (server) {
+            return discard1(liftEffect(Prospero_Fastify.serveGraphQL(schema)(run)(server)))(function () {
+                return pure({
+                    server: server
+                });
             });
         });
     });
-}));
+    return Yoga_Om_Layer.makeScopedLayer(acquire)(release);
+})();
 var appLayer = /* #__PURE__ */ Yoga_Om_Layer.wireLayers()(/* #__PURE__ */ topoWire1(userTableIsSymbol)()()()()(keys11)(keys11)(/* #__PURE__ */ keys1(Record_Studio_Keys.keysRLNil))()()()()()()(/* #__PURE__ */ topoWire1(userRepoIsSymbol)()()()()(/* #__PURE__ */ keys1(/* #__PURE__ */ keysRLCons(keysRLCons1)))(keys11)(/* #__PURE__ */ keys1(keysRLCons1))()()()()()()(/* #__PURE__ */ topoWire1({
     reflectSymbol: function () {
         return "server";
@@ -246,16 +252,12 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Yoga_Om_Layer.s
                                 return pure1(Data_Unit.unit);
                             })())(function () {
                                 return bind1(runQuery4(address + "/graphql"))(function (r4) {
-                                    return discard2((function () {
-                                        if (r4 instanceof Prospero_Client.Success) {
-                                            return traverse_(function (u) {
-                                                return log(u.name);
-                                            })(r4.value0.users);
-                                        };
-                                        return pure1(Data_Unit.unit);
-                                    })())(function () {
-                                        return Yoga_Fastify_Fastify.close(v.server);
-                                    });
+                                    if (r4 instanceof Prospero_Client.Success) {
+                                        return traverse_(function (u) {
+                                            return log(u.name);
+                                        })(r4.value0.users);
+                                    };
+                                    return pure1(Data_Unit.unit);
                                 });
                             });
                         });
