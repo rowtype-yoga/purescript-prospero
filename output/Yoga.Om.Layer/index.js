@@ -105,9 +105,7 @@ var renderDepTreeConsNil = function () {
         return function () {
             return function () {
                 return function () {
-                    return function () {
-                        return {};
-                    };
+                    return {};
                 };
             };
         };
@@ -119,40 +117,22 @@ var renderDepTreeConsAbove = function () {
             return function () {
                 return function () {
                     return function () {
-                        return function () {
-                            return {};
-                        };
+                        return {};
                     };
                 };
             };
         };
     };
 };
-var renderDepChildNodeTrueBes = function () {
+var renderDepChildNodeTrueTex = function () {
     return function () {
-        return function () {
-            return {};
-        };
+        return {};
     };
 };
 var renderDepChildNodeFalseAb = function () {
     return function () {
         return function () {
-            return function () {
-                return function () {
-                    return function () {
-                        return function () {
-                            return function () {
-                                return function () {
-                                    return function () {
-                                        return {};
-                                    };
-                                };
-                            };
-                        };
-                    };
-                };
-            };
+            return {};
         };
     };
 };
@@ -800,7 +780,7 @@ export {
     boxTop,
     boxMid,
     boxBot,
-    renderDepChildNodeTrueBes,
+    renderDepChildNodeTrueTex,
     renderDepChildNodeFalseAb,
     isNotProvidedNotProvidedT,
     isNotProvidedFalse,

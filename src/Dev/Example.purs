@@ -23,15 +23,15 @@ import Prospero.Metadata (class IsGql, Object)
 import Prospero.RootResolver (GraphQL, graphql)
 
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, ask, fromAff, runOm, runOmRecord)
+import Yoga.Om (Om, ask, fromAff, runOm, sequenceOmRecord)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
 
 -- App
 
 main :: Effect Unit
 main = launchAff_ do
-  scoped serverHandleErrors appLayer \{ service } -> do
-    { hello, users } <- service
+  scoped handleErrors appLayer \{ service } -> do
+    let { hello, users } = service
     Console.log hello
     traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) users
 
@@ -49,17 +49,15 @@ main = launchAff_ do
 
 -- Service layer
 
-type UserService = Aff { hello :: String, users :: Array { name :: String, age :: Int } }
+type UserService = { hello :: String, users :: Array { name :: String, age :: Int } }
 
-serviceLayer :: OmLayer (client :: QueryClient Queries, scope :: Scope) () { service :: UserService }
+serviceLayer :: OmLayer (client :: QueryClient Queries, scope :: Scope) (queryError :: NonEmptyArray { message :: String }) { service :: UserService }
 serviceLayer = makeLayer do
-  ctx <- ask
-  pure
-    { service: runOmRecord ctx handleErrors
-        { hello: Om.query @Queries @"hello" <#> _.hello
-        , users: Om.query @Queries @"users { name age }" <#> _.users
-        }
+  service <- sequenceOmRecord
+    { hello: Om.query @Queries @"hello" <#> _.hello
+    , users: Om.query @Queries @"users { name age }" <#> _.users
     }
+  pure { service }
 
 -- Client layer
 
