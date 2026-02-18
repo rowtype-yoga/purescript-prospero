@@ -17,7 +17,7 @@ import Effect.Ref as Ref
 import Prospero.Fastify (serveGraphQL)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (ask, fromAff)
+import Yoga.Om (ask, toOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeScopedLayer, makeLayer, scoped, wireLayers)
 
 -- App
@@ -59,10 +59,10 @@ schema = graphql @Queries
   { hello: pure "world"
   , characters: do
       { characterRepo } <- ask
-      characterRepo.findAll # fromAff
+      characterRepo.findAll # toOm
   , character: \{ name } -> do
       { characterRepo } <- ask
-      characterRepo.findByName name # fromAff
+      characterRepo.findByName name # toOm
   }
 
 -- Errors

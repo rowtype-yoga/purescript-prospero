@@ -39,6 +39,7 @@ var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema()(CharacterIsSymbol)(/
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
+var toOm = /* #__PURE__ */ Yoga_Om.toOm(Yoga_Om.toOmAff);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
@@ -86,11 +87,11 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */
 })(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()()))({
     hello: /* #__PURE__ */ pure("world"),
     characters: /* #__PURE__ */ bind(ask)(function (v) {
-        return Yoga_Om.fromAff(v.characterRepo.findAll);
+        return toOm(v.characterRepo.findAll);
     }),
     character: function (v) {
         return bind(ask)(function (v1) {
-            return Yoga_Om.fromAff(v1.characterRepo.findByName(v.name));
+            return toOm(v1.characterRepo.findByName(v.name));
         });
     }
 });

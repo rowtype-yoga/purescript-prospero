@@ -209,8 +209,8 @@ export {
 } from "../Prospero.Wrapper/index.js";
 export {
     ask,
-    fromAff,
     inParallel,
-    runOm
+    runOm,
+    toOm
 } from "../Yoga.Om/index.js";
 //# sourceMappingURL=index.js.map

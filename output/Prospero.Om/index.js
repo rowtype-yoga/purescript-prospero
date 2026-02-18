@@ -7,6 +7,7 @@ import * as Yoga_Om from "../Yoga.Om/index.js";
 import * as Yoga_Om_Error from "../Yoga.Om.Error/index.js";
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
+var toOm = /* #__PURE__ */ Yoga_Om.toOm(Yoga_Om.toOmAff);
 var query1 = /* #__PURE__ */ Prospero_Client.query()()()();
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var singletonVariantRecord = /* #__PURE__ */ Yoga_Om_Error.singletonVariantRecord()()();
@@ -29,7 +30,7 @@ var query = function () {
                     return function (dictIsSymbol) {
                         var query3 = query2(dictIsSymbol);
                         return bind(ask)(function (v) {
-                            return bind(Yoga_Om.fromAff(query3(v.client)))(function (result) {
+                            return bind(toOm(query3(v.client)))(function (result) {
                                 if (result instanceof Prospero_Client.Success) {
                                     return pure(result.value0);
                                 };

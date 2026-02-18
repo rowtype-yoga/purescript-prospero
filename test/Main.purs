@@ -57,7 +57,7 @@ import Test.Spec.Assertions (fail, shouldEqual)
 import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Yoga.JSON (readJSON_)
-import Yoga.Om (Om, fromAff, inParallel)
+import Yoga.Om (Om, toOm, inParallel)
 import Prospero.GqlQuery (GqlQuery)
 import Data.Array.NonEmpty as NEA
 import Fetch (Method(..), fetch) as Fetch
@@ -1105,11 +1105,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         loader <- DL.mkDataLoader \keys -> do
           Ref.modify_ (_ + 1) batchCount # liftEffect
           pure (Map.fromFoldable (map (\k -> k /\ ("val-" <> k)) keys))
-        let toOm aff = fromAff aff :: Om Ctx Errs _
         results <- runTestOm $ inParallel
-          [ toOm $ DL.load loader "a"
-          , toOm $ DL.load loader "b"
-          , toOm $ DL.load loader "c"
+          [ DL.load loader "a" # toOm
+          , DL.load loader "b" # toOm
+          , DL.load loader "c" # toOm
           ]
         results `shouldEqual` [ "val-a", "val-b", "val-c" ]
         count <- Ref.read batchCount # liftEffect

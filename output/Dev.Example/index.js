@@ -131,6 +131,7 @@ var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var discard1 = /* #__PURE__ */ discard(Yoga_Om.bindOm);
+var toOm = /* #__PURE__ */ Yoga_Om.toOm(Yoga_Om.toOmAff);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var helloIsSymbol = {
     reflectSymbol: function () {
@@ -174,6 +175,7 @@ var graphql = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ *
         return "user";
     }
 })(/* #__PURE__ */ gqlSchemaRecordFunction(fromInputRecordCons)(gqlSchemaArgsCons1)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema2)()))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons1))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(usersIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema2)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()())()()()));
+var asks = /* #__PURE__ */ Control_Monad_Reader_Class.asks(Yoga_Om.monadAskOm);
 var mapFlipped1 = /* #__PURE__ */ Data_Functor.mapFlipped(Data_Functor.functorArray);
 var un = /* #__PURE__ */ Data_Newtype.un();
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
@@ -295,7 +297,7 @@ var schema = function (newPostSource) {
                     email: v.email,
                     role: Dev_Example_Types.Viewer.value
                 };
-                return discard1(Yoga_Om.fromAff(v1.userRepo.addUser(user)))(function () {
+                return discard1(toOm(v1.userRepo.addUser(user)))(function () {
                     return pure(user);
                 });
             });
@@ -303,7 +305,7 @@ var schema = function (newPostSource) {
         addPost: function (v) {
             return bind(ask)(function (v1) {
                 var post = Dev_Example_Types.mkPost(v.title)(v.author);
-                return discard1(Yoga_Om.fromAff(v1.postRepo.addPost(post)))(function () {
+                return discard1(toOm(v1.postRepo.addPost(post)))(function () {
                     return discard1(liftEffect(Prospero_Subscription.emit(newPostSource)(post)))(function () {
                         return pure(post);
                     });
@@ -312,21 +314,31 @@ var schema = function (newPostSource) {
         }
     })(graphql({
         hello: pure("world"),
-        users: bind(ask)(function (v) {
-            return Yoga_Om.fromAff(v.userRepo.findAll);
+        users: bind(asks(function (v) {
+            return v.userRepo;
+        }))(function ($751) {
+            return toOm((function (v) {
+                return v.findAll;
+            })($751));
         }),
         user: function (v) {
-            return bind(ask)(function (v1) {
-                return Yoga_Om.fromAff(v1.userRepo.findByName(v.name));
+            return bind(asks(function (v1) {
+                return v1.userRepo;
+            }))(function (r) {
+                return toOm(r.findByName(v.name));
             });
         },
-        posts: bind(ask)(function (v) {
-            return Yoga_Om.fromAff(v.postRepo.findAll);
+        posts: bind(asks(function (v) {
+            return v.postRepo;
+        }))(function ($752) {
+            return toOm((function (v) {
+                return v.findAll;
+            })($752));
         }),
         search: function (v) {
             return bind(ask)(function (v1) {
-                return bind(Yoga_Om.fromAff(v1.userRepo.findAll))(function (allUsers) {
-                    return bind(Yoga_Om.fromAff(v1.postRepo.findAll))(function (allPosts) {
+                return bind(toOm(v1.userRepo.findAll))(function (allUsers) {
+                    return bind(toOm(v1.postRepo.findAll))(function (allPosts) {
                         var t = Data_String_Common.toLower(v.term);
                         var matchingUsers = mapFlipped1(Data_Array.filter(function (u) {
                             return Data_String_CodeUnits.contains(t)(Data_String_Common.toLower((un(Dev_Example_Types.User)(u)).name));
@@ -440,7 +452,7 @@ var serviceLayer = /* #__PURE__ */ Yoga_Om_Layer.makeLayer(/* #__PURE__ */ bind(
     });
 }));
 var clientLayer = /* #__PURE__ */ Yoga_Om_Layer.makeLayer(/* #__PURE__ */ bind(ask)(function (v) {
-    return bind(Yoga_Om.fromAff(listen({
+    return bind(toOm(listen({
         port: 0
     })(v.server)))(function (address) {
         return pure({
