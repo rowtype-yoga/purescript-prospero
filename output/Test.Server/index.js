@@ -138,7 +138,7 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ Pro
 })(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()()))(queries);
 var startServer = function __do() {
     var server = Yoga_Fastify_Fastify.fastify()({})();
-    Prospero_Fastify.serveGraphQL(schema)(server)(runOm$prime)();
+    Prospero_Fastify.serveGraphQL(schema)(runOm$prime)(server)();
     return server;
 };
 var serverSpec = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIdentity)("GraphQL Server (Fastify)")(/* #__PURE__ */ discard2(/* #__PURE__ */ it("serves a simple query")(/* #__PURE__ */ bind(/* #__PURE__ */ liftEffect(startServer))(function (server) {

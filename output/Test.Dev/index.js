@@ -988,7 +988,7 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQLWithMutations(/* #__
 })(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ fromInputRecordCons(fromInputRecordCons1)()())(gqlSchemaArgsCons8)(gqlSchemaOm3)()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons8))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()()))(queries)(mutations);
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ bind1(/* #__PURE__ */ liftEffect(/* #__PURE__ */ Effect_Ref["new"](0)))(function (ref) {
     return bind1(liftEffect(fastify({})))(function (server) {
-        return discard(liftEffect(Prospero_Fastify.serveGraphQL(schema)(server)(runOm$prime(ref))))(function () {
+        return discard(liftEffect(Prospero_Fastify.serveGraphQL(schema)(runOm$prime(ref))(server)))(function () {
             return bind1(listen({
                 port: 4000,
                 host: "0.0.0.0"

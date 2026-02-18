@@ -250,7 +250,7 @@ var appSchema = function (todosRef) {
 var startApp = function __do() {
     var todos = Effect_Ref["new"]([  ])();
     var server = fastify({})();
-    Prospero_Fastify.serveGraphQL(appSchema(todos))(server)(Prospero_Fastify.runSimple)();
+    Prospero_Fastify.serveGraphQL(appSchema(todos))(Prospero_Fastify.runSimple)(server)();
     return {
         server: server,
         todos: todos

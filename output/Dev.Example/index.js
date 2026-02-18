@@ -136,7 +136,7 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */
     }
 });
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ bind(/* #__PURE__ */ liftEffect(/* #__PURE__ */ Yoga_Fastify_Fastify.fastify()({})))(function (server) {
-    return discard(liftEffect(Prospero_Fastify.serveGraphQL(schema)(server)(Prospero_Fastify.runSimple)))(function () {
+    return discard(liftEffect(Prospero_Fastify.serveGraphQL(schema)(Prospero_Fastify.runSimple)(server)))(function () {
         return bind(listen({
             port: 0
         })(server))(function (address) {

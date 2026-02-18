@@ -2473,7 +2473,7 @@ serverQueries =
 startTestServer :: Effect F.Fastify
 startTestServer = do
   server <- F.fastify {}
-  serveGraphQL (mkGraphQL (serverQueries :: ServerQueries Ctx Errs)) server runSimple
+  server # serveGraphQL (mkGraphQL (serverQueries :: ServerQueries Ctx Errs)) runSimple
   pure server
 
 partialHandler :: F.FastifyRequest -> F.FastifyReply -> Aff Unit
@@ -2494,5 +2494,5 @@ gqlTestSchema = graphql @ClientQueries
 startGqlTestServer :: Effect F.Fastify
 startGqlTestServer = do
   server <- F.fastify {}
-  serveGraphQL gqlTestSchema server runSimple
+  server # serveGraphQL gqlTestSchema runSimple
   pure server

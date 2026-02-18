@@ -440,7 +440,7 @@ main :: Effect Unit
 main = launchAff_ do
   ref <- Ref.new 0 # liftEffect
   server <- F.fastify {} # liftEffect
-  serveGraphQL schema server (runOm' ref) # liftEffect
+  server # serveGraphQL schema (runOm' ref) # liftEffect
   _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
   log "GraphQL running on http://localhost:4000/graphql"
   log "Run 'bunx vite --config dev/vite.config.js' for GraphiQL"
