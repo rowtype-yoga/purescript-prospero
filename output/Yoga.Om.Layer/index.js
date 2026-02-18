@@ -296,10 +296,10 @@ var withCache = function (layerId) {
                             });
                         });
                     };
-                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 193, column 7 - line 198, column 20): " + [ cached.constructor.name ]);
+                    throw new Error("Failed pattern match at Yoga.Om.Layer (line 194, column 7 - line 199, column 20): " + [ cached.constructor.name ]);
                 });
             };
-            throw new Error("Failed pattern match at Yoga.Om.Layer (line 189, column 3 - line 198, column 20): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Yoga.Om.Layer (line 190, column 3 - line 199, column 20): " + [ v.constructor.name ]);
         });
     };
 };
@@ -434,6 +434,13 @@ var runScopedWith = function () {
                     return withScopedWith1(handlers)(layer)(pure3);
                 };
             };
+        };
+    };
+};
+var scoped = function () {
+    return function () {
+        return function () {
+            return withScopedWith1;
         };
     };
 };
@@ -625,6 +632,7 @@ export {
     runScopedWith,
     withScoped,
     withScopedWith,
+    scoped,
     combineRequirements,
     provide,
     recovering,

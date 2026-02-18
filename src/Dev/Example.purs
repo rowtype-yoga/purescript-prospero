@@ -21,13 +21,13 @@ import Prospero.Metadata (class IsGql, Object)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, ask, fromAff, runOm)
-import Yoga.Om.Layer (OmLayer, Scope, makeLayer, wireLayers, withScopedWith)
+import Yoga.Om.Layer (OmLayer, Scope, makeLayer, scoped, wireLayers)
 
 -- App
 
 main :: Effect Unit
 main = launchAff_ do
-  withScopedWith handleErrors appLayer \{ server } -> do
+  scoped handleErrors appLayer \{ server } -> do
     address <- F.listen { port: F.Port 0 } server
 
     r1 <- runQuery @Queries @"hello" (address <> "/graphql")

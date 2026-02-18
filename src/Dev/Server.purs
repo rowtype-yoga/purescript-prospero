@@ -18,13 +18,13 @@ import Prospero.Fastify (serveGraphQL)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, ask, fromAff, runOm)
-import Yoga.Om.Layer (OmLayer, Scope, makeLayer, wireLayers, withScopedWith)
+import Yoga.Om.Layer (OmLayer, Scope, makeLayer, scoped, wireLayers)
 
 -- App
 
 main :: Effect Unit
 main = launchAff_ do
-  withScopedWith handleErrors appLayer \{ server } -> do
+  scoped handleErrors appLayer \{ server } -> do
     _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
     log "Server running on http://localhost:4000/graphql"
 

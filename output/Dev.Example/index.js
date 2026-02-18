@@ -214,7 +214,7 @@ var appLayer = /* #__PURE__ */ Yoga_Om_Layer.wireLayers()(/* #__PURE__ */ topoWi
         email: "bob@example.com"
     } ])
 });
-var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Yoga_Om_Layer.withScopedWith()()()(handleErrors)(appLayer)(function (v) {
+var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Yoga_Om_Layer.scoped()()()(handleErrors)(appLayer)(function (v) {
     return bind1(listen({
         port: 0
     })(v.server))(function (address) {

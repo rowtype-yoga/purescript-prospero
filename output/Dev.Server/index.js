@@ -153,7 +153,7 @@ var appLayer = /* #__PURE__ */ Yoga_Om_Layer.wireLayers()(/* #__PURE__ */ topoWi
     characterRepo: characterRepoLayer,
     characterTable: /* #__PURE__ */ characterTableLayer([ alice, bob ])
 });
-var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Yoga_Om_Layer.withScopedWith()()()(handleErrors)(appLayer)(function (v) {
+var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Yoga_Om_Layer.scoped()()()(handleErrors)(appLayer)(function (v) {
     return bind1(listen({
         port: 4000,
         host: "0.0.0.0"
