@@ -149,9 +149,9 @@ var appLayer = /* #__PURE__ */ Yoga_Om_Layer.wireLayers()(/* #__PURE__ */ topoWi
         return "server";
     }
 })()()()()(/* #__PURE__ */ keys1(/* #__PURE__ */ keysRLCons3(keysRLCons)))(keys11)(/* #__PURE__ */ keys1(/* #__PURE__ */ keysRLCons3(keysRLCons2)))()()()()()()(Yoga_Om_Layer.topoWireNil))))({
-    characterTable: /* #__PURE__ */ characterTableLayer([ alice, bob ]),
+    server: serverLayer,
     characterRepo: characterRepoLayer,
-    server: serverLayer
+    characterTable: /* #__PURE__ */ characterTableLayer([ alice, bob ])
 });
 var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Yoga_Om_Layer.withScopedWith()()()(handleErrors)(appLayer)(function (v) {
     return bind1(listen({
