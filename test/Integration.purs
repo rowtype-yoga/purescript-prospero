@@ -160,7 +160,7 @@ integrationSpec = describe "Integration" do
 
     -- 12. Invalid query → error
     r12 <- Client.runSelection url {}
-      (Client.Selection "{ !bad }" :: Client.Selection Unit { greeting :: String })
+      (Client.Selection "{ !bad }" :: Client.Selection Unit { greeting :: String } ())
     case r12 of
       Client.Failure _ -> pure unit
       _ -> fail "invalid query: expected Failure"

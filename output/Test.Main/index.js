@@ -396,7 +396,7 @@ var shouldEqual15 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showM
 var shouldEqual16 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(showMaybe))(/* #__PURE__ */ Data_Eq.eqArray(eqMaybe));
 var shouldEqual17 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Data_Show.showInt))(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqInt));
 var bind2 = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
-var select = /* #__PURE__ */ Prospero_Client.select()()()()();
+var select = /* #__PURE__ */ Prospero_Client.select()()()()()();
 var select1 = /* #__PURE__ */ select({
     reflectSymbol: function () {
         return "name age";
@@ -425,7 +425,7 @@ var select6 = /* #__PURE__ */ select({
 });
 var writeForeignRecord = /* #__PURE__ */ Yoga_JSON.writeForeignRecord();
 var withArgs = /* #__PURE__ */ Prospero_Client.withArgs(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(nameIsSymbol)(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()()));
-var selection = /* #__PURE__ */ Prospero_Client.selection()()()();
+var selection = /* #__PURE__ */ Prospero_Client.selection()()()()();
 var characters$32$123$32name$32age$32$125IsSymbol = {
     reflectSymbol: function () {
         return "characters { name age }";
@@ -2177,8 +2177,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1566 = k === "exists";
-                                                                                                                    if ($1566) {
+                                                                                                                    var $1568 = k === "exists";
+                                                                                                                    if ($1568) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;

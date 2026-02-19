@@ -54,7 +54,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Control_Bind.bi
     reflectSymbol: function () {
         return "message";
     }
-})(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()()))))(Yoga_JSON.readForeignFieldsNilRowRo)()())()()))(/* #__PURE__ */ Yoga_JSON.writeForeignRecord()(Yoga_JSON.writeForeignFieldsNilRowR))("/graphql")({})(/* #__PURE__ */ Prospero_Client.selection()()()()({
+})(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()()))))(Yoga_JSON.readForeignFieldsNilRowRo)()())()()))(/* #__PURE__ */ Yoga_JSON.writeForeignRecord()(Yoga_JSON.writeForeignFieldsNilRowR))("/graphql")({})(/* #__PURE__ */ Prospero_Client.selection()()()()()({
     reflectSymbol: function () {
         return "hello characters { name age }";
     }

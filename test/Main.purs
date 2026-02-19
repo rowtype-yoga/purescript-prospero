@@ -2054,7 +2054,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "returns errors from server" do
         server <- liftEffect startTestServer
         address <- F.listen { port: F.Port 0 } server
-        result <- Client.runSelection (address <> "/graphql") {} (Client.Selection "{ !invalid }" :: Client.Selection Unit { hello :: String })
+        result <- Client.runSelection (address <> "/graphql") {} (Client.Selection "{ !invalid }" :: Client.Selection Unit { hello :: String } ())
         F.close server
         case result of
           Client.Failure _ -> pure unit

@@ -555,10 +555,10 @@ var runSelectionWith = function (dictReadForeign) {
                                                 message: "No data returned"
                                             }));
                                         };
-                                        throw new Error("Failed pattern match at Prospero.Client (line 114, column 12 - line 118, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                        throw new Error("Failed pattern match at Prospero.Client (line 116, column 12 - line 120, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
                                     })());
                                 };
-                                throw new Error("Failed pattern match at Prospero.Client (line 111, column 3 - line 118, column 94): " + [ v2.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Client (line 113, column 3 - line 120, column 94): " + [ v2.constructor.name ]);
                             });
                         });
                     };
@@ -580,9 +580,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $235 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($236) {
-        return $foreign.jsonToGraphQLArgs($235($236));
+    var $237 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($238) {
+        return $foreign.jsonToGraphQLArgs($237($238));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -611,8 +611,10 @@ var select = function () {
         return function () {
             return function () {
                 return function () {
-                    return function (dictIsSymbol) {
-                        return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
+                    return function () {
+                        return function (dictIsSymbol) {
+                            return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
+                        };
                     };
                 };
             };
@@ -623,14 +625,16 @@ var selection = function () {
     return function () {
         return function () {
             return function () {
-                return function (dictIsSymbol) {
-                    return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
+                return function () {
+                    return function (dictIsSymbol) {
+                        return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
+                    };
                 };
             };
         };
     };
 };
-var selection1 = /* #__PURE__ */ selection()()()();
+var selection1 = /* #__PURE__ */ selection()()()()();
 var runQuery = function () {
     return function () {
         return function () {
@@ -658,14 +662,16 @@ var mutationSelection = function () {
     return function () {
         return function () {
             return function () {
-                return function (dictIsSymbol) {
-                    return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
+                return function () {
+                    return function (dictIsSymbol) {
+                        return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
+                    };
                 };
             };
         };
     };
 };
-var mutationSelection1 = /* #__PURE__ */ mutationSelection()()()();
+var mutationSelection1 = /* #__PURE__ */ mutationSelection()()()()();
 var runMutation = function () {
     return function () {
         return function () {

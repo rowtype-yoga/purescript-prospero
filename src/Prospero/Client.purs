@@ -33,25 +33,26 @@ data QueryResult r
   | PartialSuccess (Record r) (NonEmptyArray ClientError)
   | Failure (NonEmptyArray ClientError)
 
-newtype Selection (parent :: Type) (result :: Type) = Selection String
+newtype Selection (parent :: Type) (result :: Type) (params :: Row Type) = Selection String
 
 select
-  :: forall @a @fields kind name inner innerRL resultRL paramsRL result
+  :: forall @a @fields kind name inner innerRL resultRL paramsRL result params
    . Newtype a (Record inner)
   => IsGql kind name a
   => RowToList inner innerRL
   => ParseGql fields name innerRL resultRL paramsRL
   => ListToRow resultRL result
+  => ListToRow paramsRL params
   => IsSymbol fields
-  => Selection a (Record result)
+  => Selection a (Record result) params
 select = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
 
 withArgs
-  :: forall args parent result
+  :: forall args parent result params
    . WriteForeign (Record args)
   => Record args
-  -> Selection parent result
-  -> Selection parent result
+  -> Selection parent result params
+  -> Selection parent result params
 withArgs args (Selection fields) = Selection (renderArgs args <> " " <> fields)
 
 renderArgs :: forall args. WriteForeign (Record args) => Record args -> String
@@ -66,13 +67,14 @@ class RecordRow (rec :: Type) (row :: Row Type) | rec -> row
 instance RecordRow (Record row) row
 
 selection
-  :: forall @q @fields qRow qRL resultRL paramsRL result
+  :: forall @q @fields qRow qRL resultRL paramsRL result params
    . RecordRow q qRow
   => RowToList qRow qRL
   => ParseGql fields "Query" qRL resultRL paramsRL
   => ListToRow resultRL result
+  => ListToRow paramsRL params
   => IsSymbol fields
-  => Selection q (Record result)
+  => Selection q (Record result) params
 selection = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
 
 runSelection
@@ -81,7 +83,7 @@ runSelection
   => WriteForeign (Record params)
   => String
   -> Record params
-  -> Selection a (Record result)
+  -> Selection a (Record result) params
   -> Aff (QueryResult result)
 runSelection = runSelectionWith "query"
 
@@ -91,7 +93,7 @@ runMutationSelection
   => WriteForeign (Record params)
   => String
   -> Record params
-  -> Selection a (Record result)
+  -> Selection a (Record result) params
   -> Aff (QueryResult result)
 runMutationSelection = runSelectionWith "mutation"
 
@@ -102,7 +104,7 @@ runSelectionWith
   => String
   -> String
   -> Record params
-  -> Selection a (Record result)
+  -> Selection a (Record result) params
   -> Aff (QueryResult result)
 runSelectionWith prefix url params (Selection q) = do
   let body = writeJSON { query: prefix <> " " <> substituteParams q params }
@@ -133,13 +135,14 @@ runQuery
 runQuery url params = runSelection url params (selection @q @fields)
 
 mutationSelection
-  :: forall @q @fields qRow qRL resultRL paramsRL result
+  :: forall @q @fields qRow qRL resultRL paramsRL result params
    . RecordRow q qRow
   => RowToList qRow qRL
   => ParseGql fields "Mutation" qRL resultRL paramsRL
   => ListToRow resultRL result
+  => ListToRow paramsRL params
   => IsSymbol fields
-  => Selection q (Record result)
+  => Selection q (Record result) params
 mutationSelection = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
 
 runMutation

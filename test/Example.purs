@@ -59,7 +59,7 @@ exampleSpec = describe "Example app" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
       r <- runSelection url { term: "alice" }
-        (Selection """{ search(term: $term) { ... on User { name } ... on Post { title } } }""" :: Selection Schema { search :: Array { name :: String } })
+        (Selection """{ search(term: $term) { ... on User { name } ... on Post { title } } }""" :: Selection Schema { search :: Array { name :: String } } (term :: String))
       case r of
         Success d -> (map _.name d.search) `shouldEqual` [ "Alice" ]
         _ -> fail "expected Success"
