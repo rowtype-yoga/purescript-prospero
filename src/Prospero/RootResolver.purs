@@ -16,6 +16,7 @@ import Prospero.GqlQuery (GqlQuery)
 import Prospero.Schema (class GqlSchema, toGqlType, resolve)
 import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..))
+
 import Type.Proxy (Proxy(..))
 import Yoga.Om (Om)
 
@@ -55,14 +56,54 @@ type GraphQL ctx errs schemaGql =
   }
 
 graphql
-  :: forall @schema schemaRow schemaRL ctx errs implRow qGql
-   . RecordRow schema schemaRow
-  => RowToList schemaRow schemaRL
-  => ImplType ctx errs schemaRL implRow
+  :: forall @queries queriesRow queriesRL ctx errs implRow qGql
+   . RecordRow queries queriesRow
+  => RowToList queriesRow queriesRL
+  => ImplType ctx errs queriesRL implRow
   => GqlSchema ctx errs (Record implRow) qGql
   => Record implRow
   -> GraphQL ctx errs qGql
-graphql = mkGraphQLOpts { introspection: true }
+graphql queries = mkGraphQLOpts { introspection: true } queries
+
+graphqlWithMutations
+  :: forall @queries @mutations qRow qRL mRow mRL ctx errs qImpl mImpl qGql mGql
+   . RecordRow queries qRow
+  => RowToList qRow qRL
+  => ImplType ctx errs qRL qImpl
+  => GqlSchema ctx errs (Record qImpl) qGql
+  => RecordRow mutations mRow
+  => RowToList mRow mRL
+  => ImplType ctx errs mRL mImpl
+  => GqlSchema ctx errs (Record mImpl) mGql
+  => { queries :: Record qImpl, mutations :: Record mImpl }
+  -> GraphQL ctx errs qGql
+graphqlWithMutations { queries, mutations } = mkGraphQLWithMutations queries mutations
+
+graphqlWithSubscriptions
+  :: forall @queries qRow qRL ctx errs qImpl s qGql sGql
+   . RecordRow queries qRow
+  => RowToList qRow qRL
+  => ImplType ctx errs qRL qImpl
+  => GqlSchema ctx errs (Record qImpl) qGql
+  => GqlSchema ctx errs (Record s) sGql
+  => { queries :: Record qImpl, subscriptions :: Record s }
+  -> GraphQL ctx errs qGql
+graphqlWithSubscriptions { queries, subscriptions } = mkGraphQLWithSubscriptions queries subscriptions
+
+graphqlFull
+  :: forall @queries @mutations qRow qRL mRow mRL ctx errs qImpl mImpl s qGql mGql sGql
+   . RecordRow queries qRow
+  => RowToList qRow qRL
+  => ImplType ctx errs qRL qImpl
+  => GqlSchema ctx errs (Record qImpl) qGql
+  => RecordRow mutations mRow
+  => RowToList mRow mRL
+  => ImplType ctx errs mRL mImpl
+  => GqlSchema ctx errs (Record mImpl) mGql
+  => GqlSchema ctx errs (Record s) sGql
+  => { queries :: Record qImpl, mutations :: Record mImpl, subscriptions :: Record s }
+  -> GraphQL ctx errs qGql
+graphqlFull { queries, mutations, subscriptions } = mkGraphQLFull queries mutations subscriptions
 
 mkGraphQL
   :: forall ctx errs q qGql
@@ -148,23 +189,23 @@ mkGraphQLFull queries mutations subscriptions = injectIntrospection
   }
 
 withMutations
-  :: forall ctx errs m mGql gql
+  :: forall @m ctx errs mGql gql
    . GqlSchema ctx errs (Record m) mGql
-  => Record m
+  => GraphQL ctx errs gql
+  -> Record m
   -> GraphQL ctx errs gql
-  -> GraphQL ctx errs gql
-withMutations mutations schema = injectIntrospection (stripIntrospection schema)
+withMutations schema mutations = injectIntrospection (stripIntrospection schema)
   { mutation = Just (renameGqlType "Mutation" (toGqlType @ctx @errs (Proxy :: _ (Record m))))
   , mutationStep = Just (renameStep "Mutation" (resolve @ctx @errs mutations))
   }
 
 withSubscriptions
-  :: forall ctx errs s sGql gql
+  :: forall @s ctx errs sGql gql
    . GqlSchema ctx errs (Record s) sGql
-  => Record s
+  => GraphQL ctx errs gql
+  -> Record s
   -> GraphQL ctx errs gql
-  -> GraphQL ctx errs gql
-withSubscriptions subscriptions schema = injectIntrospection (stripIntrospection schema)
+withSubscriptions schema subscriptions = injectIntrospection (stripIntrospection schema)
   { subscription = Just (renameGqlType "Subscription" (toGqlType @ctx @errs (Proxy :: _ (Record s))))
   , subscriptionStep = Just (renameStep "Subscription" (resolve @ctx @errs subscriptions))
   }

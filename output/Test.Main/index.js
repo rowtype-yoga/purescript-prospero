@@ -326,12 +326,11 @@ var eqRec = /* #__PURE__ */ Data_Eq.eqRec();
 var eqRowCons = /* #__PURE__ */ Data_Eq.eqRowCons(Data_Eq.eqRowNil)();
 var shouldEqual4 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ showEither(/* #__PURE__ */ showRecord(/* #__PURE__ */ Data_Show.showRecordFieldsCons(operationTypeIsSymbol)(/* #__PURE__ */ Data_Show.showRecordFieldsConsNil(selectionsIsSymbol)(showArray))(Prospero_Parser_AST.showOperationType))))(/* #__PURE__ */ eqEither(/* #__PURE__ */ eqRec(/* #__PURE__ */ Data_Eq.eqRowCons(/* #__PURE__ */ eqRowCons(selectionsIsSymbol)(eqArray))()(operationTypeIsSymbol)(Prospero_Parser_AST.eqOperationType))));
 var shouldEqual5 = /* #__PURE__ */ shouldEqual(Prospero_Parser_AST.showOperationType)(Prospero_Parser_AST.eqOperationType);
-var gqlSchemaRecordGqlNonNull3 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var mkGraphQLWithMutations = /* #__PURE__ */ Prospero_RootResolver.mkGraphQLWithMutations(gqlSchemaRecordGqlNonNull2)(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "greet";
     }
-})(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()());
-var mkGraphQLWithMutations = /* #__PURE__ */ Prospero_RootResolver.mkGraphQLWithMutations(gqlSchemaRecordGqlNonNull2)(gqlSchemaRecordGqlNonNull3);
+})(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
 var showEither1 = /* #__PURE__ */ Data_Either.showEither(Prospero_InputValue.showInputError);
 var eqEither1 = /* #__PURE__ */ Data_Either.eqEither(Prospero_InputValue.eqInputError);
 var shouldEqual6 = /* #__PURE__ */ shouldEqual(Data_Show.showBoolean)(Data_Eq.eqBoolean);
@@ -393,7 +392,6 @@ var shouldEqual14 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showAr
 var append1 = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var shouldEqual15 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Prospero_ResponseValue.showResponseValue))(/* #__PURE__ */ Data_Maybe.eqMaybe(Prospero_ResponseValue.eqResponseValue));
 var shouldEqual16 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(showMaybe))(/* #__PURE__ */ Data_Eq.eqArray(eqMaybe));
-var withMutations = /* #__PURE__ */ Prospero_RootResolver.withMutations(gqlSchemaRecordGqlNonNull3);
 var shouldEqual17 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Data_Show.showInt))(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqInt));
 var bind2 = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var select = /* #__PURE__ */ Prospero_Client.select()()()()();
@@ -2175,8 +2173,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1559 = k === "exists";
-                                                                                                                    if ($1559) {
+                                                                                                                    var $1558 = k === "exists";
+                                                                                                                    if ($1558) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;
@@ -2727,10 +2725,11 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                 });
                                                                                                                                             });
                                                                                                                                         })))(function () {
-                                                                                                                                            return discard2(describe("Chainable schema API")(discard2(it("withMutations adds mutation support")((function () {
-                                                                                                                                                var schema = withMutations({
+                                                                                                                                            return discard2(describe("Chainable schema API")(discard2(it("mutations via mkGraphQLWithMutations")((function () {
+                                                                                                                                                var mutations = {
                                                                                                                                                     greet: pure("hello")
-                                                                                                                                                })(mkGraphQL(queries));
+                                                                                                                                                };
+                                                                                                                                                var schema = mkGraphQLWithMutations(queries)(mutations);
                                                                                                                                                 var v = Prospero_Parser.parseOperation("mutation { greet }")(Data_Map_Internal.empty);
                                                                                                                                                 if (v instanceof Data_Either.Left) {
                                                                                                                                                     return fail(v.value0);
@@ -2744,10 +2743,11 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                 };
                                                                                                                                                 throw new Error("Failed pattern match at Test.Main (line 1488, column 9 - line 1493, column 70): " + [ v.constructor.name ]);
                                                                                                                                             })()))(function () {
-                                                                                                                                                return it("withMutations includes mutations in introspection")((function () {
-                                                                                                                                                    var schema = withMutations({
+                                                                                                                                                return it("mutations appear in introspection")((function () {
+                                                                                                                                                    var mutations = {
                                                                                                                                                         greet: pure("hello")
-                                                                                                                                                    })(mkGraphQL(queries));
+                                                                                                                                                    };
+                                                                                                                                                    var schema = mkGraphQLWithMutations(queries)(mutations);
                                                                                                                                                     return bind1(runTestOm(Prospero_RootResolver.executeQuery(schema)([ Prospero_Execution.field("__schema")([ Prospero_Execution.field("mutationType")([ Prospero_Execution.field("name")([  ]) ]) ]) ])))(function (result) {
                                                                                                                                                         return shouldEqual1(result)(new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
                                                                                                                                                             "__schema": new Prospero_ResponseValue.ObjectValue(fromHomogeneous({

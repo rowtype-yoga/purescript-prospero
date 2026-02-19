@@ -90,8 +90,8 @@ var renameGqlType = function (name) {
 var withMutations = function (dictGqlSchema) {
     var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
     var resolve = Prospero_Schema.resolve(dictGqlSchema);
-    return function (mutations) {
-        return function (schema) {
+    return function (schema) {
+        return function (mutations) {
             return Prospero_Introspection.injectIntrospection((function () {
                 var v = stripIntrospection(schema);
                 return {
@@ -109,8 +109,8 @@ var withMutations = function (dictGqlSchema) {
 var withSubscriptions = function (dictGqlSchema) {
     var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
     var resolve = Prospero_Schema.resolve(dictGqlSchema);
-    return function (subscriptions) {
-        return function (schema) {
+    return function (schema) {
+        return function (subscriptions) {
             return Prospero_Introspection.injectIntrospection((function () {
                 var v = stripIntrospection(schema);
                 return {
@@ -219,13 +219,76 @@ var mkGraphQL = function (dictGqlSchema) {
         introspection: true
     });
 };
+var graphqlWithSubscriptions = function () {
+    return function () {
+        return function () {
+            return function (dictGqlSchema) {
+                var mkGraphQLWithSubscriptions1 = mkGraphQLWithSubscriptions(dictGqlSchema);
+                return function (dictGqlSchema1) {
+                    var mkGraphQLWithSubscriptions2 = mkGraphQLWithSubscriptions1(dictGqlSchema1);
+                    return function (v) {
+                        return mkGraphQLWithSubscriptions2(v.queries)(v.subscriptions);
+                    };
+                };
+            };
+        };
+    };
+};
+var graphqlWithMutations = function () {
+    return function () {
+        return function () {
+            return function (dictGqlSchema) {
+                var mkGraphQLWithMutations1 = mkGraphQLWithMutations(dictGqlSchema);
+                return function () {
+                    return function () {
+                        return function () {
+                            return function (dictGqlSchema1) {
+                                var mkGraphQLWithMutations2 = mkGraphQLWithMutations1(dictGqlSchema1);
+                                return function (v) {
+                                    return mkGraphQLWithMutations2(v.queries)(v.mutations);
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
+var graphqlFull = function () {
+    return function () {
+        return function () {
+            return function (dictGqlSchema) {
+                var mkGraphQLFull1 = mkGraphQLFull(dictGqlSchema);
+                return function () {
+                    return function () {
+                        return function () {
+                            return function (dictGqlSchema1) {
+                                var mkGraphQLFull2 = mkGraphQLFull1(dictGqlSchema1);
+                                return function (dictGqlSchema2) {
+                                    var mkGraphQLFull3 = mkGraphQLFull2(dictGqlSchema2);
+                                    return function (v) {
+                                        return mkGraphQLFull3(v.queries)(v.mutations)(v.subscriptions);
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
 var graphql = function () {
     return function () {
         return function () {
             return function (dictGqlSchema) {
-                return mkGraphQLOpts(dictGqlSchema)({
-                    introspection: true
-                });
+                var mkGraphQLOpts1 = mkGraphQLOpts(dictGqlSchema);
+                return function (queries) {
+                    return mkGraphQLOpts1({
+                        introspection: true
+                    })(queries);
+                };
             };
         };
     };
@@ -248,7 +311,7 @@ var executeOperationWith = function (fieldWrappers) {
                 if (schema.mutationStep instanceof Data_Maybe.Nothing) {
                     return pure(Prospero_ResponseValue.NullValue.value);
                 };
-                throw new Error("Failed pattern match at Prospero.RootResolver (line 193, column 15 - line 195, column 30): " + [ schema.mutationStep.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.RootResolver (line 234, column 15 - line 236, column 30): " + [ schema.mutationStep.constructor.name ]);
             };
             if (op.operationType instanceof Prospero_Parser_AST.Subscription) {
                 if (schema.subscriptionStep instanceof Data_Maybe.Just) {
@@ -257,15 +320,18 @@ var executeOperationWith = function (fieldWrappers) {
                 if (schema.subscriptionStep instanceof Data_Maybe.Nothing) {
                     return pure(Prospero_ResponseValue.NullValue.value);
                 };
-                throw new Error("Failed pattern match at Prospero.RootResolver (line 196, column 19 - line 198, column 30): " + [ schema.subscriptionStep.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.RootResolver (line 237, column 19 - line 239, column 30): " + [ schema.subscriptionStep.constructor.name ]);
             };
-            throw new Error("Failed pattern match at Prospero.RootResolver (line 191, column 48 - line 198, column 30): " + [ op.operationType.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.RootResolver (line 232, column 48 - line 239, column 30): " + [ op.operationType.constructor.name ]);
         };
     };
 };
 var executeOperation = /* #__PURE__ */ executeOperationWith([  ]);
 export {
     graphql,
+    graphqlWithMutations,
+    graphqlWithSubscriptions,
+    graphqlFull,
     mkGraphQL,
     mkGraphQL$prime,
     mkGraphQLOpts,

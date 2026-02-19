@@ -21,11 +21,11 @@ import Prospero.Client (QueryClient, queryClient)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Om (query) as Om
-import Prospero.RootResolver (GraphQL, graphql, withMutations, withSubscriptions)
+import Prospero.RootResolver (GraphQL, graphqlFull)
 import Prospero.Subscription (EventSource)
 import Prospero.Subscription as Sub
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, ask, asks, toOm, onError, runOmsInOm)
+import Yoga.Om (ask, asks, toOm, onError, runOmsInOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
 
 -- App
@@ -133,41 +133,42 @@ type Queries =
   }
 
 type Mutations =
-  { addUser :: { name :: String, email :: String } -> Om Ctx ServerErrs User
-  , addPost :: { title :: String, author :: String } -> Om Ctx ServerErrs Post
+  { addUser :: GqlQuery { name :: String, email :: String } User
+  , addPost :: GqlQuery { title :: String, author :: String } Post
   }
 
 schema :: EventSource Post -> forall gql. GraphQL Ctx ServerErrs gql
 schema newPostSource =
-  graphql @Queries
-    { hello: pure "world"
-    , users: asks _.userRepo >>= _.findAll >>> toOm
-    , user: \{ name } -> asks _.userRepo >>= \r -> r.findByName name # toOm
-    , posts: asks _.postRepo >>= _.findAll >>> toOm
-    , search: \{ term } -> do
-        { userRepo, postRepo } <- ask
-        allUsers <- userRepo.findAll # toOm
-        allPosts <- postRepo.findAll # toOm
-        let t = toLower term
-        let matchingUsers = filter (\u -> contains (Pattern t) (toLower (un User u).name)) allUsers <#> UserResult
-        let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) allPosts <#> PostResult
-        pure (matchingUsers <> matchingPosts)
+  graphqlFull @Queries @Mutations
+    { queries:
+        { hello: pure "world"
+        , users: asks _.userRepo >>= _.findAll >>> toOm
+        , user: \{ name } -> asks _.userRepo >>= \r -> r.findByName name # toOm
+        , posts: asks _.postRepo >>= _.findAll >>> toOm
+        , search: \{ term } -> do
+            { userRepo, postRepo } <- ask
+            allUsers <- userRepo.findAll # toOm
+            allPosts <- postRepo.findAll # toOm
+            let t = toLower term
+            let matchingUsers = filter (\u -> contains (Pattern t) (toLower (un User u).name)) allUsers <#> UserResult
+            let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) allPosts <#> PostResult
+            pure (matchingUsers <> matchingPosts)
+        }
+    , mutations:
+        { addUser: \{ name, email } -> do
+            { userRepo } <- ask
+            let user = User { name, age: 0, email: Email email, role: Viewer }
+            userRepo.addUser user # toOm
+            pure user
+        , addPost: \{ title, author } -> do
+            { postRepo } <- ask
+            let post = mkPost title author
+            postRepo.addPost post # toOm
+            Sub.emit newPostSource post # liftEffect
+            pure post
+        }
+    , subscriptions: { newPost: newPostSource }
     }
-    # withMutations
-        ( { addUser: \{ name, email } -> do
-              { userRepo } <- ask
-              let user = User { name, age: 0, email: Email email, role: Viewer }
-              userRepo.addUser user # toOm
-              pure user
-          , addPost: \{ title, author } -> do
-              { postRepo } <- ask
-              let post = mkPost title author
-              postRepo.addPost post # toOm
-              Sub.emit newPostSource post # liftEffect
-              pure post
-          } :: Mutations
-        )
-    # withSubscriptions { newPost: newPostSource }
 
 -- Errors
 

@@ -49,7 +49,7 @@ import Prospero.Directive as Dir
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (GraphQL, graphql, mkGraphQL, mkGraphQL', mkGraphQLWithMutations, mkGraphQLWithSubscriptions, withMutations, withFederation, executeQuery, executeOperation)
+import Prospero.RootResolver (GraphQL, graphql, mkGraphQL, mkGraphQL', mkGraphQLWithMutations, mkGraphQLWithSubscriptions, withFederation, executeQuery, executeOperation)
 import Prospero.Federation (EntityResolvers)
 import Prospero.Step (Step(..))
 import Test.Spec (describe, it)
@@ -1481,10 +1481,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         (Object.member "cacheControl" resp.extensions) `shouldEqual` false
 
     describe "Chainable schema API" do
-      it "withMutations adds mutation support" do
+      it "mutations via mkGraphQLWithMutations" do
         let
-          schema = mkGraphQL (queries :: Queries Ctx Errs)
-            # withMutations { greet: pure "hello" :: Om Ctx Errs String }
+          mutations = { greet: pure "hello" :: Om Ctx Errs String }
+          schema = mkGraphQLWithMutations (queries :: Queries Ctx Errs) mutations
         case parseOperation "mutation { greet }" Map.empty of
           Left err -> fail err
           Right op -> do
@@ -1492,10 +1492,10 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             result `shouldEqual` ObjectValue
               (Object.fromHomogeneous { greet: StringValue "hello" })
 
-      it "withMutations includes mutations in introspection" do
+      it "mutations appear in introspection" do
         let
-          schema = mkGraphQL (queries :: Queries Ctx Errs)
-            # withMutations { greet: pure "hello" :: Om Ctx Errs String }
+          mutations = { greet: pure "hello" :: Om Ctx Errs String }
+          schema = mkGraphQLWithMutations (queries :: Queries Ctx Errs) mutations
         result <- runTestOm $ executeQuery schema
           [ field "__schema" [ field "mutationType" [ field "name" [] ] ] ]
         result `shouldEqual` ObjectValue

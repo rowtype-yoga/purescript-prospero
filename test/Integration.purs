@@ -22,14 +22,13 @@ import Prospero.GqlQuery (GqlQuery)
 import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Metadata (class IsGql, Object)
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (GraphQL, graphql, withMutations, withFederation)
+import Prospero.RootResolver (GraphQL, graphqlWithMutations, withFederation)
 import Prospero.SDL (toSDL, federationSDL)
 import Prospero.Schema (resolve)
 import Prospero.Step (Step(..))
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om)
 
 -- Domain: a tiny app with users and todos
 
@@ -52,8 +51,8 @@ type AppQueries =
   , greeting :: GqlQuery Unit String
   }
 
-type AppMutations ctx errs =
-  { addTodo :: { title :: String } -> Om ctx errs String
+type AppMutations =
+  { addTodo :: GqlQuery { title :: String } String
   }
 
 -- One schema, everything wired together
@@ -71,21 +70,22 @@ appSchema todosRef = do
               _ -> PureStep NullValue
           }
       ]
-  graphql @AppQueries
-    { users: pure [ User { name: "Alice", email: "alice@app.com" }, User { name: "Bob", email: "bob@app.com" } ]
-    , user: \{ name } -> pure case name of
-        "Alice" -> Just (User { name: "Alice", email: "alice@app.com" })
-        "Bob" -> Just (User { name: "Bob", email: "bob@app.com" })
-        _ -> Nothing
-    , todos: liftEffect (Ref.read todosRef)
-    , greeting: pure "Welcome!"
+  graphqlWithMutations @AppQueries @AppMutations
+    { queries:
+        { users: pure [ User { name: "Alice", email: "alice@app.com" }, User { name: "Bob", email: "bob@app.com" } ]
+        , user: \{ name } -> pure case name of
+            "Alice" -> Just (User { name: "Alice", email: "alice@app.com" })
+            "Bob" -> Just (User { name: "Bob", email: "bob@app.com" })
+            _ -> Nothing
+        , todos: liftEffect (Ref.read todosRef)
+        , greeting: pure "Welcome!"
+        }
+    , mutations:
+        { addTodo: \{ title } -> do
+            liftEffect $ Ref.modify_ (_ <> [ Todo { title, done: false } ]) todosRef
+            pure ("Added: " <> title)
+        }
     }
-    # withMutations
-        ( { addTodo: \{ title } -> do
-              liftEffect $ Ref.modify_ (_ <> [ Todo { title, done: false } ]) todosRef
-              pure ("Added: " <> title)
-          } :: AppMutations {} SimpleErrs
-        )
     # withFederation entityResolvers
 
 -- One server with everything

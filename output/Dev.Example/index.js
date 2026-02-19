@@ -36,6 +36,11 @@ var mapFlipped = /* #__PURE__ */ Data_Functor.mapFlipped(Yoga_Om.functorOm);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var gqlSchemaRecordGqlNonNull = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull();
+var helloIsSymbol = {
+    reflectSymbol: function () {
+        return "hello";
+    }
+};
 var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema();
 var PostIsSymbol = {
     reflectSymbol: function () {
@@ -57,27 +62,18 @@ var gqlSchema1 = /* #__PURE__ */ gqlSchema(PostIsSymbol)(/* #__PURE__ */ Prosper
         return "Use the author query instead";
     }
 }))(/* #__PURE__ */ Prospero_Metadata.hasGqlCostDeprecated(Prospero_Metadata.hasGqlCost))(/* #__PURE__ */ Prospero_Metadata.hasGqlCacheControlDepreca(Prospero_Metadata.hasGqlCacheControl))(/* #__PURE__ */ Prospero_Metadata.hasGqlNameDeprecated(Prospero_Metadata.hasGqlName))(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(titleIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
-var withSubscriptions = /* #__PURE__ */ Prospero_RootResolver.withSubscriptions(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
-    reflectSymbol: function () {
-        return "newPost";
-    }
-})(/* #__PURE__ */ Prospero_Schema.gqlSchemaEventSource(gqlSchema1))()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
 var gqlSchemaRecordFunction = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordFunction();
-var gqlSchemaArgsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(authorIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(/* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(titleIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil));
-var gqlFieldArgsRecordFunctio = /* #__PURE__ */ Prospero_Schema.gqlFieldArgsRecordFunctio();
-var emailIsSymbol = {
+var termIsSymbol = {
     reflectSymbol: function () {
-        return "email";
+        return "term";
     }
 };
-var nameIsSymbol = {
+var gqlSchemaArgsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(termIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
+var SearchResultIsSymbol = {
     reflectSymbol: function () {
-        return "name";
+        return "SearchResult";
     }
 };
-var fromInputRecordCons = /* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()();
-var gqlSchemaArgsCons1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
-var gqlSchemaArgsCons2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(gqlSchemaArgsCons1);
 var UserIsSymbol = {
     reflectSymbol: function () {
         return "User";
@@ -88,9 +84,19 @@ var ageIsSymbol = {
         return "age";
     }
 };
+var emailIsSymbol = {
+    reflectSymbol: function () {
+        return "email";
+    }
+};
 var EmailIsSymbol = {
     reflectSymbol: function () {
         return "Email";
+    }
+};
+var nameIsSymbol = {
+    reflectSymbol: function () {
+        return "name";
     }
 };
 var RoleIsSymbol = {
@@ -118,43 +124,17 @@ var gqlSchema2 = /* #__PURE__ */ gqlSchema(UserIsSymbol)(/* #__PURE__ */ Prosper
         return "role";
     }
 })(/* #__PURE__ */ gqlSchema(RoleIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindEnumGqlNon(RoleIsSymbol)(Dev_Example_Types.genericRole_)(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(AdminIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesSum(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(EditorIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumValuesConstructorN(ViewerIsSymbol))))(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveSum(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(AdminIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveSum(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(EditorIsSymbol))(/* #__PURE__ */ Prospero_Schema.gqlEnumResolveConstructor(ViewerIsSymbol))))))()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()()));
-var withMutations = /* #__PURE__ */ Prospero_RootResolver.withMutations(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
-    reflectSymbol: function () {
-        return "addPost";
-    }
-})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(authorIsSymbol)(Prospero_InputValue.fromInputValueString)(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(titleIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())()())(gqlSchemaArgsCons)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(gqlSchema1))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
-    reflectSymbol: function () {
-        return "addUser";
-    }
-})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(fromInputRecordCons)()())(gqlSchemaArgsCons2)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(gqlSchema2))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons2))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
-var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
-var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
-var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
-var discard1 = /* #__PURE__ */ discard(Yoga_Om.bindOm);
-var toOm = /* #__PURE__ */ Yoga_Om.toOm(Yoga_Om.toOmAff);
-var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
-var helloIsSymbol = {
-    reflectSymbol: function () {
-        return "hello";
-    }
-};
-var termIsSymbol = {
-    reflectSymbol: function () {
-        return "term";
-    }
-};
-var gqlSchemaArgsCons3 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(termIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
-var SearchResultIsSymbol = {
-    reflectSymbol: function () {
-        return "SearchResult";
-    }
-};
+var gqlFieldArgsRecordFunctio = /* #__PURE__ */ Prospero_Schema.gqlFieldArgsRecordFunctio();
+var fromInputRecordCons = /* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()();
+var gqlSchemaArgsCons1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
 var usersIsSymbol = {
     reflectSymbol: function () {
         return "users";
     }
 };
-var graphql = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(helloIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var gqlSchemaArgsCons2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(authorIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(/* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(titleIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil));
+var gqlSchemaArgsCons3 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(gqlSchemaArgsCons1);
+var graphqlFull = /* #__PURE__ */ Prospero_RootResolver.graphqlFull()()()(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(helloIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "posts";
     }
@@ -162,7 +142,7 @@ var graphql = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ *
     reflectSymbol: function () {
         return "search";
     }
-})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(termIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons3)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(/* #__PURE__ */ gqlSchema(SearchResultIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindUnionGqlNo(SearchResultIsSymbol)(Dev_Example_Types.genericSearchResult_)(/* #__PURE__ */ Prospero_Schema.gqlUnionMembersSum(/* #__PURE__ */ Prospero_Schema.gqlUnionMembersConstructo({
+})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(termIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(/* #__PURE__ */ gqlSchema(SearchResultIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindUnionGqlNo(SearchResultIsSymbol)(Dev_Example_Types.genericSearchResult_)(/* #__PURE__ */ Prospero_Schema.gqlUnionMembersSum(/* #__PURE__ */ Prospero_Schema.gqlUnionMembersConstructo({
     reflectSymbol: function () {
         return "UserResult";
     }
@@ -170,15 +150,33 @@ var graphql = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ *
     reflectSymbol: function () {
         return "PostResult";
     }
-})(gqlSchema1)))))))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons3))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+})(gqlSchema1)))))))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "user";
     }
-})(/* #__PURE__ */ gqlSchemaRecordFunction(fromInputRecordCons)(gqlSchemaArgsCons1)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema2)()))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons1))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(usersIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema2)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()())()()()));
+})(/* #__PURE__ */ gqlSchemaRecordFunction(fromInputRecordCons)(gqlSchemaArgsCons1)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema2)()))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons1))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(usersIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema2)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()())()()()))()()()(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "addPost";
+    }
+})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(authorIsSymbol)(Prospero_InputValue.fromInputValueString)(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(titleIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())()())(gqlSchemaArgsCons2)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(gqlSchema1))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons2))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "addUser";
+    }
+})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(fromInputRecordCons)()())(gqlSchemaArgsCons3)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(gqlSchema2))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons3))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()))(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+    reflectSymbol: function () {
+        return "newPost";
+    }
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaEventSource(gqlSchema1))()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
+var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
+var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var asks = /* #__PURE__ */ Control_Monad_Reader_Class.asks(Yoga_Om.monadAskOm);
+var toOm = /* #__PURE__ */ Yoga_Om.toOm(Yoga_Om.toOmAff);
+var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
 var mapFlipped1 = /* #__PURE__ */ Data_Functor.mapFlipped(Data_Functor.functorArray);
 var un = /* #__PURE__ */ Data_Newtype.un();
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
+var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
+var discard1 = /* #__PURE__ */ discard(Yoga_Om.bindOm);
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
@@ -286,72 +284,76 @@ var serverHandleErrors = {
     }
 };
 var schema = function (newPostSource) {
-    return withSubscriptions({
-        newPost: newPostSource
-    })(withMutations({
-        addUser: function (v) {
-            return bind(ask)(function (v1) {
-                var user = {
-                    name: v.name,
-                    age: 0,
-                    email: v.email,
-                    role: Dev_Example_Types.Viewer.value
-                };
-                return discard1(toOm(v1.userRepo.addUser(user)))(function () {
-                    return pure(user);
+    return graphqlFull({
+        queries: {
+            hello: pure("world"),
+            users: bind(asks(function (v) {
+                return v.userRepo;
+            }))(function ($754) {
+                return toOm((function (v) {
+                    return v.findAll;
+                })($754));
+            }),
+            user: function (v) {
+                return bind(asks(function (v1) {
+                    return v1.userRepo;
+                }))(function (r) {
+                    return toOm(r.findByName(v.name));
                 });
-            });
-        },
-        addPost: function (v) {
-            return bind(ask)(function (v1) {
-                var post = Dev_Example_Types.mkPost(v.title)(v.author);
-                return discard1(toOm(v1.postRepo.addPost(post)))(function () {
-                    return discard1(liftEffect(Prospero_Subscription.emit(newPostSource)(post)))(function () {
-                        return pure(post);
+            },
+            posts: bind(asks(function (v) {
+                return v.postRepo;
+            }))(function ($755) {
+                return toOm((function (v) {
+                    return v.findAll;
+                })($755));
+            }),
+            search: function (v) {
+                return bind(ask)(function (v1) {
+                    return bind(toOm(v1.userRepo.findAll))(function (allUsers) {
+                        return bind(toOm(v1.postRepo.findAll))(function (allPosts) {
+                            var t = Data_String_Common.toLower(v.term);
+                            var matchingUsers = mapFlipped1(Data_Array.filter(function (u) {
+                                return Data_String_CodeUnits.contains(t)(Data_String_Common.toLower((un(Dev_Example_Types.User)(u)).name));
+                            })(allUsers))(Dev_Example_Types.UserResult.create);
+                            var matchingPosts = mapFlipped1(Data_Array.filter(function (p) {
+                                return Data_String_CodeUnits.contains(t)(Data_String_Common.toLower((un(Dev_Example_Types.Post)(p)).title));
+                            })(allPosts))(Dev_Example_Types.PostResult.create);
+                            return pure(append(matchingUsers)(matchingPosts));
+                        });
                     });
                 });
-            });
-        }
-    })(graphql({
-        hello: pure("world"),
-        users: bind(asks(function (v) {
-            return v.userRepo;
-        }))(function ($751) {
-            return toOm((function (v) {
-                return v.findAll;
-            })($751));
-        }),
-        user: function (v) {
-            return bind(asks(function (v1) {
-                return v1.userRepo;
-            }))(function (r) {
-                return toOm(r.findByName(v.name));
-            });
+            }
         },
-        posts: bind(asks(function (v) {
-            return v.postRepo;
-        }))(function ($752) {
-            return toOm((function (v) {
-                return v.findAll;
-            })($752));
-        }),
-        search: function (v) {
-            return bind(ask)(function (v1) {
-                return bind(toOm(v1.userRepo.findAll))(function (allUsers) {
-                    return bind(toOm(v1.postRepo.findAll))(function (allPosts) {
-                        var t = Data_String_Common.toLower(v.term);
-                        var matchingUsers = mapFlipped1(Data_Array.filter(function (u) {
-                            return Data_String_CodeUnits.contains(t)(Data_String_Common.toLower((un(Dev_Example_Types.User)(u)).name));
-                        })(allUsers))(Dev_Example_Types.UserResult.create);
-                        var matchingPosts = mapFlipped1(Data_Array.filter(function (p) {
-                            return Data_String_CodeUnits.contains(t)(Data_String_Common.toLower((un(Dev_Example_Types.Post)(p)).title));
-                        })(allPosts))(Dev_Example_Types.PostResult.create);
-                        return pure(append(matchingUsers)(matchingPosts));
+        mutations: {
+            addUser: function (v) {
+                return bind(ask)(function (v1) {
+                    var user = {
+                        name: v.name,
+                        age: 0,
+                        email: v.email,
+                        role: Dev_Example_Types.Viewer.value
+                    };
+                    return discard1(toOm(v1.userRepo.addUser(user)))(function () {
+                        return pure(user);
                     });
                 });
-            });
+            },
+            addPost: function (v) {
+                return bind(ask)(function (v1) {
+                    var post = Dev_Example_Types.mkPost(v.title)(v.author);
+                    return discard1(toOm(v1.postRepo.addPost(post)))(function () {
+                        return discard1(liftEffect(Prospero_Subscription.emit(newPostSource)(post)))(function () {
+                            return pure(post);
+                        });
+                    });
+                });
+            }
+        },
+        subscriptions: {
+            newPost: newPostSource
         }
-    })));
+    });
 };
 var serverLayer = /* #__PURE__ */ (function () {
     var release = function (v) {

@@ -146,14 +146,12 @@ export {
     executeOperation,
     executeQuery,
     graphql,
+    graphqlFull,
+    graphqlWithMutations,
+    graphqlWithSubscriptions,
     mkGraphQL,
     mkGraphQL$prime,
-    mkGraphQLFull,
-    mkGraphQLWithMutations,
-    mkGraphQLWithSubscriptions,
-    withFederation,
-    withMutations,
-    withSubscriptions
+    withFederation
 } from "../Prospero.RootResolver/index.js";
 export {
     federationSDL,

@@ -132,11 +132,7 @@ var renderDepChildNodeTrueAbo = function () {
             return function () {
                 return function () {
                     return function () {
-                        return function () {
-                            return function () {
-                                return {};
-                            };
-                        };
+                        return {};
                     };
                 };
             };

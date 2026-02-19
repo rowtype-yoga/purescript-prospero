@@ -15,7 +15,8 @@ import Effect.Exception (throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero (class IsGql, class FromInputValue, Object, Enum, Union, Interface, Scalar, GraphQL, mkGraphQLWithMutations, ID(..), genericFromInputValue, serveGraphQL)
+import Prospero (class IsGql, class FromInputValue, Object, Enum, Union, Interface, Scalar, GraphQL, ID(..), genericFromInputValue, serveGraphQL)
+import Prospero.RootResolver (mkGraphQLWithMutations)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, ask)
 
