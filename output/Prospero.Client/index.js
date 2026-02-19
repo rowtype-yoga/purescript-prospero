@@ -129,21 +129,6 @@ var skipSpaces = function () {
         return {};
     };
 };
-var skipParensGo$34$41$34 = {};
-var skipParensGo$34$40$34 = function () {
-    return function () {
-        return {};
-    };
-};
-var skipParensGo = function () {
-    return {};
-};
-var skipParens$34$34 = undefined;
-var skipParens = function () {
-    return function () {
-        return {};
-    };
-};
 var scalarResultStringString = {};
 var scalarResultRecordFunctio = function () {
     return {};
@@ -165,8 +150,37 @@ var scalarResultGqlMutation = function () {
 var scalarResultBooleanBoolea = {};
 var scalarResult = {};
 var recordRowRecord = {};
-var parseGqlTrimmed$34$34Nil = {};
+var parseGqlTrimmed$34$34NilNil = {};
 var parseGqlTrimmed = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlParamNameGo$34$44$34 = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var parseGqlParamNameGo$34$41$34Con = function () {
+    return {};
+};
+var parseGqlParamNameGo$34$34 = undefined;
+var parseGqlParamNameGo$34$32$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlParamNameGo = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var parseGqlParamName$34$34 = undefined;
+var parseGqlParamName = function () {
     return function () {
         return {};
     };
@@ -205,7 +219,13 @@ var parseGqlNestedGo$34$44$34 = function () {
 };
 var parseGqlNestedGo$34$40$34 = function () {
     return function () {
-        return {};
+        return function () {
+            return function () {
+                return function () {
+                    return {};
+                };
+            };
+        };
     };
 };
 var parseGqlNestedGo$34$34 = undefined;
@@ -316,7 +336,13 @@ var parseGqlGo$34$44$34 = function () {
 };
 var parseGqlGo$34$40$34 = function () {
     return function () {
-        return {};
+        return function () {
+            return function () {
+                return function () {
+                    return {};
+                };
+            };
+        };
     };
 };
 var parseGqlGo$34$34Cons = function () {
@@ -340,6 +366,69 @@ var parseGqlGo = function () {
 };
 var parseGqlContinue$34$34 = {};
 var parseGqlContinue = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlArgsStart$34$34 = undefined;
+var parseGqlArgsStart = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlArgsGo$34$colon$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlArgsGo$34$41$34$34$34 = {};
+var parseGqlArgsGo$34$32$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlArgsGo = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var parseGqlArgsColon$34$34 = undefined;
+var parseGqlArgsColon = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlArgs$34$34 = undefined;
+var parseGqlArgs = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlArgValueHead$34$dollar$34 = function () {
+    return {};
+};
+var parseGqlArgValueHead = undefined;
+var parseGqlArgValue$34$34 = undefined;
+var parseGqlArgValue = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlArgSepHead$34$44$34 = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var parseGqlArgSepHead$34$41$34Cons = function () {
+    return {};
+};
+var parseGqlArgSepHead = undefined;
+var parseGqlArgSep$34$34 = undefined;
+var parseGqlArgSep = function () {
     return function () {
         return {};
     };
@@ -400,7 +489,7 @@ var parseGqlAfterArgs = function () {
         return {};
     };
 };
-var parseGql$34$34Nil = {};
+var parseGql$34$34NilNil = {};
 var parseGql = function () {
     return function () {
         return {};
@@ -411,6 +500,11 @@ var findFieldCons = function () {
     return {};
 };
 var findFieldCons1 = {};
+var findArgNil = undefined;
+var findArgCons = function () {
+    return {};
+};
+var findArgCons1 = {};
 var extractArgsRow = {};
 var extractArgsGqlQueryUnitRo = {};
 var extractArgsGqlQueryRecord = {};
@@ -424,63 +518,71 @@ var childRecord = function () {
 };
 var runSelectionWith = function (dictReadForeign) {
     var read = Yoga_JSON.read(dictReadForeign);
-    return function (prefix) {
-        return function (url) {
-            return function (params) {
-                return function (v) {
-                    var body = writeJSON({
-                        query: prefix + (" " + $foreign.substituteParams(v)(params))
-                    });
-                    return bind(fetch(url)({
-                        method: Data_HTTP_Method.POST.value,
-                        body: body,
-                        headers: {
-                            "Content-Type": "application/json"
-                        }
-                    }))(function (v1) {
-                        return bind(v1.json)(function (foreign_) {
-                            var v2 = read(foreign_);
-                            if (v2 instanceof Data_Either.Left) {
-                                return throwError(Effect_Exception.error(show(v2.value0)));
-                            };
-                            if (v2 instanceof Data_Either.Right) {
-                                return pure((function () {
-                                    var v3 = bind1(v2.value0.errors)(Data_Array_NonEmpty.fromArray);
-                                    if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Nothing) {
-                                        return new Success(v2.value0.data.value0);
-                                    };
-                                    if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Just) {
-                                        return new PartialSuccess(v2.value0.data.value0, v3.value0);
-                                    };
-                                    if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Just) {
-                                        return new Failure(v3.value0);
-                                    };
-                                    if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Nothing) {
-                                        return new Failure(Data_Array_NonEmpty.singleton({
-                                            message: "No data returned"
-                                        }));
-                                    };
-                                    throw new Error("Failed pattern match at Prospero.Client (line 111, column 12 - line 115, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
-                                })());
-                            };
-                            throw new Error("Failed pattern match at Prospero.Client (line 108, column 3 - line 115, column 94): " + [ v2.constructor.name ]);
+    return function (dictWriteForeign) {
+        return function (prefix) {
+            return function (url) {
+                return function (params) {
+                    return function (v) {
+                        var body = writeJSON({
+                            query: prefix + (" " + $foreign.substituteParams(v)(params))
                         });
-                    });
+                        return bind(fetch(url)({
+                            method: Data_HTTP_Method.POST.value,
+                            body: body,
+                            headers: {
+                                "Content-Type": "application/json"
+                            }
+                        }))(function (v1) {
+                            return bind(v1.json)(function (foreign_) {
+                                var v2 = read(foreign_);
+                                if (v2 instanceof Data_Either.Left) {
+                                    return throwError(Effect_Exception.error(show(v2.value0)));
+                                };
+                                if (v2 instanceof Data_Either.Right) {
+                                    return pure((function () {
+                                        var v3 = bind1(v2.value0.errors)(Data_Array_NonEmpty.fromArray);
+                                        if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Nothing) {
+                                            return new Success(v2.value0.data.value0);
+                                        };
+                                        if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Just) {
+                                            return new PartialSuccess(v2.value0.data.value0, v3.value0);
+                                        };
+                                        if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Just) {
+                                            return new Failure(v3.value0);
+                                        };
+                                        if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Nothing) {
+                                            return new Failure(Data_Array_NonEmpty.singleton({
+                                                message: "No data returned"
+                                            }));
+                                        };
+                                        throw new Error("Failed pattern match at Prospero.Client (line 114, column 12 - line 118, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                    })());
+                                };
+                                throw new Error("Failed pattern match at Prospero.Client (line 111, column 3 - line 118, column 94): " + [ v2.constructor.name ]);
+                            });
+                        });
+                    };
                 };
             };
         };
     };
 };
 var runSelection = function (dictReadForeign) {
-    return runSelectionWith(dictReadForeign)("query");
+    var runSelectionWith1 = runSelectionWith(dictReadForeign);
+    return function (dictWriteForeign) {
+        return runSelectionWith1(dictWriteForeign)("query");
+    };
 };
 var runMutationSelection = function (dictReadForeign) {
-    return runSelectionWith(dictReadForeign)("mutation");
+    var runSelectionWith1 = runSelectionWith(dictReadForeign);
+    return function (dictWriteForeign) {
+        return runSelectionWith1(dictWriteForeign)("mutation");
+    };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $202 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($203) {
-        return $foreign.jsonToGraphQLArgs($202($203));
+    var $235 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($236) {
+        return $foreign.jsonToGraphQLArgs($235($236));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -533,13 +635,17 @@ var runQuery = function () {
     return function () {
         return function () {
             return function () {
-                return function (dictReadForeign) {
-                    var runSelection1 = runSelection(dictReadForeign);
-                    return function (dictIsSymbol) {
-                        var selection2 = selection1(dictIsSymbol);
-                        return function (url) {
-                            return function (params) {
-                                return runSelection1(url)(params)(selection2);
+                return function () {
+                    return function (dictWriteForeign) {
+                        return function (dictReadForeign) {
+                            var runSelection1 = runSelection(dictReadForeign)(dictWriteForeign);
+                            return function (dictIsSymbol) {
+                                var selection2 = selection1(dictIsSymbol);
+                                return function (url) {
+                                    return function (params) {
+                                        return runSelection1(url)(params)(selection2);
+                                    };
+                                };
                             };
                         };
                     };
@@ -564,13 +670,17 @@ var runMutation = function () {
     return function () {
         return function () {
             return function () {
-                return function (dictReadForeign) {
-                    var runMutationSelection1 = runMutationSelection(dictReadForeign);
-                    return function (dictIsSymbol) {
-                        var mutationSelection2 = mutationSelection1(dictIsSymbol);
-                        return function (url) {
-                            return function (params) {
-                                return runMutationSelection1(url)(params)(mutationSelection2);
+                return function () {
+                    return function (dictWriteForeign) {
+                        return function (dictReadForeign) {
+                            var runMutationSelection1 = runMutationSelection(dictReadForeign)(dictWriteForeign);
+                            return function (dictIsSymbol) {
+                                var mutationSelection2 = mutationSelection1(dictIsSymbol);
+                                return function (url) {
+                                    return function (params) {
+                                        return runMutationSelection1(url)(params)(mutationSelection2);
+                                    };
+                                };
                             };
                         };
                     };
@@ -601,9 +711,9 @@ export {
     renderGql,
     normalizeFieldList,
     recordRowRecord,
-    parseGql$34$34Nil,
+    parseGql$34$34NilNil,
     parseGql,
-    parseGqlTrimmed$34$34Nil,
+    parseGqlTrimmed$34$34NilNil,
     parseGqlTrimmed,
     parseGqlGo$34$32$34,
     parseGqlGo$34$44$34,
@@ -644,6 +754,35 @@ export {
     parseGqlContinue,
     parseGqlAfterArgs$34$34Cons,
     parseGqlAfterArgs,
+    findArgNil,
+    findArgCons1,
+    findArgCons,
+    parseGqlArgs$34$34,
+    parseGqlArgs,
+    parseGqlArgsStart$34$34,
+    parseGqlArgsStart,
+    parseGqlArgsGo$34$41$34$34$34,
+    parseGqlArgsGo$34$colon$34,
+    parseGqlArgsGo$34$32$34,
+    parseGqlArgsGo,
+    parseGqlArgsColon$34$34,
+    parseGqlArgsColon,
+    parseGqlArgValue$34$34,
+    parseGqlArgValue,
+    parseGqlArgValueHead$34$dollar$34,
+    parseGqlArgValueHead,
+    parseGqlParamName$34$34,
+    parseGqlParamName,
+    parseGqlParamNameGo$34$41$34Con,
+    parseGqlParamNameGo$34$44$34,
+    parseGqlParamNameGo$34$32$34,
+    parseGqlParamNameGo$34$34,
+    parseGqlParamNameGo,
+    parseGqlArgSep$34$34,
+    parseGqlArgSep,
+    parseGqlArgSepHead$34$41$34Cons,
+    parseGqlArgSepHead$34$44$34,
+    parseGqlArgSepHead,
     findFieldNil,
     findFieldCons1,
     findFieldCons,
@@ -681,11 +820,6 @@ export {
     skipSpaces$34$34$34$34,
     skipSpaces,
     skipSpacesGo$34$32$34,
-    skipSpacesGo,
-    skipParens$34$34,
-    skipParens,
-    skipParensGo$34$41$34,
-    skipParensGo$34$40$34,
-    skipParensGo
+    skipSpacesGo
 };
 //# sourceMappingURL=index.js.map

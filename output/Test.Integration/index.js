@@ -124,7 +124,8 @@ var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
-var runQuery = /* #__PURE__ */ Prospero_Client.runQuery()()()();
+var writeForeignRecord = /* #__PURE__ */ Yoga_JSON.writeForeignRecord()(Yoga_JSON.writeForeignFieldsNilRowR);
+var runQuery = /* #__PURE__ */ Prospero_Client.runQuery()()()()()(writeForeignRecord);
 var readForeignRecord = /* #__PURE__ */ Yoga_JSON.readForeignRecord();
 var readForeignFieldsCons = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
     reflectSymbol: function () {
@@ -155,7 +156,7 @@ var shouldEqual2 = /* #__PURE__ */ shouldEqual(Data_Show.showInt)(Data_Eq.eqInt)
 var shouldEqual3 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(Data_Show.showString))(/* #__PURE__ */ Data_Eq.eqArray(Data_Eq.eqString));
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var shouldEqual4 = /* #__PURE__ */ shouldEqual(Data_Show.showBoolean)(Data_Eq.eqBoolean);
-var runSelection = /* #__PURE__ */ Prospero_Client.runSelection(readForeignRecord1);
+var runSelection = /* #__PURE__ */ Prospero_Client.runSelection(readForeignRecord1)(writeForeignRecord);
 var pure2 = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
 var User = function (x) {
     return x;

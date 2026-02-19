@@ -36,11 +36,11 @@ data QueryResult r
 newtype Selection (parent :: Type) (result :: Type) = Selection String
 
 select
-  :: forall @a @fields kind name inner innerRL resultRL result
+  :: forall @a @fields kind name inner innerRL resultRL paramsRL result
    . Newtype a (Record inner)
   => IsGql kind name a
   => RowToList inner innerRL
-  => ParseGql fields name innerRL resultRL
+  => ParseGql fields name innerRL resultRL paramsRL
   => ListToRow resultRL result
   => IsSymbol fields
   => Selection a (Record result)
@@ -66,10 +66,10 @@ class RecordRow (rec :: Type) (row :: Row Type) | rec -> row
 instance RecordRow (Record row) row
 
 selection
-  :: forall @q @fields qRow qRL resultRL result
+  :: forall @q @fields qRow qRL resultRL paramsRL result
    . RecordRow q qRow
   => RowToList qRow qRL
-  => ParseGql fields "Query" qRL resultRL
+  => ParseGql fields "Query" qRL resultRL paramsRL
   => ListToRow resultRL result
   => IsSymbol fields
   => Selection q (Record result)
@@ -78,6 +78,7 @@ selection = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
 runSelection
   :: forall @a result params
    . ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => WriteForeign (Record params)
   => String
   -> Record params
   -> Selection a (Record result)
@@ -87,6 +88,7 @@ runSelection = runSelectionWith "query"
 runMutationSelection
   :: forall @a result params
    . ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => WriteForeign (Record params)
   => String
   -> Record params
   -> Selection a (Record result)
@@ -96,6 +98,7 @@ runMutationSelection = runSelectionWith "mutation"
 runSelectionWith
   :: forall @a result params
    . ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => WriteForeign (Record params)
   => String
   -> String
   -> Record params
@@ -115,11 +118,13 @@ runSelectionWith prefix url params (Selection q) = do
         Nothing, Nothing -> Failure (NonEmptyArray.singleton { message: "No data returned" })
 
 runQuery
-  :: forall @q @fields qRow qRL resultRL result params
+  :: forall @q @fields qRow qRL resultRL paramsRL result params
    . RecordRow q qRow
   => RowToList qRow qRL
-  => ParseGql fields "Query" qRL resultRL
+  => ParseGql fields "Query" qRL resultRL paramsRL
   => ListToRow resultRL result
+  => ListToRow paramsRL params
+  => WriteForeign (Record params)
   => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
   => IsSymbol fields
   => String
@@ -128,21 +133,23 @@ runQuery
 runQuery url params = runSelection url params (selection @q @fields)
 
 mutationSelection
-  :: forall @q @fields qRow qRL resultRL result
+  :: forall @q @fields qRow qRL resultRL paramsRL result
    . RecordRow q qRow
   => RowToList qRow qRL
-  => ParseGql fields "Mutation" qRL resultRL
+  => ParseGql fields "Mutation" qRL resultRL paramsRL
   => ListToRow resultRL result
   => IsSymbol fields
   => Selection q (Record result)
 mutationSelection = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
 
 runMutation
-  :: forall @q @fields qRow qRL resultRL result params
+  :: forall @q @fields qRow qRL resultRL paramsRL result params
    . RecordRow q qRow
   => RowToList qRow qRL
-  => ParseGql fields "Mutation" qRL resultRL
+  => ParseGql fields "Mutation" qRL resultRL paramsRL
   => ListToRow resultRL result
+  => ListToRow paramsRL params
+  => WriteForeign (Record params)
   => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
   => IsSymbol fields
   => String
@@ -164,48 +171,51 @@ normalizeFieldList s = do
 -- Type-level GraphQL parser
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-class ParseGql (sym :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (resultRL :: RL.RowList Type) | sym innerRL -> resultRL
+class ParseGql (sym :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (resultRL :: RL.RowList Type) (paramsRL :: RL.RowList Type) | sym innerRL -> resultRL paramsRL
 
-instance ParseGql "" parentName innerRL RL.Nil
+instance ParseGql "" parentName innerRL RL.Nil RL.Nil
 else instance
   ( SkipSpaces sym sym'
-  , ParseGqlTrimmed sym' parentName innerRL resultRL
+  , ParseGqlTrimmed sym' parentName innerRL resultRL paramsRL
   ) =>
-  ParseGql sym parentName innerRL resultRL
+  ParseGql sym parentName innerRL resultRL paramsRL
 
-class ParseGqlTrimmed (sym :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (resultRL :: RL.RowList Type) | sym innerRL -> resultRL
+class ParseGqlTrimmed (sym :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (resultRL :: RL.RowList Type) (paramsRL :: RL.RowList Type) | sym innerRL -> resultRL paramsRL
 
-instance ParseGqlTrimmed "" parentName innerRL RL.Nil
+instance ParseGqlTrimmed "" parentName innerRL RL.Nil RL.Nil
 else instance
   ( Symbol.Cons h t sym
-  , ParseGqlGo h t "" parentName innerRL RL.Nil outRL
+  , ParseGqlGo h t "" parentName innerRL RL.Nil RL.Nil outRL paramsRL
   ) =>
-  ParseGqlTrimmed sym parentName innerRL outRL
+  ParseGqlTrimmed sym parentName innerRL outRL paramsRL
 
 class
-  ParseGqlGo (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type)
-  | head tail acc innerRL accRL -> outRL
+  ParseGqlGo (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
+  | head tail acc innerRL accRL paramsIn -> outRL paramsOut
 
 -- Space
 instance
   ( SkipSpaces tail rest
-  , ParseGqlAfterSpace rest acc parentName innerRL accRL outRL
+  , ParseGqlAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
-  ParseGqlGo " " tail acc parentName innerRL accRL outRL
+  ParseGqlGo " " tail acc parentName innerRL accRL paramsIn outRL paramsOut
 
 -- Comma
 else instance
   ( SkipSpaces tail rest
-  , ParseGqlAfterSpace rest acc parentName innerRL accRL outRL
+  , ParseGqlAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
-  ParseGqlGo "," tail acc parentName innerRL accRL outRL
+  ParseGqlGo "," tail acc parentName innerRL accRL paramsIn outRL paramsOut
 
--- Open paren: skip args, continue with same acc
+-- Open paren: parse args, extract $params
 else instance
-  ( SkipParens tail rest
-  , ParseGqlAfterArgs rest acc parentName innerRL accRL outRL
+  ( FindField parentName innerRL acc fieldType
+  , ExtractArgs fieldType argsRow
+  , RowToList argsRow argsRL
+  , ParseGqlArgs tail argsRL paramsIn paramsAfterArgs rest
+  , ParseGqlAfterArgs rest acc parentName innerRL accRL paramsAfterArgs outRL paramsOut
   ) =>
-  ParseGqlGo "(" tail acc parentName innerRL accRL outRL
+  ParseGqlGo "(" tail acc parentName innerRL accRL paramsIn outRL paramsOut
 
 -- Open brace: nested selection
 else instance
@@ -214,18 +224,18 @@ else instance
   , UnwrapField fieldType childType
   , ChildRecord childType childName childInner
   , RowToList childInner childInnerRL
-  , ParseGqlNested rest childName childInnerRL RL.Nil nestedRL afterBrace
+  , ParseGqlNested rest childName childInnerRL RL.Nil paramsIn nestedRL paramsAfterNested afterBrace
   , ListToRow nestedRL nestedRow
   , WrapResult fieldType (Record nestedRow) resultType
   , SkipSpaces afterBrace rest2
-  , ParseGqlContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) outRL
+  , ParseGqlContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) paramsAfterNested outRL paramsOut
   ) =>
-  ParseGqlGo "{" tail acc parentName innerRL accRL outRL
+  ParseGqlGo "{" tail acc parentName innerRL accRL paramsIn outRL paramsOut
 
 -- Close brace at top level
 else instance
   Fail (Text "Unexpected '}' — not inside a nested selection") =>
-  ParseGqlGo "}" tail acc parentName innerRL accRL outRL
+  ParseGqlGo "}" tail acc parentName innerRL accRL paramsIn outRL paramsOut
 
 -- End of string: emit final field
 else instance
@@ -233,38 +243,38 @@ else instance
   , FindField parentName innerRL acc' fieldType
   , ScalarResult fieldType resultType
   ) =>
-  ParseGqlGo h "" acc parentName innerRL accRL (RL.Cons acc' resultType accRL)
+  ParseGqlGo h "" acc parentName innerRL accRL paramsIn (RL.Cons acc' resultType accRL) paramsIn
 
 -- Regular char: accumulate
 else instance
   ( Symbol.Append acc h acc'
   , Symbol.Cons nextH nextT tail
-  , ParseGqlGo nextH nextT acc' parentName innerRL accRL outRL
+  , ParseGqlGo nextH nextT acc' parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
-  ParseGqlGo h tail acc parentName innerRL accRL outRL
+  ParseGqlGo h tail acc parentName innerRL accRL paramsIn outRL paramsOut
 
 -- After space/comma
 class
-  ParseGqlAfterSpace (rest :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type)
-  | rest acc innerRL accRL -> outRL
+  ParseGqlAfterSpace (rest :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
+  | rest acc innerRL accRL paramsIn -> outRL paramsOut
 
-instance ParseGqlAfterSpace "" "" parentName innerRL accRL accRL
+instance ParseGqlAfterSpace "" "" parentName innerRL accRL paramsIn accRL paramsIn
 
 else instance
   ( FindField parentName innerRL acc fieldType
   , ScalarResult fieldType resultType
   ) =>
-  ParseGqlAfterSpace "" acc parentName innerRL accRL (RL.Cons acc resultType accRL)
+  ParseGqlAfterSpace "" acc parentName innerRL accRL paramsIn (RL.Cons acc resultType accRL) paramsIn
 
 else instance
   ( Symbol.Cons h t rest
-  , ParseGqlAfterSpaceByHead h t acc parentName innerRL accRL outRL
+  , ParseGqlAfterSpaceByHead h t acc parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
-  ParseGqlAfterSpace rest acc parentName innerRL accRL outRL
+  ParseGqlAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut
 
 class
-  ParseGqlAfterSpaceByHead (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type)
-  | head tail acc innerRL accRL -> outRL
+  ParseGqlAfterSpaceByHead (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
+  | head tail acc innerRL accRL paramsIn -> outRL paramsOut
 
 -- Open brace: nested
 instance
@@ -273,81 +283,84 @@ instance
   , UnwrapField fieldType childType
   , ChildRecord childType childName childInner
   , RowToList childInner childInnerRL
-  , ParseGqlNested rest childName childInnerRL RL.Nil nestedRL afterBrace
+  , ParseGqlNested rest childName childInnerRL RL.Nil paramsIn nestedRL paramsAfterNested afterBrace
   , ListToRow nestedRL nestedRow
   , WrapResult fieldType (Record nestedRow) resultType
   , SkipSpaces afterBrace rest2
-  , ParseGqlContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) outRL
+  , ParseGqlContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) paramsAfterNested outRL paramsOut
   ) =>
-  ParseGqlAfterSpaceByHead "{" tail acc parentName innerRL accRL outRL
+  ParseGqlAfterSpaceByHead "{" tail acc parentName innerRL accRL paramsIn outRL paramsOut
 
 -- Empty acc (whitespace): continue
 else instance
   ( Symbol.Cons h t rest
-  , ParseGqlGo h t "" parentName innerRL accRL outRL
+  , ParseGqlGo h t "" parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
-  ParseGqlAfterSpaceByHead h t "" parentName innerRL accRL outRL
+  ParseGqlAfterSpaceByHead h t "" parentName innerRL accRL paramsIn outRL paramsOut
 
 -- Next field: emit current, continue
 else instance
   ( FindField parentName innerRL acc fieldType
   , ScalarResult fieldType resultType
   , Symbol.Cons h t rest
-  , ParseGqlGo h t "" parentName innerRL (RL.Cons acc resultType accRL) outRL
+  , ParseGqlGo h t "" parentName innerRL (RL.Cons acc resultType accRL) paramsIn outRL paramsOut
   ) =>
-  ParseGqlAfterSpaceByHead h t acc parentName innerRL accRL outRL
+  ParseGqlAfterSpaceByHead h t acc parentName innerRL accRL paramsIn outRL paramsOut
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- Nested parser (inside braces)
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 class
-  ParseGqlNested (sym :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type) (rest :: Symbol)
-  | sym innerRL accRL -> outRL rest
+  ParseGqlNested (sym :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol)
+  | sym innerRL accRL paramsIn -> outRL paramsOut rest
 
 instance
   Fail (Text "Unclosed '{' — expected '}'") =>
-  ParseGqlNested "" parentName innerRL accRL outRL rest
+  ParseGqlNested "" parentName innerRL accRL paramsIn outRL paramsOut rest
 
 else instance
   ( Symbol.Cons h t sym
-  , ParseGqlNestedGo h t "" parentName innerRL accRL outRL rest
+  , ParseGqlNestedGo h t "" parentName innerRL accRL paramsIn outRL paramsOut rest
   ) =>
-  ParseGqlNested sym parentName innerRL accRL outRL rest
+  ParseGqlNested sym parentName innerRL accRL paramsIn outRL paramsOut rest
 
 class
-  ParseGqlNestedGo (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type) (rest :: Symbol)
-  | head tail acc innerRL accRL -> outRL rest
+  ParseGqlNestedGo (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol)
+  | head tail acc innerRL accRL paramsIn -> outRL paramsOut rest
 
 -- Close brace empty acc
-instance ParseGqlNestedGo "}" tail "" parentName innerRL accRL accRL tail
+instance ParseGqlNestedGo "}" tail "" parentName innerRL accRL paramsIn accRL paramsIn tail
 
 -- Close brace with field
 else instance
   ( FindField parentName innerRL acc fieldType
   , ScalarResult fieldType resultType
   ) =>
-  ParseGqlNestedGo "}" tail acc parentName innerRL accRL (RL.Cons acc resultType accRL) tail
+  ParseGqlNestedGo "}" tail acc parentName innerRL accRL paramsIn (RL.Cons acc resultType accRL) paramsIn tail
 
 -- Space/comma
 else instance
   ( SkipSpaces tail rest
-  , ParseGqlNestedAfterSpace rest acc parentName innerRL accRL outRL restOut
+  , ParseGqlNestedAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut restOut
   ) =>
-  ParseGqlNestedGo " " tail acc parentName innerRL accRL outRL restOut
+  ParseGqlNestedGo " " tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 else instance
   ( SkipSpaces tail rest
-  , ParseGqlNestedAfterSpace rest acc parentName innerRL accRL outRL restOut
+  , ParseGqlNestedAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut restOut
   ) =>
-  ParseGqlNestedGo "," tail acc parentName innerRL accRL outRL restOut
+  ParseGqlNestedGo "," tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
--- Open paren inside braces: skip args, continue with same acc
+-- Open paren inside braces: parse args, extract $params
 else instance
-  ( SkipParens tail rest
-  , ParseGqlNestedAfterArgs rest acc parentName innerRL accRL outRL restOut
+  ( FindField parentName innerRL acc fieldType
+  , ExtractArgs fieldType argsRow
+  , RowToList argsRow argsRL
+  , ParseGqlArgs tail argsRL paramsIn paramsAfterArgs rest
+  , ParseGqlNestedAfterArgs rest acc parentName innerRL accRL paramsAfterArgs outRL paramsOut restOut
   ) =>
-  ParseGqlNestedGo "(" tail acc parentName innerRL accRL outRL restOut
+  ParseGqlNestedGo "(" tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 -- Open brace: sub-nested
 else instance
@@ -356,61 +369,61 @@ else instance
   , UnwrapField fieldType childType
   , ChildRecord childType childName childInner
   , RowToList childInner childInnerRL
-  , ParseGqlNested rest childName childInnerRL RL.Nil nestedRL afterBrace
+  , ParseGqlNested rest childName childInnerRL RL.Nil paramsIn nestedRL paramsAfterNested afterBrace
   , ListToRow nestedRL nestedRow
   , WrapResult fieldType (Record nestedRow) resultType
   , SkipSpaces afterBrace rest2
-  , ParseGqlNestedContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) outRL restOut
+  , ParseGqlNestedContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) paramsAfterNested outRL paramsOut restOut
   ) =>
-  ParseGqlNestedGo "{" tail acc parentName innerRL accRL outRL restOut
+  ParseGqlNestedGo "{" tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 -- End of string: unclosed
 else instance
   ( Symbol.Append acc h acc'
   , Fail (Text "Unclosed '{' — expected '}'")
   ) =>
-  ParseGqlNestedGo h "" acc parentName innerRL accRL outRL rest
+  ParseGqlNestedGo h "" acc parentName innerRL accRL paramsIn outRL paramsOut rest
 
 -- Regular char
 else instance
   ( Symbol.Append acc h acc'
   , Symbol.Cons nextH nextT tail
-  , ParseGqlNestedGo nextH nextT acc' parentName innerRL accRL outRL rest
+  , ParseGqlNestedGo nextH nextT acc' parentName innerRL accRL paramsIn outRL paramsOut rest
   ) =>
-  ParseGqlNestedGo h tail acc parentName innerRL accRL outRL rest
+  ParseGqlNestedGo h tail acc parentName innerRL accRL paramsIn outRL paramsOut rest
 
 -- After space inside braces
 class
-  ParseGqlNestedAfterSpace (rest :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type) (restOut :: Symbol)
-  | rest acc innerRL accRL -> outRL restOut
+  ParseGqlNestedAfterSpace (rest :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (restOut :: Symbol)
+  | rest acc innerRL accRL paramsIn -> outRL paramsOut restOut
 
 instance
   Fail (Text "Unclosed '{' — expected '}'") =>
-  ParseGqlNestedAfterSpace "" "" parentName innerRL accRL outRL restOut
+  ParseGqlNestedAfterSpace "" "" parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 else instance
   Fail (Text "Unclosed '{' — expected '}'") =>
-  ParseGqlNestedAfterSpace "" acc parentName innerRL accRL outRL restOut
+  ParseGqlNestedAfterSpace "" acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 else instance
   ( Symbol.Cons h t rest
-  , ParseGqlNestedAfterSpaceByHead h t acc parentName innerRL accRL outRL restOut
+  , ParseGqlNestedAfterSpaceByHead h t acc parentName innerRL accRL paramsIn outRL paramsOut restOut
   ) =>
-  ParseGqlNestedAfterSpace rest acc parentName innerRL accRL outRL restOut
+  ParseGqlNestedAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 class
-  ParseGqlNestedAfterSpaceByHead (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type) (restOut :: Symbol)
-  | head tail acc innerRL accRL -> outRL restOut
+  ParseGqlNestedAfterSpaceByHead (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (restOut :: Symbol)
+  | head tail acc innerRL accRL paramsIn -> outRL paramsOut restOut
 
 -- Close brace empty acc
-instance ParseGqlNestedAfterSpaceByHead "}" tail "" parentName innerRL accRL accRL tail
+instance ParseGqlNestedAfterSpaceByHead "}" tail "" parentName innerRL accRL paramsIn accRL paramsIn tail
 
 -- Close brace with field
 else instance
   ( FindField parentName innerRL acc fieldType
   , ScalarResult fieldType resultType
   ) =>
-  ParseGqlNestedAfterSpaceByHead "}" tail acc parentName innerRL accRL (RL.Cons acc resultType accRL) tail
+  ParseGqlNestedAfterSpaceByHead "}" tail acc parentName innerRL accRL paramsIn (RL.Cons acc resultType accRL) paramsIn tail
 
 -- Open brace: nested
 else instance
@@ -419,89 +432,279 @@ else instance
   , UnwrapField fieldType childType
   , ChildRecord childType childName childInner
   , RowToList childInner childInnerRL
-  , ParseGqlNested rest childName childInnerRL RL.Nil nestedRL afterBrace
+  , ParseGqlNested rest childName childInnerRL RL.Nil paramsIn nestedRL paramsAfterNested afterBrace
   , ListToRow nestedRL nestedRow
   , WrapResult fieldType (Record nestedRow) resultType
   , SkipSpaces afterBrace rest2
-  , ParseGqlNestedContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) outRL restOut
+  , ParseGqlNestedContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) paramsAfterNested outRL paramsOut restOut
   ) =>
-  ParseGqlNestedAfterSpaceByHead "{" tail acc parentName innerRL accRL outRL restOut
+  ParseGqlNestedAfterSpaceByHead "{" tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 -- Empty acc: continue
 else instance
   ( Symbol.Cons h t rest
-  , ParseGqlNestedGo h t "" parentName innerRL accRL outRL restOut
+  , ParseGqlNestedGo h t "" parentName innerRL accRL paramsIn outRL paramsOut restOut
   ) =>
-  ParseGqlNestedAfterSpaceByHead h t "" parentName innerRL accRL outRL restOut
+  ParseGqlNestedAfterSpaceByHead h t "" parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 -- Next field: emit current, continue
 else instance
   ( FindField parentName innerRL acc fieldType
   , ScalarResult fieldType resultType
   , Symbol.Cons h t rest
-  , ParseGqlNestedGo h t "" parentName innerRL (RL.Cons acc resultType accRL) outRL restOut
+  , ParseGqlNestedGo h t "" parentName innerRL (RL.Cons acc resultType accRL) paramsIn outRL paramsOut restOut
   ) =>
-  ParseGqlNestedAfterSpaceByHead h t acc parentName innerRL accRL outRL restOut
+  ParseGqlNestedAfterSpaceByHead h t acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 -- After args inside braces: what comes after field(args) inside { }
 class
-  ParseGqlNestedAfterArgs (rest :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type) (restOut :: Symbol)
-  | rest acc innerRL accRL -> outRL restOut
+  ParseGqlNestedAfterArgs (rest :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (restOut :: Symbol)
+  | rest acc innerRL accRL paramsIn -> outRL paramsOut restOut
 
 instance
   Fail (Text "Unclosed '{' — expected '}'") =>
-  ParseGqlNestedAfterArgs "" acc parentName innerRL accRL outRL restOut
+  ParseGqlNestedAfterArgs "" acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 else instance
   ( Symbol.Cons h t rest
-  , ParseGqlNestedGo h t acc parentName innerRL accRL outRL restOut
+  , ParseGqlNestedGo h t acc parentName innerRL accRL paramsIn outRL paramsOut restOut
   ) =>
-  ParseGqlNestedAfterArgs rest acc parentName innerRL accRL outRL restOut
+  ParseGqlNestedAfterArgs rest acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 -- Continue after nested inside braces
 class
-  ParseGqlNestedContinue (rest :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type) (restOut :: Symbol)
-  | rest innerRL accRL -> outRL restOut
+  ParseGqlNestedContinue (rest :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (restOut :: Symbol)
+  | rest innerRL accRL paramsIn -> outRL paramsOut restOut
 
 instance
   Fail (Text "Unclosed '{' — expected '}'") =>
-  ParseGqlNestedContinue "" parentName innerRL accRL outRL restOut
+  ParseGqlNestedContinue "" parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 else instance
   ( Symbol.Cons h t rest
-  , ParseGqlNestedGo h t "" parentName innerRL accRL outRL restOut
+  , ParseGqlNestedGo h t "" parentName innerRL accRL paramsIn outRL paramsOut restOut
   ) =>
-  ParseGqlNestedContinue rest parentName innerRL accRL outRL restOut
+  ParseGqlNestedContinue rest parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 -- Continue after nested at top level
 class
-  ParseGqlContinue (rest :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type)
-  | rest innerRL accRL -> outRL
+  ParseGqlContinue (rest :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
+  | rest innerRL accRL paramsIn -> outRL paramsOut
 
-instance ParseGqlContinue "" parentName innerRL accRL accRL
+instance ParseGqlContinue "" parentName innerRL accRL paramsIn accRL paramsIn
 else instance
   ( Symbol.Cons h t rest
-  , ParseGqlGo h t "" parentName innerRL accRL outRL
+  , ParseGqlGo h t "" parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
-  ParseGqlContinue rest parentName innerRL accRL outRL
+  ParseGqlContinue rest parentName innerRL accRL paramsIn outRL paramsOut
 
 -- After args: what comes after field(args) — could be { or space or end
 class
-  ParseGqlAfterArgs (rest :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type)
-  | rest acc innerRL accRL -> outRL
+  ParseGqlAfterArgs (rest :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
+  | rest acc innerRL accRL paramsIn -> outRL paramsOut
 
 -- End of string: scalar field
 instance
   ( FindField parentName innerRL acc fieldType
   , ScalarResult fieldType resultType
   ) =>
-  ParseGqlAfterArgs "" acc parentName innerRL accRL (RL.Cons acc resultType accRL)
+  ParseGqlAfterArgs "" acc parentName innerRL accRL paramsIn (RL.Cons acc resultType accRL) paramsIn
 
 else instance
   ( Symbol.Cons h t rest
-  , ParseGqlGo h t acc parentName innerRL accRL outRL
+  , ParseGqlGo h t acc parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
-  ParseGqlAfterArgs rest acc parentName innerRL accRL outRL
+  ParseGqlAfterArgs rest acc parentName innerRL accRL paramsIn outRL paramsOut
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- Argument parser: parses "argName: $paramName, ..." inside ()
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+-- Look up an argument name in the field's args row
+class FindArg (argsRL :: RL.RowList Type) (argName :: Symbol) (argType :: Type) | argsRL argName -> argType
+
+instance
+  Fail (Beside (Text "Unknown argument: ") (Quote argName)) =>
+  FindArg RL.Nil argName argType
+else instance FindArg (RL.Cons argName ty tail) argName ty
+else instance FindArg tail argName ty => FindArg (RL.Cons other otherTy tail) argName ty
+
+-- Entry point: skip spaces, start parsing arg pairs
+class ParseGqlArgs (sym :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | sym argsRL paramsIn -> paramsOut rest
+
+instance
+  Fail (Text "Unclosed '(' — expected ')'") =>
+  ParseGqlArgs "" argsRL paramsIn paramsOut rest
+
+else instance
+  ( SkipSpaces sym sym'
+  , ParseGqlArgsStart sym' argsRL paramsIn paramsOut rest
+  ) =>
+  ParseGqlArgs sym argsRL paramsIn paramsOut rest
+
+-- After leading whitespace: either ) or start accumulating argName
+class ParseGqlArgsStart (sym :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | sym argsRL paramsIn -> paramsOut rest
+
+instance
+  Fail (Text "Unclosed '(' — expected ')'") =>
+  ParseGqlArgsStart "" argsRL paramsIn paramsOut rest
+
+else instance
+  ( Symbol.Cons h t sym
+  , ParseGqlArgsGo h t "" argsRL paramsIn paramsOut rest
+  ) =>
+  ParseGqlArgsStart sym argsRL paramsIn paramsOut rest
+
+-- Char-by-char argName accumulation
+class ParseGqlArgsGo (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | head tail acc argsRL paramsIn -> paramsOut rest
+
+-- ) with empty acc: empty arg list
+instance ParseGqlArgsGo ")" tail "" argsRL paramsIn paramsIn tail
+
+-- : after argName: move to value parsing
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlArgValue rest acc argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlArgsGo ":" tail acc argsRL paramsIn paramsOut rest2
+
+-- Space before colon: skip
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlArgsColon rest acc argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlArgsGo " " tail acc argsRL paramsIn paramsOut rest2
+
+-- Regular char: accumulate
+else instance
+  ( Symbol.Append acc h acc'
+  , Symbol.Cons nextH nextT tail
+  , ParseGqlArgsGo nextH nextT acc' argsRL paramsIn paramsOut rest
+  ) =>
+  ParseGqlArgsGo h tail acc argsRL paramsIn paramsOut rest
+
+-- Expect colon after whitespace
+class ParseGqlArgsColon (sym :: Symbol) (argName :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | sym argName argsRL paramsIn -> paramsOut rest
+
+instance
+  Fail (Text "Expected ':' after argument name") =>
+  ParseGqlArgsColon "" argName argsRL paramsIn paramsOut rest
+
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlArgValue rest argName argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlArgsColon sym argName argsRL paramsIn paramsOut rest2
+
+-- After ":", expect "$" then param name
+class ParseGqlArgValue (sym :: Symbol) (argName :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | sym argName argsRL paramsIn -> paramsOut rest
+
+instance
+  Fail (Text "Expected '$' parameter reference after ':'") =>
+  ParseGqlArgValue "" argName argsRL paramsIn paramsOut rest
+
+else instance
+  ( Symbol.Cons h t sym
+  , ParseGqlArgValueHead h t argName argsRL paramsIn paramsOut rest
+  ) =>
+  ParseGqlArgValue sym argName argsRL paramsIn paramsOut rest
+
+class ParseGqlArgValueHead (head :: Symbol) (tail :: Symbol) (argName :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | head tail argName argsRL paramsIn -> paramsOut rest
+
+-- "$": start param name
+instance
+  ( ParseGqlParamName tail argName argsRL paramsIn paramsOut rest
+  ) =>
+  ParseGqlArgValueHead "$" tail argName argsRL paramsIn paramsOut rest
+
+else instance
+  Fail (Text "Expected '$' parameter reference") =>
+  ParseGqlArgValueHead h tail argName argsRL paramsIn paramsOut rest
+
+-- Accumulate param name after "$"
+class ParseGqlParamName (sym :: Symbol) (argName :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | sym argName argsRL paramsIn -> paramsOut rest
+
+instance
+  Fail (Text "Expected parameter name after '$'") =>
+  ParseGqlParamName "" argName argsRL paramsIn paramsOut rest
+
+else instance
+  ( Symbol.Cons h t sym
+  , ParseGqlParamNameGo h t "" argName argsRL paramsIn paramsOut rest
+  ) =>
+  ParseGqlParamName sym argName argsRL paramsIn paramsOut rest
+
+class ParseGqlParamNameGo (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (argName :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | head tail acc argName argsRL paramsIn -> paramsOut rest
+
+-- ")" ends param name and arg list
+instance
+  ( FindArg argsRL argName argType
+  ) =>
+  ParseGqlParamNameGo ")" tail acc argName argsRL paramsIn (RL.Cons acc argType paramsIn) tail
+
+-- "," ends param name, continue to next arg
+else instance
+  ( FindArg argsRL argName argType
+  , SkipSpaces tail rest
+  , ParseGqlArgsStart rest argsRL (RL.Cons acc argType paramsIn) paramsOut rest2
+  ) =>
+  ParseGqlParamNameGo "," tail acc argName argsRL paramsIn paramsOut rest2
+
+-- Space after param name: skip, expect "," or ")"
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlArgSep rest acc argName argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlParamNameGo " " tail acc argName argsRL paramsIn paramsOut rest2
+
+-- End of string in middle of param name
+else instance
+  ( Symbol.Append acc h acc'
+  , FindArg argsRL argName argType
+  , Fail (Text "Unclosed '(' — expected ')'")
+  ) =>
+  ParseGqlParamNameGo h "" acc argName argsRL paramsIn paramsOut rest
+
+-- Regular char: accumulate
+else instance
+  ( Symbol.Append acc h acc'
+  , Symbol.Cons nextH nextT tail
+  , ParseGqlParamNameGo nextH nextT acc' argName argsRL paramsIn paramsOut rest
+  ) =>
+  ParseGqlParamNameGo h tail acc argName argsRL paramsIn paramsOut rest
+
+-- After param name + whitespace, expect "," or ")"
+class ParseGqlArgSep (sym :: Symbol) (paramAcc :: Symbol) (argName :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | sym paramAcc argName argsRL paramsIn -> paramsOut rest
+
+instance
+  Fail (Text "Expected ',' or ')' after parameter name") =>
+  ParseGqlArgSep "" paramAcc argName argsRL paramsIn paramsOut rest
+
+else instance
+  ( Symbol.Cons h t sym
+  , ParseGqlArgSepHead h t paramAcc argName argsRL paramsIn paramsOut rest
+  ) =>
+  ParseGqlArgSep sym paramAcc argName argsRL paramsIn paramsOut rest
+
+class ParseGqlArgSepHead (head :: Symbol) (tail :: Symbol) (paramAcc :: Symbol) (argName :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | head tail paramAcc argName argsRL paramsIn -> paramsOut rest
+
+-- ")" ends arg list
+instance
+  ( FindArg argsRL argName argType
+  ) =>
+  ParseGqlArgSepHead ")" tail paramAcc argName argsRL paramsIn (RL.Cons paramAcc argType paramsIn) tail
+
+-- "," continue to next arg
+else instance
+  ( FindArg argsRL argName argType
+  , SkipSpaces tail rest
+  , ParseGqlArgsStart rest argsRL (RL.Cons paramAcc argType paramsIn) paramsOut rest2
+  ) =>
+  ParseGqlArgSepHead "," tail paramAcc argName argsRL paramsIn paramsOut rest2
+
+else instance
+  Fail (Text "Expected ',' or ')' after parameter name") =>
+  ParseGqlArgSepHead h tail paramAcc argName argsRL paramsIn paramsOut rest
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- Field type resolution
@@ -588,25 +791,3 @@ class SkipSpacesGo head tail result | head tail -> result
 
 instance SkipSpaces tail result => SkipSpacesGo " " tail result
 else instance Symbol.Cons head tail result => SkipSpacesGo head tail result
-
--- Skip balanced parentheses: SkipParens "x, y) rest" => "rest"
--- Input starts AFTER the opening "("
-class SkipParens :: Symbol -> Symbol -> Constraint
-class SkipParens sym rest | sym -> rest
-
-instance
-  Fail (Text "Unclosed '(' — expected ')'") =>
-  SkipParens "" rest
-
-else instance
-  ( Symbol.Cons h t sym
-  , SkipParensGo h t rest
-  ) =>
-  SkipParens sym rest
-
-class SkipParensGo :: Symbol -> Symbol -> Symbol -> Constraint
-class SkipParensGo head tail rest | head tail -> rest
-
-instance SkipParensGo ")" tail tail
-else instance (SkipParens tail afterInner, SkipParens afterInner rest) => SkipParensGo "(" tail rest
-else instance SkipParens tail rest => SkipParensGo h tail rest

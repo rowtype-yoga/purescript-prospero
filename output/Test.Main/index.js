@@ -423,7 +423,8 @@ var select6 = /* #__PURE__ */ select({
         return "name members { name }";
     }
 });
-var withArgs = /* #__PURE__ */ Prospero_Client.withArgs(/* #__PURE__ */ Yoga_JSON.writeForeignRecord()(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(nameIsSymbol)(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()()));
+var writeForeignRecord = /* #__PURE__ */ Yoga_JSON.writeForeignRecord();
+var withArgs = /* #__PURE__ */ Prospero_Client.withArgs(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(nameIsSymbol)(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()()));
 var selection = /* #__PURE__ */ Prospero_Client.selection()()()();
 var characters$32$123$32name$32age$32$125IsSymbol = {
     reflectSymbol: function () {
@@ -449,13 +450,14 @@ var readForeignFieldsCons1 = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
     }
 })(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(messageIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()()))))(Yoga_JSON.readForeignFieldsNilRowRo)()();
 var readForeignRecord1 = /* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(helloIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()());
-var runSelection = /* #__PURE__ */ Prospero_Client.runSelection(readForeignRecord1);
+var writeForeignRecord1 = /* #__PURE__ */ writeForeignRecord(Yoga_JSON.writeForeignFieldsNilRowR);
+var runSelection = /* #__PURE__ */ Prospero_Client.runSelection(readForeignRecord1)(writeForeignRecord1);
 var readForeignFieldsCons2 = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(charactersIsSymbol);
 var readForeignFieldsCons3 = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(nameIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()();
 var readForeignRecord2 = /* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons2(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(ageIsSymbol)(Yoga_JSON.readForeignInt)(readForeignFieldsCons3)()())))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()());
-var runSelection1 = /* #__PURE__ */ Prospero_Client.runSelection(readForeignRecord2);
+var runSelection1 = /* #__PURE__ */ Prospero_Client.runSelection(readForeignRecord2)(writeForeignRecord1);
 var shouldEqual18 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(/* #__PURE__ */ showRecord(/* #__PURE__ */ Data_Show.showRecordFieldsCons(ageIsSymbol)(/* #__PURE__ */ Data_Show.showRecordFieldsConsNil(nameIsSymbol)(Data_Show.showString))(Data_Show.showInt))))(/* #__PURE__ */ Data_Eq.eqArray(/* #__PURE__ */ eqRec(/* #__PURE__ */ Data_Eq.eqRowCons(/* #__PURE__ */ eqRowCons(nameIsSymbol)(Data_Eq.eqString))()(ageIsSymbol)(Data_Eq.eqInt))));
-var runQuery = /* #__PURE__ */ Prospero_Client.runQuery()()()();
+var runQuery = /* #__PURE__ */ Prospero_Client.runQuery()()()()()(writeForeignRecord1);
 var runQuery1 = /* #__PURE__ */ runQuery(readForeignRecord1)(helloIsSymbol);
 var runQuery2 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons2(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(readForeignFieldsCons3)))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))({
     reflectSymbol: function () {
@@ -2175,8 +2177,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1561 = k === "exists";
-                                                                                                                    if ($1561) {
+                                                                                                                    var $1566 = k === "exists";
+                                                                                                                    if ($1566) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;

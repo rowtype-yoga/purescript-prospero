@@ -41,7 +41,7 @@ exampleSpec = describe "Example app" do
       hello <- service.hello
       hello `shouldEqual` "world"
       users <- service.users
-      (map _.name users) `shouldEqual` [ "Alice", "Bob" ]
+      (users <#> _.name) `shouldEqual` [ "Alice", "Bob" ]
 
   it "mutations add data visible to subsequent queries" do
     logger <- Pino.pino # liftEffect

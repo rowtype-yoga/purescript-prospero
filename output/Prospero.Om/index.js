@@ -8,7 +8,7 @@ import * as Yoga_Om_Error from "../Yoga.Om.Error/index.js";
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
 var toOm = /* #__PURE__ */ Yoga_Om.toOm(Yoga_Om.toOmAff);
-var runQuery = /* #__PURE__ */ Prospero_Client.runQuery()()()();
+var runQuery = /* #__PURE__ */ Prospero_Client.runQuery()()()()();
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var singletonVariantRecord = /* #__PURE__ */ Yoga_Om_Error.singletonVariantRecord()()();
 var $$throw = /* #__PURE__ */ Yoga_Om["throw"](/* #__PURE__ */ singletonVariantRecord({
@@ -25,31 +25,36 @@ var query = function () {
     return function () {
         return function () {
             return function () {
-                return function (dictReadForeign) {
-                    var runQuery1 = runQuery(dictReadForeign);
-                    return function (dictIsSymbol) {
-                        var runQuery2 = runQuery1(dictIsSymbol);
-                        return bind(ask)(function (v) {
-                            return bind(toOm(runQuery2(v.url)({})))(function (result) {
-                                if (result instanceof Prospero_Client.Success) {
-                                    return pure(result.value0);
-                                };
-                                if (result instanceof Prospero_Client.PartialSuccess) {
-                                    return $$throw({
-                                        partialSuccess: {
-                                            data: result.value0,
-                                            errors: result.value1
-                                        }
+                return function () {
+                    return function (dictWriteForeign) {
+                        var runQuery1 = runQuery(dictWriteForeign);
+                        return function (dictReadForeign) {
+                            var runQuery2 = runQuery1(dictReadForeign);
+                            return function (dictIsSymbol) {
+                                var runQuery3 = runQuery2(dictIsSymbol);
+                                return bind(ask)(function (v) {
+                                    return bind(toOm(runQuery3(v.url)({})))(function (result) {
+                                        if (result instanceof Prospero_Client.Success) {
+                                            return pure(result.value0);
+                                        };
+                                        if (result instanceof Prospero_Client.PartialSuccess) {
+                                            return $$throw({
+                                                partialSuccess: {
+                                                    data: result.value0,
+                                                    errors: result.value1
+                                                }
+                                            });
+                                        };
+                                        if (result instanceof Prospero_Client.Failure) {
+                                            return throw1({
+                                                queryError: result.value0
+                                            });
+                                        };
+                                        throw new Error("Failed pattern match at Prospero.Om (line 33, column 3 - line 36, column 54): " + [ result.constructor.name ]);
                                     });
-                                };
-                                if (result instanceof Prospero_Client.Failure) {
-                                    return throw1({
-                                        queryError: result.value0
-                                    });
-                                };
-                                throw new Error("Failed pattern match at Prospero.Om (line 31, column 3 - line 34, column 54): " + [ result.constructor.name ]);
-                            });
-                        });
+                                });
+                            };
+                        };
                     };
                 };
             };

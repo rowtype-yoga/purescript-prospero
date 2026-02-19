@@ -8,15 +8,17 @@ import Data.Symbol (class IsSymbol)
 import Prim.RowList (class RowToList)
 import Prospero.Client (class ParseGql, class RecordRow, ClientError, QueryResult(..), runQuery) as Client
 import Type.RowList (class ListToRow)
-import Yoga.JSON (class ReadForeign)
+import Yoga.JSON (class ReadForeign, class WriteForeign)
 import Yoga.Om (Om, ask, toOm, throw)
 
 query
-  :: forall @q @fields qRow qRL resultRL result
+  :: forall @q @fields qRow qRL resultRL paramsRL result
    . Client.RecordRow q qRow
   => RowToList qRow qRL
-  => Client.ParseGql fields "Query" qRL resultRL
+  => Client.ParseGql fields "Query" qRL resultRL paramsRL
   => ListToRow resultRL result
+  => ListToRow paramsRL ()
+  => WriteForeign {}
   => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array Client.ClientError) }
   => IsSymbol fields
   => Om
