@@ -146,9 +146,6 @@ export {
     executeOperation,
     executeQuery,
     graphql,
-    graphqlFull,
-    graphqlWithMutations,
-    graphqlWithSubscriptions,
     mkGraphQL,
     mkGraphQL$prime,
     withFederation

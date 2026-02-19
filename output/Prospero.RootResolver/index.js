@@ -219,75 +219,59 @@ var mkGraphQL = function (dictGqlSchema) {
         introspection: true
     });
 };
-var graphqlWithSubscriptions = function () {
+var graphql = function () {
     return function () {
         return function () {
             return function (dictGqlSchema) {
-                var mkGraphQLWithSubscriptions1 = mkGraphQLWithSubscriptions(dictGqlSchema);
-                return function (dictGqlSchema1) {
-                    var mkGraphQLWithSubscriptions2 = mkGraphQLWithSubscriptions1(dictGqlSchema1);
-                    return function (v) {
-                        return mkGraphQLWithSubscriptions2(v.queries)(v.subscriptions);
-                    };
-                };
-            };
-        };
-    };
-};
-var graphqlWithMutations = function () {
-    return function () {
-        return function () {
-            return function (dictGqlSchema) {
-                var mkGraphQLWithMutations1 = mkGraphQLWithMutations(dictGqlSchema);
+                var toGqlType = Prospero_Schema.toGqlType(dictGqlSchema);
+                var resolve = Prospero_Schema.resolve(dictGqlSchema);
                 return function () {
                     return function () {
                         return function () {
                             return function (dictGqlSchema1) {
-                                var mkGraphQLWithMutations2 = mkGraphQLWithMutations1(dictGqlSchema1);
-                                return function (v) {
-                                    return mkGraphQLWithMutations2(v.queries)(v.mutations);
-                                };
-                            };
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
-var graphqlFull = function () {
-    return function () {
-        return function () {
-            return function (dictGqlSchema) {
-                var mkGraphQLFull1 = mkGraphQLFull(dictGqlSchema);
-                return function () {
-                    return function () {
-                        return function () {
-                            return function (dictGqlSchema1) {
-                                var mkGraphQLFull2 = mkGraphQLFull1(dictGqlSchema1);
+                                var toGqlType1 = Prospero_Schema.toGqlType(dictGqlSchema1);
+                                var resolve1 = Prospero_Schema.resolve(dictGqlSchema1);
                                 return function (dictGqlSchema2) {
-                                    var mkGraphQLFull3 = mkGraphQLFull2(dictGqlSchema2);
+                                    var toGqlType2 = Prospero_Schema.toGqlType(dictGqlSchema2);
+                                    var resolve2 = Prospero_Schema.resolve(dictGqlSchema2);
                                     return function (v) {
-                                        return mkGraphQLFull3(v.queries)(v.mutations)(v.subscriptions);
+                                        var sType = toGqlType2(Type_Proxy["Proxy"].value);
+                                        var sStep = resolve2(v.subscriptions);
+                                        var qType = toGqlType(Type_Proxy["Proxy"].value);
+                                        var qStep = resolve(v.queries);
+                                        var nonEmptyType = function (name) {
+                                            return function (step) {
+                                                return function (ty) {
+                                                    if (step instanceof Prospero_Step.ObjectStep && Data_Map_Internal.isEmpty(step.value1)) {
+                                                        return Data_Maybe.Nothing.value;
+                                                    };
+                                                    return new Data_Maybe.Just(renameGqlType(name)(ty));
+                                                };
+                                            };
+                                        };
+                                        var nonEmptyStep = function (name) {
+                                            return function (step) {
+                                                if (step instanceof Prospero_Step.ObjectStep && Data_Map_Internal.isEmpty(step.value1)) {
+                                                    return Data_Maybe.Nothing.value;
+                                                };
+                                                return new Data_Maybe.Just(renameStep(name)(step));
+                                            };
+                                        };
+                                        var mType = toGqlType1(Type_Proxy["Proxy"].value);
+                                        var mStep = resolve1(v.mutations);
+                                        return Prospero_Introspection.injectIntrospection({
+                                            query: renameGqlType("Query")(qType),
+                                            mutation: nonEmptyType("Mutation")(mStep)(mType),
+                                            subscription: nonEmptyType("Subscription")(sStep)(sType),
+                                            queryStep: renameStep("Query")(qStep),
+                                            mutationStep: nonEmptyStep("Mutation")(mStep),
+                                            subscriptionStep: nonEmptyStep("Subscription")(sStep)
+                                        });
                                     };
                                 };
                             };
                         };
                     };
-                };
-            };
-        };
-    };
-};
-var graphql = function () {
-    return function () {
-        return function () {
-            return function (dictGqlSchema) {
-                var mkGraphQLOpts1 = mkGraphQLOpts(dictGqlSchema);
-                return function (queries) {
-                    return mkGraphQLOpts1({
-                        introspection: true
-                    })(queries);
                 };
             };
         };
@@ -311,7 +295,7 @@ var executeOperationWith = function (fieldWrappers) {
                 if (schema.mutationStep instanceof Data_Maybe.Nothing) {
                     return pure(Prospero_ResponseValue.NullValue.value);
                 };
-                throw new Error("Failed pattern match at Prospero.RootResolver (line 234, column 15 - line 236, column 30): " + [ schema.mutationStep.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.RootResolver (line 219, column 15 - line 221, column 30): " + [ schema.mutationStep.constructor.name ]);
             };
             if (op.operationType instanceof Prospero_Parser_AST.Subscription) {
                 if (schema.subscriptionStep instanceof Data_Maybe.Just) {
@@ -320,18 +304,15 @@ var executeOperationWith = function (fieldWrappers) {
                 if (schema.subscriptionStep instanceof Data_Maybe.Nothing) {
                     return pure(Prospero_ResponseValue.NullValue.value);
                 };
-                throw new Error("Failed pattern match at Prospero.RootResolver (line 237, column 19 - line 239, column 30): " + [ schema.subscriptionStep.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.RootResolver (line 222, column 19 - line 224, column 30): " + [ schema.subscriptionStep.constructor.name ]);
             };
-            throw new Error("Failed pattern match at Prospero.RootResolver (line 232, column 48 - line 239, column 30): " + [ op.operationType.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.RootResolver (line 217, column 48 - line 224, column 30): " + [ op.operationType.constructor.name ]);
         };
     };
 };
 var executeOperation = /* #__PURE__ */ executeOperationWith([  ]);
 export {
     graphql,
-    graphqlWithMutations,
-    graphqlWithSubscriptions,
-    graphqlFull,
     mkGraphQL,
     mkGraphQL$prime,
     mkGraphQLOpts,

@@ -56,41 +56,6 @@ type GraphQL ctx errs schemaGql =
   }
 
 graphql
-  :: forall @queries queriesRow queriesRL ctx errs implRow qGql
-   . RecordRow queries queriesRow
-  => RowToList queriesRow queriesRL
-  => ImplType ctx errs queriesRL implRow
-  => GqlSchema ctx errs (Record implRow) qGql
-  => Record implRow
-  -> GraphQL ctx errs qGql
-graphql queries = mkGraphQLOpts { introspection: true } queries
-
-graphqlWithMutations
-  :: forall @queries @mutations qRow qRL mRow mRL ctx errs qImpl mImpl qGql mGql
-   . RecordRow queries qRow
-  => RowToList qRow qRL
-  => ImplType ctx errs qRL qImpl
-  => GqlSchema ctx errs (Record qImpl) qGql
-  => RecordRow mutations mRow
-  => RowToList mRow mRL
-  => ImplType ctx errs mRL mImpl
-  => GqlSchema ctx errs (Record mImpl) mGql
-  => { queries :: Record qImpl, mutations :: Record mImpl }
-  -> GraphQL ctx errs qGql
-graphqlWithMutations { queries, mutations } = mkGraphQLWithMutations queries mutations
-
-graphqlWithSubscriptions
-  :: forall @queries qRow qRL ctx errs qImpl s qGql sGql
-   . RecordRow queries qRow
-  => RowToList qRow qRL
-  => ImplType ctx errs qRL qImpl
-  => GqlSchema ctx errs (Record qImpl) qGql
-  => GqlSchema ctx errs (Record s) sGql
-  => { queries :: Record qImpl, subscriptions :: Record s }
-  -> GraphQL ctx errs qGql
-graphqlWithSubscriptions { queries, subscriptions } = mkGraphQLWithSubscriptions queries subscriptions
-
-graphqlFull
   :: forall @queries @mutations qRow qRL mRow mRL ctx errs qImpl mImpl s qGql mGql sGql
    . RecordRow queries qRow
   => RowToList qRow qRL
@@ -103,7 +68,27 @@ graphqlFull
   => GqlSchema ctx errs (Record s) sGql
   => { queries :: Record qImpl, mutations :: Record mImpl, subscriptions :: Record s }
   -> GraphQL ctx errs qGql
-graphqlFull { queries, mutations, subscriptions } = mkGraphQLFull queries mutations subscriptions
+graphql { queries, mutations, subscriptions } = injectIntrospection
+  { query: renameGqlType "Query" qType
+  , mutation: nonEmptyType "Mutation" mStep mType
+  , subscription: nonEmptyType "Subscription" sStep sType
+  , queryStep: renameStep "Query" qStep
+  , mutationStep: nonEmptyStep "Mutation" mStep
+  , subscriptionStep: nonEmptyStep "Subscription" sStep
+  }
+  where
+  qType = toGqlType @ctx @errs (Proxy :: _ (Record qImpl))
+  qStep = resolve @ctx @errs queries
+  mType = toGqlType @ctx @errs (Proxy :: _ (Record mImpl))
+  mStep = resolve @ctx @errs mutations
+  sType = toGqlType @ctx @errs (Proxy :: _ (Record s))
+  sStep = resolve @ctx @errs subscriptions
+  nonEmptyType name step ty = case step of
+    ObjectStep _ fields | Map.isEmpty fields -> Nothing
+    _ -> Just (renameGqlType name ty)
+  nonEmptyStep name step = case step of
+    ObjectStep _ fields | Map.isEmpty fields -> Nothing
+    _ -> Just (renameStep name step)
 
 mkGraphQL
   :: forall ctx errs q qGql

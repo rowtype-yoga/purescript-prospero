@@ -20,6 +20,7 @@ import * as Record_Studio_Keys from "../Record.Studio.Keys/index.js";
 import * as Yoga_Fastify_Fastify from "../Yoga.Fastify.Fastify/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 import * as Yoga_Om_Layer from "../Yoga.Om.Layer/index.js";
+var gqlSchemaRecordGqlNonNull = /* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull();
 var nameIsSymbol = {
     reflectSymbol: function () {
         return "name";
@@ -36,6 +37,7 @@ var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema()(CharacterIsSymbol)(/
         return "age";
     }
 })(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
+var gqlSchemaRecordGqlNonNull1 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(Prospero_Schema.gqlSchemaFieldsNilRow);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
@@ -72,7 +74,7 @@ var keysRLCons2 = /* #__PURE__ */ keysRLCons1(Record_Studio_Keys.keysRLNil);
 var keysRLCons3 = /* #__PURE__ */ Record_Studio_Keys.keysRLCons(characterRepoIsSymbol);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
 var log = /* #__PURE__ */ Effect_Class_Console.log(Effect_Aff.monadEffectAff);
-var schema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaRecordGqlNonNull()(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var schema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "character";
     }
@@ -84,16 +86,20 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */
     reflectSymbol: function () {
         return "hello";
     }
-})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()()))({
-    hello: /* #__PURE__ */ pure("world"),
-    characters: /* #__PURE__ */ bind(ask)(function (v) {
-        return toOm(v.characterRepo.findAll);
-    }),
-    character: function (v) {
-        return bind(ask)(function (v1) {
-            return toOm(v1.characterRepo.findByName(v.name));
-        });
-    }
+})(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()()))()()()(gqlSchemaRecordGqlNonNull1)(gqlSchemaRecordGqlNonNull1)({
+    queries: {
+        hello: /* #__PURE__ */ pure("world"),
+        characters: /* #__PURE__ */ bind(ask)(function (v) {
+            return toOm(v.characterRepo.findAll);
+        }),
+        character: function (v) {
+            return bind(ask)(function (v1) {
+                return toOm(v1.characterRepo.findByName(v.name));
+            });
+        }
+    },
+    mutations: {},
+    subscriptions: {}
 });
 var makeCharacterRepo = function (ref) {
     return {

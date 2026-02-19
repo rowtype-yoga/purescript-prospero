@@ -2480,14 +2480,18 @@ partialHandler _ reply =
   F.sendJson (unsafeToForeign { "data": { hello: "world" }, errors: [ { message: "something broke" } ] }) reply
 
 gqlTestSchema :: forall gql. GraphQL Ctx Errs gql
-gqlTestSchema = graphql @ClientQueries
-  { hello: pure "world"
-  , characters: pure [ alice, bob ]
-  , character: \{ name } ->
-      pure case name of
-        "Alice" -> Just alice
-        "Bob" -> Just bob
-        _ -> Nothing
+gqlTestSchema = graphql @ClientQueries @{}
+  { queries:
+      { hello: pure "world"
+      , characters: pure [ alice, bob ]
+      , character: \{ name } ->
+          pure case name of
+            "Alice" -> Just alice
+            "Bob" -> Just bob
+            _ -> Nothing
+      }
+  , mutations: {}
+  , subscriptions: {}
   }
 
 startGqlTestServer :: Effect F.Fastify

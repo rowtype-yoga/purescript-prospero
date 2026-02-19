@@ -22,7 +22,7 @@ import Prospero.GqlQuery (GqlQuery)
 import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Metadata (class IsGql, Object)
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.RootResolver (GraphQL, graphqlWithMutations, withFederation)
+import Prospero.RootResolver (GraphQL, graphql, withFederation)
 import Prospero.SDL (toSDL, federationSDL)
 import Prospero.Schema (resolve)
 import Prospero.Step (Step(..))
@@ -70,7 +70,7 @@ appSchema todosRef = do
               _ -> PureStep NullValue
           }
       ]
-  graphqlWithMutations @AppQueries @AppMutations
+  graphql @AppQueries @AppMutations
     { queries:
         { users: pure [ User { name: "Alice", email: "alice@app.com" }, User { name: "Bob", email: "bob@app.com" } ]
         , user: \{ name } -> pure case name of
@@ -85,6 +85,7 @@ appSchema todosRef = do
             liftEffect $ Ref.modify_ (_ <> [ Todo { title, done: false } ]) todosRef
             pure ("Added: " <> title)
         }
+    , subscriptions: {}
     }
     # withFederation entityResolvers
 

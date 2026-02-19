@@ -272,17 +272,18 @@ var helloIsSymbol = {
     }
 };
 var gqlSchemaRecordGqlNonNull1 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons8(/* #__PURE__ */ gqlSchemaFieldsCons9(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(helloIsSymbol)(gqlSchemaOm)()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()());
+var gqlSchemaRecordGqlNonNull2 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(Prospero_Schema.gqlSchemaFieldsNilRow);
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect.applicativeEffect);
-var gqlSchemaRecordGqlNonNull2 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons8(/* #__PURE__ */ gqlSchemaFieldsCons9(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()());
+var gqlSchemaRecordGqlNonNull3 = /* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ gqlSchemaFieldsCons8(/* #__PURE__ */ gqlSchemaFieldsCons9(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()());
 var MessageIsSymbol = {
     reflectSymbol: function () {
         return "Message";
     }
 };
-var mkGraphQLWithSubscriptions = /* #__PURE__ */ Prospero_RootResolver.mkGraphQLWithSubscriptions(gqlSchemaRecordGqlNonNull2)(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var mkGraphQLWithSubscriptions = /* #__PURE__ */ Prospero_RootResolver.mkGraphQLWithSubscriptions(gqlSchemaRecordGqlNonNull3)(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "newMessage";
     }
@@ -295,7 +296,7 @@ var mkGraphQLWithSubscriptions = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL
         return "text";
     }
 })(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()))))()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()()));
-var mkGraphQL = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(gqlSchemaRecordGqlNonNull2);
+var mkGraphQL = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(gqlSchemaRecordGqlNonNull3);
 var mkGraphQL1 = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(gqlSchemaRecordGqlNonNull1);
 var describe = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIdentity);
 var discard2 = /* #__PURE__ */ discard(/* #__PURE__ */ Test_Spec.bindSpecT(Data_Identity.bindIdentity));
@@ -326,7 +327,7 @@ var eqRec = /* #__PURE__ */ Data_Eq.eqRec();
 var eqRowCons = /* #__PURE__ */ Data_Eq.eqRowCons(Data_Eq.eqRowNil)();
 var shouldEqual4 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ showEither(/* #__PURE__ */ showRecord(/* #__PURE__ */ Data_Show.showRecordFieldsCons(operationTypeIsSymbol)(/* #__PURE__ */ Data_Show.showRecordFieldsConsNil(selectionsIsSymbol)(showArray))(Prospero_Parser_AST.showOperationType))))(/* #__PURE__ */ eqEither(/* #__PURE__ */ eqRec(/* #__PURE__ */ Data_Eq.eqRowCons(/* #__PURE__ */ eqRowCons(selectionsIsSymbol)(eqArray))()(operationTypeIsSymbol)(Prospero_Parser_AST.eqOperationType))));
 var shouldEqual5 = /* #__PURE__ */ shouldEqual(Prospero_Parser_AST.showOperationType)(Prospero_Parser_AST.eqOperationType);
-var mkGraphQLWithMutations = /* #__PURE__ */ Prospero_RootResolver.mkGraphQLWithMutations(gqlSchemaRecordGqlNonNull2)(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+var mkGraphQLWithMutations = /* #__PURE__ */ Prospero_RootResolver.mkGraphQLWithMutations(gqlSchemaRecordGqlNonNull3)(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "greet";
     }
@@ -1076,20 +1077,24 @@ var alice = {
     name: "Alice",
     age: 30
 };
-var gqlTestSchema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(gqlSchemaRecordGqlNonNull1)({
-    hello: /* #__PURE__ */ pure("world"),
-    characters: /* #__PURE__ */ pure([ alice, bob ]),
-    character: function (v) {
-        return pure((function () {
-            if (v.name === "Alice") {
-                return new Data_Maybe.Just(alice);
-            };
-            if (v.name === "Bob") {
-                return new Data_Maybe.Just(bob);
-            };
-            return Data_Maybe.Nothing.value;
-        })());
-    }
+var gqlTestSchema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(gqlSchemaRecordGqlNonNull1)()()()(gqlSchemaRecordGqlNonNull2)(gqlSchemaRecordGqlNonNull2)({
+    queries: {
+        hello: /* #__PURE__ */ pure("world"),
+        characters: /* #__PURE__ */ pure([ alice, bob ]),
+        character: function (v) {
+            return pure((function () {
+                if (v.name === "Alice") {
+                    return new Data_Maybe.Just(alice);
+                };
+                if (v.name === "Bob") {
+                    return new Data_Maybe.Just(bob);
+                };
+                return Data_Maybe.Nothing.value;
+            })());
+        }
+    },
+    mutations: {},
+    subscriptions: {}
 });
 var startGqlTestServer = function __do() {
     var server = fastify({})();
@@ -1110,7 +1115,7 @@ var queries = {
         })());
     }
 };
-var noIntrospectionSchema = /* #__PURE__ */ Prospero_RootResolver["mkGraphQL$prime"](gqlSchemaRecordGqlNonNull2)({
+var noIntrospectionSchema = /* #__PURE__ */ Prospero_RootResolver["mkGraphQL$prime"](gqlSchemaRecordGqlNonNull3)({
     introspection: false
 })(queries);
 var subscriptionSchema = function (source) {
@@ -2173,8 +2178,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1558 = k === "exists";
-                                                                                                                    if ($1558) {
+                                                                                                                    var $1564 = k === "exists";
+                                                                                                                    if ($1564) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;

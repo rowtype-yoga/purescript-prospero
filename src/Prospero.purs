@@ -30,7 +30,7 @@ module Prospero
 
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, described, deprecated, cost, maxAge, private, named, nameType, excluded)
-import Prospero.RootResolver (GraphQL, graphql, graphqlWithMutations, graphqlWithSubscriptions, graphqlFull, mkGraphQL, mkGraphQL', withFederation, executeQuery, executeOperation, class ImplType, class RecordRow)
+import Prospero.RootResolver (GraphQL, graphql, mkGraphQL, mkGraphQL', withFederation, executeQuery, executeOperation, class ImplType, class RecordRow)
 import Prospero.Scalars (ID(..))
 import Prospero.Schema (class GqlSchema, genericFromInputValue)
 import Prospero.InputValue (class FromInputValue, InputValue(InputString, InputInt, InputNumber, InputBoolean, InputEnum, InputList, InputNull), InputError(..), newtypeFromInputValue)

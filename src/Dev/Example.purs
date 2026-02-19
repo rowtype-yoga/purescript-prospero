@@ -21,7 +21,7 @@ import Prospero.Client (QueryClient, queryClient)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery)
 import Prospero.Om (query) as Om
-import Prospero.RootResolver (GraphQL, graphqlFull)
+import Prospero.RootResolver (GraphQL, graphql)
 import Prospero.Subscription (EventSource)
 import Prospero.Subscription as Sub
 import Yoga.Fastify.Fastify as F
@@ -139,7 +139,7 @@ type Mutations =
 
 schema :: EventSource Post -> forall gql. GraphQL Ctx ServerErrs gql
 schema newPostSource =
-  graphqlFull @Queries @Mutations
+  graphql @Queries @Mutations
     { queries:
         { hello: pure "world"
         , users: asks _.userRepo >>= _.findAll >>> toOm
