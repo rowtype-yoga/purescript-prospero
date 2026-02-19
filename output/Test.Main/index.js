@@ -396,48 +396,47 @@ var shouldEqual15 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showM
 var shouldEqual16 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(showMaybe))(/* #__PURE__ */ Data_Eq.eqArray(eqMaybe));
 var shouldEqual17 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Data_Show.showInt))(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqInt));
 var bind2 = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
-var select = /* #__PURE__ */ Prospero_Client.select()()()()()();
-var select1 = /* #__PURE__ */ select({
+var selection = /* #__PURE__ */ Prospero_Client.selection()()()()();
+var selection1 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "name age";
     }
 });
-var select2 = /* #__PURE__ */ select(nameIsSymbol);
-var select3 = /* #__PURE__ */ select({
+var selection2 = /* #__PURE__ */ selection(nameIsSymbol);
+var selection3 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "name, age";
     }
 });
-var select4 = /* #__PURE__ */ select({
+var selection4 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "  name ,  age  ";
     }
 });
-var select5 = /* #__PURE__ */ select({
+var selection5 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "members { name age }";
     }
 });
-var select6 = /* #__PURE__ */ select({
+var selection6 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "name members { name }";
     }
 });
 var writeForeignRecord = /* #__PURE__ */ Yoga_JSON.writeForeignRecord();
 var withArgs = /* #__PURE__ */ Prospero_Client.withArgs(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(nameIsSymbol)(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()()));
-var selection = /* #__PURE__ */ Prospero_Client.selection()()()()();
 var characters$32$123$32name$32age$32$125IsSymbol = {
     reflectSymbol: function () {
         return "characters { name age }";
     }
 };
-var selection1 = /* #__PURE__ */ selection(characters$32$123$32name$32age$32$125IsSymbol);
-var selection2 = /* #__PURE__ */ selection({
+var selection7 = /* #__PURE__ */ selection(characters$32$123$32name$32age$32$125IsSymbol);
+var selection8 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "character { name }";
     }
 });
-var selection3 = /* #__PURE__ */ selection(helloIsSymbol);
+var selection9 = /* #__PURE__ */ selection(helloIsSymbol);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
 var readForeignFieldsCons = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
     reflectSymbol: function () {
@@ -2177,8 +2176,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1568 = k === "exists";
-                                                                                                                    if ($1568) {
+                                                                                                                    var $1562 = k === "exists";
+                                                                                                                    if ($1562) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;
@@ -3374,26 +3373,26 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                             });
                                                                                                                                                                                         });
                                                                                                                                                                                     })))(function () {
-                                                                                                                                                                                        return discard2(describe("Client")(discard2(it("selects scalar fields")(shouldEqual2(select1)("{ name age }")))(function () {
-                                                                                                                                                                                            return discard2(it("selects a single scalar field")(shouldEqual2(select2)("{ name }")))(function () {
-                                                                                                                                                                                                return discard2(it("selects with comma separators")(shouldEqual2(select3)("{ name age }")))(function () {
-                                                                                                                                                                                                    return discard2(it("handles extra whitespace")(shouldEqual2(select4)("{ name age }")))(function () {
-                                                                                                                                                                                                        return discard2(it("selects nested object fields")(shouldEqual2(select5)("{ members { name age } }")))(function () {
-                                                                                                                                                                                                            return discard2(it("selects nested with partial fields")(shouldEqual2(select6)("{ name members { name } }")))(function () {
+                                                                                                                                                                                        return discard2(describe("Client")(discard2(it("selects scalar fields")(shouldEqual2(selection1)("{ name age }")))(function () {
+                                                                                                                                                                                            return discard2(it("selects a single scalar field")(shouldEqual2(selection2)("{ name }")))(function () {
+                                                                                                                                                                                                return discard2(it("selects with comma separators")(shouldEqual2(selection3)("{ name age }")))(function () {
+                                                                                                                                                                                                    return discard2(it("handles extra whitespace")(shouldEqual2(selection4)("{ name age }")))(function () {
+                                                                                                                                                                                                        return discard2(it("selects nested object fields")(shouldEqual2(selection5)("{ members { name age } }")))(function () {
+                                                                                                                                                                                                            return discard2(it("selects nested with partial fields")(shouldEqual2(selection6)("{ name members { name } }")))(function () {
                                                                                                                                                                                                                 return discard2(it("withArgs prepends arguments")((function () {
                                                                                                                                                                                                                     var v = withArgs({
                                                                                                                                                                                                                         name: "Alice"
-                                                                                                                                                                                                                    })(select2);
+                                                                                                                                                                                                                    })(selection2);
                                                                                                                                                                                                                     return shouldEqual2(v)("(name: \"Alice\") { name }");
                                                                                                                                                                                                                 })()))(function () {
-                                                                                                                                                                                                                    return discard2(it("builds query for root query type")(shouldEqual2(selection1)("{ characters { name age } }")))(function () {
-                                                                                                                                                                                                                        return discard2(it("builds query for function-typed field")(shouldEqual2(selection2)("{ character { name } }")))(function () {
-                                                                                                                                                                                                                            return discard2(it("builds query for scalar root field")(shouldEqual2(selection3)("{ hello }")))(function () {
+                                                                                                                                                                                                                    return discard2(it("builds query for root query type")(shouldEqual2(selection7)("{ characters { name age } }")))(function () {
+                                                                                                                                                                                                                        return discard2(it("builds query for function-typed field")(shouldEqual2(selection8)("{ character { name } }")))(function () {
+                                                                                                                                                                                                                            return discard2(it("builds query for scalar root field")(shouldEqual2(selection9)("{ hello }")))(function () {
                                                                                                                                                                                                                                 return discard2(it("runs query against server")(bind1(liftEffect(startTestServer))(function (server) {
                                                                                                                                                                                                                                     return bind1(listen({
                                                                                                                                                                                                                                         port: 0
                                                                                                                                                                                                                                     })(server))(function (address) {
-                                                                                                                                                                                                                                        return bind1(runSelection(address + "/graphql")({})(selection3))(function (result) {
+                                                                                                                                                                                                                                        return bind1(runSelection(address + "/graphql")({})(selection9))(function (result) {
                                                                                                                                                                                                                                             return discard3(Yoga_Fastify_Fastify.close(server))(function () {
                                                                                                                                                                                                                                                 if (result instanceof Prospero_Client.Success) {
                                                                                                                                                                                                                                                     return shouldEqual2(result.value0.hello)("world");
@@ -3407,7 +3406,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                                         return bind1(listen({
                                                                                                                                                                                                                                             port: 0
                                                                                                                                                                                                                                         })(server))(function (address) {
-                                                                                                                                                                                                                                            return bind1(runSelection1(address + "/graphql")({})(selection1))(function (result) {
+                                                                                                                                                                                                                                            return bind1(runSelection1(address + "/graphql")({})(selection7))(function (result) {
                                                                                                                                                                                                                                                 return discard3(Yoga_Fastify_Fastify.close(server))(function () {
                                                                                                                                                                                                                                                     if (result instanceof Prospero_Client.Success) {
                                                                                                                                                                                                                                                         return shouldEqual18(result.value0.characters)([ {
@@ -3442,7 +3441,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                                                     return bind1(listen({
                                                                                                                                                                                                                                                         port: 0
                                                                                                                                                                                                                                                     })(server))(function (address) {
-                                                                                                                                                                                                                                                        return bind1(runSelection(address + "/graphql")({})(selection3))(function (result) {
+                                                                                                                                                                                                                                                        return bind1(runSelection(address + "/graphql")({})(selection9))(function (result) {
                                                                                                                                                                                                                                                             return discard3(Yoga_Fastify_Fastify.close(server))(function () {
                                                                                                                                                                                                                                                                 if (result instanceof Prospero_Client.PartialSuccess) {
                                                                                                                                                                                                                                                                     return shouldEqual2(result.value0.hello)("world");
@@ -3458,7 +3457,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                                                         return bind1(listen({
                                                                                                                                                                                                                                                             port: 0
                                                                                                                                                                                                                                                         })(server))(function (address) {
-                                                                                                                                                                                                                                                            return bind1(runSelection(address + "/graphql")({})(selection3))(function (result) {
+                                                                                                                                                                                                                                                            return bind1(runSelection(address + "/graphql")({})(selection9))(function (result) {
                                                                                                                                                                                                                                                                 return discard3(Yoga_Fastify_Fastify.close(server))(function () {
                                                                                                                                                                                                                                                                     if (result instanceof Prospero_Client.PartialSuccess) {
                                                                                                                                                                                                                                                                         return shouldEqual2((Data_Array_NonEmpty.head(result.value1)).message)("something broke");
@@ -3499,7 +3498,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                                                                 });
                                                                                                                                                                                                                                                             });
                                                                                                                                                                                                                                                         })))(function () {
-                                                                                                                                                                                                                                                            return it("builds query for GqlQuery with Record args")(shouldEqual2(selection2)("{ character { name } }"));
+                                                                                                                                                                                                                                                            return it("builds query for GqlQuery with Record args")(shouldEqual2(selection8)("{ character { name } }"));
                                                                                                                                                                                                                                                         });
                                                                                                                                                                                                                                                     });
                                                                                                                                                                                                                                                 });

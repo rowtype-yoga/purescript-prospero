@@ -35,18 +35,6 @@ data QueryResult r
 
 newtype Selection (parent :: Type) (result :: Type) (params :: Row Type) = Selection String
 
-select
-  :: forall @a @fields kind name inner innerRL resultRL paramsRL result params
-   . Newtype a (Record inner)
-  => IsGql kind name a
-  => RowToList inner innerRL
-  => ParseGql fields name innerRL resultRL paramsRL
-  => ListToRow resultRL result
-  => ListToRow paramsRL params
-  => IsSymbol fields
-  => Selection a (Record result) params
-select = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
-
 withArgs
   :: forall args parent result params
    . WriteForeign (Record args)

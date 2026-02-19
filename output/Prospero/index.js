@@ -42,7 +42,6 @@ export {
     runQuery,
     runSelection,
     runSelectionWith,
-    select,
     selection,
     withArgs
 } from "../Prospero.Client/index.js";

@@ -61,7 +61,7 @@ import Yoga.Om (Om, toOm, inParallel)
 import Prospero.GqlQuery (GqlQuery)
 import Data.Array.NonEmpty as NEA
 import Fetch (Method(..), fetch) as Fetch
-import Prospero.Client (Selection(..), QueryResult(..), select, withArgs, selection, runQuery, runSelection, runSelectionWith) as Client
+import Prospero.Client (Selection(..), QueryResult(..), withArgs, selection, runQuery, runSelection) as Client
 import Test.Server (serverSpec)
 import Test.Example (exampleSpec)
 import Test.Integration (integrationSpec)
@@ -1994,31 +1994,31 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "Client" do
       it "selects scalar fields" do
-        let Client.Selection q = Client.select @Character @"name age"
+        let Client.Selection q = Client.selection @CharacterFields @"name age"
         q `shouldEqual` "{ name age }"
 
       it "selects a single scalar field" do
-        let Client.Selection q = Client.select @Character @"name"
+        let Client.Selection q = Client.selection @CharacterFields @"name"
         q `shouldEqual` "{ name }"
 
       it "selects with comma separators" do
-        let Client.Selection q = Client.select @Character @"name, age"
+        let Client.Selection q = Client.selection @CharacterFields @"name, age"
         q `shouldEqual` "{ name age }"
 
       it "handles extra whitespace" do
-        let Client.Selection q = Client.select @Character @"  name ,  age  "
+        let Client.Selection q = Client.selection @CharacterFields @"  name ,  age  "
         q `shouldEqual` "{ name age }"
 
       it "selects nested object fields" do
-        let Client.Selection q = Client.select @Team @"members { name age }"
+        let Client.Selection q = Client.selection @TeamFields @"members { name age }"
         q `shouldEqual` "{ members { name age } }"
 
       it "selects nested with partial fields" do
-        let Client.Selection q = Client.select @Team @"name members { name }"
+        let Client.Selection q = Client.selection @TeamFields @"name members { name }"
         q `shouldEqual` "{ name members { name } }"
 
       it "withArgs prepends arguments" do
-        let Client.Selection q = Client.withArgs { name: "Alice" } (Client.select @Character @"name")
+        let Client.Selection q = Client.withArgs { name: "Alice" } (Client.selection @CharacterFields @"name")
         q `shouldEqual` """(name: "Alice") { name }"""
 
       it "builds query for root query type" do
@@ -2452,6 +2452,10 @@ type ClientQueries =
   , characters :: GqlQuery Unit (Array Character)
   , character :: GqlQuery { name :: String } (Maybe Character)
   }
+
+-- Field-level types for selection string tests
+type CharacterFields = { name :: String, age :: Int }
+type TeamFields = { name :: String, members :: Array CharacterFields }
 
 -- Server-side queries (used by startTestServer)
 

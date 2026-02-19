@@ -555,10 +555,10 @@ var runSelectionWith = function (dictReadForeign) {
                                                 message: "No data returned"
                                             }));
                                         };
-                                        throw new Error("Failed pattern match at Prospero.Client (line 116, column 12 - line 120, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                        throw new Error("Failed pattern match at Prospero.Client (line 104, column 12 - line 108, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
                                     })());
                                 };
-                                throw new Error("Failed pattern match at Prospero.Client (line 113, column 3 - line 120, column 94): " + [ v2.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Client (line 101, column 3 - line 108, column 94): " + [ v2.constructor.name ]);
                             });
                         });
                     };
@@ -580,9 +580,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $237 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($238) {
-        return $foreign.jsonToGraphQLArgs($237($238));
+    var $235 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($236) {
+        return $foreign.jsonToGraphQLArgs($235($236));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -604,21 +604,6 @@ var renderGql = function (dictIsSymbol) {
     return function (v) {
         var raw = reflectSymbol(Type_Proxy["Proxy"].value);
         return normalizeFieldList(raw);
-    };
-};
-var select = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function () {
-                    return function () {
-                        return function (dictIsSymbol) {
-                            return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
-                        };
-                    };
-                };
-            };
-        };
     };
 };
 var selection = function () {
@@ -704,7 +689,6 @@ export {
     PartialSuccess,
     Failure,
     Selection,
-    select,
     withArgs,
     renderArgs,
     selection,
