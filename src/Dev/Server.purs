@@ -14,7 +14,7 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Ref.Lifted (Ref)
 import Ref.Lifted as Ref
-import Prospero.Fastify (serveGraphQL)
+import Prospero.Fastify (runServeGraphQL)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (ask, toOm)
@@ -45,7 +45,7 @@ serverLayer = makeScopedLayer acquire release
   acquire = do
     { characterRepo } <- ask
     server <- F.fastify {} # liftEffect
-    server # serveGraphQL schema { characterRepo } handleErrors # liftEffect
+    server # runServeGraphQL schema { characterRepo } handleErrors # liftEffect
     pure { server }
   release { server } = F.close server
 

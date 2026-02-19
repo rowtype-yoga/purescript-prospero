@@ -16,7 +16,7 @@ import Effect.Class (liftEffect)
 import Effect.Ref as Ref
 import Fetch (Method(..), fetch) as Fetch
 import Prospero.Client (Selection(..), QueryResult(..), runQuery, runSelection) as Client
-import Prospero.Fastify (simpleHandlers, serveGraphQL, SimpleErrs)
+import Prospero.Fastify (simpleHandlers, runServeGraphQL, SimpleErrs)
 import Prospero.Federation (EntityResolvers)
 import Prospero.GqlQuery (GqlQuery, GqlMutation)
 import Prospero.InputValue (InputValue(..)) as IV
@@ -94,7 +94,7 @@ startApp :: Effect { server :: F.Fastify, todos :: Ref.Ref (Array Todo) }
 startApp = do
   todos <- Ref.new []
   server <- F.fastify {}
-  server # serveGraphQL (appSchema todos) {} simpleHandlers
+  server # runServeGraphQL (appSchema todos) {} simpleHandlers
   pure { server, todos }
 
 -- The test: one server, full journey

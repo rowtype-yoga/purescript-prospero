@@ -39,7 +39,7 @@ import Prospero.GraphQLError (GraphQLResponse, GraphQLError, mkError, mkErrorAt,
 import Prospero.Types (GqlType(..), GqlTypeKind(Scalar, Object, Interface, Union, Enum, List, NonNull), GqlField, GqlInputValue)
 import Prospero.SDL (toSDL, federationSDL)
 import Prospero.Http (query, queryWith, executeRequest, executeRequestWith)
-import Prospero.Fastify (serveGraphQL, runSimple, SimpleErrs)
+import Prospero.Fastify (serveGraphQL, runServeGraphQL, runSimple, SimpleErrs)
 import Prospero.Wrapper (Wrapper, FieldWrapper(..), maxDepth, maxFields, maxCost, maxCostFor, validateLimits, validateLimitsFor, timeout, logSlowFields)
 import Prospero.DataLoader (DataLoader, mkDataLoader, load)
 import Prospero.Subscription (EventSource, mkEventSource, emit, subscribe)

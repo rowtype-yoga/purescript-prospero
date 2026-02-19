@@ -13,7 +13,7 @@ import Effect.Class (liftEffect)
 import Effect.Exception (throwException)
 import Fetch (Method(..), fetch)
 import Effect.Exception as Exn
-import Prospero (class IsGql, Object, GraphQL, mkGraphQL, serveGraphQL)
+import Prospero (class IsGql, Object, GraphQL, mkGraphQL, runServeGraphQL)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (shouldEqual)
 import Yoga.Fastify.Fastify as F
@@ -69,7 +69,7 @@ handleErrors =
 startServer :: Effect F.Fastify
 startServer = do
   server <- F.fastify {}
-  server # serveGraphQL schema {} handleErrors
+  server # runServeGraphQL schema {} handleErrors
   pure server
 
 -- Integration tests

@@ -1,5 +1,6 @@
 module Prospero.Fastify
   ( serveGraphQL
+  , runServeGraphQL
   , runSimple
   , simpleHandlers
   , SimpleErrs
@@ -26,9 +27,22 @@ import Prospero.Http as Http
 import Prospero.ResponseValue (foreignToResponseValue, responseValueToForeign)
 import Prospero.RootResolver (GraphQL)
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, runOm)
+import Yoga.Om (Om, ask, runOm)
 
 serveGraphQL
+  :: forall ctx errs gql r rl err_
+   . RowToList (exception :: Error -> Aff GraphQLResponse | r) rl
+  => VariantMatchCases rl err_ (Aff GraphQLResponse)
+  => Union err_ () (exception :: Error | errs)
+  => GraphQL ctx errs gql
+  -> { exception :: Error -> Aff GraphQLResponse | r }
+  -> F.Fastify
+  -> Om ctx errs Unit
+serveGraphQL schema handlers server = do
+  ctx <- ask
+  runServeGraphQL schema ctx handlers server # liftEffect
+
+runServeGraphQL
   :: forall ctx errs gql r rl err_
    . RowToList (exception :: Error -> Aff GraphQLResponse | r) rl
   => VariantMatchCases rl err_ (Aff GraphQLResponse)
@@ -38,7 +52,7 @@ serveGraphQL
   -> { exception :: Error -> Aff GraphQLResponse | r }
   -> F.Fastify
   -> Effect Unit
-serveGraphQL schema ctx handlers server = do
+runServeGraphQL schema ctx handlers server = do
   let run om = runOm ctx handlers om
   F.post (F.RouteURL "/graphql") (graphqlHandler schema run) server
   F.get (F.RouteURL "/graphql") (graphqlGetHandler schema run) server

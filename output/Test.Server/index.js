@@ -59,7 +59,7 @@ var gqlSchema = /* #__PURE__ */ Prospero_Schema.gqlSchema()(CharacterIsSymbol)(/
     }
 })(Prospero_Schema.gqlSchemaIntGqlNonNullGql)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(nameIsSymbol)(Prospero_Schema.gqlSchemaStringGqlNonNull)()(Prospero_Schema.gqlFieldArgs)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()()));
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
-var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
+var runServeGraphQL = /* #__PURE__ */ Prospero_Fastify.runServeGraphQL()()();
 var discard2 = /* #__PURE__ */ discard(/* #__PURE__ */ Test_Spec.bindSpecT(Data_Identity.bindIdentity));
 var it = /* #__PURE__ */ Test_Spec.it(Data_Identity.monadIdentity)(Test_Spec.exampleMUnit);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
@@ -140,7 +140,7 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.mkGraphQL(/* #__PURE__ */ Pro
 })(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()()))(queries);
 var startServer = function __do() {
     var server = Yoga_Fastify_Fastify.fastify()({})();
-    serveGraphQL(schema)({})(handleErrors)(server)();
+    runServeGraphQL(schema)({})(handleErrors)(server)();
     return server;
 };
 var serverSpec = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIdentity)("GraphQL Server (Fastify)")(/* #__PURE__ */ discard2(/* #__PURE__ */ it("serves a simple query")(/* #__PURE__ */ bind(/* #__PURE__ */ liftEffect(startServer))(function (server) {

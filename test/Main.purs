@@ -16,7 +16,7 @@ import Effect (Effect)
 import Effect.Aff (Aff, launchAff_, delay)
 import Data.Time.Duration (Milliseconds(..))
 import Effect.Class (liftEffect)
-import Prospero.Fastify (runSimple, simpleHandlers, serveGraphQL)
+import Prospero.Fastify (runSimple, simpleHandlers, runServeGraphQL)
 import Yoga.Fastify.Fastify as F
 import Effect.Ref as Ref
 import Data.Either (Either(..), isLeft)
@@ -2647,7 +2647,7 @@ serverQueries =
 startTestServer :: Effect F.Fastify
 startTestServer = do
   server <- F.fastify {}
-  server # serveGraphQL (mkGraphQL (serverQueries :: ServerQueries Ctx Errs)) {} simpleHandlers
+  server # runServeGraphQL (mkGraphQL (serverQueries :: ServerQueries Ctx Errs)) {} simpleHandlers
   pure server
 
 partialHandler :: F.FastifyRequest -> F.FastifyReply -> Aff Unit
@@ -2668,5 +2668,5 @@ gqlTestSchema = graphql @ClientQueries
 startGqlTestServer :: Effect F.Fastify
 startGqlTestServer = do
   server <- F.fastify {}
-  server # serveGraphQL gqlTestSchema {} simpleHandlers
+  server # runServeGraphQL gqlTestSchema {} simpleHandlers
   pure server

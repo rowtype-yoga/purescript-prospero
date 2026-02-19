@@ -51,7 +51,7 @@ var show = /* #__PURE__ */ Data_Show.show(Data_Show.showString);
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Yoga_Om.bindOm);
-var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
+var runServeGraphQL = /* #__PURE__ */ Prospero_Fastify.runServeGraphQL()()();
 var $$new = /* #__PURE__ */ Ref_Lifted["new"](Yoga_Om.monadEffectOm);
 var topoWire1 = /* #__PURE__ */ Yoga_Om_Layer.topoWire1()()()()();
 var characterTableIsSymbol = {
@@ -125,7 +125,7 @@ var serverLayer = /* #__PURE__ */ (function () {
     };
     var acquire = bind(ask)(function (v) {
         return bind(liftEffect1(fastify({})))(function (server) {
-            return discard(liftEffect1(serveGraphQL(schema)({
+            return discard(liftEffect1(runServeGraphQL(schema)({
                 characterRepo: v.characterRepo
             })(handleErrors)(server)))(function () {
                 return pure({

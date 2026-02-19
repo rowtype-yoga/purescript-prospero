@@ -121,7 +121,7 @@ var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var discard1 = /* #__PURE__ */ discard(Yoga_Om.bindOm);
 var append1 = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
-var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
+var runServeGraphQL = /* #__PURE__ */ Prospero_Fastify.runServeGraphQL()()();
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var listen = /* #__PURE__ */ Yoga_Fastify_Fastify.listen();
 var writeForeignRecord = /* #__PURE__ */ Yoga_JSON.writeForeignRecord()(Yoga_JSON.writeForeignFieldsNilRowR);
@@ -250,7 +250,7 @@ var appSchema = function (todosRef) {
 var startApp = function __do() {
     var todos = Effect_Ref["new"]([  ])();
     var server = fastify({})();
-    serveGraphQL(appSchema(todos))({})(Prospero_Fastify.simpleHandlers)(server)();
+    runServeGraphQL(appSchema(todos))({})(Prospero_Fastify.simpleHandlers)(server)();
     return {
         server: server,
         todos: todos

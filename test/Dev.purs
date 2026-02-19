@@ -15,7 +15,7 @@ import Effect.Exception (throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero (class IsGql, class FromInputValue, Object, Enum, Union, Interface, Scalar, GraphQL, ID(..), genericFromInputValue, serveGraphQL)
+import Prospero (class IsGql, class FromInputValue, Object, Enum, Union, Interface, Scalar, GraphQL, ID(..), genericFromInputValue, runServeGraphQL)
 import Prospero.RootResolver (mkGraphQLWithMutations)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, ask)
@@ -441,7 +441,7 @@ main :: Effect Unit
 main = launchAff_ do
   ref <- Ref.new 0 # liftEffect
   server <- F.fastify {} # liftEffect
-  server # serveGraphQL schema { requestCount: ref } devHandleErrors # liftEffect
+  server # runServeGraphQL schema { requestCount: ref } devHandleErrors # liftEffect
   _ <- F.listen { port: F.Port 4000, host: F.Host "0.0.0.0" } server
   log "GraphQL running on http://localhost:4000/graphql"
   log "Run 'bunx vite --config dev/vite.config.js' for GraphiQL"
