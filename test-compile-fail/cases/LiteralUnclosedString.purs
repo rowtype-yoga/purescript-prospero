@@ -3,10 +3,10 @@ module Test.CompileFail.LiteralUnclosedString where
 
 import Prelude
 import Prospero.Client as Client
-import Prospero.GqlQuery (GqlQuery)
+import Prospero.Gql.Query (Query) as Gql
 import Effect.Aff (Aff)
 
-type Q = { character :: GqlQuery { name :: String } { name :: String } }
+type Q = { character :: Gql.Query { name :: String } { name :: String } }
 
 test :: Aff Unit
 test = do

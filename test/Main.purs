@@ -58,7 +58,7 @@ import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Yoga.JSON (readJSON_)
 import Yoga.Om (Om, toOm, inParallel)
-import Prospero.GqlQuery (GqlQuery, GqlSubscription)
+import Prospero.GqlQuery (Query, Subscription) as Gql
 import Data.Array.NonEmpty as NEA
 import Fetch (Method(..), fetch) as Fetch
 import Prospero.Client (Selection(..), QueryResult(..), withArgs, selection, subscriptionSelection, subscribe, runQuery, runSelection) as Client
@@ -2116,7 +2116,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Client.Success d -> (map _.name d.characters) `shouldEqual` [ "Alice", "Bob" ]
           _ -> fail "expected Success"
 
-      it "builds query for GqlQuery with Record args" do
+      it "builds query for Gql.Query with Record args" do
         let Client.Selection q = Client.selection @ClientQueries @"character { name }"
         q `shouldEqual` "{ character { name } }"
 
@@ -2263,7 +2263,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
           Client.Success d -> d.newMessage.text `shouldEqual` "hello world"
           _ -> fail "expected Success"
 
-    describe "Client (graphql @GqlQuery)" do
+    describe "Client (graphql @Gql.Query)" do
       it "serves queries via graphql" do
         server <- liftEffect startGqlTestServer
         address <- F.listen { port: F.Port 0 } server
@@ -2608,17 +2608,17 @@ parseType str = do
 -- Client-side query type (no Om, no server concerns)
 
 type ClientQueries =
-  { hello :: GqlQuery Unit String
-  , characters :: GqlQuery Unit (Array Character)
-  , character :: GqlQuery { name :: String } (Maybe Character)
+  { hello :: Gql.Query Unit String
+  , characters :: Gql.Query Unit (Array Character)
+  , character :: Gql.Query { name :: String } (Maybe Character)
   }
 
 type UnionQueries =
-  { search :: GqlQuery { term :: String } (Array ClientSearchResult)
+  { search :: Gql.Query { term :: String } (Array ClientSearchResult)
   }
 
 type SubscriptionQueries =
-  { newMessage :: GqlSubscription Message
+  { newMessage :: Gql.Subscription Message
   }
 
 -- Field-level types for selection string tests

@@ -12,7 +12,7 @@ import Prospero.Parser.AST (OperationType(..))
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Federation (EntityResolvers, injectFederation)
 import Prospero.Introspection (injectIntrospection)
-import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
+import Prospero.GqlQuery (Query, Mutation, Subscription)
 import Prospero.Schema (class GqlSchema, toGqlType, resolve)
 import Prospero.Step (Step(..))
 import Prospero.Subscription (EventSource)
@@ -38,17 +38,17 @@ else instance
   , Row.Cons name (Record args -> Om ctx errs result) tailImpl implRow
   , Row.Lacks name tailImpl
   ) =>
-  ImplType ctx errs (RL.Cons name (GqlQuery (Record args) result) tail) implRow
+  ImplType ctx errs (RL.Cons name (Query (Record args) result) tail) implRow
 
 else instance
   ( ImplType ctx errs tail tailImpl
   , Row.Cons name (Om ctx errs ty) tailImpl implRow
   , Row.Lacks name tailImpl
   ) =>
-  ImplType ctx errs (RL.Cons name (GqlQuery Unit ty) tail) implRow
+  ImplType ctx errs (RL.Cons name (Query Unit ty) tail) implRow
 
 -- | Walks a schema RowList and partitions fields into query/mutation/subscription
--- | rows based on the GqlQuery/GqlMutation/GqlSubscription wrapper, plus a
+-- | rows based on the Query/Mutation/Subscription wrapper, plus a
 -- | combined implementation row.
 class
   SplitSchema
@@ -63,7 +63,7 @@ class
 
 instance SplitSchema ctx errs RL.Nil () () () ()
 
--- GqlQuery with Record args
+-- Query with Record args
 else instance
   ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
   , Row.Cons name (Record args -> Om ctx errs result) tailImpl implRow
@@ -71,9 +71,9 @@ else instance
   , Row.Lacks name tailImpl
   , Row.Lacks name tailQ
   ) =>
-  SplitSchema ctx errs (RL.Cons name (GqlQuery (Record args) result) tail) implRow qRow tailM tailS
+  SplitSchema ctx errs (RL.Cons name (Query (Record args) result) tail) implRow qRow tailM tailS
 
--- GqlQuery Unit
+-- Query Unit
 else instance
   ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
   , Row.Cons name (Om ctx errs ty) tailImpl implRow
@@ -81,9 +81,9 @@ else instance
   , Row.Lacks name tailImpl
   , Row.Lacks name tailQ
   ) =>
-  SplitSchema ctx errs (RL.Cons name (GqlQuery Unit ty) tail) implRow qRow tailM tailS
+  SplitSchema ctx errs (RL.Cons name (Query Unit ty) tail) implRow qRow tailM tailS
 
--- GqlMutation with Record args
+-- Mutation with Record args
 else instance
   ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
   , Row.Cons name (Record args -> Om ctx errs result) tailImpl implRow
@@ -91,9 +91,9 @@ else instance
   , Row.Lacks name tailImpl
   , Row.Lacks name tailM
   ) =>
-  SplitSchema ctx errs (RL.Cons name (GqlMutation (Record args) result) tail) implRow tailQ mRow tailS
+  SplitSchema ctx errs (RL.Cons name (Mutation (Record args) result) tail) implRow tailQ mRow tailS
 
--- GqlMutation Unit
+-- Mutation Unit
 else instance
   ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
   , Row.Cons name (Om ctx errs ty) tailImpl implRow
@@ -101,9 +101,9 @@ else instance
   , Row.Lacks name tailImpl
   , Row.Lacks name tailM
   ) =>
-  SplitSchema ctx errs (RL.Cons name (GqlMutation Unit ty) tail) implRow tailQ mRow tailS
+  SplitSchema ctx errs (RL.Cons name (Mutation Unit ty) tail) implRow tailQ mRow tailS
 
--- GqlSubscription
+-- Subscription
 else instance
   ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
   , Row.Cons name (EventSource ty) tailImpl implRow
@@ -111,7 +111,7 @@ else instance
   , Row.Lacks name tailImpl
   , Row.Lacks name tailS
   ) =>
-  SplitSchema ctx errs (RL.Cons name (GqlSubscription ty) tail) implRow tailQ tailM sRow
+  SplitSchema ctx errs (RL.Cons name (Subscription ty) tail) implRow tailQ tailM sRow
 
 type GraphQL :: Type -> Row Type -> Type -> Type
 type GraphQL ctx errs schemaGql =

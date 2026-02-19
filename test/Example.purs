@@ -17,7 +17,7 @@ import Effect.Ref (Ref)
 import Effect.Ref as Ref
 import Prospero.Client (recoverPartialSuccess, runMutation, runQuery)
 import Prospero.Fastify (serveGraphQL)
-import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
+import Prospero.GqlQuery (Query, Mutation, Subscription) as Gql
 import Prospero.Om (query, recoverPartialSuccess) as Om
 import Prospero.RootResolver (GraphQL, graphql)
 import Prospero.Subscription (EventSource)
@@ -150,15 +150,15 @@ loggerLayer logger = makeLayer (pure { logger })
 -- Schema
 
 type Schema =
-  { hello :: GqlQuery Unit String
-  , greeting :: GqlQuery Unit String
-  , users :: GqlQuery Unit (Array User)
-  , user :: GqlQuery { name :: String } (Maybe User)
-  , posts :: GqlQuery Unit (Array Post)
-  , search :: GqlQuery { term :: String } (Array SearchResult)
-  , addUser :: GqlMutation { name :: String, email :: String } User
-  , addPost :: GqlMutation { title :: String, author :: String } Post
-  , newPost :: GqlSubscription Post
+  { hello :: Gql.Query Unit String
+  , greeting :: Gql.Query Unit String
+  , users :: Gql.Query Unit (Array User)
+  , user :: Gql.Query { name :: String } (Maybe User)
+  , posts :: Gql.Query Unit (Array Post)
+  , search :: Gql.Query { term :: String } (Array SearchResult)
+  , addUser :: Gql.Mutation { name :: String, email :: String } User
+  , addPost :: Gql.Mutation { title :: String, author :: String } Post
+  , newPost :: Gql.Subscription Post
   }
 
 schema :: EventSource Post -> forall gql. GraphQL Ctx ServerErrs gql

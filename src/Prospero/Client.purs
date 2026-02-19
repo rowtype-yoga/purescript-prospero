@@ -23,7 +23,7 @@ import Unsafe.Coerce (unsafeCoerce)
 import Fetch (Method(..), fetch)
 import Foreign (Foreign)
 import Prospero.Client.WebSocket as CWS
-import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
+import Prospero.GqlQuery (Query, Mutation, Subscription)
 import Prospero.Metadata (class IsGql, Union)
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
@@ -1167,9 +1167,9 @@ else instance FindField parentName tail name ty => FindField parentName (RL.Cons
 
 class UnwrapField (fieldType :: Type) (childType :: Type) | fieldType -> childType
 
-instance UnwrapField a child => UnwrapField (GqlQuery args a) child
-else instance UnwrapField a child => UnwrapField (GqlMutation args a) child
-else instance UnwrapField a child => UnwrapField (GqlSubscription a) child
+instance UnwrapField a child => UnwrapField (Query args a) child
+else instance UnwrapField a child => UnwrapField (Mutation args a) child
+else instance UnwrapField a child => UnwrapField (Subscription a) child
 else instance UnwrapField a child => UnwrapField (Om ctx errs a) child
 else instance UnwrapField a child => UnwrapField (Array a) child
 else instance UnwrapField a child => UnwrapField (Maybe a) child
@@ -1188,18 +1188,18 @@ else instance ScalarResult Int Int
 else instance ScalarResult Number Number
 else instance ScalarResult Boolean Boolean
 else instance ScalarResult a r => ScalarResult (Maybe a) (Maybe r)
-else instance ScalarResult a r => ScalarResult (GqlQuery args a) r
-else instance ScalarResult a r => ScalarResult (GqlMutation args a) r
-else instance ScalarResult a r => ScalarResult (GqlSubscription a) r
+else instance ScalarResult a r => ScalarResult (Query args a) r
+else instance ScalarResult a r => ScalarResult (Mutation args a) r
+else instance ScalarResult a r => ScalarResult (Subscription a) r
 else instance ScalarResult a r => ScalarResult (Om ctx errs a) r
 else instance ScalarResult a r => ScalarResult (Record args -> a) r
 else instance ScalarResult a a
 
 class WrapResult (fieldType :: Type) (selResult :: Type) (resultType :: Type) | fieldType selResult -> resultType
 
-instance WrapResult a selResult resultType => WrapResult (GqlQuery args a) selResult resultType
-else instance WrapResult a selResult resultType => WrapResult (GqlMutation args a) selResult resultType
-else instance WrapResult a selResult resultType => WrapResult (GqlSubscription a) selResult resultType
+instance WrapResult a selResult resultType => WrapResult (Query args a) selResult resultType
+else instance WrapResult a selResult resultType => WrapResult (Mutation args a) selResult resultType
+else instance WrapResult a selResult resultType => WrapResult (Subscription a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Om ctx errs a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Record args -> a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Array a) selResult (Array resultType)
@@ -1212,11 +1212,11 @@ else instance WrapResult a selResult selResult
 
 class ExtractArgs (fieldType :: Type) (args :: Row Type) | fieldType -> args
 
-instance ExtractArgs (GqlQuery (Record args) a) args
-else instance ExtractArgs (GqlMutation (Record args) a) args
-else instance ExtractArgs (GqlQuery Unit a) ()
-else instance ExtractArgs (GqlMutation Unit a) ()
-else instance ExtractArgs (GqlSubscription a) ()
+instance ExtractArgs (Query (Record args) a) args
+else instance ExtractArgs (Mutation (Record args) a) args
+else instance ExtractArgs (Query Unit a) ()
+else instance ExtractArgs (Mutation Unit a) ()
+else instance ExtractArgs (Subscription a) ()
 else instance ExtractArgs a ()
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

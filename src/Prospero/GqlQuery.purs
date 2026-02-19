@@ -1,10 +1,10 @@
 module Prospero.GqlQuery where
 
-data GqlQuery :: Type -> Type -> Type
-data GqlQuery args result
+data Query :: Type -> Type -> Type
+data Query args result
 
-data GqlMutation :: Type -> Type -> Type
-data GqlMutation args result
+data Mutation :: Type -> Type -> Type
+data Mutation args result
 
-data GqlSubscription :: Type -> Type
-data GqlSubscription result
+data Subscription :: Type -> Type
+data Subscription result

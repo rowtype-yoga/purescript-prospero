@@ -18,7 +18,7 @@ import Fetch (Method(..), fetch) as Fetch
 import Prospero.Client (Selection(..), QueryResult(..), runQuery, runSelection) as Client
 import Prospero.Fastify (simpleHandlers, runServeGraphQL, SimpleErrs)
 import Prospero.Federation (EntityResolvers)
-import Prospero.GqlQuery (GqlQuery, GqlMutation)
+import Prospero.GqlQuery (Query, Mutation) as Gql
 import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Metadata (class IsGql, Object)
 import Prospero.ResponseValue (ResponseValue(..))
@@ -45,18 +45,18 @@ instance IsGql Object "Todo" Todo
 -- The shared type: client and server both see this
 
 type AppQueries =
-  { users :: GqlQuery Unit (Array User)
-  , user :: GqlQuery { name :: String } (Maybe User)
-  , todos :: GqlQuery Unit (Array Todo)
-  , greeting :: GqlQuery Unit String
+  { users :: Gql.Query Unit (Array User)
+  , user :: Gql.Query { name :: String } (Maybe User)
+  , todos :: Gql.Query Unit (Array Todo)
+  , greeting :: Gql.Query Unit String
   }
 
 type AppSchema =
-  { users :: GqlQuery Unit (Array User)
-  , user :: GqlQuery { name :: String } (Maybe User)
-  , todos :: GqlQuery Unit (Array Todo)
-  , greeting :: GqlQuery Unit String
-  , addTodo :: GqlMutation { title :: String } String
+  { users :: Gql.Query Unit (Array User)
+  , user :: Gql.Query { name :: String } (Maybe User)
+  , todos :: Gql.Query Unit (Array Todo)
+  , greeting :: Gql.Query Unit String
+  , addTodo :: Gql.Mutation { title :: String } String
   }
 
 -- One schema, everything wired together

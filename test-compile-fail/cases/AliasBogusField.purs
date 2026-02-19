@@ -3,7 +3,7 @@ module Test.CompileFail.AliasBogusField where
 
 import Prelude
 import Prospero.Client as Client
-import Prospero.GqlQuery (GqlQuery)
+import Prospero.Gql.Query (Query) as Gql
 import Effect.Aff (Aff)
 
 type Q = { name :: String }

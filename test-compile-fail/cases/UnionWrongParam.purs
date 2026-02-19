@@ -3,7 +3,7 @@ module Test.CompileFail.UnionWrongParam where
 
 import Prelude
 import Prospero.Client as Client
-import Prospero.GqlQuery (GqlQuery)
+import Prospero.Gql.Query (Query) as Gql
 import Data.Generic.Rep (class Generic)
 import Data.Newtype (class Newtype)
 import Effect.Aff (Aff)
@@ -24,7 +24,7 @@ data SearchResult = HumanResult Human | DroidResult Droid
 derive instance Generic SearchResult _
 instance IsGql Union "SearchResult" SearchResult
 
-type Q = { search :: GqlQuery { term :: String } (Array SearchResult) }
+type Q = { search :: Gql.Query { term :: String } (Array SearchResult) }
 
 test :: Aff Unit
 test = do
