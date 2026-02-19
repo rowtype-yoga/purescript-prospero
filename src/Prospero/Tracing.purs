@@ -14,7 +14,7 @@ import Data.Time.Duration (Milliseconds(..))
 import Effect (Effect)
 import Effect.Class (liftEffect)
 import Effect.Now as Now
-import Effect.Ref as Ref
+import Ref.Lifted as Ref
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Wrapper (Wrapper(..), FieldWrapper(..))
 
@@ -41,11 +41,11 @@ apolloTracing = do
   pure
     [ WrapOverall \inner queryStr -> do
         startTime <- Now.now # liftEffect
-        Ref.write (un Milliseconds (unInstant startTime)) startRef # liftEffect
-        Ref.write [] tracesRef # liftEffect
+        Ref.write (un Milliseconds (unInstant startTime)) startRef
+        Ref.write [] tracesRef
         resp <- inner queryStr
         endTime <- Now.now # liftEffect
-        traces <- Ref.read tracesRef # liftEffect
+        traces <- Ref.read tracesRef
         let startMs = un Milliseconds (unInstant startTime)
         let endMs = un Milliseconds (unInstant endTime)
         let durationNs = Int.round ((endMs - startMs) * 1000000.0)
@@ -60,14 +60,14 @@ apolloTracing = do
         pure (resp { extensions = Object.insert "tracing" tracing resp.extensions })
     , WrapField $ FieldWrapper \typeName fieldName action -> do
         start <- Now.now # liftEffect
-        queryStart <- Ref.read startRef # liftEffect
+        queryStart <- Ref.read startRef
         result <- action
         end <- Now.now # liftEffect
         let startMs = un Milliseconds (unInstant start)
         let endMs = un Milliseconds (unInstant end)
         let startOffsetNs = Int.round ((startMs - queryStart) * 1000000.0)
         let durationNs = Int.round ((endMs - startMs) * 1000000.0)
-        Ref.modify_ (_ <> [ { parentType: typeName, fieldName, startOffset: startOffsetNs, duration: durationNs } ]) tracesRef # liftEffect
+        Ref.modify (_ <> [ { parentType: typeName, fieldName, startOffset: startOffsetNs, duration: durationNs } ]) tracesRef
         pure result
 
     ]

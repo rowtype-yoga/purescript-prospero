@@ -12,8 +12,8 @@ import Effect.Class (liftEffect)
 import Effect.Class.Console (log)
 import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
-import Effect.Ref (Ref)
-import Effect.Ref as Ref
+import Ref.Lifted (Ref)
+import Ref.Lifted as Ref
 import Prospero.Fastify (serveGraphQL)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
@@ -89,9 +89,9 @@ characterRepoLayer = makeLayer do
 
 makeCharacterRepo :: CharacterTable -> CharacterRepo
 makeCharacterRepo ref =
-  { findAll: Ref.read ref # liftEffect
+  { findAll: Ref.read ref
   , findByName: \name -> do
-      chars <- Ref.read ref # liftEffect
+      chars <- Ref.read ref
       pure (head (filter (\c -> (un Character c).name == name) chars))
   }
 
@@ -102,7 +102,7 @@ type CharacterTableL r = (characterTable :: CharacterTable | r)
 
 characterTableLayer :: Array Character -> OmLayer (scope :: Scope) () (Record (CharacterTableL ()))
 characterTableLayer initial = makeLayer do
-  ref <- Ref.new initial # liftEffect
+  ref <- Ref.new initial
   pure { characterTable: ref }
 
 -- Data

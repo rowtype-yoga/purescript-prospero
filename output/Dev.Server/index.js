@@ -10,13 +10,13 @@ import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Class_Console from "../Effect.Class.Console/index.js";
 import * as Effect_Exception from "../Effect.Exception/index.js";
-import * as Effect_Ref from "../Effect.Ref/index.js";
 import * as Prospero_Fastify from "../Prospero.Fastify/index.js";
 import * as Prospero_InputValue from "../Prospero.InputValue/index.js";
 import * as Prospero_Metadata from "../Prospero.Metadata/index.js";
 import * as Prospero_RootResolver from "../Prospero.RootResolver/index.js";
 import * as Prospero_Schema from "../Prospero.Schema/index.js";
 import * as Record_Studio_Keys from "../Record.Studio.Keys/index.js";
+import * as Ref_Lifted from "../Ref.Lifted/index.js";
 import * as Yoga_Fastify_Fastify from "../Yoga.Fastify.Fastify/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 import * as Yoga_Om_Layer from "../Yoga.Om.Layer/index.js";
@@ -42,15 +42,17 @@ var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
 var toOm = /* #__PURE__ */ Yoga_Om.toOm(Yoga_Om.toOmAff);
-var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
+var read = /* #__PURE__ */ Ref_Lifted.read(Effect_Aff.monadEffectAff);
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
 var un = /* #__PURE__ */ Data_Newtype.un();
+var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var show = /* #__PURE__ */ Data_Show.show(Data_Show.showString);
 var liftEffect1 = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
 var fastify = /* #__PURE__ */ Yoga_Fastify_Fastify.fastify();
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Yoga_Om.bindOm);
 var serveGraphQL = /* #__PURE__ */ Prospero_Fastify.serveGraphQL()()();
+var $$new = /* #__PURE__ */ Ref_Lifted["new"](Yoga_Om.monadEffectOm);
 var topoWire1 = /* #__PURE__ */ Yoga_Om_Layer.topoWire1()()()()();
 var characterTableIsSymbol = {
     reflectSymbol: function () {
@@ -99,9 +101,9 @@ var schema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ */
 });
 var makeCharacterRepo = function (ref) {
     return {
-        findAll: liftEffect(Effect_Ref.read(ref)),
+        findAll: read(ref),
         findByName: function (name) {
-            return bind1(liftEffect(Effect_Ref.read(ref)))(function (chars) {
+            return bind1(read(ref))(function (chars) {
                 return pure1(Data_Array.head(Data_Array.filter(function (c) {
                     return (un(Dev_Schema.Character)(c)).name === name;
                 })(chars)));
@@ -135,7 +137,7 @@ var serverLayer = /* #__PURE__ */ (function () {
     return Yoga_Om_Layer.makeScopedLayer(acquire)(release);
 })();
 var characterTableLayer = function (initial) {
-    return Yoga_Om_Layer.makeLayer(bind(liftEffect1(Effect_Ref["new"](initial)))(function (ref) {
+    return Yoga_Om_Layer.makeLayer(bind($$new(initial))(function (ref) {
         return pure({
             characterTable: ref
         });

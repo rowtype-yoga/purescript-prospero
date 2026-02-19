@@ -10,7 +10,7 @@ import Prelude
 import Data.Foldable (traverse_)
 import Data.Map as Map
 import Effect (Effect)
-import Effect.Ref as Ref
+import Ref.Lifted as Ref
 
 -- | An EventSource emits values to subscribers.
 newtype EventSource a = EventSource
@@ -34,6 +34,6 @@ emit (EventSource es) value = do
 -- | Subscribe to an EventSource. Returns an unsubscribe effect.
 subscribe :: forall a. EventSource a -> (a -> Effect Unit) -> Effect (Effect Unit)
 subscribe (EventSource es) listener = do
-  id <- Ref.modify (_ + 1) es.nextId
-  Ref.modify_ (Map.insert id listener) es.listeners
-  pure (Ref.modify_ (Map.delete id) es.listeners)
+  id <- Ref.modifyAndRead (_ + 1) es.nextId
+  Ref.modify (Map.insert id listener) es.listeners
+  pure (Ref.modify (Map.delete id) es.listeners)

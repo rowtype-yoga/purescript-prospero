@@ -13,7 +13,7 @@ import Data.Tuple.Nested ((/\))
 import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
-import Effect.Ref as Ref
+import Ref.Lifted as Ref
 import Control.Monad.Except (runExcept)
 import Data.Either (hush) as Either
 import Foreign (Foreign)
@@ -58,7 +58,7 @@ handleGraphQLWS schema run onSubscribe ws = do
         case Map.lookup id currentSubs of
           Just unsub -> do
             unsub
-            Ref.modify_ (Map.delete id) subs
+            Ref.modify (Map.delete id) subs
           Nothing -> pure unit
       Nothing -> pure unit
   WS.onClose ws do
@@ -94,7 +94,7 @@ handleSubscribe schema run onSubscribe ws subs id payload = do
                 let resp = ObjectValue (Object.fromFoldable [ selFieldName sel /\ value ])
                 WS.send ws (encodeNext id resp)
             }
-          Ref.modify_ (Map.insert id unsub) subs
+          Ref.modify (Map.insert id unsub) subs
         _ ->
           WS.send ws (encodeError id "Subscription must select exactly one field")
       _ -> launchAff_ do

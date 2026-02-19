@@ -10,8 +10,7 @@ import Data.Map as Map
 import Foreign.Object as Object
 import Data.Maybe (Maybe(..))
 import Effect (Effect)
-import Effect.Class (liftEffect)
-import Effect.Ref as Ref
+import Ref.Lifted as Ref
 import Prospero.Crypto (sha256)
 import Prospero.GraphQLError (GraphQLResponse, mkErrorResponse, mkError)
 import Prospero.Http (GraphQLRequest)
@@ -42,11 +41,11 @@ persistedQueries cache execute schema req extensions = do
         let actual = sha256 queryStr
         if actual /= h then pure notFoundResponse
         else do
-          liftEffect $ Ref.modify_ (Map.insert h queryStr) cache
+          Ref.modify (Map.insert h queryStr) cache
           execute schema req
   where
   lookupAndExecute h = do
-    cached <- Ref.read cache # liftEffect
+    cached <- Ref.read cache
     case Map.lookup h cached of
       Just queryStr -> execute schema (req { query = queryStr })
       Nothing -> pure notFoundResponse
