@@ -96,9 +96,8 @@ serviceLayer = makeLayer do
           # onError @"partialSuccess" \{ "data": d } -> pure d
         in hello
     , users:
-        ( Om.query @Queries @"users { name age }"
-            # onError @"partialSuccess" \{ "data": d } -> pure d
-        )
+        Om.query @Queries @"users { name age }"
+          # (onError @"partialSuccess" \{ "data": d } -> pure d)
           <#> _.users
     }
   pure { service }
@@ -179,35 +178,51 @@ type Schema =
 schema :: EventSource Post -> forall gql. GraphQL Ctx ServerErrs gql
 schema newPostSource =
   graphql @Schema
-    { hello: pure "world"
-    , greeting: pure "Welcome!"
-    , users: asks _.userRepo >>= _.findAll >>> toOm
-    , user: \{ name } -> asks _.userRepo >>= \r -> r.findByName name # toOm
-    , posts: asks _.postRepo >>= _.findAll >>> toOm
-    , search: \{ term } -> do
-        logInfo "Searching" { term }
-        { userRepo, postRepo } <- ask
-        allUsers <- userRepo.findAll # toOm
-        allPosts <- postRepo.findAll # toOm
-        let t = toLower term
-        let matchingUsers = filter (\u -> contains (Pattern t) (toLower (un User u).name)) allUsers <#> UserResult
-        let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) allPosts <#> PostResult
-        pure (matchingUsers <> matchingPosts)
-    , addUser: \{ name, email } -> do
-        logInfo "Adding user" { name, email }
-        { userRepo } <- ask
-        let user = User { name, age: 0, email: Email email, role: Viewer }
-        userRepo.addUser user # toOm
-        pure user
-    , addPost: \{ title, author } -> do
-        logInfo "Adding post" { title, author }
-        { postRepo } <- ask
-        let post = mkPost title author
-        postRepo.addPost post # toOm
-        Sub.emit newPostSource post # liftEffect
-        pure post
+    { hello
+    , greeting
+    , users
+    , user
+    , posts
+    , search
+    , addUser
+    , addPost
     , newPost: newPostSource
     }
+  where
+  hello = pure "world"
+
+  greeting = pure "Welcome!"
+
+  users = asks _.userRepo >>= _.findAll >>> toOm
+
+  posts = asks _.postRepo >>= _.findAll >>> toOm
+
+  user { name } = asks _.userRepo >>= _.findByName name # toOm
+
+  search { term } = do
+    logInfo "Searching" { term }
+    { userRepo, postRepo } <- ask
+    allUsers <- userRepo.findAll # toOm
+    allPosts <- postRepo.findAll # toOm
+    let t = toLower term
+    let matchingUsers = filter (\u -> contains (Pattern t) (toLower (un User u).name)) allUsers <#> UserResult
+    let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) allPosts <#> PostResult
+    pure (matchingUsers <> matchingPosts)
+
+  addUser { name, email } = do
+    logInfo "Adding user" { name, email }
+    { userRepo } <- ask
+    let user = User { name, age: 0, email: Email email, role: Viewer }
+    userRepo.addUser user # toOm
+    pure user
+
+  addPost { title, author } = do
+    logInfo "Adding post" { title, author }
+    { postRepo } <- ask
+    let post = mkPost title author
+    postRepo.addPost post # toOm
+    Sub.emit newPostSource post # toOm
+    pure post
 
 -- Errors
 
@@ -218,9 +233,9 @@ handleErrors
      , queryError :: NonEmptyArray { message :: String } -> Aff a
      }
 handleErrors =
-  { exception: \err -> liftEffect (throwException err)
-  , wrongArgumentType: \err -> liftEffect (throwException (Exn.error err))
-  , queryError: \errs -> liftEffect (throwException (Exn.error (show (map _.message errs))))
+  { exception: \err -> throwException err # toOm
+  , wrongArgumentType: \err -> (throwException (Exn.error err)) # toOm
+  , queryError: \errs -> (throwException (Exn.error (show (map _.message errs)))) # toOm
   }
 
 -- Repos

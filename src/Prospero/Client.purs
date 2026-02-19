@@ -41,6 +41,10 @@ data QueryResult r
   | PartialSuccess (Record r) (NonEmptyArray ClientError)
   | Failure (NonEmptyArray ClientError)
 
+recoverPartialSuccess :: forall r. QueryResult r -> QueryResult r
+recoverPartialSuccess (PartialSuccess d _) = Success d
+recoverPartialSuccess other = other
+
 newtype Selection (parent :: Type) (result :: Type) (params :: Row Type) = Selection String
 
 withArgs

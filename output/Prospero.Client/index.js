@@ -1076,10 +1076,10 @@ var runSelectionWith = function (dictReadForeign) {
                                                 message: "No data returned"
                                             }));
                                         };
-                                        throw new Error("Failed pattern match at Prospero.Client (line 112, column 12 - line 116, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                        throw new Error("Failed pattern match at Prospero.Client (line 116, column 12 - line 120, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
                                     })());
                                 };
-                                throw new Error("Failed pattern match at Prospero.Client (line 109, column 3 - line 116, column 94): " + [ v2.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Client (line 113, column 3 - line 120, column 94): " + [ v2.constructor.name ]);
                             });
                         });
                     };
@@ -1101,9 +1101,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $443 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($444) {
-        return $foreign.jsonToGraphQLArgs($443($444));
+    var $447 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($448) {
+        return $foreign.jsonToGraphQLArgs($447($448));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1113,6 +1113,12 @@ var withArgs = function (dictWriteForeign) {
             return renderArgs1(args) + (" " + v);
         };
     };
+};
+var recoverPartialSuccess = function (v) {
+    if (v instanceof PartialSuccess) {
+        return new Success(v.value0);
+    };
+    return v;
 };
 var parseServerMessage = function (str) {
     return bind1(readJSON_(str))(function (v) {
@@ -1133,7 +1139,7 @@ var parseServerMessage = function (str) {
                 if (v2 instanceof Data_Maybe.Nothing) {
                     return new Data_Maybe.Just(new ServerError("Unknown error"));
                 };
-                throw new Error("Failed pattern match at Prospero.Client (line 227, column 7 - line 229, column 54): " + [ v2.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Client (line 231, column 7 - line 233, column 54): " + [ v2.constructor.name ]);
             });
         };
         if (v.type === "complete") {
@@ -1241,7 +1247,7 @@ var subscribe = function () {
                                                             if (v2 instanceof Data_Either.Left) {
                                                                 return pure1(Data_Unit.unit);
                                                             };
-                                                            throw new Error("Failed pattern match at Prospero.Client (line 197, column 9 - line 199, column 30): " + [ v2.constructor.name ]);
+                                                            throw new Error("Failed pattern match at Prospero.Client (line 201, column 9 - line 203, column 30): " + [ v2.constructor.name ]);
                                                         };
                                                         if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ServerError) {
                                                             return callback(new Failure(Data_Array_NonEmpty.singleton({
@@ -1331,6 +1337,7 @@ export {
     Success,
     PartialSuccess,
     Failure,
+    recoverPartialSuccess,
     Selection,
     withArgs,
     renderArgs,
