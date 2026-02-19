@@ -26,7 +26,7 @@ import Test.Example.Types (Email(..), Post(..), Role(..), SearchResult(..), User
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (ask, asks, toOm, onError, runOmsInOm)
+import Yoga.Om (ask, asks, toOm, runOmsInOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
 import Yoga.Pino as Pino
 import Yoga.PinoOm (logInfo)
@@ -194,7 +194,9 @@ schema newPostSource =
 
   posts = asks _.postRepo >>= _.findAll >>> toOm
 
-  user { name } = asks _.userRepo >>= _.findByName name # toOm
+  user { name } = do
+    { userRepo } <- ask
+    userRepo.findByName name # toOm
 
   search { term } = do
     logInfo "Searching" { term }
@@ -230,9 +232,9 @@ handleErrors
      , queryError :: NonEmptyArray { message :: String } -> Aff a
      }
 handleErrors =
-  { exception: \err -> throwException err # toOm
-  , wrongArgumentType: \err -> (throwException (Exn.error err)) # toOm
-  , queryError: \errs -> (throwException (Exn.error (show (map _.message errs)))) # toOm
+  { exception: \err -> throwException err # liftEffect
+  , wrongArgumentType: \err -> throwException (Exn.error err) # liftEffect
+  , queryError: \errs -> throwException (Exn.error (show (map _.message errs))) # liftEffect
   }
 
 -- Repos
