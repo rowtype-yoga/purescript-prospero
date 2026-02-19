@@ -300,7 +300,9 @@ var parseGqlNestedGo$34$123$34 = function () {
 var parseGqlNestedGo$34$colon$34 = function () {
     return function () {
         return function () {
-            return {};
+            return function () {
+                return {};
+            };
         };
     };
 };
@@ -519,7 +521,9 @@ var parseGqlGo$34$123$34 = function () {
 var parseGqlGo$34$colon$34 = function () {
     return function () {
         return function () {
-            return {};
+            return function () {
+                return {};
+            };
         };
     };
 };
@@ -882,6 +886,8 @@ var childKindRecordUnit = {};
 var childKind = function () {
     return {};
 };
+var assertNonEmpty$34$34 = undefined;
+var assertNonEmpty = {};
 var appendRLNil = {};
 var appendRLConsCons = function () {
     return {};
@@ -950,9 +956,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $314 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($315) {
-        return $foreign.jsonToGraphQLArgs($314($315));
+    var $316 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($317) {
+        return $foreign.jsonToGraphQLArgs($316($317));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1255,6 +1261,8 @@ export {
     parseFragmentTypeNameGo$34$123,
     parseFragmentTypeNameGo$34$34,
     parseFragmentTypeNameGo,
+    assertNonEmpty$34$34,
+    assertNonEmpty,
     skipSpaces$34$34$34$34,
     skipSpaces,
     skipSpacesGo$34$32$34,

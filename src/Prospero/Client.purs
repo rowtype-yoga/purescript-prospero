@@ -229,7 +229,8 @@ else instance
 
 -- Colon: alias — acc is the alias, field name follows
 else instance
-  ( SkipSpaces tail rest
+  ( AssertNonEmpty acc
+  , SkipSpaces tail rest
   , Symbol.Cons h2 t2 rest
   , ParseGqlAliasedFieldGo h2 t2 "" acc parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
@@ -373,7 +374,8 @@ else instance
 
 -- Colon: alias — acc is the alias, field name follows
 else instance
-  ( SkipSpaces tail rest
+  ( AssertNonEmpty acc
+  , SkipSpaces tail rest
   , Symbol.Cons h2 t2 rest
   , ParseGqlNestedAliasedFieldGo h2 t2 "" acc parentName innerRL accRL paramsIn outRL paramsOut restOut
   ) =>
@@ -1343,6 +1345,12 @@ else instance
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- Symbol utilities
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+class AssertNonEmpty :: Symbol -> Constraint
+class AssertNonEmpty sym
+
+instance Fail (Text "Expected alias name before ':'") => AssertNonEmpty ""
+else instance AssertNonEmpty sym
 
 class SkipSpaces :: Symbol -> Symbol -> Constraint
 class SkipSpaces sym result | sym -> result
