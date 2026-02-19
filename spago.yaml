@@ -64,6 +64,8 @@ workspace:
       path: /Users/mark/code/purescript-yoga-pino
     yoga-pino-om:
       path: /Users/mark/code/purescript-yoga-pino-om
+    ref-lifted:
+      path: /Users/mark/Developer/purescript-ref-lifted
     yoga-fastify-om:
       git: https://github.com/rowtype-yoga/purescript-yoga-fastify-om.git
       ref: v0.2.0
@@ -112,6 +114,7 @@ package:
     - typelevel-prelude: ">=7.0.0 <8.0.0"
     - unsafe-coerce: ">=6.0.0 <7.0.0"
     - variant: ">=8.0.0 <9.0.0"
+    - ref-lifted
     - fetch
     - yoga-fastify
     - yoga-json

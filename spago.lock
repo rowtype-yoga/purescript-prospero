@@ -45,6 +45,7 @@
             {
               "record": ">=4.0.0 <5.0.0"
             },
+            "ref-lifted",
             {
               "strings": ">=6.0.0 <7.0.0"
             },
@@ -685,6 +686,9 @@
     },
     "extra_packages": {
       "compile-fail": "0.2.0",
+      "ref-lifted": {
+        "path": "/Users/mark/Developer/purescript-ref-lifted"
+      },
       "vitest": "2.0.1",
       "yoga-fastify": {
         "git": "https://github.com/rowtype-yoga/purescript-yoga-fastify.git",
@@ -1866,6 +1870,15 @@
         "unsafe-coerce"
       ]
     },
+    "ref-lifted": {
+      "type": "local",
+      "path": "/Users/mark/Developer/purescript-ref-lifted",
+      "dependencies": [
+        "effect",
+        "prelude",
+        "refs"
+      ]
+    },
     "refs": {
       "type": "registry",
       "version": "6.0.0",
@@ -2352,6 +2365,7 @@
         "prelude",
         "record",
         "record-studio",
+        "ref-lifted",
         "refs",
         "tailrec",
         "transformers",
@@ -2379,6 +2393,7 @@
         "prelude",
         "record",
         "record-studio",
+        "ref-lifted",
         "refs",
         "transformers",
         "type-equality",
