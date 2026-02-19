@@ -6,7 +6,6 @@ import Data.Array as Array
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
-import Data.Tuple.Nested (type (/\), (/\))
 import Data.Maybe (Maybe(..))
 import Data.Generic.Rep (class Generic, Sum, Constructor, Argument)
 import Data.Newtype (class Newtype)
@@ -42,9 +41,9 @@ data QueryResult r
   | PartialSuccess (Record r) (NonEmptyArray ClientError)
   | Failure (NonEmptyArray ClientError)
 
-recoverPartialSuccess :: forall r. QueryResult r -> Maybe (Record r /\ Array ClientError)
-recoverPartialSuccess (Success d) = Just (d /\ [])
-recoverPartialSuccess (PartialSuccess d errs) = Just (d /\ NonEmptyArray.toArray errs)
+recoverPartialSuccess :: forall r. QueryResult r -> Maybe { "data" :: Record r, errors :: Array ClientError }
+recoverPartialSuccess (Success d) = Just { "data": d, errors: [] }
+recoverPartialSuccess (PartialSuccess d errs) = Just { "data": d, errors: NonEmptyArray.toArray errs }
 recoverPartialSuccess (Failure _) = Nothing
 
 newtype Selection (parent :: Type) (result :: Type) (params :: Row Type) = Selection String

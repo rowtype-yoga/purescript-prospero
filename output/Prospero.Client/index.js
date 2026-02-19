@@ -14,7 +14,6 @@ import * as Data_Monoid from "../Data.Monoid/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_String_Common from "../Data.String.Common/index.js";
 import * as Data_Symbol from "../Data.Symbol/index.js";
-import * as Data_Tuple from "../Data.Tuple/index.js";
 import * as Data_Unit from "../Data.Unit/index.js";
 import * as Effect from "../Effect/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
@@ -1077,10 +1076,10 @@ var runSelectionWith = function (dictReadForeign) {
                                                 message: "No data returned"
                                             }));
                                         };
-                                        throw new Error("Failed pattern match at Prospero.Client (line 118, column 12 - line 122, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                        throw new Error("Failed pattern match at Prospero.Client (line 117, column 12 - line 121, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
                                     })());
                                 };
-                                throw new Error("Failed pattern match at Prospero.Client (line 115, column 3 - line 122, column 94): " + [ v2.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Client (line 114, column 3 - line 121, column 94): " + [ v2.constructor.name ]);
                             });
                         });
                     };
@@ -1117,15 +1116,21 @@ var withArgs = function (dictWriteForeign) {
 };
 var recoverPartialSuccess = function (v) {
     if (v instanceof Success) {
-        return new Data_Maybe.Just(new Data_Tuple.Tuple(v.value0, [  ]));
+        return new Data_Maybe.Just({
+            data: v.value0,
+            errors: [  ]
+        });
     };
     if (v instanceof PartialSuccess) {
-        return new Data_Maybe.Just(new Data_Tuple.Tuple(v.value0, Data_Array_NonEmpty.toArray(v.value1)));
+        return new Data_Maybe.Just({
+            data: v.value0,
+            errors: Data_Array_NonEmpty.toArray(v.value1)
+        });
     };
     if (v instanceof Failure) {
         return Data_Maybe.Nothing.value;
     };
-    throw new Error("Failed pattern match at Prospero.Client (line 45, column 1 - line 45, column 90): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Client (line 44, column 1 - line 44, column 110): " + [ v.constructor.name ]);
 };
 var parseServerMessage = function (str) {
     return bind1(readJSON_(str))(function (v) {
@@ -1146,7 +1151,7 @@ var parseServerMessage = function (str) {
                 if (v2 instanceof Data_Maybe.Nothing) {
                     return new Data_Maybe.Just(new ServerError("Unknown error"));
                 };
-                throw new Error("Failed pattern match at Prospero.Client (line 233, column 7 - line 235, column 54): " + [ v2.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Client (line 232, column 7 - line 234, column 54): " + [ v2.constructor.name ]);
             });
         };
         if (v.type === "complete") {
@@ -1254,7 +1259,7 @@ var subscribe = function () {
                                                             if (v2 instanceof Data_Either.Left) {
                                                                 return pure1(Data_Unit.unit);
                                                             };
-                                                            throw new Error("Failed pattern match at Prospero.Client (line 203, column 9 - line 205, column 30): " + [ v2.constructor.name ]);
+                                                            throw new Error("Failed pattern match at Prospero.Client (line 202, column 9 - line 204, column 30): " + [ v2.constructor.name ]);
                                                         };
                                                         if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ServerError) {
                                                             return callback(new Failure(Data_Array_NonEmpty.singleton({
