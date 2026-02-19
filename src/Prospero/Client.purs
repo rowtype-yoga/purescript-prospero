@@ -881,14 +881,26 @@ else instance
 
 class ParseGqlArgValueHead (head :: Symbol) (tail :: Symbol) (argName :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | head tail argName argsRL paramsIn -> paramsOut rest
 
--- "$": start param name
+-- "$": variable reference
 instance
   ( ParseGqlParamName tail argName argsRL paramsIn paramsOut rest
   ) =>
   ParseGqlArgValueHead "$" tail argName argsRL paramsIn paramsOut rest
 
+-- String literal: skip to closing quote
 else instance
-  Fail (Text "Expected '$' parameter reference") =>
+  ( FindArg argsRL argName argType
+  , ParseGqlSkipStringBody tail afterString
+  , Symbol.Cons h2 t2 afterString
+  , ParseGqlLiteralSkip h2 t2 argsRL paramsIn paramsOut rest
+  ) =>
+  ParseGqlArgValueHead "\"" tail argName argsRL paramsIn paramsOut rest
+
+-- Bareword literal: true, false, null, 123, 3.14, ENUM, etc.
+else instance
+  ( FindArg argsRL argName argType
+  , ParseGqlLiteralSkip h tail argsRL paramsIn paramsOut rest
+  ) =>
   ParseGqlArgValueHead h tail argName argsRL paramsIn paramsOut rest
 
 -- Accumulate param name after "$"
@@ -975,6 +987,81 @@ else instance
 else instance
   Fail (Text "Expected ',' or ')' after parameter name") =>
   ParseGqlArgSepHead h tail paramAcc argName argsRL paramsIn paramsOut rest
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- Literal argument value parsing
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+-- Skip string body until closing quote
+class ParseGqlSkipStringBody (sym :: Symbol) (rest :: Symbol) | sym -> rest
+
+instance Fail (Text "Unclosed string literal in argument") => ParseGqlSkipStringBody "" rest
+else instance (Symbol.Cons h t sym, ParseGqlSkipStringBodyGo h t rest) => ParseGqlSkipStringBody sym rest
+
+class ParseGqlSkipStringBodyGo (head :: Symbol) (tail :: Symbol) (rest :: Symbol) | head tail -> rest
+
+-- Closing quote
+instance ParseGqlSkipStringBodyGo "\"" tail tail
+-- Backslash: skip next char
+else instance (Symbol.Cons escaped t2 tail, ParseGqlSkipStringBody t2 rest) => ParseGqlSkipStringBodyGo "\\" tail rest
+-- Any other char
+else instance ParseGqlSkipStringBody tail rest => ParseGqlSkipStringBodyGo h tail rest
+
+-- Skip a literal bareword value char-by-char until terminator
+class
+  ParseGqlLiteralSkip (head :: Symbol) (tail :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol)
+  | head tail argsRL paramsIn -> paramsOut rest
+
+-- ")": end of arg list
+instance ParseGqlLiteralSkip ")" tail argsRL paramsIn paramsIn tail
+-- ",": continue to next arg
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlArgsStart rest argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlLiteralSkip "," tail argsRL paramsIn paramsOut rest2
+-- " ": space after value, expect "," or ")"
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlLiteralSep rest argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlLiteralSkip " " tail argsRL paramsIn paramsOut rest2
+-- End of string: unclosed
+else instance
+  Fail (Text "Unclosed '(' — expected ')'") =>
+  ParseGqlLiteralSkip h "" argsRL paramsIn paramsOut rest
+-- Any other char: keep skipping
+else instance
+  ( Symbol.Cons h2 t2 tail
+  , ParseGqlLiteralSkip h2 t2 argsRL paramsIn paramsOut rest
+  ) =>
+  ParseGqlLiteralSkip h tail argsRL paramsIn paramsOut rest
+
+-- After space following literal value, expect "," or ")"
+class
+  ParseGqlLiteralSep (sym :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol)
+  | sym argsRL paramsIn -> paramsOut rest
+
+instance Fail (Text "Expected ',' or ')' after literal value") => ParseGqlLiteralSep "" argsRL paramsIn paramsOut rest
+else instance
+  ( Symbol.Cons h t sym
+  , ParseGqlLiteralSepHead h t argsRL paramsIn paramsOut rest
+  ) =>
+  ParseGqlLiteralSep sym argsRL paramsIn paramsOut rest
+
+class
+  ParseGqlLiteralSepHead (head :: Symbol) (tail :: Symbol) (argsRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol)
+  | head tail argsRL paramsIn -> paramsOut rest
+
+instance ParseGqlLiteralSepHead ")" tail argsRL paramsIn paramsIn tail
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlArgsStart rest argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlLiteralSepHead "," tail argsRL paramsIn paramsOut rest2
+else instance
+  Fail (Text "Expected ',' or ')' after literal value") =>
+  ParseGqlLiteralSepHead h tail argsRL paramsIn paramsOut rest
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- Field type resolution

@@ -245,6 +245,21 @@ var parseGqlTrimmed = function () {
         return {};
     };
 };
+var parseGqlSkipStringBodyGo$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlSkipStringBodyGo$341 = {};
+var parseGqlSkipStringBodyGo = function () {
+    return {};
+};
+var parseGqlSkipStringBody$34$34 = undefined;
+var parseGqlSkipStringBody = function () {
+    return function () {
+        return {};
+    };
+};
 var parseGqlParamNameGo$34$44$34 = function () {
     return function () {
         return function () {
@@ -500,6 +515,36 @@ var parseGqlNested = function () {
         return {};
     };
 };
+var parseGqlLiteralSkip$34$44$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlLiteralSkip$34$41$34 = {};
+var parseGqlLiteralSkip$34$34 = undefined;
+var parseGqlLiteralSkip$34$32$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlLiteralSkip = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlLiteralSepHead$34$44$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlLiteralSepHead$34$41$34 = {};
+var parseGqlLiteralSepHead = undefined;
+var parseGqlLiteralSep$34$34 = undefined;
+var parseGqlLiteralSep = function () {
+    return function () {
+        return {};
+    };
+};
 var parseGqlGo$34$125$34 = undefined;
 var parseGqlGo$34$123$34 = function () {
     return function () {
@@ -628,10 +673,23 @@ var parseGqlArgs = function () {
         return {};
     };
 };
+var parseGqlArgValueHead$34$bslash$34$34 = function () {
+    return function () {
+        return function () {
+            return function () {
+                return {};
+            };
+        };
+    };
+};
 var parseGqlArgValueHead$34$dollar$34 = function () {
     return {};
 };
-var parseGqlArgValueHead = undefined;
+var parseGqlArgValueHead = function () {
+    return function () {
+        return {};
+    };
+};
 var parseGqlArgValue$34$34 = undefined;
 var parseGqlArgValue = function () {
     return function () {
@@ -956,9 +1014,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $316 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($317) {
-        return $foreign.jsonToGraphQLArgs($316($317));
+    var $332 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($333) {
+        return $foreign.jsonToGraphQLArgs($332($333));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1165,6 +1223,7 @@ export {
     parseGqlArgValue$34$34,
     parseGqlArgValue,
     parseGqlArgValueHead$34$dollar$34,
+    parseGqlArgValueHead$34$bslash$34$34,
     parseGqlArgValueHead,
     parseGqlParamName$34$34,
     parseGqlParamName,
@@ -1178,6 +1237,21 @@ export {
     parseGqlArgSepHead$34$41$34Cons,
     parseGqlArgSepHead$34$44$34,
     parseGqlArgSepHead,
+    parseGqlSkipStringBody$34$34,
+    parseGqlSkipStringBody,
+    parseGqlSkipStringBodyGo$341,
+    parseGqlSkipStringBodyGo$34,
+    parseGqlSkipStringBodyGo,
+    parseGqlLiteralSkip$34$41$34,
+    parseGqlLiteralSkip$34$44$34,
+    parseGqlLiteralSkip$34$32$34,
+    parseGqlLiteralSkip$34$34,
+    parseGqlLiteralSkip,
+    parseGqlLiteralSep$34$34,
+    parseGqlLiteralSep,
+    parseGqlLiteralSepHead$34$41$34,
+    parseGqlLiteralSepHead$34$44$34,
+    parseGqlLiteralSepHead,
     findFieldNil,
     findFieldCons1,
     findFieldCons,

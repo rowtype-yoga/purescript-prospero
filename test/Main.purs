@@ -2174,6 +2174,49 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               :: Client.Selection ClientQueries { c :: Maybe { a :: Int } } (n :: String)
         pure unit
 
+    describe "Client (literal arguments)" do
+      it "string literal argument" do
+        let Client.Selection q = Client.selection @ClientQueries @"character(name: \"Alice\") { name }"
+        q `shouldEqual` "{ character(name: \"Alice\") { name } }"
+
+      it "string literal has no params" do
+        let
+          _ =
+            Client.selection @ClientQueries @"character(name: \"Alice\") { name }"
+              :: Client.Selection ClientQueries { character :: Maybe { name :: String } } ()
+        pure unit
+
+      it "bareword literal argument (boolean)" do
+        let Client.Selection q = Client.selection @ClientQueries @"character(name: true) { name }"
+        q `shouldEqual` "{ character(name: true) { name } }"
+
+      it "bareword literal argument (null)" do
+        let Client.Selection q = Client.selection @ClientQueries @"character(name: null) { name }"
+        q `shouldEqual` "{ character(name: null) { name } }"
+
+      it "bareword literal argument (number)" do
+        let Client.Selection q = Client.selection @ClientQueries @"character(name: 42) { name }"
+        q `shouldEqual` "{ character(name: 42) { name } }"
+
+      it "bareword literal argument (enum)" do
+        let Client.Selection q = Client.selection @ClientQueries @"character(name: ACTIVE) { name }"
+        q `shouldEqual` "{ character(name: ACTIVE) { name } }"
+
+      it "string literal with union field" do
+        let
+          _ =
+            Client.selection @UnionQueries @"search(term: \"hello\") { ... on Human { name } ... on Droid { primaryFunction } }"
+              :: Client.Selection UnionQueries { search :: Array { name :: Maybe String, primaryFunction :: Maybe String } } ()
+        pure unit
+
+      it "string literal with spaces inside" do
+        let Client.Selection q = Client.selection @ClientQueries @"character(name: \"hello world\") { name }"
+        q `shouldEqual` "{ character(name: \"hello world\") { name } }"
+
+      it "literal argument with space before closing paren" do
+        let Client.Selection q = Client.selection @ClientQueries @"character(name: true ) { name }"
+        q `shouldEqual` "{ character(name: true ) { name } }"
+
     describe "Client (graphql @GqlQuery)" do
       it "serves queries via graphql" do
         server <- liftEffect startGqlTestServer

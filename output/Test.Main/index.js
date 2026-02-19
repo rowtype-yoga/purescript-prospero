@@ -498,6 +498,41 @@ var selection17 = /* #__PURE__ */ selection({
         return "characters { n: name }";
     }
 });
+var selection20 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "character(name: \"Alice\") { name }";
+    }
+});
+var selection21 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "character(name: true) { name }";
+    }
+});
+var selection22 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "character(name: null) { name }";
+    }
+});
+var selection23 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "character(name: 42) { name }";
+    }
+});
+var selection24 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "character(name: ACTIVE) { name }";
+    }
+});
+var selection26 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "character(name: \"hello world\") { name }";
+    }
+});
+var selection27 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "character(name: true ) { name }";
+    }
+});
 var runQuery3 = /* #__PURE__ */ runQuery(readForeignRecord2)(characters$32$123$32name$32age$32$125IsSymbol);
 var fetch = /* #__PURE__ */ Fetch.fetch()();
 var toCoreRequestOptionsRowRo = /* #__PURE__ */ Fetch_Internal_Request.toCoreRequestOptionsRowRo()();
@@ -2268,8 +2303,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1608 = k === "exists";
-                                                                                                                    if ($1608) {
+                                                                                                                    var $1633 = k === "exists";
+                                                                                                                    if ($1633) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;
@@ -3630,82 +3665,100 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                 });
                                                                                                                                                                                             });
                                                                                                                                                                                         })))(function () {
-                                                                                                                                                                                            return discard2(describe("Client (graphql @GqlQuery)")(discard2(it("serves queries via graphql")(bind1(liftEffect(startGqlTestServer))(function (server) {
-                                                                                                                                                                                                return bind1(listen({
-                                                                                                                                                                                                    port: 0
-                                                                                                                                                                                                })(server))(function (address) {
-                                                                                                                                                                                                    return bind1(runQuery1(address + "/graphql")({}))(function (result) {
-                                                                                                                                                                                                        return discard3(Yoga_Fastify_Fastify.close(server))(function () {
-                                                                                                                                                                                                            if (result instanceof Prospero_Client.Success) {
-                                                                                                                                                                                                                return shouldEqual2(result.value0.hello)("world");
-                                                                                                                                                                                                            };
-                                                                                                                                                                                                            return fail("expected Success");
+                                                                                                                                                                                            return discard2(describe("Client (literal arguments)")(discard2(it("string literal argument")(shouldEqual2(selection20)("{ character(name: \"Alice\") { name } }")))(function () {
+                                                                                                                                                                                                return discard2(it("string literal has no params")(pure2(Data_Unit.unit)))(function () {
+                                                                                                                                                                                                    return discard2(it("bareword literal argument (boolean)")(shouldEqual2(selection21)("{ character(name: true) { name } }")))(function () {
+                                                                                                                                                                                                        return discard2(it("bareword literal argument (null)")(shouldEqual2(selection22)("{ character(name: null) { name } }")))(function () {
+                                                                                                                                                                                                            return discard2(it("bareword literal argument (number)")(shouldEqual2(selection23)("{ character(name: 42) { name } }")))(function () {
+                                                                                                                                                                                                                return discard2(it("bareword literal argument (enum)")(shouldEqual2(selection24)("{ character(name: ACTIVE) { name } }")))(function () {
+                                                                                                                                                                                                                    return discard2(it("string literal with union field")(pure2(Data_Unit.unit)))(function () {
+                                                                                                                                                                                                                        return discard2(it("string literal with spaces inside")(shouldEqual2(selection26)("{ character(name: \"hello world\") { name } }")))(function () {
+                                                                                                                                                                                                                            return it("literal argument with space before closing paren")(shouldEqual2(selection27)("{ character(name: true ) { name } }"));
+                                                                                                                                                                                                                        });
+                                                                                                                                                                                                                    });
+                                                                                                                                                                                                                });
+                                                                                                                                                                                                            });
                                                                                                                                                                                                         });
                                                                                                                                                                                                     });
                                                                                                                                                                                                 });
                                                                                                                                                                                             })))(function () {
-                                                                                                                                                                                                return discard2(it("serves nested queries via graphql")(bind1(liftEffect(startGqlTestServer))(function (server) {
+                                                                                                                                                                                                return discard2(describe("Client (graphql @GqlQuery)")(discard2(it("serves queries via graphql")(bind1(liftEffect(startGqlTestServer))(function (server) {
                                                                                                                                                                                                     return bind1(listen({
                                                                                                                                                                                                         port: 0
                                                                                                                                                                                                     })(server))(function (address) {
-                                                                                                                                                                                                        return bind1(runQuery3(address + "/graphql")({}))(function (result) {
+                                                                                                                                                                                                        return bind1(runQuery1(address + "/graphql")({}))(function (result) {
                                                                                                                                                                                                             return discard3(Yoga_Fastify_Fastify.close(server))(function () {
                                                                                                                                                                                                                 if (result instanceof Prospero_Client.Success) {
-                                                                                                                                                                                                                    return shouldEqual18(result.value0.characters)([ {
-                                                                                                                                                                                                                        name: "Alice",
-                                                                                                                                                                                                                        age: 30
-                                                                                                                                                                                                                    }, {
-                                                                                                                                                                                                                        name: "Bob",
-                                                                                                                                                                                                                        age: 25
-                                                                                                                                                                                                                    } ]);
+                                                                                                                                                                                                                    return shouldEqual2(result.value0.hello)("world");
                                                                                                                                                                                                                 };
                                                                                                                                                                                                                 return fail("expected Success");
                                                                                                                                                                                                             });
                                                                                                                                                                                                         });
                                                                                                                                                                                                     });
                                                                                                                                                                                                 })))(function () {
-                                                                                                                                                                                                    return it("generates SDL from graphql")((function () {
-                                                                                                                                                                                                        var sdl = Prospero_SDL.toSDL(gqlTestSchema);
-                                                                                                                                                                                                        return discard3(shouldEqual6(contains("type Query")(sdl))(true))(function () {
-                                                                                                                                                                                                            return discard3(shouldEqual6(contains("hello: String!")(sdl))(true))(function () {
-                                                                                                                                                                                                                return discard3(shouldEqual6(contains("characters: [Character!]!")(sdl))(true))(function () {
-                                                                                                                                                                                                                    return shouldEqual6(contains("character(name: String!): Character")(sdl))(true);
-                                                                                                                                                                                                                });
-                                                                                                                                                                                                            });
-                                                                                                                                                                                                        });
-                                                                                                                                                                                                    })());
-                                                                                                                                                                                                });
-                                                                                                                                                                                            })))(function () {
-                                                                                                                                                                                                return discard2(describe("Server error handling")(discard2(it("returns 400 for missing body")(bind1(liftEffect(startTestServer))(function (server) {
-                                                                                                                                                                                                    return bind1(listen({
-                                                                                                                                                                                                        port: 0
-                                                                                                                                                                                                    })(server))(function (address) {
-                                                                                                                                                                                                        return bind1(fetch1(address + "/graphql")({
-                                                                                                                                                                                                            method: Data_HTTP_Method.POST.value,
-                                                                                                                                                                                                            headers: {
-                                                                                                                                                                                                                "Content-Type": "application/json"
-                                                                                                                                                                                                            }
-                                                                                                                                                                                                        }))(function (v) {
-                                                                                                                                                                                                            return discard3(Yoga_Fastify_Fastify.close(server))(function () {
-                                                                                                                                                                                                                return shouldEqual11(v.status)(400);
-                                                                                                                                                                                                            });
-                                                                                                                                                                                                        });
-                                                                                                                                                                                                    });
-                                                                                                                                                                                                })))(function () {
-                                                                                                                                                                                                    return it("returns 400 for GET without query param")(bind1(liftEffect(startTestServer))(function (server) {
+                                                                                                                                                                                                    return discard2(it("serves nested queries via graphql")(bind1(liftEffect(startGqlTestServer))(function (server) {
                                                                                                                                                                                                         return bind1(listen({
                                                                                                                                                                                                             port: 0
                                                                                                                                                                                                         })(server))(function (address) {
-                                                                                                                                                                                                            return bind1(fetch2(address + "/graphql")({}))(function (v) {
+                                                                                                                                                                                                            return bind1(runQuery3(address + "/graphql")({}))(function (result) {
+                                                                                                                                                                                                                return discard3(Yoga_Fastify_Fastify.close(server))(function () {
+                                                                                                                                                                                                                    if (result instanceof Prospero_Client.Success) {
+                                                                                                                                                                                                                        return shouldEqual18(result.value0.characters)([ {
+                                                                                                                                                                                                                            name: "Alice",
+                                                                                                                                                                                                                            age: 30
+                                                                                                                                                                                                                        }, {
+                                                                                                                                                                                                                            name: "Bob",
+                                                                                                                                                                                                                            age: 25
+                                                                                                                                                                                                                        } ]);
+                                                                                                                                                                                                                    };
+                                                                                                                                                                                                                    return fail("expected Success");
+                                                                                                                                                                                                                });
+                                                                                                                                                                                                            });
+                                                                                                                                                                                                        });
+                                                                                                                                                                                                    })))(function () {
+                                                                                                                                                                                                        return it("generates SDL from graphql")((function () {
+                                                                                                                                                                                                            var sdl = Prospero_SDL.toSDL(gqlTestSchema);
+                                                                                                                                                                                                            return discard3(shouldEqual6(contains("type Query")(sdl))(true))(function () {
+                                                                                                                                                                                                                return discard3(shouldEqual6(contains("hello: String!")(sdl))(true))(function () {
+                                                                                                                                                                                                                    return discard3(shouldEqual6(contains("characters: [Character!]!")(sdl))(true))(function () {
+                                                                                                                                                                                                                        return shouldEqual6(contains("character(name: String!): Character")(sdl))(true);
+                                                                                                                                                                                                                    });
+                                                                                                                                                                                                                });
+                                                                                                                                                                                                            });
+                                                                                                                                                                                                        })());
+                                                                                                                                                                                                    });
+                                                                                                                                                                                                })))(function () {
+                                                                                                                                                                                                    return discard2(describe("Server error handling")(discard2(it("returns 400 for missing body")(bind1(liftEffect(startTestServer))(function (server) {
+                                                                                                                                                                                                        return bind1(listen({
+                                                                                                                                                                                                            port: 0
+                                                                                                                                                                                                        })(server))(function (address) {
+                                                                                                                                                                                                            return bind1(fetch1(address + "/graphql")({
+                                                                                                                                                                                                                method: Data_HTTP_Method.POST.value,
+                                                                                                                                                                                                                headers: {
+                                                                                                                                                                                                                    "Content-Type": "application/json"
+                                                                                                                                                                                                                }
+                                                                                                                                                                                                            }))(function (v) {
                                                                                                                                                                                                                 return discard3(Yoga_Fastify_Fastify.close(server))(function () {
                                                                                                                                                                                                                     return shouldEqual11(v.status)(400);
                                                                                                                                                                                                                 });
                                                                                                                                                                                                             });
                                                                                                                                                                                                         });
-                                                                                                                                                                                                    }));
-                                                                                                                                                                                                })))(function () {
-                                                                                                                                                                                                    return discard2(Test_Server.serverSpec)(function () {
-                                                                                                                                                                                                        return Test_Example.exampleSpec;
+                                                                                                                                                                                                    })))(function () {
+                                                                                                                                                                                                        return it("returns 400 for GET without query param")(bind1(liftEffect(startTestServer))(function (server) {
+                                                                                                                                                                                                            return bind1(listen({
+                                                                                                                                                                                                                port: 0
+                                                                                                                                                                                                            })(server))(function (address) {
+                                                                                                                                                                                                                return bind1(fetch2(address + "/graphql")({}))(function (v) {
+                                                                                                                                                                                                                    return discard3(Yoga_Fastify_Fastify.close(server))(function () {
+                                                                                                                                                                                                                        return shouldEqual11(v.status)(400);
+                                                                                                                                                                                                                    });
+                                                                                                                                                                                                                });
+                                                                                                                                                                                                            });
+                                                                                                                                                                                                        }));
+                                                                                                                                                                                                    })))(function () {
+                                                                                                                                                                                                        return discard2(Test_Server.serverSpec)(function () {
+                                                                                                                                                                                                            return Test_Example.exampleSpec;
+                                                                                                                                                                                                        });
                                                                                                                                                                                                     });
                                                                                                                                                                                                 });
                                                                                                                                                                                             });
