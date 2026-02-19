@@ -227,6 +227,14 @@ else instance
   Fail (Text "Unexpected '}' — not inside a nested selection") =>
   ParseGqlGo "}" tail acc parentName innerRL accRL paramsIn outRL paramsOut
 
+-- Colon: alias — acc is the alias, field name follows
+else instance
+  ( SkipSpaces tail rest
+  , Symbol.Cons h2 t2 rest
+  , ParseGqlAliasedFieldGo h2 t2 "" acc parentName innerRL accRL paramsIn outRL paramsOut
+  ) =>
+  ParseGqlGo ":" tail acc parentName innerRL accRL paramsIn outRL paramsOut
+
 -- End of string: emit final field
 else instance
   ( Symbol.Append acc h acc'
@@ -362,6 +370,14 @@ else instance
   , ParseGqlNestedContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) paramsAfterNested outRL paramsOut restOut
   ) =>
   ParseGqlNestedGo "{" tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
+
+-- Colon: alias — acc is the alias, field name follows
+else instance
+  ( SkipSpaces tail rest
+  , Symbol.Cons h2 t2 rest
+  , ParseGqlNestedAliasedFieldGo h2 t2 "" acc parentName innerRL accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedGo ":" tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 -- End of string: unclosed
 else instance
@@ -499,6 +515,274 @@ else instance
   , ParseGqlGo h t acc parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
   ParseGqlAfterArgs rest acc parentName innerRL accRL paramsIn outRL paramsOut
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- Aliased field parser (top-level): parses one field after "alias: "
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+class
+  ParseGqlAliasedFieldGo (head :: Symbol) (tail :: Symbol) (fieldAcc :: Symbol) (alias :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
+  | head tail fieldAcc alias innerRL accRL paramsIn -> outRL paramsOut
+
+-- Space: field name done, check what follows
+instance
+  ( SkipSpaces tail rest
+  , ParseGqlAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+  ) =>
+  ParseGqlAliasedFieldGo " " tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+
+-- Open paren: args
+else instance
+  ( FindField parentName innerRL fieldAcc fieldType
+  , ExtractArgs fieldType argsRow
+  , RowToList argsRow argsRL
+  , ParseGqlArgs tail argsRL paramsIn paramsAfterArgs rest
+  , ParseGqlAliasedAfterArgs rest fieldAcc alias parentName innerRL accRL paramsAfterArgs outRL paramsOut
+  ) =>
+  ParseGqlAliasedFieldGo "(" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+
+-- Open brace: nested selection
+else instance
+  ( SkipSpaces tail rest
+  , FindField parentName innerRL fieldAcc fieldType
+  , UnwrapField fieldType childType
+  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
+  , ListToRow nestedRL nestedRow
+  , WrapResult fieldType (Record nestedRow) resultType
+  , SkipSpaces afterBrace rest2
+  , ParseGqlContinue rest2 parentName innerRL (RL.Cons alias resultType accRL) paramsAfterNested outRL paramsOut
+  ) =>
+  ParseGqlAliasedFieldGo "{" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+
+-- End of string: emit scalar with alias
+else instance
+  ( Symbol.Append fieldAcc h fieldAcc'
+  , FindField parentName innerRL fieldAcc' fieldType
+  , ScalarResult fieldType resultType
+  ) =>
+  ParseGqlAliasedFieldGo h "" fieldAcc alias parentName innerRL accRL paramsIn (RL.Cons alias resultType accRL) paramsIn
+
+-- Regular char: accumulate field name
+else instance
+  ( Symbol.Append fieldAcc h fieldAcc'
+  , Symbol.Cons nextH nextT tail
+  , ParseGqlAliasedFieldGo nextH nextT fieldAcc' alias parentName innerRL accRL paramsIn outRL paramsOut
+  ) =>
+  ParseGqlAliasedFieldGo h tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+
+-- After space in aliased field: what follows the field name?
+class
+  ParseGqlAliasedAfterSpace (rest :: Symbol) (fieldAcc :: Symbol) (alias :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
+  | rest fieldAcc alias innerRL accRL paramsIn -> outRL paramsOut
+
+-- End of string: emit scalar
+instance
+  ( FindField parentName innerRL fieldAcc fieldType
+  , ScalarResult fieldType resultType
+  ) =>
+  ParseGqlAliasedAfterSpace "" fieldAcc alias parentName innerRL accRL paramsIn (RL.Cons alias resultType accRL) paramsIn
+
+-- More input: check head
+else instance
+  ( Symbol.Cons h t rest
+  , ParseGqlAliasedAfterSpaceByHead h t fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+  ) =>
+  ParseGqlAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+
+class
+  ParseGqlAliasedAfterSpaceByHead (head :: Symbol) (tail :: Symbol) (fieldAcc :: Symbol) (alias :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
+  | head tail fieldAcc alias innerRL accRL paramsIn -> outRL paramsOut
+
+-- Open brace: nested
+instance
+  ( SkipSpaces tail rest
+  , FindField parentName innerRL fieldAcc fieldType
+  , UnwrapField fieldType childType
+  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
+  , ListToRow nestedRL nestedRow
+  , WrapResult fieldType (Record nestedRow) resultType
+  , SkipSpaces afterBrace rest2
+  , ParseGqlContinue rest2 parentName innerRL (RL.Cons alias resultType accRL) paramsAfterNested outRL paramsOut
+  ) =>
+  ParseGqlAliasedAfterSpaceByHead "{" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+
+-- Open paren: args
+else instance
+  ( FindField parentName innerRL fieldAcc fieldType
+  , ExtractArgs fieldType argsRow
+  , RowToList argsRow argsRL
+  , ParseGqlArgs tail argsRL paramsIn paramsAfterArgs rest
+  , ParseGqlAliasedAfterArgs rest fieldAcc alias parentName innerRL accRL paramsAfterArgs outRL paramsOut
+  ) =>
+  ParseGqlAliasedAfterSpaceByHead "(" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+
+-- Any other char: field is done (scalar), emit with alias, continue normal parsing
+else instance
+  ( FindField parentName innerRL fieldAcc fieldType
+  , ScalarResult fieldType resultType
+  , ParseGqlGo h t "" parentName innerRL (RL.Cons alias resultType accRL) paramsIn outRL paramsOut
+  ) =>
+  ParseGqlAliasedAfterSpaceByHead h t fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+
+-- After args in aliased field (top-level)
+class
+  ParseGqlAliasedAfterArgs (rest :: Symbol) (fieldAcc :: Symbol) (alias :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
+  | rest fieldAcc alias innerRL accRL paramsIn -> outRL paramsOut
+
+-- End of string: scalar
+instance
+  ( FindField parentName innerRL fieldAcc fieldType
+  , ScalarResult fieldType resultType
+  ) =>
+  ParseGqlAliasedAfterArgs "" fieldAcc alias parentName innerRL accRL paramsIn (RL.Cons alias resultType accRL) paramsIn
+
+-- More input: continue as aliased field (could be { or space or next field)
+else instance
+  ( Symbol.Cons h t rest
+  , ParseGqlAliasedFieldGo h t fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+  ) =>
+  ParseGqlAliasedAfterArgs rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- Aliased field parser (nested): parses one field after "alias: " inside { }
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+class
+  ParseGqlNestedAliasedFieldGo (head :: Symbol) (tail :: Symbol) (fieldAcc :: Symbol) (alias :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol)
+  | head tail fieldAcc alias innerRL accRL paramsIn -> outRL paramsOut rest
+
+-- Close brace: emit scalar with alias, done
+instance
+  ( FindField parentName innerRL fieldAcc fieldType
+  , ScalarResult fieldType resultType
+  ) =>
+  ParseGqlNestedAliasedFieldGo "}" tail fieldAcc alias parentName innerRL accRL paramsIn (RL.Cons alias resultType accRL) paramsIn tail
+
+-- Space: field name done, check what follows
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlNestedAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedFieldGo " " tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+
+-- Comma: same as space
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlNestedAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedFieldGo "," tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+
+-- Open paren: args
+else instance
+  ( FindField parentName innerRL fieldAcc fieldType
+  , ExtractArgs fieldType argsRow
+  , RowToList argsRow argsRL
+  , ParseGqlArgs tail argsRL paramsIn paramsAfterArgs rest
+  , ParseGqlNestedAliasedAfterArgs rest fieldAcc alias parentName innerRL accRL paramsAfterArgs outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedFieldGo "(" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+
+-- Open brace: nested selection
+else instance
+  ( SkipSpaces tail rest
+  , FindField parentName innerRL fieldAcc fieldType
+  , UnwrapField fieldType childType
+  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
+  , ListToRow nestedRL nestedRow
+  , WrapResult fieldType (Record nestedRow) resultType
+  , SkipSpaces afterBrace rest2
+  , ParseGqlNestedContinue rest2 parentName innerRL (RL.Cons alias resultType accRL) paramsAfterNested outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedFieldGo "{" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+
+-- End of string: unclosed brace
+else instance
+  Fail (Text "Unclosed '{' — expected '}'") =>
+  ParseGqlNestedAliasedFieldGo h "" fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut rest
+
+-- Regular char: accumulate field name
+else instance
+  ( Symbol.Append fieldAcc h fieldAcc'
+  , Symbol.Cons nextH nextT tail
+  , ParseGqlNestedAliasedFieldGo nextH nextT fieldAcc' alias parentName innerRL accRL paramsIn outRL paramsOut rest
+  ) =>
+  ParseGqlNestedAliasedFieldGo h tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut rest
+
+-- After space in nested aliased field
+class
+  ParseGqlNestedAliasedAfterSpace (rest :: Symbol) (fieldAcc :: Symbol) (alias :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (restOut :: Symbol)
+  | rest fieldAcc alias innerRL accRL paramsIn -> outRL paramsOut restOut
+
+-- End of string: unclosed
+instance
+  Fail (Text "Unclosed '{' — expected '}'") =>
+  ParseGqlNestedAliasedAfterSpace "" fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+
+-- More input: check head
+else instance
+  ( Symbol.Cons h t rest
+  , ParseGqlNestedAliasedAfterSpaceByHead h t fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+
+class
+  ParseGqlNestedAliasedAfterSpaceByHead (head :: Symbol) (tail :: Symbol) (fieldAcc :: Symbol) (alias :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (restOut :: Symbol)
+  | head tail fieldAcc alias innerRL accRL paramsIn -> outRL paramsOut restOut
+
+-- Close brace: emit scalar with alias
+instance
+  ( FindField parentName innerRL fieldAcc fieldType
+  , ScalarResult fieldType resultType
+  ) =>
+  ParseGqlNestedAliasedAfterSpaceByHead "}" tail fieldAcc alias parentName innerRL accRL paramsIn (RL.Cons alias resultType accRL) paramsIn tail
+
+-- Open brace: nested
+else instance
+  ( SkipSpaces tail rest
+  , FindField parentName innerRL fieldAcc fieldType
+  , UnwrapField fieldType childType
+  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
+  , ListToRow nestedRL nestedRow
+  , WrapResult fieldType (Record nestedRow) resultType
+  , SkipSpaces afterBrace rest2
+  , ParseGqlNestedContinue rest2 parentName innerRL (RL.Cons alias resultType accRL) paramsAfterNested outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedAfterSpaceByHead "{" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+
+-- Open paren: args
+else instance
+  ( FindField parentName innerRL fieldAcc fieldType
+  , ExtractArgs fieldType argsRow
+  , RowToList argsRow argsRL
+  , ParseGqlArgs tail argsRL paramsIn paramsAfterArgs rest
+  , ParseGqlNestedAliasedAfterArgs rest fieldAcc alias parentName innerRL accRL paramsAfterArgs outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedAfterSpaceByHead "(" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+
+-- Any other char: field is done (scalar), emit with alias, continue normal nested parsing
+else instance
+  ( FindField parentName innerRL fieldAcc fieldType
+  , ScalarResult fieldType resultType
+  , ParseGqlNestedGo h t "" parentName innerRL (RL.Cons alias resultType accRL) paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedAfterSpaceByHead h t fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+
+-- After args in nested aliased field
+class
+  ParseGqlNestedAliasedAfterArgs (rest :: Symbol) (fieldAcc :: Symbol) (alias :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (restOut :: Symbol)
+  | rest fieldAcc alias innerRL accRL paramsIn -> outRL paramsOut restOut
+
+-- End of string: unclosed
+instance
+  Fail (Text "Unclosed '{' — expected '}'") =>
+  ParseGqlNestedAliasedAfterArgs "" fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+
+-- More input: continue as nested aliased field
+else instance
+  ( Symbol.Cons h t rest
+  , ParseGqlNestedAliasedFieldGo h t fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedAfterArgs rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- Argument parser: parses "argName: $paramName, ..." inside ()

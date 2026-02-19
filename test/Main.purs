@@ -2137,6 +2137,43 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let Client.Selection q = Client.selection @UnionQueries @"search(term: $term) { ... on Droid { primaryFunction } }"
         q `shouldEqual` "{ search(term: $term) { ... on Droid { primaryFunction } } }"
 
+      it "aliases a scalar field" do
+        let Client.Selection q = Client.selection @ClientQueries @"h: hello"
+        q `shouldEqual` "{ h: hello }"
+
+      it "aliases a nested field" do
+        let Client.Selection q = Client.selection @ClientQueries @"c: characters { name }"
+        q `shouldEqual` "{ c: characters { name } }"
+
+      it "aliases a field with args" do
+        let Client.Selection q = Client.selection @ClientQueries @"c: character(name: $name) { name }"
+        q `shouldEqual` "{ c: character(name: $name) { name } }"
+
+      it "aliases inside nested braces" do
+        let Client.Selection q = Client.selection @ClientQueries @"characters { n: name }"
+        q `shouldEqual` "{ characters { n: name } }"
+
+      it "alias result uses alias as label" do
+        let
+          _ =
+            Client.selection @ClientQueries @"h: hello"
+              :: Client.Selection ClientQueries { h :: String } ()
+        pure unit
+
+      it "nested alias result uses alias as label" do
+        let
+          _ =
+            Client.selection @ClientQueries @"c: characters { n: name }"
+              :: Client.Selection ClientQueries { c :: Array { n :: String } } ()
+        pure unit
+
+      it "alias with args and nested alias" do
+        let
+          _ =
+            Client.selection @ClientQueries @"c: character(name: $n) { a: age }"
+              :: Client.Selection ClientQueries { c :: Maybe { a :: Int } } (n :: String)
+        pure unit
+
     describe "Client (graphql @GqlQuery)" do
       it "serves queries via graphql" do
         server <- liftEffect startGqlTestServer

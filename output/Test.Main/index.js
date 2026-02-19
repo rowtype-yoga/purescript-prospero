@@ -478,6 +478,26 @@ var selection13 = /* #__PURE__ */ selection({
         return "search(term: $term) { ... on Droid { primaryFunction } }";
     }
 });
+var selection14 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "h: hello";
+    }
+});
+var selection15 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "c: characters { name }";
+    }
+});
+var selection16 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "c: character(name: $name) { name }";
+    }
+});
+var selection17 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "characters { n: name }";
+    }
+});
 var runQuery3 = /* #__PURE__ */ runQuery(readForeignRecord2)(characters$32$123$32name$32age$32$125IsSymbol);
 var fetch = /* #__PURE__ */ Fetch.fetch()();
 var toCoreRequestOptionsRowRo = /* #__PURE__ */ Fetch_Internal_Request.toCoreRequestOptionsRowRo()();
@@ -2248,8 +2268,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1589 = k === "exists";
-                                                                                                                    if ($1589) {
+                                                                                                                    var $1608 = k === "exists";
+                                                                                                                    if ($1608) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;
@@ -3574,7 +3594,21 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                                                                 return discard2(it("selects union with single fragment spread")(shouldEqual2(selection10)("{ search(term: $term) { ... on Human { name } } }")))(function () {
                                                                                                                                                                                                                                                                     return discard2(it("selects union with multiple fragment spreads")(shouldEqual2(selection11)("{ search(term: $term) { ... on Human { name homePlanet } ... on Droid { name primaryFunction } } }")))(function () {
                                                                                                                                                                                                                                                                         return discard2(it("union result fields are wrapped in Maybe")(pure2(Data_Unit.unit)))(function () {
-                                                                                                                                                                                                                                                                            return it("union with single branch compiles")(shouldEqual2(selection13)("{ search(term: $term) { ... on Droid { primaryFunction } } }"));
+                                                                                                                                                                                                                                                                            return discard2(it("union with single branch compiles")(shouldEqual2(selection13)("{ search(term: $term) { ... on Droid { primaryFunction } } }")))(function () {
+                                                                                                                                                                                                                                                                                return discard2(it("aliases a scalar field")(shouldEqual2(selection14)("{ h: hello }")))(function () {
+                                                                                                                                                                                                                                                                                    return discard2(it("aliases a nested field")(shouldEqual2(selection15)("{ c: characters { name } }")))(function () {
+                                                                                                                                                                                                                                                                                        return discard2(it("aliases a field with args")(shouldEqual2(selection16)("{ c: character(name: $name) { name } }")))(function () {
+                                                                                                                                                                                                                                                                                            return discard2(it("aliases inside nested braces")(shouldEqual2(selection17)("{ characters { n: name } }")))(function () {
+                                                                                                                                                                                                                                                                                                return discard2(it("alias result uses alias as label")(pure2(Data_Unit.unit)))(function () {
+                                                                                                                                                                                                                                                                                                    return discard2(it("nested alias result uses alias as label")(pure2(Data_Unit.unit)))(function () {
+                                                                                                                                                                                                                                                                                                        return it("alias with args and nested alias")(pure2(Data_Unit.unit));
+                                                                                                                                                                                                                                                                                                    });
+                                                                                                                                                                                                                                                                                                });
+                                                                                                                                                                                                                                                                                            });
+                                                                                                                                                                                                                                                                                        });
+                                                                                                                                                                                                                                                                                    });
+                                                                                                                                                                                                                                                                                });
+                                                                                                                                                                                                                                                                            });
                                                                                                                                                                                                                                                                         });
                                                                                                                                                                                                                                                                     });
                                                                                                                                                                                                                                                                 });
