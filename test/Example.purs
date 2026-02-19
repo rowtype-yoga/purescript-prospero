@@ -127,8 +127,8 @@ serverLayer logger = makeScopedLayer acquire release
   acquire = do
     { userRepo, postRepo, newPostSource } <- ask
     server <- F.fastify {} # liftEffect
-    let ctx = { userRepo, postRepo, newPostSource, logger }
-    server # serveGraphQL (schema newPostSource) ctx (serverHandleErrors logger)
+    let getCtx r = { userRepo: r.userRepo, postRepo: r.postRepo, newPostSource: r.newPostSource, logger }
+    server # serveGraphQL (schema newPostSource) getCtx (serverHandleErrors logger)
     address <- F.listen { port: F.Port 0 } server # toOm
     pure { server, url: address <> "/graphql" }
   release { server } = F.close server

@@ -27,7 +27,7 @@ import Prospero.Http as Http
 import Prospero.ResponseValue (foreignToResponseValue, responseValueToForeign)
 import Prospero.RootResolver (GraphQL)
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (Om, runOm)
+import Yoga.Om (Om, asks, runOm)
 
 serveGraphQL
   :: forall ctx errs gql r rl err_ ctx' errs'
@@ -35,11 +35,12 @@ serveGraphQL
   => VariantMatchCases rl err_ (Aff GraphQLResponse)
   => Union err_ () (exception :: Error | errs)
   => GraphQL ctx errs gql
-  -> ctx
+  -> (ctx' -> ctx)
   -> { exception :: Error -> Aff GraphQLResponse | r }
   -> F.Fastify
   -> Om ctx' errs' Unit
-serveGraphQL schema ctx handlers server =
+serveGraphQL schema getCtx handlers server = do
+  ctx <- asks getCtx
   runServeGraphQL schema ctx handlers server # liftEffect
 
 runServeGraphQL
