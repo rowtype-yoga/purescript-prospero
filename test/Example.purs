@@ -29,7 +29,7 @@ import Yoga.Fastify.Fastify as F
 import Yoga.Om (ask, asks, toOm, onError, runOmsInOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
 import Yoga.Pino as Pino
-import Yoga.PinoOm as Log
+import Yoga.PinoOm (logInfo)
 
 -- Spec
 
@@ -185,7 +185,7 @@ schema newPostSource =
     , user: \{ name } -> asks _.userRepo >>= \r -> r.findByName name # toOm
     , posts: asks _.postRepo >>= _.findAll >>> toOm
     , search: \{ term } -> do
-        Log.logInfo "Searching" { term }
+        logInfo "Searching" { term }
         { userRepo, postRepo } <- ask
         allUsers <- userRepo.findAll # toOm
         allPosts <- postRepo.findAll # toOm
@@ -194,13 +194,13 @@ schema newPostSource =
         let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) allPosts <#> PostResult
         pure (matchingUsers <> matchingPosts)
     , addUser: \{ name, email } -> do
-        Log.logInfo "Adding user" { name, email }
+        logInfo "Adding user" { name, email }
         { userRepo } <- ask
         let user = User { name, age: 0, email: Email email, role: Viewer }
         userRepo.addUser user # toOm
         pure user
     , addPost: \{ title, author } -> do
-        Log.logInfo "Adding post" { title, author }
+        logInfo "Adding post" { title, author }
         { postRepo } <- ask
         let post = mkPost title author
         postRepo.addPost post # toOm
