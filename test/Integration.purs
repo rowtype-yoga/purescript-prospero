@@ -107,13 +107,13 @@ integrationSpec = describe "Integration" do
     let url = address <> "/graphql"
 
     -- 1. Typed client: scalar query
-    r1 <- Client.runQuery @AppQueries @"greeting" url
+    r1 <- Client.runQuery @AppQueries @"greeting" url {}
     case r1 of
       Client.Success d -> d.greeting `shouldEqual` "Welcome!"
       _ -> fail "greeting: expected Success"
 
     -- 2. Typed client: list with nested fields
-    r2 <- Client.runQuery @AppQueries @"users { name email }" url
+    r2 <- Client.runQuery @AppQueries @"users { name email }" url {}
     case r2 of
       Client.Success d -> do
         Array.length d.users `shouldEqual` 2
@@ -159,7 +159,7 @@ integrationSpec = describe "Integration" do
     r11 `shouldEqual` """{"data":{"greeting":"Welcome!"}}"""
 
     -- 12. Invalid query → error
-    r12 <- Client.runSelection url
+    r12 <- Client.runSelection url {}
       (Client.Selection "{ !bad }" :: Client.Selection Unit { greeting :: String })
     case r12 of
       Client.Failure _ -> pure unit

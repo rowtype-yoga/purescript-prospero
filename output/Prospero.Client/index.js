@@ -13,7 +13,6 @@ import * as Data_Monoid from "../Data.Monoid/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_String_Common from "../Data.String.Common/index.js";
 import * as Data_Symbol from "../Data.Symbol/index.js";
-import * as Data_Unit from "../Data.Unit/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Exception from "../Effect.Exception/index.js";
 import * as Fetch from "../Fetch/index.js";
@@ -48,9 +47,6 @@ var bind1 = /* #__PURE__ */ Control_Bind.bind(Data_Maybe.bindMaybe);
 var bind2 = /* #__PURE__ */ Control_Bind.bind(Control_Bind.bindArray);
 var intercalate = /* #__PURE__ */ Data_Array.intercalate(Data_Monoid.monoidString);
 var Selection = function (x) {
-    return x;
-};
-var QueryClient = function (x) {
     return x;
 };
 var Success = /* #__PURE__ */ (function () {
@@ -133,6 +129,21 @@ var skipSpaces = function () {
         return {};
     };
 };
+var skipParensGo$34$41$34 = {};
+var skipParensGo$34$40$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var skipParensGo = function () {
+    return {};
+};
+var skipParens$34$34 = undefined;
+var skipParens = function () {
+    return function () {
+        return {};
+    };
+};
 var scalarResultStringString = {};
 var scalarResultRecordFunctio = function () {
     return {};
@@ -188,6 +199,11 @@ var parseGqlNestedGo$34$123$34 = function () {
     };
 };
 var parseGqlNestedGo$34$44$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedGo$34$40$34 = function () {
     return function () {
         return {};
     };
@@ -259,6 +275,12 @@ var parseGqlNestedAfterSpace = function () {
         return {};
     };
 };
+var parseGqlNestedAfterArgs$34$34 = undefined;
+var parseGqlNestedAfterArgs = function () {
+    return function () {
+        return {};
+    };
+};
 var parseGqlNested$34$34 = undefined;
 var parseGqlNested = function () {
     return function () {
@@ -288,6 +310,11 @@ var parseGqlGo$34$123$34 = function () {
     };
 };
 var parseGqlGo$34$44$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlGo$34$40$34 = function () {
     return function () {
         return {};
     };
@@ -363,22 +390,32 @@ var parseGqlAfterSpace = function () {
         return {};
     };
 };
+var parseGqlAfterArgs$34$34Cons = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlAfterArgs = function () {
+    return function () {
+        return {};
+    };
+};
 var parseGql$34$34Nil = {};
 var parseGql = function () {
     return function () {
         return {};
     };
 };
-var newtypeQueryClient_ = {
-    Coercible0: function () {
-        return undefined;
-    }
-};
 var findFieldNil = undefined;
 var findFieldCons = function () {
     return {};
 };
 var findFieldCons1 = {};
+var extractArgsRow = {};
+var extractArgsGqlQueryUnitRo = {};
+var extractArgsGqlQueryRecord = {};
+var extractArgsGqlMutationUni = {};
+var extractArgsGqlMutationRec = {};
 var childRecordRecord$34Object$34 = {};
 var childRecord = function () {
     return function () {
@@ -389,45 +426,47 @@ var runSelectionWith = function (dictReadForeign) {
     var read = Yoga_JSON.read(dictReadForeign);
     return function (prefix) {
         return function (url) {
-            return function (v) {
-                var body = writeJSON({
-                    query: prefix + (" " + v)
-                });
-                return bind(fetch(url)({
-                    method: Data_HTTP_Method.POST.value,
-                    body: body,
-                    headers: {
-                        "Content-Type": "application/json"
-                    }
-                }))(function (v1) {
-                    return bind(v1.json)(function (foreign_) {
-                        var v2 = read(foreign_);
-                        if (v2 instanceof Data_Either.Left) {
-                            return throwError(Effect_Exception.error(show(v2.value0)));
-                        };
-                        if (v2 instanceof Data_Either.Right) {
-                            return pure((function () {
-                                var v3 = bind1(v2.value0.errors)(Data_Array_NonEmpty.fromArray);
-                                if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Nothing) {
-                                    return new Success(v2.value0.data.value0);
-                                };
-                                if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Just) {
-                                    return new PartialSuccess(v2.value0.data.value0, v3.value0);
-                                };
-                                if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Just) {
-                                    return new Failure(v3.value0);
-                                };
-                                if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Nothing) {
-                                    return new Failure(Data_Array_NonEmpty.singleton({
-                                        message: "No data returned"
-                                    }));
-                                };
-                                throw new Error("Failed pattern match at Prospero.Client (line 106, column 12 - line 110, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
-                            })());
-                        };
-                        throw new Error("Failed pattern match at Prospero.Client (line 103, column 3 - line 110, column 94): " + [ v2.constructor.name ]);
+            return function (params) {
+                return function (v) {
+                    var body = writeJSON({
+                        query: prefix + (" " + $foreign.substituteParams(v)(params))
                     });
-                });
+                    return bind(fetch(url)({
+                        method: Data_HTTP_Method.POST.value,
+                        body: body,
+                        headers: {
+                            "Content-Type": "application/json"
+                        }
+                    }))(function (v1) {
+                        return bind(v1.json)(function (foreign_) {
+                            var v2 = read(foreign_);
+                            if (v2 instanceof Data_Either.Left) {
+                                return throwError(Effect_Exception.error(show(v2.value0)));
+                            };
+                            if (v2 instanceof Data_Either.Right) {
+                                return pure((function () {
+                                    var v3 = bind1(v2.value0.errors)(Data_Array_NonEmpty.fromArray);
+                                    if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Nothing) {
+                                        return new Success(v2.value0.data.value0);
+                                    };
+                                    if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Just) {
+                                        return new PartialSuccess(v2.value0.data.value0, v3.value0);
+                                    };
+                                    if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Just) {
+                                        return new Failure(v3.value0);
+                                    };
+                                    if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Nothing) {
+                                        return new Failure(Data_Array_NonEmpty.singleton({
+                                            message: "No data returned"
+                                        }));
+                                    };
+                                    throw new Error("Failed pattern match at Prospero.Client (line 111, column 12 - line 115, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                })());
+                            };
+                            throw new Error("Failed pattern match at Prospero.Client (line 108, column 3 - line 115, column 94): " + [ v2.constructor.name ]);
+                        });
+                    });
+                };
             };
         };
     };
@@ -439,9 +478,9 @@ var runMutationSelection = function (dictReadForeign) {
     return runSelectionWith(dictReadForeign)("mutation");
 };
 var renderArgs = function (dictWriteForeign) {
-    var $240 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($241) {
-        return $foreign.jsonToGraphQLArgs($240($241));
+    var $202 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($203) {
+        return $foreign.jsonToGraphQLArgs($202($203));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -451,9 +490,6 @@ var withArgs = function (dictWriteForeign) {
             return renderArgs1(args) + (" " + v);
         };
     };
-};
-var queryClient = function (url) {
-    return url;
 };
 var normalizeFieldList = function (s) {
     var words = bind2(Data_String_Common.split(",")(s))(Data_String_Common.split(" "));
@@ -502,68 +538,8 @@ var runQuery = function () {
                     return function (dictIsSymbol) {
                         var selection2 = selection1(dictIsSymbol);
                         return function (url) {
-                            return runSelection1(url)(selection2);
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
-var runQuery1 = /* #__PURE__ */ runQuery()()()();
-var query = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function (dictReadForeign) {
-                    var runQuery2 = runQuery1(dictReadForeign);
-                    return function (dictIsSymbol) {
-                        var runQuery3 = runQuery2(dictIsSymbol);
-                        return function (v) {
-                            return runQuery3(v);
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
-var runQuery_ = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function (dictReadForeign) {
-                    var runQuery2 = runQuery1(dictReadForeign);
-                    return function (dictIsSymbol) {
-                        var runQuery3 = runQuery2(dictIsSymbol);
-                        return function (url) {
-                            return function (f) {
-                                return bind(runQuery3(url))(function (result) {
-                                    if (result instanceof Success) {
-                                        return f(result.value0);
-                                    };
-                                    return pure(Data_Unit.unit);
-                                });
-                            };
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
-var runQuery_1 = /* #__PURE__ */ runQuery_()()()();
-var query_ = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function (dictReadForeign) {
-                    var runQuery_2 = runQuery_1(dictReadForeign);
-                    return function (dictIsSymbol) {
-                        var runQuery_3 = runQuery_2(dictIsSymbol);
-                        return function (f) {
-                            return function (v) {
-                                return runQuery_3(v)(f);
+                            return function (params) {
+                                return runSelection1(url)(params)(selection2);
                             };
                         };
                     };
@@ -593,69 +569,9 @@ var runMutation = function () {
                     return function (dictIsSymbol) {
                         var mutationSelection2 = mutationSelection1(dictIsSymbol);
                         return function (url) {
-                            return runMutationSelection1(url)(mutationSelection2);
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
-var runMutation1 = /* #__PURE__ */ runMutation()()()();
-var runMutation_ = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function (dictReadForeign) {
-                    var runMutation2 = runMutation1(dictReadForeign);
-                    return function (dictIsSymbol) {
-                        var runMutation3 = runMutation2(dictIsSymbol);
-                        return function (url) {
-                            return function (f) {
-                                return bind(runMutation3(url))(function (result) {
-                                    if (result instanceof Success) {
-                                        return f(result.value0);
-                                    };
-                                    return pure(Data_Unit.unit);
-                                });
+                            return function (params) {
+                                return runMutationSelection1(url)(params)(mutationSelection2);
                             };
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
-var runMutation_1 = /* #__PURE__ */ runMutation_()()()();
-var mutation_ = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function (dictReadForeign) {
-                    var runMutation_2 = runMutation_1(dictReadForeign);
-                    return function (dictIsSymbol) {
-                        var runMutation_3 = runMutation_2(dictIsSymbol);
-                        return function (f) {
-                            return function (v) {
-                                return runMutation_3(v)(f);
-                            };
-                        };
-                    };
-                };
-            };
-        };
-    };
-};
-var mutation = function () {
-    return function () {
-        return function () {
-            return function () {
-                return function (dictReadForeign) {
-                    var runMutation2 = runMutation1(dictReadForeign);
-                    return function (dictIsSymbol) {
-                        var runMutation3 = runMutation2(dictIsSymbol);
-                        return function (v) {
-                            return runMutation3(v);
                         };
                     };
                 };
@@ -664,7 +580,8 @@ var mutation = function () {
     };
 };
 export {
-    jsonToGraphQLArgs
+    jsonToGraphQLArgs,
+    substituteParams
 } from "./foreign.js";
 export {
     Success,
@@ -679,26 +596,18 @@ export {
     runMutationSelection,
     runSelectionWith,
     runQuery,
-    runQuery_,
     mutationSelection,
     runMutation,
-    runMutation_,
-    QueryClient,
-    queryClient,
-    query,
-    query_,
-    mutation,
-    mutation_,
     renderGql,
     normalizeFieldList,
     recordRowRecord,
-    newtypeQueryClient_,
     parseGql$34$34Nil,
     parseGql,
     parseGqlTrimmed$34$34Nil,
     parseGqlTrimmed,
     parseGqlGo$34$32$34,
     parseGqlGo$34$44$34,
+    parseGqlGo$34$40$34,
     parseGqlGo$34$123$34,
     parseGqlGo$34$125$34,
     parseGqlGo$34$34Cons,
@@ -715,6 +624,7 @@ export {
     parseGqlNestedGo$34$125$34Cons,
     parseGqlNestedGo$34$32$34,
     parseGqlNestedGo$34$44$34,
+    parseGqlNestedGo$34$40$34,
     parseGqlNestedGo$34$123$34,
     parseGqlNestedGo$34$34,
     parseGqlNestedGo,
@@ -726,10 +636,14 @@ export {
     parseGqlNestedAfterSpaceB2,
     parseGqlNestedAfterSpaceB1,
     parseGqlNestedAfterSpaceB,
+    parseGqlNestedAfterArgs$34$34,
+    parseGqlNestedAfterArgs,
     parseGqlNestedContinue$34$34,
     parseGqlNestedContinue,
     parseGqlContinue$34$34,
     parseGqlContinue,
+    parseGqlAfterArgs$34$34Cons,
+    parseGqlAfterArgs,
     findFieldNil,
     findFieldCons1,
     findFieldCons,
@@ -759,9 +673,19 @@ export {
     wrapResultArrayArray,
     wrapResultMaybeMaybe,
     wrapResult,
+    extractArgsGqlQueryRecord,
+    extractArgsGqlMutationRec,
+    extractArgsGqlQueryUnitRo,
+    extractArgsGqlMutationUni,
+    extractArgsRow,
     skipSpaces$34$34$34$34,
     skipSpaces,
     skipSpacesGo$34$32$34,
-    skipSpacesGo
+    skipSpacesGo,
+    skipParens$34$34,
+    skipParens,
+    skipParensGo$34$41$34,
+    skipParensGo$34$40$34,
+    skipParensGo
 };
 //# sourceMappingURL=index.js.map

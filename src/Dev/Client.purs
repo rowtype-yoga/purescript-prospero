@@ -13,7 +13,7 @@ import Prospero.Client (QueryResult(..), selection, runSelection)
 
 main :: Effect Unit
 main = launchAff_ do
-  result <- runSelection "/graphql" (q @"hello characters { name age }")
+  result <- runSelection "/graphql" {} (q @"hello characters { name age }")
   liftEffect $ setResult case result of
     Success d -> render d
     PartialSuccess d errs -> render d <> "\n\nerrors:\n" <> renderErrors errs

@@ -59,6 +59,8 @@ renderArgs = writeJSON >>> jsonToGraphQLArgs
 
 foreign import jsonToGraphQLArgs :: String -> String
 
+foreign import substituteParams :: String -> forall r. Record r -> String
+
 class RecordRow (rec :: Type) (row :: Row Type) | rec -> row
 
 instance RecordRow (Record row) row
@@ -74,30 +76,33 @@ selection
 selection = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
 
 runSelection
-  :: forall @a result
+  :: forall @a result params
    . ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
   => String
+  -> Record params
   -> Selection a (Record result)
   -> Aff (QueryResult result)
 runSelection = runSelectionWith "query"
 
 runMutationSelection
-  :: forall @a result
+  :: forall @a result params
    . ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
   => String
+  -> Record params
   -> Selection a (Record result)
   -> Aff (QueryResult result)
 runMutationSelection = runSelectionWith "mutation"
 
 runSelectionWith
-  :: forall @a result
+  :: forall @a result params
    . ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
   => String
   -> String
+  -> Record params
   -> Selection a (Record result)
   -> Aff (QueryResult result)
-runSelectionWith prefix url (Selection q) = do
-  let body = writeJSON { query: prefix <> " " <> q }
+runSelectionWith prefix url params (Selection q) = do
+  let body = writeJSON { query: prefix <> " " <> substituteParams q params }
   { json } <- fetch url { method: POST, body, headers: { "Content-Type": "application/json" } }
   foreign_ <- json
   case read foreign_ of
@@ -110,7 +115,7 @@ runSelectionWith prefix url (Selection q) = do
         Nothing, Nothing -> Failure (NonEmptyArray.singleton { message: "No data returned" })
 
 runQuery
-  :: forall @q @fields qRow qRL resultRL result
+  :: forall @q @fields qRow qRL resultRL result params
    . RecordRow q qRow
   => RowToList qRow qRL
   => ParseGql fields "Query" qRL resultRL
@@ -118,25 +123,9 @@ runQuery
   => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
   => IsSymbol fields
   => String
+  -> Record params
   -> Aff (QueryResult result)
-runQuery url = runSelection url (selection @q @fields)
-
-runQuery_
-  :: forall @q @fields qRow qRL resultRL result
-   . RecordRow q qRow
-  => RowToList qRow qRL
-  => ParseGql fields "Query" qRL resultRL
-  => ListToRow resultRL result
-  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
-  => IsSymbol fields
-  => String
-  -> (Record result -> Aff Unit)
-  -> Aff Unit
-runQuery_ url f = do
-  result <- runQuery @q @fields url
-  case result of
-    Success d -> f d
-    _ -> pure unit
+runQuery url params = runSelection url params (selection @q @fields)
 
 mutationSelection
   :: forall @q @fields qRow qRL resultRL result
@@ -149,7 +138,7 @@ mutationSelection
 mutationSelection = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
 
 runMutation
-  :: forall @q @fields qRow qRL resultRL result
+  :: forall @q @fields qRow qRL resultRL result params
    . RecordRow q qRow
   => RowToList qRow qRL
   => ParseGql fields "Mutation" qRL resultRL
@@ -157,82 +146,9 @@ runMutation
   => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
   => IsSymbol fields
   => String
+  -> Record params
   -> Aff (QueryResult result)
-runMutation url = runMutationSelection url (mutationSelection @q @fields)
-
-runMutation_
-  :: forall @q @fields qRow qRL resultRL result
-   . RecordRow q qRow
-  => RowToList qRow qRL
-  => ParseGql fields "Mutation" qRL resultRL
-  => ListToRow resultRL result
-  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
-  => IsSymbol fields
-  => String
-  -> (Record result -> Aff Unit)
-  -> Aff Unit
-runMutation_ url f = do
-  result <- runMutation @q @fields url
-  case result of
-    Success d -> f d
-    _ -> pure unit
-
-newtype QueryClient q = QueryClient String
-
-derive instance Newtype (QueryClient q) _
-
-queryClient :: forall @q. String -> QueryClient q
-queryClient url = QueryClient url
-
-query
-  :: forall q @fields qRow qRL resultRL result
-   . RecordRow q qRow
-  => RowToList qRow qRL
-  => ParseGql fields "Query" qRL resultRL
-  => ListToRow resultRL result
-  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
-  => IsSymbol fields
-  => QueryClient q
-  -> Aff (QueryResult result)
-query (QueryClient url) = runQuery @q @fields url
-
-query_
-  :: forall q @fields qRow qRL resultRL result
-   . RecordRow q qRow
-  => RowToList qRow qRL
-  => ParseGql fields "Query" qRL resultRL
-  => ListToRow resultRL result
-  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
-  => IsSymbol fields
-  => (Record result -> Aff Unit)
-  -> QueryClient q
-  -> Aff Unit
-query_ f (QueryClient url) = runQuery_ @q @fields url f
-
-mutation
-  :: forall q @fields qRow qRL resultRL result
-   . RecordRow q qRow
-  => RowToList qRow qRL
-  => ParseGql fields "Mutation" qRL resultRL
-  => ListToRow resultRL result
-  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
-  => IsSymbol fields
-  => QueryClient q
-  -> Aff (QueryResult result)
-mutation (QueryClient url) = runMutation @q @fields url
-
-mutation_
-  :: forall q @fields qRow qRL resultRL result
-   . RecordRow q qRow
-  => RowToList qRow qRL
-  => ParseGql fields "Mutation" qRL resultRL
-  => ListToRow resultRL result
-  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
-  => IsSymbol fields
-  => (Record result -> Aff Unit)
-  -> QueryClient q
-  -> Aff Unit
-mutation_ f (QueryClient url) = runMutation_ @q @fields url f
+runMutation url params = runMutationSelection url params (mutationSelection @q @fields)
 
 renderGql :: forall @sym. IsSymbol sym => Proxy sym -> String
 renderGql _ = do
@@ -283,6 +199,13 @@ else instance
   , ParseGqlAfterSpace rest acc parentName innerRL accRL outRL
   ) =>
   ParseGqlGo "," tail acc parentName innerRL accRL outRL
+
+-- Open paren: skip args, continue with same acc
+else instance
+  ( SkipParens tail rest
+  , ParseGqlAfterArgs rest acc parentName innerRL accRL outRL
+  ) =>
+  ParseGqlGo "(" tail acc parentName innerRL accRL outRL
 
 -- Open brace: nested selection
 else instance
@@ -419,6 +342,13 @@ else instance
   ) =>
   ParseGqlNestedGo "," tail acc parentName innerRL accRL outRL restOut
 
+-- Open paren inside braces: skip args, continue with same acc
+else instance
+  ( SkipParens tail rest
+  , ParseGqlNestedAfterArgs rest acc parentName innerRL accRL outRL restOut
+  ) =>
+  ParseGqlNestedGo "(" tail acc parentName innerRL accRL outRL restOut
+
 -- Open brace: sub-nested
 else instance
   ( SkipSpaces tail rest
@@ -513,6 +443,21 @@ else instance
   ) =>
   ParseGqlNestedAfterSpaceByHead h t acc parentName innerRL accRL outRL restOut
 
+-- After args inside braces: what comes after field(args) inside { }
+class
+  ParseGqlNestedAfterArgs (rest :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type) (restOut :: Symbol)
+  | rest acc innerRL accRL -> outRL restOut
+
+instance
+  Fail (Text "Unclosed '{' — expected '}'") =>
+  ParseGqlNestedAfterArgs "" acc parentName innerRL accRL outRL restOut
+
+else instance
+  ( Symbol.Cons h t rest
+  , ParseGqlNestedGo h t acc parentName innerRL accRL outRL restOut
+  ) =>
+  ParseGqlNestedAfterArgs rest acc parentName innerRL accRL outRL restOut
+
 -- Continue after nested inside braces
 class
   ParseGqlNestedContinue (rest :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type) (restOut :: Symbol)
@@ -539,6 +484,24 @@ else instance
   , ParseGqlGo h t "" parentName innerRL accRL outRL
   ) =>
   ParseGqlContinue rest parentName innerRL accRL outRL
+
+-- After args: what comes after field(args) — could be { or space or end
+class
+  ParseGqlAfterArgs (rest :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (outRL :: RL.RowList Type)
+  | rest acc innerRL accRL -> outRL
+
+-- End of string: scalar field
+instance
+  ( FindField parentName innerRL acc fieldType
+  , ScalarResult fieldType resultType
+  ) =>
+  ParseGqlAfterArgs "" acc parentName innerRL accRL (RL.Cons acc resultType accRL)
+
+else instance
+  ( Symbol.Cons h t rest
+  , ParseGqlGo h t acc parentName innerRL accRL outRL
+  ) =>
+  ParseGqlAfterArgs rest acc parentName innerRL accRL outRL
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- Field type resolution
@@ -595,6 +558,18 @@ else instance WrapResult a selResult resultType => WrapResult (Maybe a) selResul
 else instance WrapResult a selResult selResult
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- Argument extraction from schema field types
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+class ExtractArgs (fieldType :: Type) (args :: Row Type) | fieldType -> args
+
+instance ExtractArgs (GqlQuery (Record args) a) args
+else instance ExtractArgs (GqlMutation (Record args) a) args
+else instance ExtractArgs (GqlQuery Unit a) ()
+else instance ExtractArgs (GqlMutation Unit a) ()
+else instance ExtractArgs a ()
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- Symbol utilities
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -613,3 +588,25 @@ class SkipSpacesGo head tail result | head tail -> result
 
 instance SkipSpaces tail result => SkipSpacesGo " " tail result
 else instance Symbol.Cons head tail result => SkipSpacesGo head tail result
+
+-- Skip balanced parentheses: SkipParens "x, y) rest" => "rest"
+-- Input starts AFTER the opening "("
+class SkipParens :: Symbol -> Symbol -> Constraint
+class SkipParens sym rest | sym -> rest
+
+instance
+  Fail (Text "Unclosed '(' — expected ')'") =>
+  SkipParens "" rest
+
+else instance
+  ( Symbol.Cons h t sym
+  , SkipParensGo h t rest
+  ) =>
+  SkipParens sym rest
+
+class SkipParensGo :: Symbol -> Symbol -> Symbol -> Constraint
+class SkipParensGo head tail rest | head tail -> rest
+
+instance SkipParensGo ")" tail tail
+else instance (SkipParens tail afterInner, SkipParens afterInner rest) => SkipParensGo "(" tail rest
+else instance SkipParens tail rest => SkipParensGo h tail rest

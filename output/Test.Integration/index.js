@@ -260,14 +260,14 @@ var integrationSpec = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIden
         port: 0
     })(v.server))(function (address) {
         var url = address + "/graphql";
-        return bind(runQuery1(url))(function (r1) {
+        return bind(runQuery1(url)({}))(function (r1) {
             return discard3((function () {
                 if (r1 instanceof Prospero_Client.Success) {
                     return shouldEqual1(r1.value0.greeting)("Welcome!");
                 };
                 return fail("greeting: expected Success");
             })())(function () {
-                return bind(runQuery2(url))(function (r2) {
+                return bind(runQuery2(url)({}))(function (r2) {
                     return discard3((function () {
                         if (r2 instanceof Prospero_Client.Success) {
                             return discard3(shouldEqual2(Data_Array.length(r2.value0.users))(2))(function () {
@@ -301,7 +301,7 @@ var integrationSpec = /* #__PURE__ */ Test_Spec.describe(Data_Identity.monadIden
                                                                                         return discard3(shouldEqual1(r10)("{\"data\":{\"__typename\":\"Query\"}}"))(function () {
                                                                                             return bind(httpGet(url + "?query=%7B%20greeting%20%7D"))(function (r11) {
                                                                                                 return discard3(shouldEqual1(r11)("{\"data\":{\"greeting\":\"Welcome!\"}}"))(function () {
-                                                                                                    return bind(runSelection(url)("{ !bad }"))(function (r12) {
+                                                                                                    return bind(runSelection(url)({})("{ !bad }"))(function (r12) {
                                                                                                         return discard3((function () {
                                                                                                             if (r12 instanceof Prospero_Client.Failure) {
                                                                                                                 return pure2(Data_Unit.unit);

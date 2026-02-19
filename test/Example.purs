@@ -15,7 +15,7 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (QueryClient, QueryResult(..), Selection(..), queryClient, runMutationSelection, runQuery, runSelection)
+import Prospero.Client (QueryResult(..), Selection(..), runMutation, runQuery, runSelection)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
 import Prospero.Om (query) as Om
@@ -46,12 +46,11 @@ exampleSpec = describe "Example app" do
   it "mutations add data visible to subsequent queries" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
-      r1 <- runMutationSelection url
-        (Selection """{ addUser(name: "Charlie", email: "c@x.com") { name } }""" :: Selection Schema { addUser :: { name :: String } })
+      r1 <- runMutation @Schema @"addUser(name: $name, email: $email) { name }" url { name: "Charlie", email: "c@x.com" }
       case r1 of
         Success d -> d.addUser.name `shouldEqual` "Charlie"
         _ -> fail "expected Success"
-      r2 <- runQuery @Schema @"users { name }" url
+      r2 <- runQuery @Schema @"users { name }" url {}
       case r2 of
         Success d -> (map _.name d.users) `shouldEqual` [ "Alice", "Bob", "Charlie" ]
         _ -> fail "expected Success"
@@ -59,8 +58,8 @@ exampleSpec = describe "Example app" do
   it "search finds matching users and posts" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
-      r <- runSelection url
-        (Selection """{ search(term: "alice") { ... on User { name } ... on Post { title } } }""" :: Selection Schema { search :: Array { name :: String } })
+      r <- runSelection url { term: "alice" }
+        (Selection """{ search(term: $term) { ... on User { name } ... on Post { title } } }""" :: Selection Schema { search :: Array { name :: String } })
       case r of
         Success d -> (map _.name d.search) `shouldEqual` [ "Alice" ]
         _ -> fail "expected Success"
@@ -68,7 +67,6 @@ exampleSpec = describe "Example app" do
   where
   appLayer logger = wireLayers
     { service: serviceLayer
-    , client: clientLayer
     , server: serverLayer logger
     , userRepo: userRepoLayer
     , postRepo: postRepoLayer
@@ -91,7 +89,7 @@ type UserService =
   , users :: Aff (Array { name :: String, age :: Int })
   }
 
-serviceLayer :: OmLayer (client :: QueryClient Queries, scope :: Scope) () { service :: UserService }
+serviceLayer :: OmLayer (url :: String, scope :: Scope) () { service :: UserService }
 serviceLayer = makeLayer do
   service <- runOmsInOm handleErrors
     { hello: ado
@@ -105,13 +103,6 @@ serviceLayer = makeLayer do
           <#> _.users
     }
   pure { service }
-
--- Client layer
-
-clientLayer :: OmLayer (url :: String, scope :: Scope) () { client :: QueryClient Queries }
-clientLayer = makeLayer do
-  { url } <- ask
-  pure { client: queryClient @Queries url }
 
 -- Server layer
 
@@ -161,7 +152,7 @@ serverHandleErrors logger =
 loggerLayer :: Pino.Logger -> OmLayer (scope :: Scope) () { logger :: Pino.Logger }
 loggerLayer logger = makeLayer (pure { logger })
 
--- Client type (for Om.query / queryClient)
+-- Query type (for Om.query)
 
 type Queries =
   { hello :: GqlQuery Unit String
