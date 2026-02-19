@@ -110,7 +110,7 @@ var graphql = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ *
     reflectSymbol: function () {
         return "user";
     }
-})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema1)()))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(usersIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema1)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()()))()()()(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+})(/* #__PURE__ */ gqlSchemaRecordFunction(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_InputValue.fromInputRecordNilRow)()())(gqlSchemaArgsCons)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema1)()))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(usersIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema1)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()()))(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "addTodo";
     }
@@ -208,47 +208,42 @@ var appSchema = function (todosRef) {
         }
     }) ]);
     return Prospero_RootResolver.withFederation(entityResolvers)(graphql({
-        queries: {
-            users: pure([ {
-                name: "Alice",
-                email: "alice@app.com"
-            }, {
-                name: "Bob",
-                email: "bob@app.com"
-            } ]),
-            user: function (v) {
-                return pure((function () {
-                    if (v.name === "Alice") {
-                        return new Data_Maybe.Just({
-                            name: "Alice",
-                            email: "alice@app.com"
-                        });
-                    };
-                    if (v.name === "Bob") {
-                        return new Data_Maybe.Just({
-                            name: "Bob",
-                            email: "bob@app.com"
-                        });
-                    };
-                    return Data_Maybe.Nothing.value;
-                })());
-            },
-            todos: liftEffect(Effect_Ref.read(todosRef)),
-            greeting: pure("Welcome!")
+        users: pure([ {
+            name: "Alice",
+            email: "alice@app.com"
+        }, {
+            name: "Bob",
+            email: "bob@app.com"
+        } ]),
+        user: function (v) {
+            return pure((function () {
+                if (v.name === "Alice") {
+                    return new Data_Maybe.Just({
+                        name: "Alice",
+                        email: "alice@app.com"
+                    });
+                };
+                if (v.name === "Bob") {
+                    return new Data_Maybe.Just({
+                        name: "Bob",
+                        email: "bob@app.com"
+                    });
+                };
+                return Data_Maybe.Nothing.value;
+            })());
         },
-        mutations: {
-            addTodo: function (v) {
-                return discard1(liftEffect(Effect_Ref.modify_(function (v1) {
-                    return append1(v1)([ {
-                        title: v.title,
-                        done: false
-                    } ]);
-                })(todosRef)))(function () {
-                    return pure("Added: " + v.title);
-                });
-            }
-        },
-        subscriptions: {}
+        todos: liftEffect(Effect_Ref.read(todosRef)),
+        greeting: pure("Welcome!"),
+        addTodo: function (v) {
+            return discard1(liftEffect(Effect_Ref.modify_(function (v1) {
+                return append1(v1)([ {
+                    title: v.title,
+                    done: false
+                } ]);
+            })(todosRef)))(function () {
+                return pure("Added: " + v.title);
+            });
+        }
     }));
 };
 var startApp = function __do() {

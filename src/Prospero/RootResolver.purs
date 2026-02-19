@@ -12,12 +12,14 @@ import Prospero.Parser.AST (OperationType(..))
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Federation (EntityResolvers, injectFederation)
 import Prospero.Introspection (injectIntrospection)
-import Prospero.GqlQuery (GqlQuery)
+import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
 import Prospero.Schema (class GqlSchema, toGqlType, resolve)
 import Prospero.Step (Step(..))
+import Prospero.Subscription (EventSource)
 import Prospero.Types (GqlType(..))
 
 import Type.Proxy (Proxy(..))
+import Unsafe.Coerce (unsafeCoerce)
 import Yoga.Om (Om)
 
 -- | Extracts the row from a Record type
@@ -45,6 +47,72 @@ else instance
   ) =>
   ImplType ctx errs (RL.Cons name (GqlQuery Unit ty) tail) implRow
 
+-- | Walks a schema RowList and partitions fields into query/mutation/subscription
+-- | rows based on the GqlQuery/GqlMutation/GqlSubscription wrapper, plus a
+-- | combined implementation row.
+class
+  SplitSchema
+    (ctx :: Type)
+    (errs :: Row Type)
+    (schemaRL :: RL.RowList Type)
+    (implRow :: Row Type)
+    (qRow :: Row Type)
+    (mRow :: Row Type)
+    (sRow :: Row Type)
+  | ctx errs schemaRL -> implRow qRow mRow sRow
+
+instance SplitSchema ctx errs RL.Nil () () () ()
+
+-- GqlQuery with Record args
+else instance
+  ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
+  , Row.Cons name (Record args -> Om ctx errs result) tailImpl implRow
+  , Row.Cons name (Record args -> Om ctx errs result) tailQ qRow
+  , Row.Lacks name tailImpl
+  , Row.Lacks name tailQ
+  ) =>
+  SplitSchema ctx errs (RL.Cons name (GqlQuery (Record args) result) tail) implRow qRow tailM tailS
+
+-- GqlQuery Unit
+else instance
+  ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
+  , Row.Cons name (Om ctx errs ty) tailImpl implRow
+  , Row.Cons name (Om ctx errs ty) tailQ qRow
+  , Row.Lacks name tailImpl
+  , Row.Lacks name tailQ
+  ) =>
+  SplitSchema ctx errs (RL.Cons name (GqlQuery Unit ty) tail) implRow qRow tailM tailS
+
+-- GqlMutation with Record args
+else instance
+  ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
+  , Row.Cons name (Record args -> Om ctx errs result) tailImpl implRow
+  , Row.Cons name (Record args -> Om ctx errs result) tailM mRow
+  , Row.Lacks name tailImpl
+  , Row.Lacks name tailM
+  ) =>
+  SplitSchema ctx errs (RL.Cons name (GqlMutation (Record args) result) tail) implRow tailQ mRow tailS
+
+-- GqlMutation Unit
+else instance
+  ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
+  , Row.Cons name (Om ctx errs ty) tailImpl implRow
+  , Row.Cons name (Om ctx errs ty) tailM mRow
+  , Row.Lacks name tailImpl
+  , Row.Lacks name tailM
+  ) =>
+  SplitSchema ctx errs (RL.Cons name (GqlMutation Unit ty) tail) implRow tailQ mRow tailS
+
+-- GqlSubscription
+else instance
+  ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
+  , Row.Cons name (EventSource ty) tailImpl implRow
+  , Row.Cons name (EventSource ty) tailS sRow
+  , Row.Lacks name tailImpl
+  , Row.Lacks name tailS
+  ) =>
+  SplitSchema ctx errs (RL.Cons name (GqlSubscription ty) tail) implRow tailQ tailM sRow
+
 type GraphQL :: Type -> Row Type -> Type -> Type
 type GraphQL ctx errs schemaGql =
   { query :: GqlType
@@ -56,19 +124,16 @@ type GraphQL ctx errs schemaGql =
   }
 
 graphql
-  :: forall @queries @mutations qRow qRL mRow mRL ctx errs qImpl mImpl s qGql mGql sGql
-   . RecordRow queries qRow
-  => RowToList qRow qRL
-  => ImplType ctx errs qRL qImpl
-  => GqlSchema ctx errs (Record qImpl) qGql
-  => RecordRow mutations mRow
-  => RowToList mRow mRL
-  => ImplType ctx errs mRL mImpl
-  => GqlSchema ctx errs (Record mImpl) mGql
-  => GqlSchema ctx errs (Record s) sGql
-  => { queries :: Record qImpl, mutations :: Record mImpl, subscriptions :: Record s }
+  :: forall @schema schemaRow schemaRL ctx errs implRow qRow mRow sRow qGql mGql sGql
+   . RecordRow schema schemaRow
+  => RowToList schemaRow schemaRL
+  => SplitSchema ctx errs schemaRL implRow qRow mRow sRow
+  => GqlSchema ctx errs (Record qRow) qGql
+  => GqlSchema ctx errs (Record mRow) mGql
+  => GqlSchema ctx errs (Record sRow) sGql
+  => Record implRow
   -> GraphQL ctx errs qGql
-graphql { queries, mutations, subscriptions } = injectIntrospection
+graphql impl = injectIntrospection
   { query: renameGqlType "Query" qType
   , mutation: nonEmptyType "Mutation" mStep mType
   , subscription: nonEmptyType "Subscription" sStep sType
@@ -77,12 +142,12 @@ graphql { queries, mutations, subscriptions } = injectIntrospection
   , subscriptionStep: nonEmptyStep "Subscription" sStep
   }
   where
-  qType = toGqlType @ctx @errs (Proxy :: _ (Record qImpl))
-  qStep = resolve @ctx @errs queries
-  mType = toGqlType @ctx @errs (Proxy :: _ (Record mImpl))
-  mStep = resolve @ctx @errs mutations
-  sType = toGqlType @ctx @errs (Proxy :: _ (Record s))
-  sStep = resolve @ctx @errs subscriptions
+  qType = toGqlType @ctx @errs (Proxy :: _ (Record qRow))
+  qStep = resolve @ctx @errs (unsafeCoerce impl :: Record qRow)
+  mType = toGqlType @ctx @errs (Proxy :: _ (Record mRow))
+  mStep = resolve @ctx @errs (unsafeCoerce impl :: Record mRow)
+  sType = toGqlType @ctx @errs (Proxy :: _ (Record sRow))
+  sStep = resolve @ctx @errs (unsafeCoerce impl :: Record sRow)
   nonEmptyType name step ty = case step of
     ObjectStep _ fields | Map.isEmpty fields -> Nothing
     _ -> Just (renameGqlType name ty)

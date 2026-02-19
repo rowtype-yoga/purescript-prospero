@@ -1077,24 +1077,20 @@ var alice = {
     name: "Alice",
     age: 30
 };
-var gqlTestSchema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(gqlSchemaRecordGqlNonNull1)()()()(gqlSchemaRecordGqlNonNull2)(gqlSchemaRecordGqlNonNull2)({
-    queries: {
-        hello: /* #__PURE__ */ pure("world"),
-        characters: /* #__PURE__ */ pure([ alice, bob ]),
-        character: function (v) {
-            return pure((function () {
-                if (v.name === "Alice") {
-                    return new Data_Maybe.Just(alice);
-                };
-                if (v.name === "Bob") {
-                    return new Data_Maybe.Just(bob);
-                };
-                return Data_Maybe.Nothing.value;
-            })());
-        }
-    },
-    mutations: {},
-    subscriptions: {}
+var gqlTestSchema = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(gqlSchemaRecordGqlNonNull1)(gqlSchemaRecordGqlNonNull2)(gqlSchemaRecordGqlNonNull2)({
+    hello: /* #__PURE__ */ pure("world"),
+    characters: /* #__PURE__ */ pure([ alice, bob ]),
+    character: function (v) {
+        return pure((function () {
+            if (v.name === "Alice") {
+                return new Data_Maybe.Just(alice);
+            };
+            if (v.name === "Bob") {
+                return new Data_Maybe.Just(bob);
+            };
+            return Data_Maybe.Nothing.value;
+        })());
+    }
 });
 var startGqlTestServer = function __do() {
     var server = fastify({})();
@@ -2178,8 +2174,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1564 = k === "exists";
-                                                                                                                    if ($1564) {
+                                                                                                                    var $1561 = k === "exists";
+                                                                                                                    if ($1561) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;

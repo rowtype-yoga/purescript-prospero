@@ -95,6 +95,9 @@ var wrapResultMaybeMaybe = function () {
 var wrapResultGqlQuery = function () {
     return {};
 };
+var wrapResultGqlMutation = function () {
+    return {};
+};
 var wrapResultArrayArray = function () {
     return {};
 };
@@ -109,6 +112,9 @@ var unwrapFieldMaybe = function () {
     return {};
 };
 var unwrapFieldGqlQuery = function () {
+    return {};
+};
+var unwrapFieldGqlMutation = function () {
     return {};
 };
 var unwrapFieldArray = function () {
@@ -140,6 +146,9 @@ var scalarResultMaybeMaybe = function () {
 };
 var scalarResultIntInt = {};
 var scalarResultGqlQuery = function () {
+    return {};
+};
+var scalarResultGqlMutation = function () {
     return {};
 };
 var scalarResultBooleanBoolea = {};
@@ -422,9 +431,9 @@ var runSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $195 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($196) {
-        return $foreign.jsonToGraphQLArgs($195($196));
+    var $198 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($199) {
+        return $foreign.jsonToGraphQLArgs($198($199));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -619,6 +628,7 @@ export {
     findFieldCons1,
     findFieldCons,
     unwrapFieldGqlQuery,
+    unwrapFieldGqlMutation,
     unwrapFieldOm,
     unwrapFieldArray,
     unwrapFieldMaybe,
@@ -632,10 +642,12 @@ export {
     scalarResultBooleanBoolea,
     scalarResultMaybeMaybe,
     scalarResultGqlQuery,
+    scalarResultGqlMutation,
     scalarResultOm,
     scalarResultRecordFunctio,
     scalarResult,
     wrapResultGqlQuery,
+    wrapResultGqlMutation,
     wrapResultOm,
     wrapResultRecordFunction,
     wrapResultArrayArray,

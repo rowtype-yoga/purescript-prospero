@@ -15,7 +15,7 @@ import Control.Monad.Error.Class (throwError)
 import Effect.Aff (Aff)
 import Effect.Exception (error)
 import Fetch (Method(..), fetch)
-import Prospero.GqlQuery (GqlQuery)
+import Prospero.GqlQuery (GqlQuery, GqlMutation)
 import Prospero.Metadata (class IsGql)
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
@@ -478,6 +478,7 @@ else instance FindField parentName tail name ty => FindField parentName (RL.Cons
 class UnwrapField (fieldType :: Type) (childType :: Type) | fieldType -> childType
 
 instance UnwrapField a child => UnwrapField (GqlQuery args a) child
+else instance UnwrapField a child => UnwrapField (GqlMutation args a) child
 else instance UnwrapField a child => UnwrapField (Om ctx errs a) child
 else instance UnwrapField a child => UnwrapField (Array a) child
 else instance UnwrapField a child => UnwrapField (Maybe a) child
@@ -497,6 +498,7 @@ else instance ScalarResult Number Number
 else instance ScalarResult Boolean Boolean
 else instance ScalarResult a r => ScalarResult (Maybe a) (Maybe r)
 else instance ScalarResult a r => ScalarResult (GqlQuery args a) r
+else instance ScalarResult a r => ScalarResult (GqlMutation args a) r
 else instance ScalarResult a r => ScalarResult (Om ctx errs a) r
 else instance ScalarResult a r => ScalarResult (Record args -> a) r
 else instance ScalarResult a a
@@ -504,6 +506,7 @@ else instance ScalarResult a a
 class WrapResult (fieldType :: Type) (selResult :: Type) (resultType :: Type) | fieldType selResult -> resultType
 
 instance WrapResult a selResult resultType => WrapResult (GqlQuery args a) selResult resultType
+else instance WrapResult a selResult resultType => WrapResult (GqlMutation args a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Om ctx errs a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Record args -> a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Array a) selResult (Array resultType)

@@ -154,7 +154,7 @@ var graphql = /* #__PURE__ */ Prospero_RootResolver.graphql()()()(/* #__PURE__ *
     reflectSymbol: function () {
         return "user";
     }
-})(/* #__PURE__ */ gqlSchemaRecordFunction(fromInputRecordCons)(gqlSchemaArgsCons1)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema2)()))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons1))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(usersIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema2)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()())()()()))()()()(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
+})(/* #__PURE__ */ gqlSchemaRecordFunction(fromInputRecordCons)(gqlSchemaArgsCons1)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaMaybeGqlNullable(gqlSchema2)()))()())()(/* #__PURE__ */ gqlFieldArgsRecordFunctio(gqlSchemaArgsCons1))(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons(usersIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaOm(/* #__PURE__ */ Prospero_Schema.gqlSchemaArrayGqlNonNullG(gqlSchema2)))()(Prospero_Schema.gqlFieldArgsOm)(Prospero_Metadata.hasGqlDescription)(Prospero_Metadata.hasGqlDeprecated)(Prospero_Metadata.hasGqlCost)(Prospero_Metadata.hasGqlCacheControl)(Prospero_Metadata.hasGqlName)(Prospero_Metadata.hasGqlExcluded)(Prospero_Schema.gqlSchemaFieldsNilRow)()()())()()())()()())()()())()()()))(/* #__PURE__ */ gqlSchemaRecordGqlNonNull(/* #__PURE__ */ Prospero_Schema.gqlSchemaFieldsCons({
     reflectSymbol: function () {
         return "addPost";
     }
@@ -285,74 +285,68 @@ var serverHandleErrors = {
 };
 var schema = function (newPostSource) {
     return graphql({
-        queries: {
-            hello: pure("world"),
-            users: bind(asks(function (v) {
-                return v.userRepo;
-            }))(function ($754) {
-                return toOm((function (v) {
-                    return v.findAll;
-                })($754));
-            }),
-            user: function (v) {
-                return bind(asks(function (v1) {
-                    return v1.userRepo;
-                }))(function (r) {
-                    return toOm(r.findByName(v.name));
-                });
-            },
-            posts: bind(asks(function (v) {
-                return v.postRepo;
-            }))(function ($755) {
-                return toOm((function (v) {
-                    return v.findAll;
-                })($755));
-            }),
-            search: function (v) {
-                return bind(ask)(function (v1) {
-                    return bind(toOm(v1.userRepo.findAll))(function (allUsers) {
-                        return bind(toOm(v1.postRepo.findAll))(function (allPosts) {
-                            var t = Data_String_Common.toLower(v.term);
-                            var matchingUsers = mapFlipped1(Data_Array.filter(function (u) {
-                                return Data_String_CodeUnits.contains(t)(Data_String_Common.toLower((un(Dev_Example_Types.User)(u)).name));
-                            })(allUsers))(Dev_Example_Types.UserResult.create);
-                            var matchingPosts = mapFlipped1(Data_Array.filter(function (p) {
-                                return Data_String_CodeUnits.contains(t)(Data_String_Common.toLower((un(Dev_Example_Types.Post)(p)).title));
-                            })(allPosts))(Dev_Example_Types.PostResult.create);
-                            return pure(append(matchingUsers)(matchingPosts));
-                        });
-                    });
-                });
-            }
+        hello: pure("world"),
+        users: bind(asks(function (v) {
+            return v.userRepo;
+        }))(function ($751) {
+            return toOm((function (v) {
+                return v.findAll;
+            })($751));
+        }),
+        user: function (v) {
+            return bind(asks(function (v1) {
+                return v1.userRepo;
+            }))(function (r) {
+                return toOm(r.findByName(v.name));
+            });
         },
-        mutations: {
-            addUser: function (v) {
-                return bind(ask)(function (v1) {
-                    var user = {
-                        name: v.name,
-                        age: 0,
-                        email: v.email,
-                        role: Dev_Example_Types.Viewer.value
-                    };
-                    return discard1(toOm(v1.userRepo.addUser(user)))(function () {
-                        return pure(user);
+        posts: bind(asks(function (v) {
+            return v.postRepo;
+        }))(function ($752) {
+            return toOm((function (v) {
+                return v.findAll;
+            })($752));
+        }),
+        search: function (v) {
+            return bind(ask)(function (v1) {
+                return bind(toOm(v1.userRepo.findAll))(function (allUsers) {
+                    return bind(toOm(v1.postRepo.findAll))(function (allPosts) {
+                        var t = Data_String_Common.toLower(v.term);
+                        var matchingUsers = mapFlipped1(Data_Array.filter(function (u) {
+                            return Data_String_CodeUnits.contains(t)(Data_String_Common.toLower((un(Dev_Example_Types.User)(u)).name));
+                        })(allUsers))(Dev_Example_Types.UserResult.create);
+                        var matchingPosts = mapFlipped1(Data_Array.filter(function (p) {
+                            return Data_String_CodeUnits.contains(t)(Data_String_Common.toLower((un(Dev_Example_Types.Post)(p)).title));
+                        })(allPosts))(Dev_Example_Types.PostResult.create);
+                        return pure(append(matchingUsers)(matchingPosts));
                     });
                 });
-            },
-            addPost: function (v) {
-                return bind(ask)(function (v1) {
-                    var post = Dev_Example_Types.mkPost(v.title)(v.author);
-                    return discard1(toOm(v1.postRepo.addPost(post)))(function () {
-                        return discard1(liftEffect(Prospero_Subscription.emit(newPostSource)(post)))(function () {
-                            return pure(post);
-                        });
-                    });
-                });
-            }
+            });
         },
-        subscriptions: {
-            newPost: newPostSource
-        }
+        addUser: function (v) {
+            return bind(ask)(function (v1) {
+                var user = {
+                    name: v.name,
+                    age: 0,
+                    email: v.email,
+                    role: Dev_Example_Types.Viewer.value
+                };
+                return discard1(toOm(v1.userRepo.addUser(user)))(function () {
+                    return pure(user);
+                });
+            });
+        },
+        addPost: function (v) {
+            return bind(ask)(function (v1) {
+                var post = Dev_Example_Types.mkPost(v.title)(v.author);
+                return discard1(toOm(v1.postRepo.addPost(post)))(function () {
+                    return discard1(liftEffect(Prospero_Subscription.emit(newPostSource)(post)))(function () {
+                        return pure(post);
+                    });
+                });
+            });
+        },
+        newPost: newPostSource
     });
 };
 var serverLayer = /* #__PURE__ */ (function () {

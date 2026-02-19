@@ -18,7 +18,7 @@ import Fetch (Method(..), fetch) as Fetch
 import Prospero.Client (Selection(..), QueryResult(..), runQuery, runSelection) as Client
 import Prospero.Fastify (simpleHandlers, serveGraphQL, SimpleErrs)
 import Prospero.Federation (EntityResolvers)
-import Prospero.GqlQuery (GqlQuery)
+import Prospero.GqlQuery (GqlQuery, GqlMutation)
 import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Metadata (class IsGql, Object)
 import Prospero.ResponseValue (ResponseValue(..))
@@ -51,8 +51,12 @@ type AppQueries =
   , greeting :: GqlQuery Unit String
   }
 
-type AppMutations =
-  { addTodo :: GqlQuery { title :: String } String
+type AppSchema =
+  { users :: GqlQuery Unit (Array User)
+  , user :: GqlQuery { name :: String } (Maybe User)
+  , todos :: GqlQuery Unit (Array Todo)
+  , greeting :: GqlQuery Unit String
+  , addTodo :: GqlMutation { title :: String } String
   }
 
 -- One schema, everything wired together
@@ -70,22 +74,17 @@ appSchema todosRef = do
               _ -> PureStep NullValue
           }
       ]
-  graphql @AppQueries @AppMutations
-    { queries:
-        { users: pure [ User { name: "Alice", email: "alice@app.com" }, User { name: "Bob", email: "bob@app.com" } ]
-        , user: \{ name } -> pure case name of
-            "Alice" -> Just (User { name: "Alice", email: "alice@app.com" })
-            "Bob" -> Just (User { name: "Bob", email: "bob@app.com" })
-            _ -> Nothing
-        , todos: liftEffect (Ref.read todosRef)
-        , greeting: pure "Welcome!"
-        }
-    , mutations:
-        { addTodo: \{ title } -> do
-            liftEffect $ Ref.modify_ (_ <> [ Todo { title, done: false } ]) todosRef
-            pure ("Added: " <> title)
-        }
-    , subscriptions: {}
+  graphql @AppSchema
+    { users: pure [ User { name: "Alice", email: "alice@app.com" }, User { name: "Bob", email: "bob@app.com" } ]
+    , user: \{ name } -> pure case name of
+        "Alice" -> Just (User { name: "Alice", email: "alice@app.com" })
+        "Bob" -> Just (User { name: "Bob", email: "bob@app.com" })
+        _ -> Nothing
+    , todos: liftEffect (Ref.read todosRef)
+    , greeting: pure "Welcome!"
+    , addTodo: \{ title } -> do
+        liftEffect $ Ref.modify_ (_ <> [ Todo { title, done: false } ]) todosRef
+        pure ("Added: " <> title)
     }
     # withFederation entityResolvers
 

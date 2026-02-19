@@ -55,18 +55,14 @@ type Ctx = { characterRepo :: CharacterRepo }
 type Errs = (wrongArgumentType :: String)
 
 schema :: forall gql. GraphQL Ctx Errs gql
-schema = graphql @Queries @{}
-  { queries:
-      { hello: pure "world"
-      , characters: do
-          { characterRepo } <- ask
-          characterRepo.findAll # toOm
-      , character: \{ name } -> do
-          { characterRepo } <- ask
-          characterRepo.findByName name # toOm
-      }
-  , mutations: {}
-  , subscriptions: {}
+schema = graphql @Queries
+  { hello: pure "world"
+  , characters: do
+      { characterRepo } <- ask
+      characterRepo.findAll # toOm
+  , character: \{ name } -> do
+      { characterRepo } <- ask
+      characterRepo.findByName name # toOm
   }
 
 -- Errors
