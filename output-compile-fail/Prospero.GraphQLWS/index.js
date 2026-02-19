@@ -16,7 +16,6 @@ import * as Data_Unit from "../Data.Unit/index.js";
 import * as Effect from "../Effect/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
-import * as Effect_Ref from "../Effect.Ref/index.js";
 import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_Execution from "../Prospero.Execution/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
@@ -26,6 +25,7 @@ import * as Prospero_Parser_AST from "../Prospero.Parser.AST/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Prospero_RootResolver from "../Prospero.RootResolver/index.js";
 import * as Prospero_WebSocket from "../Prospero.WebSocket/index.js";
+import * as Ref_Lifted from "../Ref.Lifted/index.js";
 import * as Yoga_JSON from "../Yoga.JSON/index.js";
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var fromFoldable = /* #__PURE__ */ Data_Map_Internal.fromFoldable(Data_Ord.ordString)(Data_Foldable.foldableArray);
@@ -57,17 +57,21 @@ var writeJSON1 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeig
 })(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()())))(writeForeignFieldsCons2)()()())()()()));
 var writeJSON2 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ writeForeignFieldsCons(writeForeignFieldsCons2)()()()));
 var fromFoldable1 = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
+var modify = /* #__PURE__ */ Ref_Lifted.modify(Effect_Class.monadEffectEffect);
 var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
 var bind2 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var discard1 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
+var $$new = /* #__PURE__ */ Ref_Lifted["new"](Effect_Class.monadEffectEffect);
 var writeJSON3 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(writeForeignFieldsCons2));
+var read = /* #__PURE__ */ Ref_Lifted.read(Effect_Class.monadEffectEffect);
 var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var $$delete = /* #__PURE__ */ Data_Map_Internal["delete"](Data_Ord.ordString);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Effect.applicativeEffect);
 var traverse_ = /* #__PURE__ */ Data_Foldable.traverse_(Effect.applicativeEffect)(Data_List_Types.foldableList);
 var identity = /* #__PURE__ */ Control_Category.identity(Control_Category.categoryFn);
+var write = /* #__PURE__ */ Ref_Lifted.write(Effect_Class.monadEffectEffect);
 var ConnectionInit = /* #__PURE__ */ (function () {
     function ConnectionInit() {
 
@@ -276,7 +280,7 @@ var handleSubscribe = function (schema) {
                                                     return Prospero_WebSocket.send(ws)(encodeNext(id)(resp));
                                                 }
                                             })();
-                                            return Effect_Ref.modify_(insert(id)(unsub))(subs)();
+                                            return modify(insert(id)(unsub))(subs)();
                                         };
                                     };
                                     return Prospero_WebSocket.send(ws)(encodeError(id)("Subscription must select exactly one field"));
@@ -301,7 +305,7 @@ var handleGraphQLWS = function (schema) {
         return function (onSubscribe) {
             return function (ws) {
                 return function __do() {
-                    var subs = Effect_Ref["new"](Data_Map_Internal.empty)();
+                    var subs = $$new(Data_Map_Internal.empty)();
                     Prospero_WebSocket.onMessage(ws)(function (msg) {
                         var v = parseMessage(msg);
                         if (v instanceof Data_Maybe.Just && v.value0 instanceof ConnectionInit) {
@@ -319,11 +323,11 @@ var handleGraphQLWS = function (schema) {
                         };
                         if (v instanceof Data_Maybe.Just && v.value0 instanceof Complete) {
                             return function __do() {
-                                var currentSubs = Effect_Ref.read(subs)();
+                                var currentSubs = read(subs)();
                                 var v1 = lookup(v.value0.value0)(currentSubs);
                                 if (v1 instanceof Data_Maybe.Just) {
                                     v1.value0();
-                                    return Effect_Ref.modify_($$delete(v.value0.value0))(subs)();
+                                    return modify($$delete(v.value0.value0))(subs)();
                                 };
                                 if (v1 instanceof Data_Maybe.Nothing) {
                                     return Data_Unit.unit;
@@ -337,9 +341,9 @@ var handleGraphQLWS = function (schema) {
                         throw new Error("Failed pattern match at Prospero.GraphQLWS (line 49, column 5 - line 63, column 27): " + [ v.constructor.name ]);
                     })();
                     return Prospero_WebSocket.onClose(ws)(function __do() {
-                        var currentSubs = Effect_Ref.read(subs)();
+                        var currentSubs = read(subs)();
                         traverse_(identity)(Data_Map_Internal.values(currentSubs))();
-                        return Effect_Ref.write(Data_Map_Internal.empty)(subs)();
+                        return write(Data_Map_Internal.empty)(subs)();
                     })();
                 };
             };

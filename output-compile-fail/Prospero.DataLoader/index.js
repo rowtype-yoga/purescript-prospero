@@ -10,32 +10,35 @@ import * as Data_Semigroup from "../Data.Semigroup/index.js";
 import * as Data_Unit from "../Data.Unit/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Aff_AVar from "../Effect.Aff.AVar/index.js";
-import * as Effect_Class from "../Effect.Class/index.js";
-import * as Effect_Ref from "../Effect.Ref/index.js";
-var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
-var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
-var bind1 = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
+import * as Ref_Lifted from "../Ref.Lifted/index.js";
+var bind = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
+var $$new = /* #__PURE__ */ Ref_Lifted["new"](Effect_Aff.monadEffectAff);
+var pure = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
+var read = /* #__PURE__ */ Ref_Lifted.read(Effect_Aff.monadEffectAff);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Effect_Aff.bindAff);
+var write = /* #__PURE__ */ Ref_Lifted.write(Effect_Aff.monadEffectAff);
 var unless = /* #__PURE__ */ Control_Applicative.unless(Effect_Aff.applicativeAff);
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var traverse_ = /* #__PURE__ */ Data_Foldable.traverse_(Effect_Aff.applicativeAff)(Data_Foldable.foldableArray);
 var $$void = /* #__PURE__ */ Data_Functor["void"](Effect_Aff.functorAff);
+var modify = /* #__PURE__ */ Ref_Lifted.modify(Effect_Aff.monadEffectAff);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var DataLoader = function (x) {
     return x;
 };
 var mkDataLoader = function (dictOrd) {
     return function (batch) {
-        return liftEffect(function __do() {
-            var cache = Effect_Ref["new"](Data_Map_Internal.empty)();
-            var queue = Effect_Ref["new"]([  ])();
-            var scheduled = Effect_Ref["new"](false)();
-            return {
-                batch: batch,
-                cache: cache,
-                queue: queue,
-                scheduled: scheduled
-            };
+        return bind($$new(Data_Map_Internal.empty))(function (cache) {
+            return bind($$new([  ]))(function (queue) {
+                return bind($$new(false))(function (scheduled) {
+                    return pure({
+                        batch: batch,
+                        cache: cache,
+                        queue: queue,
+                        scheduled: scheduled
+                    });
+                });
+            });
         });
     };
 };
@@ -49,19 +52,19 @@ var dispatch = function (dictOrd) {
                     return Effect_Aff_AVar.put(v1.value0)(item["var"]);
                 };
                 if (v1 instanceof Data_Maybe.Nothing) {
-                    return pure1(Data_Unit.unit);
+                    return pure(Data_Unit.unit);
                 };
-                throw new Error("Failed pattern match at Prospero.DataLoader (line 69, column 23 - line 71, column 25): " + [ v1.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.DataLoader (line 68, column 23 - line 70, column 25): " + [ v1.constructor.name ]);
             };
         };
-        return bind1(liftEffect(Effect_Ref.read(v.queue)))(function (items) {
-            return discard(liftEffect(Effect_Ref.write([  ])(v.queue)))(function () {
-                return discard(liftEffect(Effect_Ref.write(false)(v.scheduled)))(function () {
+        return bind(read(v.queue))(function (items) {
+            return discard(write([  ])(v.queue))(function () {
+                return discard(write(false)(v.scheduled))(function () {
                     return unless(Data_Array["null"](items))((function () {
                         var keys = map(function (v1) {
                             return v1.key;
                         })(items);
-                        return bind1(v.batch(keys))(function (results) {
+                        return bind(v.batch(keys))(function (results) {
                             return traverse_(fill(results))(items);
                         });
                     })());
@@ -73,8 +76,8 @@ var dispatch = function (dictOrd) {
 var ensureScheduled = function (dictOrd) {
     var dispatch1 = dispatch(dictOrd);
     return function (v) {
-        return bind1(liftEffect(Effect_Ref.read(v.scheduled)))(function (alreadyScheduled) {
-            return unless(alreadyScheduled)(discard(liftEffect(Effect_Ref.write(true)(v.scheduled)))(function () {
+        return bind(read(v.scheduled))(function (alreadyScheduled) {
+            return unless(alreadyScheduled)(discard(write(true)(v.scheduled))(function () {
                 return $$void(Effect_Aff.forkAff(discard(Effect_Aff.delay(0.0))(function () {
                     return dispatch1(v);
                 })));
@@ -88,20 +91,20 @@ var load = function (dictOrd) {
     var ensureScheduled1 = ensureScheduled(dictOrd);
     return function (v) {
         return function (key) {
-            return bind1(liftEffect(Effect_Ref.read(v.cache)))(function (cached) {
+            return bind(read(v.cache))(function (cached) {
                 var v1 = lookup(key)(cached);
                 if (v1 instanceof Data_Maybe.Just) {
                     return Effect_Aff_AVar.read(v1.value0);
                 };
                 if (v1 instanceof Data_Maybe.Nothing) {
-                    return bind1(Effect_Aff_AVar.empty)(function (avar) {
-                        return discard(liftEffect(Effect_Ref.modify_(insert(key)(avar))(v.cache)))(function () {
-                            return discard(liftEffect(Effect_Ref.modify_(function (v2) {
+                    return bind(Effect_Aff_AVar.empty)(function (avar) {
+                        return discard(modify(insert(key)(avar))(v.cache))(function () {
+                            return discard(modify(function (v2) {
                                 return append(v2)([ {
                                     key: key,
                                     "var": avar
                                 } ]);
-                            })(v.queue)))(function () {
+                            })(v.queue))(function () {
                                 return discard(ensureScheduled1(v))(function () {
                                     return Effect_Aff_AVar.read(avar);
                                 });
@@ -109,7 +112,7 @@ var load = function (dictOrd) {
                         });
                     });
                 };
-                throw new Error("Failed pattern match at Prospero.DataLoader (line 41, column 3 - line 48, column 21): " + [ v1.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.DataLoader (line 40, column 3 - line 47, column 21): " + [ v1.constructor.name ]);
             });
         };
     };

@@ -6,6 +6,7 @@ import * as Control_Monad_Error_Class from "../Control.Monad.Error.Class/index.j
 import * as Data_Array from "../Data.Array/index.js";
 import * as Data_Array_NonEmpty from "../Data.Array.NonEmpty/index.js";
 import * as Data_Either from "../Data.Either/index.js";
+import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_HTTP_Method from "../Data.HTTP.Method/index.js";
 import * as Data_List_Types from "../Data.List.Types/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
@@ -13,19 +14,27 @@ import * as Data_Monoid from "../Data.Monoid/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_String_Common from "../Data.String.Common/index.js";
 import * as Data_Symbol from "../Data.Symbol/index.js";
+import * as Data_Unit from "../Data.Unit/index.js";
+import * as Effect from "../Effect/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
+import * as Effect_Aff_AVar from "../Effect.Aff.AVar/index.js";
+import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Exception from "../Effect.Exception/index.js";
 import * as Fetch from "../Fetch/index.js";
 import * as Fetch_Internal_Request from "../Fetch.Internal.Request/index.js";
 import * as Fetch_Internal_RequestBody from "../Fetch.Internal.RequestBody/index.js";
 import * as Foreign from "../Foreign/index.js";
+import * as Prospero_Client_WebSocket from "../Prospero.Client.WebSocket/index.js";
+import * as Ref_Lifted from "../Ref.Lifted/index.js";
 import * as Type_Proxy from "../Type.Proxy/index.js";
 import * as Yoga_JSON from "../Yoga.JSON/index.js";
-var writeJSON = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ Yoga_JSON.writeForeignRecord()(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons({
+var writeForeignRecord = /* #__PURE__ */ Yoga_JSON.writeForeignRecord();
+var writeForeignRecord1 = /* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons({
     reflectSymbol: function () {
         return "query";
     }
-})(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()()));
+})(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()());
+var writeJSON = /* #__PURE__ */ Yoga_JSON.writeJSON(writeForeignRecord1);
 var bind = /* #__PURE__ */ Control_Bind.bind(Effect_Aff.bindAff);
 var fetch = /* #__PURE__ */ Fetch.fetch()()(/* #__PURE__ */ Fetch_Internal_Request.toCoreRequestOptionsRowRo()()(/* #__PURE__ */ Fetch_Internal_Request.toCoreRequestOptionsHelpe1(/* #__PURE__ */ Fetch_Internal_Request.toCoreRequestOptionsConve7(Fetch_Internal_RequestBody.toRequestBodyString))()()()({
     reflectSymbol: function () {
@@ -44,8 +53,76 @@ var throwError = /* #__PURE__ */ Control_Monad_Error_Class.throwError(Effect_Aff
 var show = /* #__PURE__ */ Data_Show.show(/* #__PURE__ */ Data_List_Types.showNonEmptyList(Foreign.showForeignError));
 var pure = /* #__PURE__ */ Control_Applicative.pure(Effect_Aff.applicativeAff);
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Data_Maybe.bindMaybe);
+var readForeignRecord = /* #__PURE__ */ Yoga_JSON.readForeignRecord();
+var typeIsSymbol = {
+    reflectSymbol: function () {
+        return "type";
+    }
+};
+var readJSON_ = /* #__PURE__ */ Yoga_JSON.readJSON_(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(typeIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()()));
+var payloadIsSymbol = {
+    reflectSymbol: function () {
+        return "payload";
+    }
+};
+var readForeignFieldsCons = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(payloadIsSymbol);
+var readJSON_1 = /* #__PURE__ */ Yoga_JSON.readJSON_(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(Yoga_JSON.readForeignForeign)(Yoga_JSON.readForeignFieldsNilRowRo)()()));
+var readJSON_2 = /* #__PURE__ */ Yoga_JSON.readJSON_(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons({
+    reflectSymbol: function () {
+        return "message";
+    }
+})(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())))(Yoga_JSON.readForeignFieldsNilRowRo)()()));
 var bind2 = /* #__PURE__ */ Control_Bind.bind(Control_Bind.bindArray);
 var intercalate = /* #__PURE__ */ Data_Array.intercalate(Data_Monoid.monoidString);
+var $$new = /* #__PURE__ */ Ref_Lifted["new"](Effect_Aff.monadEffectAff);
+var read = /* #__PURE__ */ Ref_Lifted.read(Effect_Class.monadEffectEffect);
+var writeForeignFieldsCons = /* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(typeIsSymbol)(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()();
+var writeJSON1 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(writeForeignFieldsCons));
+var $$void = /* #__PURE__ */ Data_Functor["void"](Effect_Aff.functorAff);
+var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect.applicativeEffect);
+var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
+var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
+var discard1 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
+var write = /* #__PURE__ */ Ref_Lifted.write(Effect_Aff.monadEffectAff);
+var writeForeignFieldsCons1 = /* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons({
+    reflectSymbol: function () {
+        return "id";
+    }
+})(Yoga_JSON.writeForeignString);
+var writeJSON2 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ writeForeignFieldsCons1(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(payloadIsSymbol)(writeForeignRecord1)(writeForeignFieldsCons)()()())()()()));
+var writeJSON3 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ writeForeignFieldsCons1(writeForeignFieldsCons)()()()));
+var ConnectionAck = /* #__PURE__ */ (function () {
+    function ConnectionAck() {
+
+    };
+    ConnectionAck.value = new ConnectionAck();
+    return ConnectionAck;
+})();
+var Next = /* #__PURE__ */ (function () {
+    function Next(value0) {
+        this.value0 = value0;
+    };
+    Next.create = function (value0) {
+        return new Next(value0);
+    };
+    return Next;
+})();
+var ServerError = /* #__PURE__ */ (function () {
+    function ServerError(value0) {
+        this.value0 = value0;
+    };
+    ServerError.create = function (value0) {
+        return new ServerError(value0);
+    };
+    return ServerError;
+})();
+var ServerComplete = /* #__PURE__ */ (function () {
+    function ServerComplete() {
+
+    };
+    ServerComplete.value = new ServerComplete();
+    return ServerComplete;
+})();
 var Selection = function (x) {
     return x;
 };
@@ -88,6 +165,9 @@ var wrapResultOm = function () {
 var wrapResultMaybeMaybe = function () {
     return {};
 };
+var wrapResultGqlSubscription = function () {
+    return {};
+};
 var wrapResultGqlQuery = function () {
     return {};
 };
@@ -112,6 +192,9 @@ var unwrapFieldOm = function () {
     return {};
 };
 var unwrapFieldMaybe = function () {
+    return {};
+};
+var unwrapFieldGqlSubscriptio = function () {
     return {};
 };
 var unwrapFieldGqlQuery = function () {
@@ -182,6 +265,9 @@ var scalarResultMaybeMaybe = function () {
     return {};
 };
 var scalarResultIntInt = {};
+var scalarResultGqlSubscripti = function () {
+    return {};
+};
 var scalarResultGqlQuery = function () {
     return {};
 };
@@ -930,6 +1016,7 @@ var extractMemberNameConstruc = function () {
     return {};
 };
 var extractArgsRow = {};
+var extractArgsGqlSubscriptio = {};
 var extractArgsGqlQueryUnitRo = {};
 var extractArgsGqlQueryRecord = {};
 var extractArgsGqlMutationUni = {};
@@ -951,7 +1038,7 @@ var appendRLConsCons = function () {
     return {};
 };
 var runSelectionWith = function (dictReadForeign) {
-    var read = Yoga_JSON.read(dictReadForeign);
+    var read1 = Yoga_JSON.read(dictReadForeign);
     return function (dictWriteForeign) {
         return function (prefix) {
             return function (url) {
@@ -968,7 +1055,7 @@ var runSelectionWith = function (dictReadForeign) {
                             }
                         }))(function (v1) {
                             return bind(v1.json)(function (foreign_) {
-                                var v2 = read(foreign_);
+                                var v2 = read1(foreign_);
                                 if (v2 instanceof Data_Either.Left) {
                                     return throwError(Effect_Exception.error(show(v2.value0)));
                                 };
@@ -989,10 +1076,10 @@ var runSelectionWith = function (dictReadForeign) {
                                                 message: "No data returned"
                                             }));
                                         };
-                                        throw new Error("Failed pattern match at Prospero.Client (line 105, column 12 - line 109, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                        throw new Error("Failed pattern match at Prospero.Client (line 112, column 12 - line 116, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
                                     })());
                                 };
-                                throw new Error("Failed pattern match at Prospero.Client (line 102, column 3 - line 109, column 94): " + [ v2.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Client (line 109, column 3 - line 116, column 94): " + [ v2.constructor.name ]);
                             });
                         });
                     };
@@ -1014,9 +1101,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $332 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($333) {
-        return $foreign.jsonToGraphQLArgs($332($333));
+    var $451 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($452) {
+        return $foreign.jsonToGraphQLArgs($451($452));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1026,6 +1113,34 @@ var withArgs = function (dictWriteForeign) {
             return renderArgs1(args) + (" " + v);
         };
     };
+};
+var parseServerMessage = function (str) {
+    return bind1(readJSON_(str))(function (v) {
+        if (v.type === "connection_ack") {
+            return new Data_Maybe.Just(ConnectionAck.value);
+        };
+        if (v.type === "next") {
+            return bind1(readJSON_1(str))(function (v1) {
+                return new Data_Maybe.Just(new Next(v1.payload));
+            });
+        };
+        if (v.type === "error") {
+            return bind1(readJSON_2(str))(function (v1) {
+                var v2 = Data_Array.head(v1.payload);
+                if (v2 instanceof Data_Maybe.Just) {
+                    return new Data_Maybe.Just(new ServerError(v2.value0.message));
+                };
+                if (v2 instanceof Data_Maybe.Nothing) {
+                    return new Data_Maybe.Just(new ServerError("Unknown error"));
+                };
+                throw new Error("Failed pattern match at Prospero.Client (line 232, column 7 - line 234, column 54): " + [ v2.constructor.name ]);
+            });
+        };
+        if (v.type === "complete") {
+            return new Data_Maybe.Just(ServerComplete.value);
+        };
+        return Data_Maybe.Nothing.value;
+    });
 };
 var normalizeFieldList = function (s) {
     var words = bind2(Data_String_Common.split(",")(s))(Data_String_Common.split(" "));
@@ -1067,6 +1182,113 @@ var runQuery = function () {
                                 return function (url) {
                                     return function (params) {
                                         return runSelection1(url)(params)(selection2);
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
+var subscriptionSelection = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function (dictIsSymbol) {
+                        return "{ " + (renderGql(dictIsSymbol)(Type_Proxy["Proxy"].value) + " }");
+                    };
+                };
+            };
+        };
+    };
+};
+var subscriptionSelection1 = /* #__PURE__ */ subscriptionSelection()()()()();
+var subscribe = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function (dictWriteForeign) {
+                        return function (dictReadForeign) {
+                            var read1 = Yoga_JSON.read(dictReadForeign);
+                            return function (dictIsSymbol) {
+                                var subscriptionSelection2 = subscriptionSelection1(dictIsSymbol);
+                                return function (url) {
+                                    return function (params) {
+                                        return function (callback) {
+                                            var query = "subscription " + $foreign.substituteParams(subscriptionSelection2)(params);
+                                            return bind(Effect_Aff_AVar.empty)(function (ackVar) {
+                                                return bind($$new(Data_Unit.unit))(function (wsRef) {
+                                                    var onOpen = function __do() {
+                                                        var ws = read(wsRef)();
+                                                        return Prospero_Client_WebSocket.send(ws)(writeJSON1({
+                                                            type: "connection_init"
+                                                        }))();
+                                                    };
+                                                    var onMessage = function (msg) {
+                                                        var v1 = parseServerMessage(msg);
+                                                        if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ConnectionAck) {
+                                                            return Effect_Aff.launchAff_($$void(Effect_Aff_AVar.tryPut(Data_Unit.unit)(ackVar)));
+                                                        };
+                                                        if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Next) {
+                                                            var v2 = read1(v1.value0.value0);
+                                                            if (v2 instanceof Data_Either.Right) {
+                                                                var v3 = bind1(v2.value0.errors)(Data_Array_NonEmpty.fromArray);
+                                                                if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Nothing) {
+                                                                    return callback(new Success(v2.value0.data.value0));
+                                                                };
+                                                                if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Just) {
+                                                                    return callback(new PartialSuccess(v2.value0.data.value0, v3.value0));
+                                                                };
+                                                                if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Just) {
+                                                                    return callback(new Failure(v3.value0));
+                                                                };
+                                                                if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Nothing) {
+                                                                    return pure1(Data_Unit.unit);
+                                                                };
+                                                                throw new Error("Failed pattern match at Prospero.Client (line 199, column 13 - line 203, column 44): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                                            };
+                                                            if (v2 instanceof Data_Either.Left) {
+                                                                return pure1(Data_Unit.unit);
+                                                            };
+                                                            throw new Error("Failed pattern match at Prospero.Client (line 197, column 9 - line 204, column 30): " + [ v2.constructor.name ]);
+                                                        };
+                                                        if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ServerError) {
+                                                            return callback(new Failure(Data_Array_NonEmpty.singleton({
+                                                                message: v1.value0.value0
+                                                            })));
+                                                        };
+                                                        return pure1(Data_Unit.unit);
+                                                    };
+                                                    return bind(liftEffect(Prospero_Client_WebSocket.connect(url)(onOpen)(onMessage)(pure1(Data_Unit.unit))(function (v1) {
+                                                        return pure1(Data_Unit.unit);
+                                                    })))(function (ws) {
+                                                        return discard1(write(ws)(wsRef))(function () {
+                                                            return discard1(Effect_Aff_AVar.take(ackVar))(function () {
+                                                                return discard1(liftEffect(Prospero_Client_WebSocket.send(ws)(writeJSON2({
+                                                                    type: "subscribe",
+                                                                    id: "1",
+                                                                    payload: {
+                                                                        query: query
+                                                                    }
+                                                                }))))(function () {
+                                                                    return pure(function __do() {
+                                                                        Prospero_Client_WebSocket.send(ws)(writeJSON3({
+                                                                            type: "complete",
+                                                                            id: "1"
+                                                                        }))();
+                                                                        return Prospero_Client_WebSocket.close(ws)();
+                                                                    });
+                                                                });
+                                                            });
+                                                        });
+                                                    });
+                                                });
+                                            });
+                                        };
                                     };
                                 };
                             };
@@ -1132,6 +1354,13 @@ export {
     runQuery,
     mutationSelection,
     runMutation,
+    subscriptionSelection,
+    subscribe,
+    ConnectionAck,
+    Next,
+    ServerError,
+    ServerComplete,
+    parseServerMessage,
     renderGql,
     normalizeFieldList,
     recordRowRecord,
@@ -1257,6 +1486,7 @@ export {
     findFieldCons,
     unwrapFieldGqlQuery,
     unwrapFieldGqlMutation,
+    unwrapFieldGqlSubscriptio,
     unwrapFieldOm,
     unwrapFieldArray,
     unwrapFieldMaybe,
@@ -1271,11 +1501,13 @@ export {
     scalarResultMaybeMaybe,
     scalarResultGqlQuery,
     scalarResultGqlMutation,
+    scalarResultGqlSubscripti,
     scalarResultOm,
     scalarResultRecordFunctio,
     scalarResult,
     wrapResultGqlQuery,
     wrapResultGqlMutation,
+    wrapResultGqlSubscription,
     wrapResultOm,
     wrapResultRecordFunction,
     wrapResultArrayArray,
@@ -1285,6 +1517,7 @@ export {
     extractArgsGqlMutationRec,
     extractArgsGqlQueryUnitRo,
     extractArgsGqlMutationUni,
+    extractArgsGqlSubscriptio,
     extractArgsRow,
     childKindRecordUnit,
     childKind,

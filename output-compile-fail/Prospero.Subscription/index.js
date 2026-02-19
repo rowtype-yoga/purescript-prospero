@@ -3,9 +3,14 @@ import * as Data_Foldable from "../Data.Foldable/index.js";
 import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Effect from "../Effect/index.js";
-import * as Effect_Ref from "../Effect.Ref/index.js";
+import * as Effect_Class from "../Effect.Class/index.js";
+import * as Ref_Lifted from "../Ref.Lifted/index.js";
+var modifyAndRead = /* #__PURE__ */ Ref_Lifted.modifyAndRead(Effect_Class.monadEffectEffect);
+var modify = /* #__PURE__ */ Ref_Lifted.modify(Effect_Class.monadEffectEffect);
 var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordInt);
 var $$delete = /* #__PURE__ */ Data_Map_Internal["delete"](Data_Ord.ordInt);
+var $$new = /* #__PURE__ */ Ref_Lifted["new"](Effect_Class.monadEffectEffect);
+var read = /* #__PURE__ */ Ref_Lifted.read(Effect_Class.monadEffectEffect);
 var traverse_ = /* #__PURE__ */ Data_Foldable.traverse_(Effect.applicativeEffect)(Data_Map_Internal.foldableMap);
 var EventSource = function (x) {
     return x;
@@ -13,17 +18,17 @@ var EventSource = function (x) {
 var subscribe = function (v) {
     return function (listener) {
         return function __do() {
-            var id = Effect_Ref.modify(function (v1) {
+            var id = modifyAndRead(function (v1) {
                 return v1 + 1 | 0;
             })(v.nextId)();
-            Effect_Ref.modify_(insert(id)(listener))(v.listeners)();
-            return Effect_Ref.modify_($$delete(id))(v.listeners);
+            modify(insert(id)(listener))(v.listeners)();
+            return modify($$delete(id))(v.listeners);
         };
     };
 };
 var mkEventSource = function __do() {
-    var listeners = Effect_Ref["new"](Data_Map_Internal.empty)();
-    var nextId = Effect_Ref["new"](0)();
+    var listeners = $$new(Data_Map_Internal.empty)();
+    var nextId = $$new(0)();
     return {
         listeners: listeners,
         nextId: nextId
@@ -32,7 +37,7 @@ var mkEventSource = function __do() {
 var emit = function (v) {
     return function (value) {
         return function __do() {
-            var ls = Effect_Ref.read(v.listeners)();
+            var ls = read(v.listeners)();
             return traverse_(function (f) {
                 return f(value);
             })(ls)();

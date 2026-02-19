@@ -9,18 +9,22 @@ import * as Data_Semigroup from "../Data.Semigroup/index.js";
 import * as Data_Time_Duration from "../Data.Time.Duration/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Now from "../Effect.Now/index.js";
-import * as Effect_Ref from "../Effect.Ref/index.js";
 import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
+import * as Ref_Lifted from "../Ref.Lifted/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 var fromHomogeneous = /* #__PURE__ */ Foreign_Object.fromHomogeneous();
+var $$new = /* #__PURE__ */ Ref_Lifted["new"](Effect_Class.monadEffectEffect);
 var bind1 = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Yoga_Om.bindOm);
+var write = /* #__PURE__ */ Ref_Lifted.write(Yoga_Om.monadEffectOm);
 var un = /* #__PURE__ */ Data_Newtype.un();
+var read = /* #__PURE__ */ Ref_Lifted.read(Yoga_Om.monadEffectOm);
 var map = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var pure1 = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
+var modify = /* #__PURE__ */ Ref_Lifted.modify(Yoga_Om.monadEffectOm);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
 var traceToResponseValue = function (t) {
     return new Prospero_ResponseValue.ObjectValue(fromHomogeneous({
@@ -32,16 +36,16 @@ var traceToResponseValue = function (t) {
     }));
 };
 var apolloTracing = function __do() {
-    var tracesRef = Effect_Ref["new"]([  ])();
-    var startRef = Effect_Ref["new"](0.0)();
+    var tracesRef = $$new([  ])();
+    var startRef = $$new(0.0)();
     return [ new Prospero_Wrapper.WrapOverall(function (inner) {
         return function (queryStr) {
             return bind1(liftEffect(Effect_Now.now))(function (startTime) {
-                return discard(liftEffect(Effect_Ref.write(un(Data_Time_Duration.Milliseconds)(Data_DateTime_Instant.unInstant(startTime)))(startRef)))(function () {
-                    return discard(liftEffect(Effect_Ref.write([  ])(tracesRef)))(function () {
+                return discard(write(un(Data_Time_Duration.Milliseconds)(Data_DateTime_Instant.unInstant(startTime)))(startRef))(function () {
+                    return discard(write([  ])(tracesRef))(function () {
                         return bind1(inner(queryStr))(function (resp) {
                             return bind1(liftEffect(Effect_Now.now))(function (endTime) {
-                                return bind1(liftEffect(Effect_Ref.read(tracesRef)))(function (traces) {
+                                return bind1(read(tracesRef))(function (traces) {
                                     var startMs = un(Data_Time_Duration.Milliseconds)(Data_DateTime_Instant.unInstant(startTime));
                                     var endMs = un(Data_Time_Duration.Milliseconds)(Data_DateTime_Instant.unInstant(endTime));
                                     var durationNs = Data_Int.round((endMs - startMs) * 1000000.0);
@@ -68,21 +72,21 @@ var apolloTracing = function __do() {
         return function (fieldName) {
             return function (action) {
                 return bind1(liftEffect(Effect_Now.now))(function (start) {
-                    return bind1(liftEffect(Effect_Ref.read(startRef)))(function (queryStart) {
+                    return bind1(read(startRef))(function (queryStart) {
                         return bind1(action)(function (result) {
                             return bind1(liftEffect(Effect_Now.now))(function (end) {
                                 var startMs = un(Data_Time_Duration.Milliseconds)(Data_DateTime_Instant.unInstant(start));
                                 var endMs = un(Data_Time_Duration.Milliseconds)(Data_DateTime_Instant.unInstant(end));
                                 var startOffsetNs = Data_Int.round((startMs - queryStart) * 1000000.0);
                                 var durationNs = Data_Int.round((endMs - startMs) * 1000000.0);
-                                return discard(liftEffect(Effect_Ref.modify_(function (v) {
+                                return discard(modify(function (v) {
                                     return append(v)([ {
                                         parentType: typeName,
                                         fieldName: fieldName,
                                         startOffset: startOffsetNs,
                                         duration: durationNs
                                     } ]);
-                                })(tracesRef)))(function () {
+                                })(tracesRef))(function () {
                                     return pure1(result);
                                 });
                             });

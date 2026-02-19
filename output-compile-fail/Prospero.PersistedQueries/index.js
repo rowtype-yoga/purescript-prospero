@@ -5,29 +5,30 @@ import * as Data_Map_Internal from "../Data.Map.Internal/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
-import * as Effect_Ref from "../Effect.Ref/index.js";
 import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_Crypto from "../Prospero.Crypto/index.js";
 import * as Prospero_GraphQLError from "../Prospero.GraphQLError/index.js";
 import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
+import * as Ref_Lifted from "../Ref.Lifted/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
-var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Yoga_Om.monadEffectOm);
+var read = /* #__PURE__ */ Ref_Lifted.read(Yoga_Om.monadEffectOm);
 var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit)(Yoga_Om.bindOm);
+var modify = /* #__PURE__ */ Ref_Lifted.modify(Yoga_Om.monadEffectOm);
 var insert = /* #__PURE__ */ Data_Map_Internal.insert(Data_Ord.ordString);
-var mkCache = /* #__PURE__ */ Effect_Ref["new"](Data_Map_Internal.empty);
+var mkCache = /* #__PURE__ */ Ref_Lifted["new"](Effect_Class.monadEffectEffect)(Data_Map_Internal.empty);
 var extractHash = function (v) {
     var v1 = function (v2) {
         return Data_Maybe.Nothing.value;
     };
     if (v instanceof Prospero_ResponseValue.ObjectValue) {
-        var $15 = Foreign_Object.lookup("persistedQuery")(v.value0);
-        if ($15 instanceof Data_Maybe.Just && $15.value0 instanceof Prospero_ResponseValue.ObjectValue) {
-            var $16 = Foreign_Object.lookup("sha256Hash")($15.value0.value0);
-            if ($16 instanceof Data_Maybe.Just && $16.value0 instanceof Prospero_ResponseValue.StringValue) {
-                return new Data_Maybe.Just($16.value0.value0);
+        var $17 = Foreign_Object.lookup("persistedQuery")(v.value0);
+        if ($17 instanceof Data_Maybe.Just && $17.value0 instanceof Prospero_ResponseValue.ObjectValue) {
+            var $18 = Foreign_Object.lookup("sha256Hash")($17.value0.value0);
+            if ($18 instanceof Data_Maybe.Just && $18.value0 instanceof Prospero_ResponseValue.StringValue) {
+                return new Data_Maybe.Just($18.value0.value0);
             };
             return v1(true);
         };
@@ -50,7 +51,7 @@ var persistedQueries = function (cache) {
                         };
                     })() ]);
                     var lookupAndExecute = function (h) {
-                        return bind(liftEffect(Effect_Ref.read(cache)))(function (cached) {
+                        return bind(read(cache))(function (cached) {
                             var v = lookup(h)(cached);
                             if (v instanceof Data_Maybe.Just) {
                                 return execute(schema)({
@@ -62,7 +63,7 @@ var persistedQueries = function (cache) {
                             if (v instanceof Data_Maybe.Nothing) {
                                 return pure(notFoundResponse);
                             };
-                            throw new Error("Failed pattern match at Prospero.PersistedQueries (line 50, column 5 - line 52, column 39): " + [ v.constructor.name ]);
+                            throw new Error("Failed pattern match at Prospero.PersistedQueries (line 49, column 5 - line 51, column 39): " + [ v.constructor.name ]);
                         });
                     };
                     var hash = extractHash(extensions);
@@ -74,15 +75,15 @@ var persistedQueries = function (cache) {
                             return lookupAndExecute(hash.value0);
                         };
                         var actual = Prospero_Crypto.sha256(req.query);
-                        var $26 = actual !== hash.value0;
-                        if ($26) {
+                        var $28 = actual !== hash.value0;
+                        if ($28) {
                             return pure(notFoundResponse);
                         };
-                        return discard(liftEffect(Effect_Ref.modify_(insert(hash.value0)(req.query))(cache)))(function () {
+                        return discard(modify(insert(hash.value0)(req.query))(cache))(function () {
                             return execute(schema)(req);
                         });
                     };
-                    throw new Error("Failed pattern match at Prospero.PersistedQueries (line 37, column 3 - line 46, column 29): " + [ hash.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.PersistedQueries (line 36, column 3 - line 45, column 29): " + [ hash.constructor.name ]);
                 };
             };
         };

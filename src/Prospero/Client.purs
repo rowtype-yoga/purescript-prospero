@@ -13,10 +13,17 @@ import Data.String.Common (split) as String
 import Data.String.Pattern (Pattern(..))
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Control.Monad.Error.Class (throwError)
-import Effect.Aff (Aff)
+import Effect (Effect)
+import Effect.Aff (Aff, launchAff_)
+import Effect.Aff.AVar as AVar
+import Effect.Class (liftEffect)
 import Effect.Exception (error)
+import Ref.Lifted as Ref
+import Unsafe.Coerce (unsafeCoerce)
 import Fetch (Method(..), fetch)
-import Prospero.GqlQuery (GqlQuery, GqlMutation)
+import Foreign (Foreign)
+import Prospero.Client.WebSocket as CWS
+import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
 import Prospero.Metadata (class IsGql, Union)
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
@@ -24,7 +31,7 @@ import Prim.Symbol as Symbol
 import Prim.TypeError (class Fail, Text, Beside, Quote, Above)
 import Type.Proxy (Proxy(..))
 import Type.RowList (class ListToRow)
-import Yoga.JSON (class ReadForeign, class WriteForeign, writeJSON, read)
+import Yoga.JSON (class ReadForeign, class WriteForeign, writeJSON, readJSON_, read)
 import Yoga.Om (Om)
 
 type ClientError = { message :: String }
@@ -148,6 +155,85 @@ runMutation
   -> Record params
   -> Aff (QueryResult result)
 runMutation url params = runMutationSelection url params (mutationSelection @q @fields)
+
+subscriptionSelection
+  :: forall @q @fields qRow qRL resultRL paramsRL result params
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Subscription" qRL resultRL paramsRL
+  => ListToRow resultRL result
+  => ListToRow paramsRL params
+  => IsSymbol fields
+  => Selection q (Record result) params
+subscriptionSelection = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
+
+subscribe
+  :: forall @q @fields qRow qRL resultRL paramsRL result params
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Subscription" qRL resultRL paramsRL
+  => ListToRow resultRL result
+  => ListToRow paramsRL params
+  => WriteForeign (Record params)
+  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => IsSymbol fields
+  => String
+  -> Record params
+  -> (QueryResult result -> Effect Unit)
+  -> Aff (Effect Unit)
+subscribe url params callback = do
+  let Selection q = subscriptionSelection @q @fields
+  let query = "subscription " <> substituteParams q params
+  ackVar <- AVar.empty
+  wsRef <- Ref.new (unsafeCoerce unit :: CWS.ClientWebSocket)
+  let
+    onOpen = do
+      ws <- Ref.read wsRef
+      CWS.send ws (writeJSON { "type": "connection_init" })
+    onMessage msg = case parseServerMessage msg of
+      Just ConnectionAck ->
+        launchAff_ (void $ AVar.tryPut unit ackVar)
+      Just (Next payload) ->
+        case read payload of
+          Right (r :: { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }) ->
+            case r."data", r.errors >>= NonEmptyArray.fromArray of
+              Just d, Nothing -> callback (Success d)
+              Just d, Just errs -> callback (PartialSuccess d errs)
+              Nothing, Just errs -> callback (Failure errs)
+              Nothing, Nothing -> pure unit
+          Left _ -> pure unit
+      Just (ServerError errMsg) ->
+        callback (Failure (NonEmptyArray.singleton { message: errMsg }))
+      _ -> pure unit
+  ws <- CWS.connect url onOpen onMessage (pure unit) (\_ -> pure unit) # liftEffect
+  Ref.write ws wsRef
+  AVar.take ackVar
+  CWS.send ws (writeJSON { "type": "subscribe", id: "1", payload: { query } }) # liftEffect
+  pure do
+    CWS.send ws (writeJSON { "type": "complete", id: "1" })
+    CWS.close ws
+
+data ServerMessage
+  = ConnectionAck
+  | Next Foreign
+  | ServerError String
+  | ServerComplete
+
+parseServerMessage :: String -> Maybe ServerMessage
+parseServerMessage str = do
+  r :: { "type" :: String } <- readJSON_ str
+  case r."type" of
+    "connection_ack" -> Just ConnectionAck
+    "next" -> do
+      r' :: { payload :: Foreign } <- readJSON_ str
+      Just (Next r'.payload)
+    "error" -> do
+      r' :: { payload :: Array { message :: String } } <- readJSON_ str
+      case Array.head r'.payload of
+        Just { message } -> Just (ServerError message)
+        Nothing -> Just (ServerError "Unknown error")
+    "complete" -> Just ServerComplete
+    _ -> Nothing
 
 renderGql :: forall @sym. IsSymbol sym => Proxy sym -> String
 renderGql _ = do
@@ -1083,6 +1169,7 @@ class UnwrapField (fieldType :: Type) (childType :: Type) | fieldType -> childTy
 
 instance UnwrapField a child => UnwrapField (GqlQuery args a) child
 else instance UnwrapField a child => UnwrapField (GqlMutation args a) child
+else instance UnwrapField a child => UnwrapField (GqlSubscription a) child
 else instance UnwrapField a child => UnwrapField (Om ctx errs a) child
 else instance UnwrapField a child => UnwrapField (Array a) child
 else instance UnwrapField a child => UnwrapField (Maybe a) child
@@ -1103,6 +1190,7 @@ else instance ScalarResult Boolean Boolean
 else instance ScalarResult a r => ScalarResult (Maybe a) (Maybe r)
 else instance ScalarResult a r => ScalarResult (GqlQuery args a) r
 else instance ScalarResult a r => ScalarResult (GqlMutation args a) r
+else instance ScalarResult a r => ScalarResult (GqlSubscription a) r
 else instance ScalarResult a r => ScalarResult (Om ctx errs a) r
 else instance ScalarResult a r => ScalarResult (Record args -> a) r
 else instance ScalarResult a a
@@ -1111,6 +1199,7 @@ class WrapResult (fieldType :: Type) (selResult :: Type) (resultType :: Type) | 
 
 instance WrapResult a selResult resultType => WrapResult (GqlQuery args a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (GqlMutation args a) selResult resultType
+else instance WrapResult a selResult resultType => WrapResult (GqlSubscription a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Om ctx errs a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Record args -> a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Array a) selResult (Array resultType)
@@ -1127,6 +1216,7 @@ instance ExtractArgs (GqlQuery (Record args) a) args
 else instance ExtractArgs (GqlMutation (Record args) a) args
 else instance ExtractArgs (GqlQuery Unit a) ()
 else instance ExtractArgs (GqlMutation Unit a) ()
+else instance ExtractArgs (GqlSubscription a) ()
 else instance ExtractArgs a ()
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
