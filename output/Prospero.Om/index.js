@@ -5,22 +5,26 @@ import * as Control_Monad_Reader_Class from "../Control.Monad.Reader.Class/index
 import * as Prospero_Client from "../Prospero.Client/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
 import * as Yoga_Om_Error from "../Yoga.Om.Error/index.js";
+var partialSuccessIsSymbol = {
+    reflectSymbol: function () {
+        return "partialSuccess";
+    }
+};
+var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
 var ask = /* #__PURE__ */ Control_Monad_Reader_Class.ask(Yoga_Om.monadAskOm);
 var toOm = /* #__PURE__ */ Yoga_Om.toOm(Yoga_Om.toOmAff);
 var runQuery = /* #__PURE__ */ Prospero_Client.runQuery()()()()();
-var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var singletonVariantRecord = /* #__PURE__ */ Yoga_Om_Error.singletonVariantRecord()()();
-var $$throw = /* #__PURE__ */ Yoga_Om["throw"](/* #__PURE__ */ singletonVariantRecord({
-    reflectSymbol: function () {
-        return "partialSuccess";
-    }
-}))(Yoga_Om.monadThrowVariantExceptio);
+var $$throw = /* #__PURE__ */ Yoga_Om["throw"](/* #__PURE__ */ singletonVariantRecord(partialSuccessIsSymbol))(Yoga_Om.monadThrowVariantExceptio);
 var throw1 = /* #__PURE__ */ Yoga_Om["throw"](/* #__PURE__ */ singletonVariantRecord({
     reflectSymbol: function () {
         return "queryError";
     }
 }))(Yoga_Om.monadThrowVariantExceptio);
+var recoverPartialSuccess = /* #__PURE__ */ Yoga_Om.onError(partialSuccessIsSymbol)()(function (v) {
+    return pure(v.data);
+});
 var query = function () {
     return function () {
         return function () {
@@ -62,6 +66,7 @@ var query = function () {
     };
 };
 export {
-    query
+    query,
+    recoverPartialSuccess
 };
 //# sourceMappingURL=index.js.map

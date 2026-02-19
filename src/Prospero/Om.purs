@@ -9,7 +9,7 @@ import Prim.RowList (class RowToList)
 import Prospero.Client (class ParseGql, class RecordRow, ClientError, QueryResult(..), runQuery) as Client
 import Type.RowList (class ListToRow)
 import Yoga.JSON (class ReadForeign, class WriteForeign)
-import Yoga.Om (Om, ask, toOm, throw)
+import Yoga.Om (Om, ask, toOm, throw, onError)
 
 query
   :: forall @q @fields qRow qRL resultRL paramsRL result
@@ -34,3 +34,9 @@ query = do
     Client.Success d -> pure d
     Client.PartialSuccess d errs -> throw { partialSuccess: { "data": d, errors: errs } }
     Client.Failure errs -> throw { queryError: errs }
+
+recoverPartialSuccess
+  :: forall ctx errs result
+   . Om ctx ( partialSuccess :: { "data" :: result, errors :: NonEmptyArray Client.ClientError } | errs ) result
+  -> Om ctx errs result
+recoverPartialSuccess = onError @"partialSuccess" \{ "data": d } -> pure d

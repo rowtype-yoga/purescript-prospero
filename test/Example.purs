@@ -18,7 +18,7 @@ import Effect.Ref as Ref
 import Prospero.Client (recoverPartialSuccess, runMutation, runQuery)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
-import Prospero.Om (query) as Om
+import Prospero.Om (query, recoverPartialSuccess) as Om
 import Prospero.RootResolver (GraphQL, graphql)
 import Prospero.Subscription (EventSource)
 import Prospero.Subscription as Sub
@@ -92,12 +92,10 @@ serviceLayer :: OmLayer (url :: String, scope :: Scope) () { service :: UserServ
 serviceLayer = makeLayer do
   service <- runOmsInOm handleErrors
     { hello: ado
-        { hello } <- Om.query @Queries @"hello"
-          # onError @"partialSuccess" \{ "data": d } -> pure d
+        { hello } <- Om.query @Queries @"hello" # Om.recoverPartialSuccess
         in hello
     , users:
-        Om.query @Queries @"users { name age }"
-          # (onError @"partialSuccess" \{ "data": d } -> pure d)
+        Om.query @Queries @"users { name age }" # Om.recoverPartialSuccess
           <#> _.users
     }
   pure { service }
