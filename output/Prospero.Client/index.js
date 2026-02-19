@@ -1101,9 +1101,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $451 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($452) {
-        return $foreign.jsonToGraphQLArgs($451($452));
+    var $443 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($444) {
+        return $foreign.jsonToGraphQLArgs($443($444));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1133,7 +1133,7 @@ var parseServerMessage = function (str) {
                 if (v2 instanceof Data_Maybe.Nothing) {
                     return new Data_Maybe.Just(new ServerError("Unknown error"));
                 };
-                throw new Error("Failed pattern match at Prospero.Client (line 232, column 7 - line 234, column 54): " + [ v2.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Client (line 227, column 7 - line 229, column 54): " + [ v2.constructor.name ]);
             });
         };
         if (v.type === "complete") {
@@ -1236,25 +1236,12 @@ var subscribe = function () {
                                                         if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Next) {
                                                             var v2 = read1(v1.value0.value0);
                                                             if (v2 instanceof Data_Either.Right) {
-                                                                var v3 = bind1(v2.value0.errors)(Data_Array_NonEmpty.fromArray);
-                                                                if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Nothing) {
-                                                                    return callback(new Success(v2.value0.data.value0));
-                                                                };
-                                                                if (v2.value0.data instanceof Data_Maybe.Just && v3 instanceof Data_Maybe.Just) {
-                                                                    return callback(new PartialSuccess(v2.value0.data.value0, v3.value0));
-                                                                };
-                                                                if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Just) {
-                                                                    return callback(new Failure(v3.value0));
-                                                                };
-                                                                if (v2.value0.data instanceof Data_Maybe.Nothing && v3 instanceof Data_Maybe.Nothing) {
-                                                                    return pure1(Data_Unit.unit);
-                                                                };
-                                                                throw new Error("Failed pattern match at Prospero.Client (line 199, column 13 - line 203, column 44): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                                                return callback(new Success(v2.value0));
                                                             };
                                                             if (v2 instanceof Data_Either.Left) {
                                                                 return pure1(Data_Unit.unit);
                                                             };
-                                                            throw new Error("Failed pattern match at Prospero.Client (line 197, column 9 - line 204, column 30): " + [ v2.constructor.name ]);
+                                                            throw new Error("Failed pattern match at Prospero.Client (line 197, column 9 - line 199, column 30): " + [ v2.constructor.name ]);
                                                         };
                                                         if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ServerError) {
                                                             return callback(new Failure(Data_Array_NonEmpty.singleton({

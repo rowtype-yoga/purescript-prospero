@@ -61,7 +61,9 @@ import Yoga.Om (Om, toOm, inParallel)
 import Prospero.GqlQuery (GqlQuery, GqlSubscription)
 import Data.Array.NonEmpty as NEA
 import Fetch (Method(..), fetch) as Fetch
-import Prospero.Client (Selection(..), QueryResult(..), withArgs, selection, subscriptionSelection, runQuery, runSelection) as Client
+import Prospero.Client (Selection(..), QueryResult(..), withArgs, selection, subscriptionSelection, subscribe, runQuery, runSelection) as Client
+import Effect.Aff.AVar as AVar
+import Test.TestWSServer as TWSS
 import Test.Server (serverSpec)
 import Test.Example (exampleSpec)
 import Test.Integration (integrationSpec)
@@ -2235,6 +2237,27 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             Client.subscriptionSelection @SubscriptionQueries @"newMessage { text from }"
               :: Client.Selection SubscriptionQueries { newMessage :: { text :: String, from :: String } } ()
         pure unit
+
+      it "streams data end-to-end via subscribe" do
+        source <- Sub.mkEventSource # liftEffect
+        let
+          schema = mkGraphQLWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
+          handler info = Sub.subscribe source \(Message msg) ->
+            info.send (ObjectValue (Object.fromFoldable [ "text" /\ StringValue msg.text, "from" /\ StringValue msg.from ]))
+        server <- TWSS.startWSServer \ws ->
+          GQLWS.handleGraphQLWS schema runTestAff handler ws
+        let url = TWSS.wsServerUrl server
+        resultVar <- AVar.empty
+        unsub <- Client.subscribe @SubscriptionQueries @"newMessage { text }" url {}
+          \result -> launchAff_ (void $ AVar.tryPut result resultVar)
+        delay (Milliseconds 100.0)
+        Sub.emit source (Message { text: "hello world", from: "Alice" }) # liftEffect
+        result <- AVar.take resultVar
+        unsub # liftEffect
+        TWSS.closeWSServer server # liftEffect
+        case result of
+          Client.Success d -> d.newMessage.text `shouldEqual` "hello world"
+          _ -> fail "expected Success"
 
     describe "Client (graphql @GqlQuery)" do
       it "serves queries via graphql" do

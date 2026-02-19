@@ -175,7 +175,7 @@ subscribe
   => ListToRow resultRL result
   => ListToRow paramsRL params
   => WriteForeign (Record params)
-  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => ReadForeign (Record result)
   => IsSymbol fields
   => String
   -> Record params
@@ -195,12 +195,7 @@ subscribe url params callback = do
         launchAff_ (void $ AVar.tryPut unit ackVar)
       Just (Next payload) ->
         case read payload of
-          Right (r :: { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }) ->
-            case r."data", r.errors >>= NonEmptyArray.fromArray of
-              Just d, Nothing -> callback (Success d)
-              Just d, Just errs -> callback (PartialSuccess d errs)
-              Nothing, Just errs -> callback (Failure errs)
-              Nothing, Nothing -> pure unit
+          Right (d :: Record result) -> callback (Success d)
           Left _ -> pure unit
       Just (ServerError errMsg) ->
         callback (Failure (NonEmptyArray.singleton { message: errMsg }))
