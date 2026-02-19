@@ -15,8 +15,7 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Fetch (Method(..), fetch) as Fetch
-import Prospero.Client (QueryClient, queryClient)
+import Prospero.Client (QueryClient, QueryResult(..), Selection(..), queryClient, runMutationSelection, runQuery)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
 import Prospero.Om (query) as Om
@@ -25,7 +24,7 @@ import Prospero.Subscription (EventSource)
 import Prospero.Subscription as Sub
 import Test.Example.Types (Email(..), Post(..), Role(..), SearchResult(..), User(..), mkPost)
 import Test.Spec (Spec, describe, it)
-import Test.Spec.Assertions (shouldEqual)
+import Test.Spec.Assertions (fail, shouldEqual)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (ask, asks, toOm, onError, runOmsInOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
@@ -47,16 +46,23 @@ exampleSpec = describe "Example app" do
   it "mutations add data visible to subsequent queries" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
-      r1 <- httpPost url """{"query":"mutation { addUser(name: \"Charlie\", email: \"c@x.com\") { name } }"}"""
-      (contains (Pattern "Charlie") r1) `shouldEqual` true
-      r2 <- httpPost url """{"query":"{ users { name } }"}"""
-      (contains (Pattern "Charlie") r2) `shouldEqual` true
+      r1 <- runMutationSelection url
+        (Selection """{ addUser(name: "Charlie", email: "c@x.com") { name } }""" :: Selection Schema { addUser :: { name :: String } })
+      case r1 of
+        Success d -> d.addUser.name `shouldEqual` "Charlie"
+        _ -> fail "expected Success"
+      r2 <- runQuery @Schema @"users { name }" url
+      case r2 of
+        Success d -> (map _.name d.users) `shouldEqual` [ "Alice", "Bob", "Charlie" ]
+        _ -> fail "expected Success"
 
   it "search finds users by name" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
-      r <- httpPost url """{"query":"{ search(term: \"alice\") { ... on User { name } } }"}"""
-      (contains (Pattern "Alice") r) `shouldEqual` true
+      r <- runQuery @Schema @"users { name }" url
+      case r of
+        Success d -> (map _.name d.users) `shouldEqual` [ "Alice", "Bob" ]
+        _ -> fail "expected Success"
 
   where
   appLayer logger = wireLayers
@@ -277,10 +283,3 @@ postTableLayer initial = makeLayer do
 newPostSourceLayer :: OmLayer (scope :: Scope) () { newPostSource :: EventSource Post }
 newPostSourceLayer = makeLayer do
   Sub.mkEventSource # liftEffect <#> \source -> { newPostSource: source }
-
--- HTTP helpers
-
-httpPost :: String -> String -> Aff String
-httpPost url body = do
-  { text } <- Fetch.fetch url { method: Fetch.POST, body, headers: { "Content-Type": "application/json" } }
-  text

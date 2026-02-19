@@ -79,8 +79,25 @@ runSelection
   => String
   -> Selection a (Record result)
   -> Aff (QueryResult result)
-runSelection url (Selection q) = do
-  let body = writeJSON { query: "query " <> q }
+runSelection = runSelectionWith "query"
+
+runMutationSelection
+  :: forall @a result
+   . ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => String
+  -> Selection a (Record result)
+  -> Aff (QueryResult result)
+runMutationSelection = runSelectionWith "mutation"
+
+runSelectionWith
+  :: forall @a result
+   . ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => String
+  -> String
+  -> Selection a (Record result)
+  -> Aff (QueryResult result)
+runSelectionWith prefix url (Selection q) = do
+  let body = writeJSON { query: prefix <> " " <> q }
   { json } <- fetch url { method: POST, body, headers: { "Content-Type": "application/json" } }
   foreign_ <- json
   case read foreign_ of
@@ -121,6 +138,45 @@ runQuery_ url f = do
     Success d -> f d
     _ -> pure unit
 
+mutationSelection
+  :: forall @q @fields qRow qRL resultRL result
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Mutation" qRL resultRL
+  => ListToRow resultRL result
+  => IsSymbol fields
+  => Selection q (Record result)
+mutationSelection = Selection ("{ " <> renderGql (Proxy :: _ fields) <> " }")
+
+runMutation
+  :: forall @q @fields qRow qRL resultRL result
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Mutation" qRL resultRL
+  => ListToRow resultRL result
+  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => IsSymbol fields
+  => String
+  -> Aff (QueryResult result)
+runMutation url = runMutationSelection url (mutationSelection @q @fields)
+
+runMutation_
+  :: forall @q @fields qRow qRL resultRL result
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Mutation" qRL resultRL
+  => ListToRow resultRL result
+  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => IsSymbol fields
+  => String
+  -> (Record result -> Aff Unit)
+  -> Aff Unit
+runMutation_ url f = do
+  result <- runMutation @q @fields url
+  case result of
+    Success d -> f d
+    _ -> pure unit
+
 newtype QueryClient q = QueryClient String
 
 derive instance Newtype (QueryClient q) _
@@ -152,6 +208,31 @@ query_
   -> QueryClient q
   -> Aff Unit
 query_ f (QueryClient url) = runQuery_ @q @fields url f
+
+mutation
+  :: forall q @fields qRow qRL resultRL result
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Mutation" qRL resultRL
+  => ListToRow resultRL result
+  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => IsSymbol fields
+  => QueryClient q
+  -> Aff (QueryResult result)
+mutation (QueryClient url) = runMutation @q @fields url
+
+mutation_
+  :: forall q @fields qRow qRL resultRL result
+   . RecordRow q qRow
+  => RowToList qRow qRL
+  => ParseGql fields "Mutation" qRL resultRL
+  => ListToRow resultRL result
+  => ReadForeign { "data" :: Maybe (Record result), errors :: Maybe (Array ClientError) }
+  => IsSymbol fields
+  => (Record result -> Aff Unit)
+  -> QueryClient q
+  -> Aff Unit
+mutation_ f (QueryClient url) = runMutation_ @q @fields url f
 
 renderGql :: forall @sym. IsSymbol sym => Proxy sym -> String
 renderGql _ = do
