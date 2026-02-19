@@ -22,6 +22,7 @@ import Prospero.Om (query, recoverPartialSuccess) as Om
 import Prospero.RootResolver (GraphQL, graphql)
 import Prospero.Subscription (EventSource)
 import Prospero.Subscription as Sub
+import Type.Row (type (+))
 import Test.Example.Types (Email(..), Post(..), Role(..), SearchResult(..), User(..), mkPost)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -46,11 +47,11 @@ exampleSpec = describe "Example app" do
   it "mutations add data visible to subsequent queries" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
-      r1 <- runMutation @Schema @"addUser(name: $name, email: $email) { name }" url { name: "Charlie", email: "c@x.com" }
+      r1 <- runMutation @Mutation @"addUser(name: $name, email: $email) { name }" url { name: "Charlie", email: "c@x.com" }
       case recoverPartialSuccess r1 of
         Just { result: d } -> d.addUser.name `shouldEqual` "Charlie"
         Nothing -> fail "expected Success"
-      r2 <- runQuery @Schema @"users { name }" url {}
+      r2 <- runQuery @Query @"users { name }" url {}
       case recoverPartialSuccess r2 of
         Just { result: d } -> (map _.name d.users) `shouldEqual` [ "Alice", "Bob", "Charlie" ]
         Nothing -> fail "expected Success"
@@ -58,7 +59,7 @@ exampleSpec = describe "Example app" do
   it "search finds matching users and posts" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
-      r <- runQuery @Schema @"search(term: $term) { ... on User { name } ... on Post { title } }" url { term: "alice" }
+      r <- runQuery @Query @"search(term: $term) { ... on User { name } ... on Post { title } }" url { term: "alice" }
       case recoverPartialSuccess r of
         Just { result: d } -> (map _.name d.search) `shouldEqual` [ Just "Alice" ]
         Nothing -> fail "expected Success"
@@ -92,10 +93,10 @@ serviceLayer :: OmLayer (url :: String, scope :: Scope) () { service :: UserServ
 serviceLayer = makeLayer do
   service <- runOmsInOm handleErrors
     { hello: ado
-        { hello } <- Om.query @Queries @"hello" # Om.recoverPartialSuccess
+        { hello } <- Om.query @Query @"hello" # Om.recoverPartialSuccess
         in hello
     , users: ado
-        { users } <- Om.query @Queries @"users { name age }" # Om.recoverPartialSuccess
+        { users } <- Om.query @Query @"users { name age }" # Om.recoverPartialSuccess
         in users
     }
   pure { service }
@@ -147,30 +148,36 @@ serverHandleErrors logger =
 loggerLayer :: Pino.Logger -> OmLayer (scope :: Scope) () { logger :: Pino.Logger }
 loggerLayer logger = makeLayer (pure { logger })
 
--- Query type (for Om.query)
-
-type Queries =
-  { hello :: GqlQuery Unit String
-  , greeting :: GqlQuery Unit String
-  , users :: GqlQuery Unit (Array User)
-  , user :: GqlQuery { name :: String } (Maybe User)
-  , posts :: GqlQuery Unit (Array Post)
-  , search :: GqlQuery { term :: String } (Array SearchResult)
-  }
-
 -- Schema
 
-type Schema =
-  { hello :: GqlQuery Unit String
+type QueryR r =
+  ( hello :: GqlQuery Unit String
   , greeting :: GqlQuery Unit String
   , users :: GqlQuery Unit (Array User)
   , user :: GqlQuery { name :: String } (Maybe User)
   , posts :: GqlQuery Unit (Array Post)
   , search :: GqlQuery { term :: String } (Array SearchResult)
-  , addUser :: GqlMutation { name :: String, email :: String } User
+  | r
+  )
+
+type Query = { | QueryR () }
+
+type MutationR r =
+  ( addUser :: GqlMutation { name :: String, email :: String } User
   , addPost :: GqlMutation { title :: String, author :: String } Post
-  , newPost :: GqlSubscription Post
-  }
+  | r
+  )
+
+type Mutation = { | MutationR () }
+
+type SubscriptionR r =
+  ( newPost :: GqlSubscription Post
+  | r
+  )
+
+type Subscription = { | SubscriptionR () }
+
+type Schema = { | QueryR + MutationR + SubscriptionR + () }
 
 schema :: EventSource Post -> forall gql. GraphQL Ctx ServerErrs gql
 schema newPostSource =
