@@ -98,6 +98,21 @@ derive instance Generic SearchResult _
 
 instance IsGql Union "SearchResult" SearchResult
 
+newtype Human = Human { name :: String, homePlanet :: String }
+
+derive instance Newtype Human _
+instance IsGql Object "Human" Human
+
+newtype Droid = Droid { name :: String, primaryFunction :: String }
+
+derive instance Newtype Droid _
+instance IsGql Object "Droid" Droid
+
+data ClientSearchResult = HumanResult Human | DroidResult Droid
+
+derive instance Generic ClientSearchResult _
+instance IsGql Union "ClientSearchResult" ClientSearchResult
+
 type Queries ctx errs =
   { characters :: Om ctx errs (Array Character)
   , character :: { name :: String } -> Om ctx errs (Maybe Character)
@@ -2103,6 +2118,25 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let Client.Selection q = Client.selection @ClientQueries @"character { name }"
         q `shouldEqual` "{ character { name } }"
 
+      it "selects union with single fragment spread" do
+        let Client.Selection q = Client.selection @UnionQueries @"search(term: $term) { ... on Human { name } }"
+        q `shouldEqual` "{ search(term: $term) { ... on Human { name } } }"
+
+      it "selects union with multiple fragment spreads" do
+        let Client.Selection q = Client.selection @UnionQueries @"search(term: $term) { ... on Human { name homePlanet } ... on Droid { name primaryFunction } }"
+        q `shouldEqual` "{ search(term: $term) { ... on Human { name homePlanet } ... on Droid { name primaryFunction } } }"
+
+      it "union result fields are wrapped in Maybe" do
+        let
+          _ =
+            Client.selection @UnionQueries @"search(term: $term) { ... on Human { homePlanet } ... on Droid { primaryFunction } }"
+              :: Client.Selection UnionQueries { search :: Array { homePlanet :: Maybe String, primaryFunction :: Maybe String } } (term :: String)
+        pure unit
+
+      it "union with single branch compiles" do
+        let Client.Selection q = Client.selection @UnionQueries @"search(term: $term) { ... on Droid { primaryFunction } }"
+        q `shouldEqual` "{ search(term: $term) { ... on Droid { primaryFunction } } }"
+
     describe "Client (graphql @GqlQuery)" do
       it "serves queries via graphql" do
         server <- liftEffect startGqlTestServer
@@ -2451,6 +2485,10 @@ type ClientQueries =
   { hello :: GqlQuery Unit String
   , characters :: GqlQuery Unit (Array Character)
   , character :: GqlQuery { name :: String } (Maybe Character)
+  }
+
+type UnionQueries =
+  { search :: GqlQuery { term :: String } (Array ClientSearchResult)
   }
 
 -- Field-level types for selection string tests
