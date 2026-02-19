@@ -575,7 +575,7 @@ var exampleSpec = /* #__PURE__ */ (function () {
                         if (v1 instanceof Data_Maybe.Nothing) {
                             return fail("expected Success");
                         };
-                        throw new Error("Failed pattern match at Test.Example (line 51, column 7 - line 53, column 43): " + [ v1.constructor.name ]);
+                        throw new Error("Failed pattern match at Test.Example (line 50, column 7 - line 52, column 43): " + [ v1.constructor.name ]);
                     })())(function () {
                         return bind1(runQuery1(v.url)({}))(function (r2) {
                             var v1 = Prospero_Client.recoverPartialSuccess(r2);
@@ -587,7 +587,7 @@ var exampleSpec = /* #__PURE__ */ (function () {
                             if (v1 instanceof Data_Maybe.Nothing) {
                                 return fail("expected Success");
                             };
-                            throw new Error("Failed pattern match at Test.Example (line 55, column 7 - line 57, column 43): " + [ v1.constructor.name ]);
+                            throw new Error("Failed pattern match at Test.Example (line 54, column 7 - line 56, column 43): " + [ v1.constructor.name ]);
                         });
                     });
                 });
@@ -607,7 +607,7 @@ var exampleSpec = /* #__PURE__ */ (function () {
                         if (v1 instanceof Data_Maybe.Nothing) {
                             return fail("expected Success");
                         };
-                        throw new Error("Failed pattern match at Test.Example (line 63, column 7 - line 65, column 43): " + [ v1.constructor.name ]);
+                        throw new Error("Failed pattern match at Test.Example (line 62, column 7 - line 64, column 43): " + [ v1.constructor.name ]);
                     });
                 });
             }));
