@@ -6,7 +6,7 @@ import Prelude
 
 import Data.Array (filter, head, snoc)
 import Data.Array.NonEmpty (NonEmptyArray)
-import Data.Maybe (Maybe)
+import Data.Maybe (Maybe(..))
 import Data.Newtype (un)
 import Data.String (Pattern(..), contains, toLower)
 import Effect.Aff (Aff)
@@ -15,7 +15,7 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (QueryResult(..), Selection(..), runMutation, runQuery, runSelection)
+import Prospero.Client (QueryResult(..), runMutation, runQuery)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
 import Prospero.Om (query) as Om
@@ -58,10 +58,9 @@ exampleSpec = describe "Example app" do
   it "search finds matching users and posts" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
-      r <- runSelection url { term: "alice" }
-        (Selection """{ search(term: $term) { ... on User { name } ... on Post { title } } }""" :: Selection Schema { search :: Array { name :: String } } (term :: String))
+      r <- runQuery @Schema @"search(term: $term) { ... on User { name } ... on Post { title } }" url { term: "alice" }
       case r of
-        Success d -> (map _.name d.search) `shouldEqual` [ "Alice" ]
+        Success d -> (map _.name d.search) `shouldEqual` [ Just "Alice" ]
         _ -> fail "expected Success"
 
   where

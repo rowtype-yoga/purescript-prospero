@@ -7,6 +7,7 @@ import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Array.NonEmpty as NonEmptyArray
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
+import Data.Generic.Rep (class Generic, Sum, Constructor, Argument)
 import Data.Newtype (class Newtype)
 import Data.String.Common (split) as String
 import Data.String.Pattern (Pattern(..))
@@ -16,7 +17,7 @@ import Effect.Aff (Aff)
 import Effect.Exception (error)
 import Fetch (Method(..), fetch)
 import Prospero.GqlQuery (GqlQuery, GqlMutation)
-import Prospero.Metadata (class IsGql)
+import Prospero.Metadata (class IsGql, Union)
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
 import Prim.Symbol as Symbol
@@ -208,14 +209,12 @@ else instance
   ) =>
   ParseGqlGo "(" tail acc parentName innerRL accRL paramsIn outRL paramsOut
 
--- Open brace: nested selection
+-- Open brace: nested selection (object or union)
 else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , ChildRecord childType childName childInner
-  , RowToList childInner childInnerRL
-  , ParseGqlNested rest childName childInnerRL RL.Nil paramsIn nestedRL paramsAfterNested afterBrace
+  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
   , ListToRow nestedRL nestedRow
   , WrapResult fieldType (Record nestedRow) resultType
   , SkipSpaces afterBrace rest2
@@ -267,14 +266,12 @@ class
   ParseGqlAfterSpaceByHead (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
   | head tail acc innerRL accRL paramsIn -> outRL paramsOut
 
--- Open brace: nested
+-- Open brace: nested (object or union)
 instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , ChildRecord childType childName childInner
-  , RowToList childInner childInnerRL
-  , ParseGqlNested rest childName childInnerRL RL.Nil paramsIn nestedRL paramsAfterNested afterBrace
+  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
   , ListToRow nestedRL nestedRow
   , WrapResult fieldType (Record nestedRow) resultType
   , SkipSpaces afterBrace rest2
@@ -353,14 +350,12 @@ else instance
   ) =>
   ParseGqlNestedGo "(" tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
--- Open brace: sub-nested
+-- Open brace: sub-nested (object or union)
 else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , ChildRecord childType childName childInner
-  , RowToList childInner childInnerRL
-  , ParseGqlNested rest childName childInnerRL RL.Nil paramsIn nestedRL paramsAfterNested afterBrace
+  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
   , ListToRow nestedRL nestedRow
   , WrapResult fieldType (Record nestedRow) resultType
   , SkipSpaces afterBrace rest2
@@ -416,14 +411,12 @@ else instance
   ) =>
   ParseGqlNestedAfterSpaceByHead "}" tail acc parentName innerRL accRL paramsIn (RL.Cons acc resultType accRL) paramsIn tail
 
--- Open brace: nested
+-- Open brace: nested (object or union)
 else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , ChildRecord childType childName childInner
-  , RowToList childInner childInnerRL
-  , ParseGqlNested rest childName childInnerRL RL.Nil paramsIn nestedRL paramsAfterNested afterBrace
+  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
   , ListToRow nestedRL nestedRow
   , WrapResult fieldType (Record nestedRow) resultType
   , SkipSpaces afterBrace rest2
@@ -762,6 +755,306 @@ else instance ExtractArgs (GqlMutation (Record args) a) args
 else instance ExtractArgs (GqlQuery Unit a) ()
 else instance ExtractArgs (GqlMutation Unit a) ()
 else instance ExtractArgs a ()
+
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-- Union support: fragment spread parsing
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+-- Resolve child type kind for dispatch
+class ChildKind (a :: Type) (kind :: Type) | a -> kind
+
+instance ChildKind (Record inner) Unit
+else instance (IsGql kind name a) => ChildKind a kind
+
+-- Dispatch on child kind to parse nested selection
+class ParseGqlChild (childType :: Type) (sym :: Symbol) (paramsIn :: RL.RowList Type) (nestedRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | childType sym paramsIn -> nestedRL paramsOut rest
+
+instance
+  ( ChildKind childType kind
+  , ParseGqlChildByKind kind childType sym paramsIn nestedRL paramsOut rest
+  ) =>
+  ParseGqlChild childType sym paramsIn nestedRL paramsOut rest
+
+class ParseGqlChildByKind (kind :: Type) (childType :: Type) (sym :: Symbol) (paramsIn :: RL.RowList Type) (nestedRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | kind childType sym paramsIn -> nestedRL paramsOut rest
+
+-- Union child: parse fragment spreads
+instance
+  ( Generic a rep
+  , ParseGqlUnionNested sym rep RL.Nil paramsIn nestedRL paramsOut rest
+  ) =>
+  ParseGqlChildByKind Union a sym paramsIn nestedRL paramsOut rest
+
+-- Object child (plain record, no IsGql)
+else instance
+  ( RowToList inner childInnerRL
+  , ParseGqlNested sym "Object" childInnerRL RL.Nil paramsIn nestedRL paramsOut rest
+  ) =>
+  ParseGqlChildByKind Unit (Record inner) sym paramsIn nestedRL paramsOut rest
+
+-- Object child (newtype with IsGql): parse fields normally
+else instance
+  ( Newtype a (Record inner)
+  , IsGql kind name a
+  , RowToList inner childInnerRL
+  , ParseGqlNested sym name childInnerRL RL.Nil paramsIn nestedRL paramsOut rest
+  ) =>
+  ParseGqlChildByKind kind a sym paramsIn nestedRL paramsOut rest
+
+-- Find a union member type by its IsGql name in a Generic rep
+class FindUnionMember (typeName :: Symbol) (rep :: Type) (memberType :: Type) | typeName rep -> memberType
+
+-- Leaf: single constructor — resolve IsGql name and compare
+instance
+  ( IsGql kind memberName a
+  , FindUnionMemberMatch typeName memberName a memberType
+  ) =>
+  FindUnionMember typeName (Constructor ctorName (Argument a)) memberType
+
+-- Sum: try left, if no match try right
+else instance
+  ( FindUnionMemberInSum typeName a b memberType
+  ) =>
+  FindUnionMember typeName (Sum a b) memberType
+
+else instance
+  Fail (Beside (Text "Union has no member named ") (Quote typeName)) =>
+  FindUnionMember typeName rep memberType
+
+-- Compare resolved name with target name
+class FindUnionMemberMatch (typeName :: Symbol) (memberName :: Symbol) (a :: Type) (memberType :: Type) | typeName memberName a -> memberType
+
+instance FindUnionMemberMatch name name a a
+else instance
+  Fail (Beside (Text "Union has no member named ") (Quote typeName)) =>
+  FindUnionMemberMatch typeName memberName a memberType
+
+-- Search Sum: resolve left member name, if matches return it, else recurse right
+class FindUnionMemberInSum (typeName :: Symbol) (left :: Type) (right :: Type) (memberType :: Type) | typeName left right -> memberType
+
+instance
+  ( ExtractMemberName left memberName memberVal
+  , MatchOrContinue typeName memberName memberVal right memberType
+  ) =>
+  FindUnionMemberInSum typeName left right memberType
+
+-- Extract the IsGql name from a branch of the Generic rep
+class ExtractMemberName (rep :: Type) (name :: Symbol) (val :: Type) | rep -> name val
+
+instance (IsGql kind name a) => ExtractMemberName (Constructor ctorName (Argument a)) name a
+else instance (ExtractMemberName a name val) => ExtractMemberName (Sum a b) name val
+
+-- If names match return the type, otherwise search the right branch
+class MatchOrContinue (typeName :: Symbol) (memberName :: Symbol) (memberVal :: Type) (right :: Type) (result :: Type) | typeName memberName memberVal right -> result
+
+instance MatchOrContinue name name a right a
+else instance (FindUnionMember name right result) => MatchOrContinue name otherName otherVal right result
+
+-- Wrap each field in Maybe (unless already Maybe)
+class WrapMaybeRL (rl :: RL.RowList Type) (out :: RL.RowList Type) | rl -> out
+
+instance WrapMaybeRL RL.Nil RL.Nil
+else instance
+  ( WrapMaybeRL rest out
+  ) =>
+  WrapMaybeRL (RL.Cons name (Maybe t) rest) (RL.Cons name (Maybe t) out)
+else instance
+  ( WrapMaybeRL rest out
+  ) =>
+  WrapMaybeRL (RL.Cons name t rest) (RL.Cons name (Maybe t) out)
+
+-- Append two RowLists
+class AppendRL (a :: RL.RowList Type) (b :: RL.RowList Type) (out :: RL.RowList Type) | a b -> out
+
+instance AppendRL RL.Nil b b
+else instance AppendRL rest b out => AppendRL (RL.Cons name ty rest) b (RL.Cons name ty out)
+
+-- Parse inside braces of a union-typed field: "... on User { name } ... on Post { title } }"
+class ParseGqlUnionNested (sym :: Symbol) (rep :: Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | sym rep accRL paramsIn -> outRL paramsOut rest
+
+instance
+  Fail (Text "Unclosed '{' — expected '}'") =>
+  ParseGqlUnionNested "" rep accRL paramsIn outRL paramsOut rest
+
+else instance
+  ( Symbol.Cons h t sym
+  , ParseGqlUnionNestedGo h t rep accRL paramsIn outRL paramsOut rest
+  ) =>
+  ParseGqlUnionNested sym rep accRL paramsIn outRL paramsOut rest
+
+class ParseGqlUnionNestedGo (head :: Symbol) (tail :: Symbol) (rep :: Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | head tail rep accRL paramsIn -> outRL paramsOut rest
+
+-- Close brace: done
+instance ParseGqlUnionNestedGo "}" tail rep accRL paramsIn accRL paramsIn tail
+
+-- Space: skip
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlUnionNested rest rep accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlUnionNestedGo " " tail rep accRL paramsIn outRL paramsOut restOut
+
+-- Dot: start of "... on Type { fields }"
+else instance
+  ( SkipDotDotOn tail afterOn
+  , ParseFragmentTypeName afterOn typeName afterTypeName
+  , FindUnionMember typeName rep memberType
+  , ChildRecord memberType memberName memberInner
+  , RowToList memberInner memberInnerRL
+  , SkipSpaces afterTypeName rest
+  , ParseGqlUnionBrace rest memberName memberInnerRL paramsIn fragmentRL paramsAfterFrag afterBrace
+  , WrapMaybeRL fragmentRL wrappedRL
+  , AppendRL wrappedRL accRL mergedRL
+  , SkipSpaces afterBrace rest2
+  , ParseGqlUnionNested rest2 rep mergedRL paramsAfterFrag outRL paramsOut restOut
+  ) =>
+  ParseGqlUnionNestedGo "." tail rep accRL paramsIn outRL paramsOut restOut
+
+-- Anything else inside union braces is an error
+else instance
+  Fail (Text "Expected '... on Type { fields }' inside union selection") =>
+  ParseGqlUnionNestedGo h tail rep accRL paramsIn outRL paramsOut rest
+
+-- Expect "{" and parse nested fields for a fragment branch
+class ParseGqlUnionBrace (sym :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | sym parentName innerRL paramsIn -> outRL paramsOut rest
+
+instance
+  Fail (Text "Expected '{' after type name in fragment spread") =>
+  ParseGqlUnionBrace "" parentName innerRL paramsIn outRL paramsOut rest
+
+else instance
+  ( Symbol.Cons h t sym
+  , ParseGqlUnionBraceGo h t parentName innerRL paramsIn outRL paramsOut rest
+  ) =>
+  ParseGqlUnionBrace sym parentName innerRL paramsIn outRL paramsOut rest
+
+class ParseGqlUnionBraceGo (head :: Symbol) (tail :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | head tail parentName innerRL paramsIn -> outRL paramsOut rest
+
+instance
+  ( SkipSpaces tail rest
+  , ParseGqlNested rest parentName innerRL RL.Nil paramsIn outRL paramsOut rest2
+  ) =>
+  ParseGqlUnionBraceGo "{" tail parentName innerRL paramsIn outRL paramsOut rest2
+
+else instance
+  Fail (Text "Expected '{' after type name in fragment spread") =>
+  ParseGqlUnionBraceGo h tail parentName innerRL paramsIn outRL paramsOut rest
+
+-- Skip ".. on " after seeing first "."
+-- Input: ".. on User { ... }" (after first dot consumed)
+-- Output: "User { ... }"
+class SkipDotDotOn (sym :: Symbol) (rest :: Symbol) | sym -> rest
+
+instance
+  Fail (Text "Expected '... on Type'") =>
+  SkipDotDotOn "" rest
+
+else instance
+  ( Symbol.Cons h t sym
+  , SkipDotDotOn1 h t rest
+  ) =>
+  SkipDotDotOn sym rest
+
+-- Expect second "."
+class SkipDotDotOn1 (head :: Symbol) (tail :: Symbol) (rest :: Symbol) | head tail -> rest
+
+instance
+  ( Symbol.Cons h t tail
+  , SkipDotDotOn2 h t rest
+  ) =>
+  SkipDotDotOn1 "." tail rest
+
+else instance
+  Fail (Text "Expected '... on Type'") =>
+  SkipDotDotOn1 h tail rest
+
+-- Expect space after "..."
+class SkipDotDotOn2 (head :: Symbol) (tail :: Symbol) (rest :: Symbol) | head tail -> rest
+
+instance
+  ( SkipSpaces tail rest'
+  , SkipOnKeyword rest' rest
+  ) =>
+  SkipDotDotOn2 "." tail rest
+
+else instance
+  Fail (Text "Expected '... on Type'") =>
+  SkipDotDotOn2 h tail rest
+
+-- Skip "on " keyword
+class SkipOnKeyword (sym :: Symbol) (rest :: Symbol) | sym -> rest
+
+instance
+  Fail (Text "Expected 'on' keyword after '...'") =>
+  SkipOnKeyword "" rest
+
+else instance
+  ( Symbol.Cons h t sym
+  , SkipOnKeyword1 h t rest
+  ) =>
+  SkipOnKeyword sym rest
+
+-- Expect "o"
+class SkipOnKeyword1 (head :: Symbol) (tail :: Symbol) (rest :: Symbol) | head tail -> rest
+
+instance
+  ( Symbol.Cons h t tail
+  , SkipOnKeyword2 h t rest
+  ) =>
+  SkipOnKeyword1 "o" tail rest
+
+else instance
+  Fail (Text "Expected 'on' keyword after '...'") =>
+  SkipOnKeyword1 h tail rest
+
+-- Expect "n"
+class SkipOnKeyword2 (head :: Symbol) (tail :: Symbol) (rest :: Symbol) | head tail -> rest
+
+instance
+  ( SkipSpaces tail rest
+  ) =>
+  SkipOnKeyword2 "n" tail rest
+
+else instance
+  Fail (Text "Expected 'on' keyword after '...'") =>
+  SkipOnKeyword2 h tail rest
+
+-- Parse fragment type name until "{" or space
+class ParseFragmentTypeName (sym :: Symbol) (typeName :: Symbol) (rest :: Symbol) | sym -> typeName rest
+
+instance
+  Fail (Text "Expected type name after '... on'") =>
+  ParseFragmentTypeName "" typeName rest
+
+else instance
+  ( Symbol.Cons h t sym
+  , ParseFragmentTypeNameGo h t "" typeName rest
+  ) =>
+  ParseFragmentTypeName sym typeName rest
+
+class ParseFragmentTypeNameGo (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (typeName :: Symbol) (rest :: Symbol) | head tail acc -> typeName rest
+
+-- Space: type name done, rest is remainder
+instance ParseFragmentTypeNameGo " " tail acc acc tail
+
+-- Open brace: type name done, put brace back
+else instance
+  ( Symbol.Cons "{" tail rest
+  ) =>
+  ParseFragmentTypeNameGo "{" tail acc acc rest
+
+-- End of string with accumulated name
+else instance
+  ( Symbol.Append acc h acc'
+  ) =>
+  ParseFragmentTypeNameGo h "" acc acc' ""
+
+-- Regular char: accumulate
+else instance
+  ( Symbol.Append acc h acc'
+  , Symbol.Cons nextH nextT tail
+  , ParseFragmentTypeNameGo nextH nextT acc' typeName rest
+  ) =>
+  ParseFragmentTypeNameGo h tail acc typeName rest
 
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- Symbol utilities

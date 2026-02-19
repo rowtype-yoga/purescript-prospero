@@ -98,6 +98,13 @@ var wrapResultArrayArray = function () {
     return {};
 };
 var wrapResult = {};
+var wrapMaybeRLNilNil = {};
+var wrapMaybeRLConsMaybeConsM = function () {
+    return {};
+};
+var wrapMaybeRLConsConsMaybe = function () {
+    return {};
+};
 var unwrapFieldRecordFunction = function () {
     return {};
 };
@@ -129,6 +136,40 @@ var skipSpaces = function () {
         return {};
     };
 };
+var skipOnKeyword2$34n$34 = function () {
+    return {};
+};
+var skipOnKeyword2 = undefined;
+var skipOnKeyword1$34o$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var skipOnKeyword1 = undefined;
+var skipOnKeyword$34$34 = undefined;
+var skipOnKeyword = function () {
+    return function () {
+        return {};
+    };
+};
+var skipDotDotOn2$34$dot$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var skipDotDotOn2 = undefined;
+var skipDotDotOn1$34$dot$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var skipDotDotOn1 = undefined;
+var skipDotDotOn$34$34 = undefined;
+var skipDotDotOn = function () {
+    return function () {
+        return {};
+    };
+};
 var scalarResultStringString = {};
 var scalarResultRecordFunctio = function () {
     return {};
@@ -150,6 +191,54 @@ var scalarResultGqlMutation = function () {
 var scalarResultBooleanBoolea = {};
 var scalarResult = {};
 var recordRowRecord = {};
+var parseGqlUnionNestedGo$34$125$34 = {};
+var parseGqlUnionNestedGo$34$dot$34 = function () {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return function () {
+                        return function () {
+                            return function () {
+                                return function () {
+                                    return function () {
+                                        return function () {
+                                            return {};
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+};
+var parseGqlUnionNestedGo$34$32$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlUnionNestedGo = undefined;
+var parseGqlUnionNested$34$34 = undefined;
+var parseGqlUnionNested = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlUnionBraceGo$34$123$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlUnionBraceGo = undefined;
+var parseGqlUnionBrace$34$34 = undefined;
+var parseGqlUnionBrace = function () {
+    return function () {
+        return {};
+    };
+};
 var parseGqlTrimmed$34$34NilNil = {};
 var parseGqlTrimmed = function () {
     return function () {
@@ -199,11 +288,7 @@ var parseGqlNestedGo$34$123$34 = function () {
                     return function () {
                         return function () {
                             return function () {
-                                return function () {
-                                    return function () {
-                                        return {};
-                                    };
-                                };
+                                return {};
                             };
                         };
                     };
@@ -269,11 +354,7 @@ var parseGqlNestedAfterSpaceB2 = function () {
                     return function () {
                         return function () {
                             return function () {
-                                return function () {
-                                    return function () {
-                                        return {};
-                                    };
-                                };
+                                return {};
                             };
                         };
                     };
@@ -316,11 +397,7 @@ var parseGqlGo$34$123$34 = function () {
                     return function () {
                         return function () {
                             return function () {
-                                return function () {
-                                    return function () {
-                                        return {};
-                                    };
-                                };
+                                return {};
                             };
                         };
                     };
@@ -366,6 +443,30 @@ var parseGqlGo = function () {
 };
 var parseGqlContinue$34$34 = {};
 var parseGqlContinue = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlChildByKindUnitRe = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlChildByKindUnion = function (dictGeneric) {
+    return function () {
+        return {};
+    };
+};
+var parseGqlChildByKind = function () {
+    return function () {
+        return function () {
+            return function () {
+                return {};
+            };
+        };
+    };
+};
+var parseGqlChild = function () {
     return function () {
         return {};
     };
@@ -446,11 +547,7 @@ var parseGqlAfterSpaceByHead$341 = function () {
                     return function () {
                         return function () {
                             return function () {
-                                return function () {
-                                    return function () {
-                                        return {};
-                                    };
-                                };
+                                return {};
                             };
                         };
                     };
@@ -495,6 +592,46 @@ var parseGql = function () {
         return {};
     };
 };
+var parseFragmentTypeNameGo$34$123 = function () {
+    return {};
+};
+var parseFragmentTypeNameGo$34$34 = function () {
+    return {};
+};
+var parseFragmentTypeNameGo$34$32 = {};
+var parseFragmentTypeNameGo = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var parseFragmentTypeName$34$34 = undefined;
+var parseFragmentTypeName = function () {
+    return function () {
+        return {};
+    };
+};
+var matchOrContinue = function () {
+    return {};
+};
+var matchOrContinue1 = {};
+var findUnionMemberSum = function () {
+    return {};
+};
+var findUnionMemberMatch = undefined;
+var findUnionMemberMatch1 = {};
+var findUnionMemberInSum = function () {
+    return function () {
+        return {};
+    };
+};
+var findUnionMemberConstructo = function () {
+    return function () {
+        return {};
+    };
+};
+var findUnionMember = undefined;
 var findFieldNil = undefined;
 var findFieldCons = function () {
     return {};
@@ -505,6 +642,12 @@ var findArgCons = function () {
     return {};
 };
 var findArgCons1 = {};
+var extractMemberNameSum = function () {
+    return {};
+};
+var extractMemberNameConstruc = function () {
+    return {};
+};
 var extractArgsRow = {};
 var extractArgsGqlQueryUnitRo = {};
 var extractArgsGqlQueryRecord = {};
@@ -515,6 +658,14 @@ var childRecord = function () {
     return function () {
         return {};
     };
+};
+var childKindRecordUnit = {};
+var childKind = function () {
+    return {};
+};
+var appendRLNil = {};
+var appendRLConsCons = function () {
+    return {};
 };
 var runSelectionWith = function (dictReadForeign) {
     var read = Yoga_JSON.read(dictReadForeign);
@@ -555,10 +706,10 @@ var runSelectionWith = function (dictReadForeign) {
                                                 message: "No data returned"
                                             }));
                                         };
-                                        throw new Error("Failed pattern match at Prospero.Client (line 104, column 12 - line 108, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                        throw new Error("Failed pattern match at Prospero.Client (line 105, column 12 - line 109, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
                                     })());
                                 };
-                                throw new Error("Failed pattern match at Prospero.Client (line 101, column 3 - line 108, column 94): " + [ v2.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Client (line 102, column 3 - line 109, column 94): " + [ v2.constructor.name ]);
                             });
                         });
                     };
@@ -580,9 +731,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $235 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($236) {
-        return $foreign.jsonToGraphQLArgs($235($236));
+    var $285 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($286) {
+        return $foreign.jsonToGraphQLArgs($285($286));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -807,6 +958,55 @@ export {
     extractArgsGqlQueryUnitRo,
     extractArgsGqlMutationUni,
     extractArgsRow,
+    childKindRecordUnit,
+    childKind,
+    parseGqlChild,
+    parseGqlChildByKindUnion,
+    parseGqlChildByKindUnitRe,
+    parseGqlChildByKind,
+    findUnionMemberConstructo,
+    findUnionMemberSum,
+    findUnionMember,
+    findUnionMemberMatch1,
+    findUnionMemberMatch,
+    findUnionMemberInSum,
+    extractMemberNameConstruc,
+    extractMemberNameSum,
+    matchOrContinue1,
+    matchOrContinue,
+    wrapMaybeRLNilNil,
+    wrapMaybeRLConsMaybeConsM,
+    wrapMaybeRLConsConsMaybe,
+    appendRLNil,
+    appendRLConsCons,
+    parseGqlUnionNested$34$34,
+    parseGqlUnionNested,
+    parseGqlUnionNestedGo$34$125$34,
+    parseGqlUnionNestedGo$34$32$34,
+    parseGqlUnionNestedGo$34$dot$34,
+    parseGqlUnionNestedGo,
+    parseGqlUnionBrace$34$34,
+    parseGqlUnionBrace,
+    parseGqlUnionBraceGo$34$123$34,
+    parseGqlUnionBraceGo,
+    skipDotDotOn$34$34,
+    skipDotDotOn,
+    skipDotDotOn1$34$dot$34,
+    skipDotDotOn1,
+    skipDotDotOn2$34$dot$34,
+    skipDotDotOn2,
+    skipOnKeyword$34$34,
+    skipOnKeyword,
+    skipOnKeyword1$34o$34,
+    skipOnKeyword1,
+    skipOnKeyword2$34n$34,
+    skipOnKeyword2,
+    parseFragmentTypeName$34$34,
+    parseFragmentTypeName,
+    parseFragmentTypeNameGo$34$32,
+    parseFragmentTypeNameGo$34$123,
+    parseFragmentTypeNameGo$34$34,
+    parseFragmentTypeNameGo,
     skipSpaces$34$34$34$34,
     skipSpaces,
     skipSpacesGo$34$32$34,
