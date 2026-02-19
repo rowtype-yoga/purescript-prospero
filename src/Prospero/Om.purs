@@ -35,8 +35,8 @@ query = do
     Client.PartialSuccess d errs -> throw { partialSuccess: { "data": d, errors: errs } }
     Client.Failure errs -> throw { queryError: errs }
 
-ignorePartialErrors
+recoverPartialSuccess
   :: forall ctx errs result
    . Om ctx ( partialSuccess :: { "data" :: result, errors :: NonEmptyArray Client.ClientError } | errs ) result
   -> Om ctx errs result
-ignorePartialErrors = onError @"partialSuccess" \{ "data": d } -> pure d
+recoverPartialSuccess = onError @"partialSuccess" \{ "data": d } -> pure d

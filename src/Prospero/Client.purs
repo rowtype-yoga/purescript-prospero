@@ -41,10 +41,10 @@ data QueryResult r
   | PartialSuccess (Record r) (NonEmptyArray ClientError)
   | Failure (NonEmptyArray ClientError)
 
-ignorePartialErrors :: forall r. QueryResult r -> Maybe { result :: Record r, errors :: Array ClientError }
-ignorePartialErrors (Success d) = Just { result: d, errors: [] }
-ignorePartialErrors (PartialSuccess d errs) = Just { result: d, errors: NonEmptyArray.toArray errs }
-ignorePartialErrors (Failure _) = Nothing
+recoverPartialSuccess :: forall r. QueryResult r -> Maybe { result :: Record r, errors :: Array ClientError }
+recoverPartialSuccess (Success d) = Just { result: d, errors: [] }
+recoverPartialSuccess (PartialSuccess d errs) = Just { result: d, errors: NonEmptyArray.toArray errs }
+recoverPartialSuccess (Failure _) = Nothing
 
 newtype Selection (parent :: Type) (result :: Type) (params :: Row Type) = Selection String
 

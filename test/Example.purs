@@ -15,10 +15,10 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (ignorePartialErrors, runMutation, runQuery)
+import Prospero.Client (recoverPartialSuccess, runMutation, runQuery)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
-import Prospero.Om (query, ignorePartialErrors) as Om
+import Prospero.Om (query, recoverPartialSuccess) as Om
 import Prospero.RootResolver (GraphQL, graphql)
 import Prospero.Subscription (EventSource)
 import Prospero.Subscription as Sub
@@ -47,11 +47,11 @@ exampleSpec = describe "Example app" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
       r1 <- runMutation @Schema @"addUser(name: $name, email: $email) { name }" url { name: "Charlie", email: "c@x.com" }
-      case ignorePartialErrors r1 of
+      case recoverPartialSuccess r1 of
         Just { result: d } -> d.addUser.name `shouldEqual` "Charlie"
         Nothing -> fail "expected Success"
       r2 <- runQuery @Schema @"users { name }" url {}
-      case ignorePartialErrors r2 of
+      case recoverPartialSuccess r2 of
         Just { result: d } -> (map _.name d.users) `shouldEqual` [ "Alice", "Bob", "Charlie" ]
         Nothing -> fail "expected Success"
 
@@ -59,7 +59,7 @@ exampleSpec = describe "Example app" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
       r <- runQuery @Schema @"search(term: $term) { ... on User { name } ... on Post { title } }" url { term: "alice" }
-      case ignorePartialErrors r of
+      case recoverPartialSuccess r of
         Just { result: d } -> (map _.name d.search) `shouldEqual` [ Just "Alice" ]
         Nothing -> fail "expected Success"
 
@@ -92,10 +92,10 @@ serviceLayer :: OmLayer (url :: String, scope :: Scope) () { service :: UserServ
 serviceLayer = makeLayer do
   service <- runOmsInOm handleErrors
     { hello: ado
-        { hello } <- Om.query @Queries @"hello" # Om.ignorePartialErrors
+        { hello } <- Om.query @Queries @"hello" # Om.recoverPartialSuccess
         in hello
     , users:
-        Om.query @Queries @"users { name age }" # Om.ignorePartialErrors
+        Om.query @Queries @"users { name age }" # Om.recoverPartialSuccess
           <#> _.users
     }
   pure { service }
