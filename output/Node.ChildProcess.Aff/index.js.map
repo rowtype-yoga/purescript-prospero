@@ -1,0 +1,1 @@
+{"file":"index.js","mappings":";;;;;;;;;;;;;;;;;;AA8BA,wBAAA;IAGE,oCAAqB;eACnB;;6FAEE;qCAAgB;iEACG;uBACnB,0DAAgD;eAHhC;6BAIR,gBAAe;6CAEvB;;;IAEJ,iCAAkB;eAChB;;6FAC0C;uBACxC;yCAAgB;2BAChB,gDAAoB;;eAFJ;6BAGR,gBAAe;6CAEvB;;;oBAnBqB,EAAE,YAAY;;AAVzC,kBACc,eAAA;WAAyB,yDAAzB","names":[],"sources":["../../.spago/p/node-child-process-11.1.0/src/Node/ChildProcess/Aff.purs"],"version":3}

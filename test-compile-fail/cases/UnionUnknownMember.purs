@@ -1,0 +1,33 @@
+-- EXPECT: Union has no member named
+module Test.CompileFail.UnionUnknownMember where
+
+import Prelude
+import Prospero.Client as Client
+import Prospero.GqlQuery (GqlQuery)
+import Data.Generic.Rep (class Generic)
+import Data.Newtype (class Newtype)
+import Data.Maybe (Maybe)
+import Effect.Aff (Aff)
+import Prospero.Metadata (class IsGql, Object, Union)
+
+newtype Human = Human { name :: String }
+
+derive instance Newtype Human _
+instance IsGql Object "Human" Human
+
+newtype Droid = Droid { name :: String }
+
+derive instance Newtype Droid _
+instance IsGql Object "Droid" Droid
+
+data SearchResult = HumanResult Human | DroidResult Droid
+
+derive instance Generic SearchResult _
+instance IsGql Union "SearchResult" SearchResult
+
+type Q = { search :: GqlQuery Unit (Array SearchResult) }
+
+test :: Aff Unit
+test = do
+  _ <- Client.runQuery @Q @"search { ... on Bogus { name } }" "" {}
+  pure unit
