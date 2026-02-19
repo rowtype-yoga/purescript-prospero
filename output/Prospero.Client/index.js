@@ -1117,13 +1117,13 @@ var withArgs = function (dictWriteForeign) {
 var recoverPartialSuccess = function (v) {
     if (v instanceof Success) {
         return new Data_Maybe.Just({
-            data: v.value0,
+            result: v.value0,
             errors: [  ]
         });
     };
     if (v instanceof PartialSuccess) {
         return new Data_Maybe.Just({
-            data: v.value0,
+            result: v.value0,
             errors: Data_Array_NonEmpty.toArray(v.value1)
         });
     };
