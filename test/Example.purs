@@ -15,7 +15,7 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (QueryResult(..), runMutation, runQuery)
+import Prospero.Client (recoverPartialSuccess, runMutation, runQuery)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
 import Prospero.Om (query) as Om
@@ -47,21 +47,21 @@ exampleSpec = describe "Example app" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
       r1 <- runMutation @Schema @"addUser(name: $name, email: $email) { name }" url { name: "Charlie", email: "c@x.com" }
-      case r1 of
-        Success d -> d.addUser.name `shouldEqual` "Charlie"
-        _ -> fail "expected Success"
+      case recoverPartialSuccess r1 of
+        Just { result: d } -> d.addUser.name `shouldEqual` "Charlie"
+        Nothing -> fail "expected Success"
       r2 <- runQuery @Schema @"users { name }" url {}
-      case r2 of
-        Success d -> (map _.name d.users) `shouldEqual` [ "Alice", "Bob", "Charlie" ]
-        _ -> fail "expected Success"
+      case recoverPartialSuccess r2 of
+        Just { result: d } -> (map _.name d.users) `shouldEqual` [ "Alice", "Bob", "Charlie" ]
+        Nothing -> fail "expected Success"
 
   it "search finds matching users and posts" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
       r <- runQuery @Schema @"search(term: $term) { ... on User { name } ... on Post { title } }" url { term: "alice" }
-      case r of
-        Success d -> (map _.name d.search) `shouldEqual` [ Just "Alice" ]
-        _ -> fail "expected Success"
+      case recoverPartialSuccess r of
+        Just { result: d } -> (map _.name d.search) `shouldEqual` [ Just "Alice" ]
+        Nothing -> fail "expected Success"
 
   where
   appLayer logger = wireLayers
