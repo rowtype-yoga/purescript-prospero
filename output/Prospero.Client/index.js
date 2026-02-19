@@ -1114,24 +1114,6 @@ var withArgs = function (dictWriteForeign) {
         };
     };
 };
-var recoverPartialSuccess = function (v) {
-    if (v instanceof Success) {
-        return new Data_Maybe.Just({
-            result: v.value0,
-            errors: [  ]
-        });
-    };
-    if (v instanceof PartialSuccess) {
-        return new Data_Maybe.Just({
-            result: v.value0,
-            errors: Data_Array_NonEmpty.toArray(v.value1)
-        });
-    };
-    if (v instanceof Failure) {
-        return Data_Maybe.Nothing.value;
-    };
-    throw new Error("Failed pattern match at Prospero.Client (line 44, column 1 - line 44, column 110): " + [ v.constructor.name ]);
-};
 var parseServerMessage = function (str) {
     return bind1(readJSON_(str))(function (v) {
         if (v.type === "connection_ack") {
@@ -1341,6 +1323,24 @@ var runMutation = function () {
         };
     };
 };
+var ignorePartialErrors = function (v) {
+    if (v instanceof Success) {
+        return new Data_Maybe.Just({
+            result: v.value0,
+            errors: [  ]
+        });
+    };
+    if (v instanceof PartialSuccess) {
+        return new Data_Maybe.Just({
+            result: v.value0,
+            errors: Data_Array_NonEmpty.toArray(v.value1)
+        });
+    };
+    if (v instanceof Failure) {
+        return Data_Maybe.Nothing.value;
+    };
+    throw new Error("Failed pattern match at Prospero.Client (line 44, column 1 - line 44, column 108): " + [ v.constructor.name ]);
+};
 export {
     jsonToGraphQLArgs,
     substituteParams
@@ -1349,7 +1349,7 @@ export {
     Success,
     PartialSuccess,
     Failure,
-    recoverPartialSuccess,
+    ignorePartialErrors,
     Selection,
     withArgs,
     renderArgs,
