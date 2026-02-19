@@ -16,7 +16,7 @@ import * as Yoga_Om from "../Yoga.Om/index.js";
 var $$delete = /* #__PURE__ */ Data_Map_Internal["delete"](Data_Ord.ordString);
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var splitSchemaNilRowRowRowRo = {};
-var splitSchemaConsGqlSubscri = function () {
+var splitSchemaConsSubscripti = function () {
     return function () {
         return function () {
             return function () {
@@ -27,7 +27,7 @@ var splitSchemaConsGqlSubscri = function () {
         };
     };
 };
-var splitSchemaConsGqlQueryUn = function () {
+var splitSchemaConsQueryUnit = function () {
     return function () {
         return function () {
             return function () {
@@ -38,7 +38,7 @@ var splitSchemaConsGqlQueryUn = function () {
         };
     };
 };
-var splitSchemaConsGqlQueryRe = function () {
+var splitSchemaConsQueryRecor = function () {
     return function () {
         return function () {
             return function () {
@@ -49,7 +49,7 @@ var splitSchemaConsGqlQueryRe = function () {
         };
     };
 };
-var splitSchemaConsGqlMutatio = function () {
+var splitSchemaConsMutationUn = function () {
     return function () {
         return function () {
             return function () {
@@ -60,7 +60,7 @@ var splitSchemaConsGqlMutatio = function () {
         };
     };
 };
-var splitSchemaConsGqlMutatio1 = function () {
+var splitSchemaConsMutationRe = function () {
     return function () {
         return function () {
             return function () {
@@ -73,14 +73,14 @@ var splitSchemaConsGqlMutatio1 = function () {
 };
 var recordRowRecord = {};
 var implTypeNilRow = {};
-var implTypeConsGqlQueryUnit = function () {
+var implTypeConsQueryUnit = function () {
     return function () {
         return function () {
             return {};
         };
     };
 };
-var implTypeConsGqlQueryRecor = function () {
+var implTypeConsQueryRecord = function () {
     return function () {
         return function () {
             return {};
@@ -380,13 +380,13 @@ export {
     withFederation,
     recordRowRecord,
     implTypeNilRow,
-    implTypeConsGqlQueryRecor,
-    implTypeConsGqlQueryUnit,
+    implTypeConsQueryRecord,
+    implTypeConsQueryUnit,
     splitSchemaNilRowRowRowRo,
-    splitSchemaConsGqlQueryRe,
-    splitSchemaConsGqlQueryUn,
-    splitSchemaConsGqlMutatio1,
-    splitSchemaConsGqlMutatio,
-    splitSchemaConsGqlSubscri
+    splitSchemaConsQueryRecor,
+    splitSchemaConsQueryUnit,
+    splitSchemaConsMutationRe,
+    splitSchemaConsMutationUn,
+    splitSchemaConsSubscripti
 };
 //# sourceMappingURL=index.js.map

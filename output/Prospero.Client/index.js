@@ -156,22 +156,22 @@ var Failure = /* #__PURE__ */ (function () {
     };
     return Failure;
 })();
+var wrapResultSubscription = function () {
+    return {};
+};
 var wrapResultRecordFunction = function () {
+    return {};
+};
+var wrapResultQuery = function () {
     return {};
 };
 var wrapResultOm = function () {
     return {};
 };
+var wrapResultMutation = function () {
+    return {};
+};
 var wrapResultMaybeMaybe = function () {
-    return {};
-};
-var wrapResultGqlSubscription = function () {
-    return {};
-};
-var wrapResultGqlQuery = function () {
-    return {};
-};
-var wrapResultGqlMutation = function () {
     return {};
 };
 var wrapResultArrayArray = function () {
@@ -185,22 +185,22 @@ var wrapMaybeRLConsMaybeConsM = function () {
 var wrapMaybeRLConsConsMaybe = function () {
     return {};
 };
+var unwrapFieldSubscription = function () {
+    return {};
+};
 var unwrapFieldRecordFunction = function () {
+    return {};
+};
+var unwrapFieldQuery = function () {
     return {};
 };
 var unwrapFieldOm = function () {
     return {};
 };
+var unwrapFieldMutation = function () {
+    return {};
+};
 var unwrapFieldMaybe = function () {
-    return {};
-};
-var unwrapFieldGqlSubscriptio = function () {
-    return {};
-};
-var unwrapFieldGqlQuery = function () {
-    return {};
-};
-var unwrapFieldGqlMutation = function () {
     return {};
 };
 var unwrapFieldArray = function () {
@@ -253,27 +253,27 @@ var skipDotDotOn = function () {
         return {};
     };
 };
+var scalarResultSubscription = function () {
+    return {};
+};
 var scalarResultStringString = {};
 var scalarResultRecordFunctio = function () {
+    return {};
+};
+var scalarResultQuery = function () {
     return {};
 };
 var scalarResultOm = function () {
     return {};
 };
 var scalarResultNumberNumber = {};
+var scalarResultMutation = function () {
+    return {};
+};
 var scalarResultMaybeMaybe = function () {
     return {};
 };
 var scalarResultIntInt = {};
-var scalarResultGqlSubscripti = function () {
-    return {};
-};
-var scalarResultGqlQuery = function () {
-    return {};
-};
-var scalarResultGqlMutation = function () {
-    return {};
-};
 var scalarResultBooleanBoolea = {};
 var scalarResult = {};
 var recordRowRecord = {};
@@ -1015,12 +1015,12 @@ var extractMemberNameSum = function () {
 var extractMemberNameConstruc = function () {
     return {};
 };
+var extractArgsSubscriptionRo = {};
 var extractArgsRow = {};
-var extractArgsGqlSubscriptio = {};
-var extractArgsGqlQueryUnitRo = {};
-var extractArgsGqlQueryRecord = {};
-var extractArgsGqlMutationUni = {};
-var extractArgsGqlMutationRec = {};
+var extractArgsQueryUnitRow = {};
+var extractArgsQueryRecord = {};
+var extractArgsMutationUnitRo = {};
+var extractArgsMutationRecord = {};
 var childRecordRecord$34Object$34 = {};
 var childRecord = function () {
     return function () {
@@ -1490,9 +1490,9 @@ export {
     findFieldNil,
     findFieldCons1,
     findFieldCons,
-    unwrapFieldGqlQuery,
-    unwrapFieldGqlMutation,
-    unwrapFieldGqlSubscriptio,
+    unwrapFieldQuery,
+    unwrapFieldMutation,
+    unwrapFieldSubscription,
     unwrapFieldOm,
     unwrapFieldArray,
     unwrapFieldMaybe,
@@ -1505,25 +1505,25 @@ export {
     scalarResultNumberNumber,
     scalarResultBooleanBoolea,
     scalarResultMaybeMaybe,
-    scalarResultGqlQuery,
-    scalarResultGqlMutation,
-    scalarResultGqlSubscripti,
+    scalarResultQuery,
+    scalarResultMutation,
+    scalarResultSubscription,
     scalarResultOm,
     scalarResultRecordFunctio,
     scalarResult,
-    wrapResultGqlQuery,
-    wrapResultGqlMutation,
-    wrapResultGqlSubscription,
+    wrapResultQuery,
+    wrapResultMutation,
+    wrapResultSubscription,
     wrapResultOm,
     wrapResultRecordFunction,
     wrapResultArrayArray,
     wrapResultMaybeMaybe,
     wrapResult,
-    extractArgsGqlQueryRecord,
-    extractArgsGqlMutationRec,
-    extractArgsGqlQueryUnitRo,
-    extractArgsGqlMutationUni,
-    extractArgsGqlSubscriptio,
+    extractArgsQueryRecord,
+    extractArgsMutationRecord,
+    extractArgsQueryUnitRow,
+    extractArgsMutationUnitRo,
+    extractArgsSubscriptionRo,
     extractArgsRow,
     childKindRecordUnit,
     childKind,
