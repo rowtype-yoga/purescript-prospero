@@ -1,22 +1,21 @@
-module Dev.Example where
+module Test.Example
+  ( exampleSpec
+  ) where
 
 import Prelude
 
 import Data.Array (filter, head, snoc)
 import Data.Array.NonEmpty (NonEmptyArray)
-import Data.Foldable (traverse_)
 import Data.Maybe (Maybe)
 import Data.Newtype (un)
 import Data.String (Pattern(..), contains, toLower)
-import Dev.Example.Types (Email(..), Post(..), Role(..), SearchResult(..), User(..), mkPost)
-import Effect (Effect)
-import Effect.Aff (Aff, launchAff_)
+import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
-import Effect.Class.Console as Console
 import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
+import Fetch (Method(..), fetch) as Fetch
 import Prospero.Client (QueryClient, queryClient)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
@@ -24,25 +23,46 @@ import Prospero.Om (query) as Om
 import Prospero.RootResolver (GraphQL, graphql)
 import Prospero.Subscription (EventSource)
 import Prospero.Subscription as Sub
+import Test.Example.Types (Email(..), Post(..), Role(..), SearchResult(..), User(..), mkPost)
+import Test.Spec (Spec, describe, it)
+import Test.Spec.Assertions (shouldEqual)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (ask, asks, toOm, onError, runOmsInOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
+import Yoga.Pino as Pino
+import Yoga.PinoOm as Log
 
--- App
+-- Spec
 
-main :: Effect Unit
-main = launchAff_ do
-  scoped serverHandleErrors appLayer \{ service } -> do
-    hello <- service.hello
-    users <- service.users
-    Console.log hello
-    traverse_ (\u -> Console.log (u.name <> ", age " <> show u.age)) users
+exampleSpec :: Spec Unit
+exampleSpec = describe "Example app" do
+  it "queries hello and users via typed client through layers" do
+    logger <- Pino.pino # liftEffect
+    scoped (serverHandleErrors logger) (appLayer logger) \{ service } -> do
+      hello <- service.hello
+      hello `shouldEqual` "world"
+      users <- service.users
+      (map _.name users) `shouldEqual` [ "Alice", "Bob" ]
+
+  it "mutations add data visible to subsequent queries" do
+    logger <- Pino.pino # liftEffect
+    scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
+      r1 <- httpPost url """{"query":"mutation { addUser(name: \"Charlie\", email: \"c@x.com\") { name } }"}"""
+      (contains (Pattern "Charlie") r1) `shouldEqual` true
+      r2 <- httpPost url """{"query":"{ users { name } }"}"""
+      (contains (Pattern "Charlie") r2) `shouldEqual` true
+
+  it "search finds users by name" do
+    logger <- Pino.pino # liftEffect
+    scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
+      r <- httpPost url """{"query":"{ search(term: \"alice\") { ... on User { name } } }"}"""
+      (contains (Pattern "Alice") r) `shouldEqual` true
 
   where
-  appLayer = wireLayers
+  appLayer logger = wireLayers
     { service: serviceLayer
     , client: clientLayer
-    , server: serverLayer
+    , server: serverLayer logger
     , userRepo: userRepoLayer
     , postRepo: postRepoLayer
     , userTable: userTableLayer
@@ -54,9 +74,10 @@ main = launchAff_ do
         , mkPost "GraphQL is great" "Bob"
         ]
     , newPostSource: newPostSourceLayer
+    , logger: loggerLayer logger
     }
 
--- Service layer
+-- Service layer (typed client queries via Om.query)
 
 type UserService =
   { hello :: Aff String
@@ -66,11 +87,10 @@ type UserService =
 serviceLayer :: OmLayer (client :: QueryClient Queries, scope :: Scope) () { service :: UserService }
 serviceLayer = makeLayer do
   service <- runOmsInOm handleErrors
-    { hello:
-        ( Om.query @Queries @"hello"
-            # onError @"partialSuccess" \{ "data": d } -> pure d
-        )
-          <#> _.hello
+    { hello: ado
+        { hello } <- Om.query @Queries @"hello"
+          # onError @"partialSuccess" \{ "data": d } -> pure d
+        in hello
     , users:
         ( Om.query @Queries @"users { name age }"
             # onError @"partialSuccess" \{ "data": d } -> pure d
@@ -81,11 +101,10 @@ serviceLayer = makeLayer do
 
 -- Client layer
 
-clientLayer :: OmLayer (server :: F.Fastify, scope :: Scope) () { client :: QueryClient Queries }
+clientLayer :: OmLayer (url :: String, scope :: Scope) () { client :: QueryClient Queries }
 clientLayer = makeLayer do
-  { server } <- ask
-  address <- F.listen { port: F.Port 0 } server # toOm
-  pure { client: queryClient @Queries (address <> "/graphql") }
+  { url } <- ask
+  pure { client: queryClient @Queries url }
 
 -- Server layer
 
@@ -95,37 +114,51 @@ type Ctx =
   { userRepo :: UserRepo
   , postRepo :: PostRepo
   , newPostSource :: EventSource Post
+  , logger :: Pino.Logger
   }
 
 serverLayer
-  :: OmLayer
+  :: Pino.Logger
+  -> OmLayer
        ( userRepo :: UserRepo
        , postRepo :: PostRepo
        , newPostSource :: EventSource Post
+       , logger :: Pino.Logger
        , scope :: Scope
        )
        ServerErrs
-       { server :: F.Fastify }
-serverLayer = makeScopedLayer acquire release
+       { server :: F.Fastify, url :: String }
+serverLayer logger = makeScopedLayer acquire release
   where
   acquire = do
     { userRepo, postRepo, newPostSource } <- ask
     server <- F.fastify {} # liftEffect
-    let ctx = { userRepo, postRepo, newPostSource }
-    server # serveGraphQL (schema newPostSource) ctx serverHandleErrors # liftEffect
-    pure { server }
+    let ctx = { userRepo, postRepo, newPostSource, logger }
+    server # serveGraphQL (schema newPostSource) ctx (serverHandleErrors logger) # liftEffect
+    address <- F.listen { port: F.Port 0 } server # toOm
+    pure { server, url: address <> "/graphql" }
   release { server } = F.close server
 
-serverHandleErrors :: forall a. { exception :: Error -> Aff a, wrongArgumentType :: String -> Aff a }
-serverHandleErrors =
-  { exception: \err -> liftEffect (throwException err)
-  , wrongArgumentType: \err -> liftEffect (throwException (Exn.error err))
+serverHandleErrors :: forall a. Pino.Logger -> { exception :: Error -> Aff a, wrongArgumentType :: String -> Aff a }
+serverHandleErrors logger =
+  { exception: \err -> do
+      Pino.error logger (Exn.message err)
+      liftEffect (throwException err)
+  , wrongArgumentType: \err -> do
+      Pino.error logger err
+      liftEffect (throwException (Exn.error err))
   }
+
+-- Logger layer
+
+loggerLayer :: Pino.Logger -> OmLayer (scope :: Scope) () { logger :: Pino.Logger }
+loggerLayer logger = makeLayer (pure { logger })
 
 -- Client type (for Om.query / queryClient)
 
 type Queries =
   { hello :: GqlQuery Unit String
+  , greeting :: GqlQuery Unit String
   , users :: GqlQuery Unit (Array User)
   , user :: GqlQuery { name :: String } (Maybe User)
   , posts :: GqlQuery Unit (Array Post)
@@ -136,6 +169,7 @@ type Queries =
 
 type Schema =
   { hello :: GqlQuery Unit String
+  , greeting :: GqlQuery Unit String
   , users :: GqlQuery Unit (Array User)
   , user :: GqlQuery { name :: String } (Maybe User)
   , posts :: GqlQuery Unit (Array Post)
@@ -149,10 +183,12 @@ schema :: EventSource Post -> forall gql. GraphQL Ctx ServerErrs gql
 schema newPostSource =
   graphql @Schema
     { hello: pure "world"
+    , greeting: pure "Welcome!"
     , users: asks _.userRepo >>= _.findAll >>> toOm
     , user: \{ name } -> asks _.userRepo >>= \r -> r.findByName name # toOm
     , posts: asks _.postRepo >>= _.findAll >>> toOm
     , search: \{ term } -> do
+        Log.logInfo "Searching" { term }
         { userRepo, postRepo } <- ask
         allUsers <- userRepo.findAll # toOm
         allPosts <- postRepo.findAll # toOm
@@ -161,11 +197,13 @@ schema newPostSource =
         let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) allPosts <#> PostResult
         pure (matchingUsers <> matchingPosts)
     , addUser: \{ name, email } -> do
+        Log.logInfo "Adding user" { name, email }
         { userRepo } <- ask
         let user = User { name, age: 0, email: Email email, role: Viewer }
         userRepo.addUser user # toOm
         pure user
     , addPost: \{ title, author } -> do
+        Log.logInfo "Adding post" { title, author }
         { postRepo } <- ask
         let post = mkPost title author
         postRepo.addPost post # toOm
@@ -239,3 +277,10 @@ postTableLayer initial = makeLayer do
 newPostSourceLayer :: OmLayer (scope :: Scope) () { newPostSource :: EventSource Post }
 newPostSourceLayer = makeLayer do
   Sub.mkEventSource # liftEffect <#> \source -> { newPostSource: source }
+
+-- HTTP helpers
+
+httpPost :: String -> String -> Aff String
+httpPost url body = do
+  { text } <- Fetch.fetch url { method: Fetch.POST, body, headers: { "Content-Type": "application/json" } }
+  text

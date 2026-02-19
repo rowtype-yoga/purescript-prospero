@@ -58,6 +58,10 @@ workspace:
         - yoga-json
     yoga-om-layer:
       path: /Users/mark/Developer/purescript-yoga-om-layer
+    yoga-pino:
+      path: /Users/mark/code/purescript-yoga-pino
+    yoga-pino-om:
+      path: /Users/mark/code/purescript-yoga-pino-om
     yoga-fastify-om:
       git: https://github.com/rowtype-yoga/purescript-yoga-fastify-om.git
       ref: v0.2.0
@@ -118,3 +122,5 @@ package:
       - console: ">=6.0.0 <7.0.0"
       - exceptions: ">=6.0.0 <7.0.0"
       - foreign: ">=7.0.0 <8.0.0"
+      - yoga-pino
+      - yoga-pino-om

@@ -1,4 +1,4 @@
-module Dev.Example.Types where
+module Test.Example.Types where
 
 import Prelude
 

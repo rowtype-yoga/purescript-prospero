@@ -82,7 +82,9 @@
             },
             {
               "spec": ">=7.0.0 <8.0.0"
-            }
+            },
+            "yoga-pino",
+            "yoga-pino-om"
           ]
         }
       }
@@ -769,6 +771,12 @@
           "unsafe-coerce",
           "untagged-union"
         ]
+      },
+      "yoga-pino": {
+        "path": "/Users/mark/code/purescript-yoga-pino"
+      },
+      "yoga-pino-om": {
+        "path": "/Users/mark/code/purescript-yoga-pino-om"
       }
     }
   },
@@ -2012,6 +2020,28 @@
         "literals",
         "unsafe-coerce",
         "untagged-union"
+      ]
+    },
+    "yoga-pino": {
+      "type": "local",
+      "path": "/Users/mark/code/purescript-yoga-pino",
+      "dependencies": [
+        "effect",
+        "foreign-object",
+        "functions",
+        "prelude"
+      ]
+    },
+    "yoga-pino-om": {
+      "type": "local",
+      "path": "/Users/mark/code/purescript-yoga-pino-om",
+      "dependencies": [
+        "effect",
+        "prelude",
+        "record",
+        "unsafe-coerce",
+        "yoga-om",
+        "yoga-pino"
       ]
     },
     "yoga-tree": {
