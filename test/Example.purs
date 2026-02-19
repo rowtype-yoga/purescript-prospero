@@ -15,7 +15,7 @@ import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Prospero.Client (QueryClient, QueryResult(..), Selection(..), queryClient, runMutationSelection, runQuery)
+import Prospero.Client (QueryClient, QueryResult(..), Selection(..), queryClient, runMutationSelection, runQuery, runSelection)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (GqlQuery, GqlMutation, GqlSubscription)
 import Prospero.Om (query) as Om
@@ -56,12 +56,13 @@ exampleSpec = describe "Example app" do
         Success d -> (map _.name d.users) `shouldEqual` [ "Alice", "Bob", "Charlie" ]
         _ -> fail "expected Success"
 
-  it "search finds users by name" do
+  it "search finds matching users and posts" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
-      r <- runQuery @Schema @"users { name }" url
+      r <- runSelection url
+        (Selection """{ search(term: "alice") { ... on User { name } ... on Post { title } } }""" :: Selection Schema { search :: Array { name :: String } })
       case r of
-        Success d -> (map _.name d.users) `shouldEqual` [ "Alice", "Bob" ]
+        Success d -> (map _.name d.search) `shouldEqual` [ "Alice" ]
         _ -> fail "expected Success"
 
   where
