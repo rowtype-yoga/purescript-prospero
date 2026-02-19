@@ -2240,17 +2240,21 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
       it "streams data end-to-end via subscribe" do
         source <- Sub.mkEventSource # liftEffect
+        subscribedVar <- AVar.empty
         let
           schema = mkGraphQLWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
-          handler info = Sub.subscribe source \(Message msg) ->
-            info.send (ObjectValue (Object.fromFoldable [ "text" /\ StringValue msg.text, "from" /\ StringValue msg.from ]))
+          handler info = do
+            unsub <- Sub.subscribe source \(Message msg) ->
+              info.send (ObjectValue (Object.fromFoldable [ "text" /\ StringValue msg.text, "from" /\ StringValue msg.from ]))
+            launchAff_ (void $ AVar.tryPut unit subscribedVar)
+            pure unsub
         server <- TWSS.startWSServer \ws ->
           GQLWS.handleGraphQLWS schema runTestAff handler ws
         let url = TWSS.wsServerUrl server
         resultVar <- AVar.empty
         unsub <- Client.subscribe @SubscriptionQueries @"newMessage { text }" url {}
           \result -> launchAff_ (void $ AVar.tryPut result resultVar)
-        delay (Milliseconds 100.0)
+        AVar.take subscribedVar
         Sub.emit source (Message { text: "hello world", from: "Alice" }) # liftEffect
         result <- AVar.take resultVar
         unsub # liftEffect
