@@ -9,7 +9,7 @@ import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Maybe (Maybe(..))
 import Data.Newtype (un)
 import Data.String (Pattern(..), contains, toLower)
-import Prospero.Client.GqlUnion (match, on, case_)
+import Prospero.VariantHelper (match, tag)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Exception (Error, throwException)
@@ -80,15 +80,9 @@ exampleSpec = describe "Example app" do
         {}
       case r of
         Success { search } -> do
-          let
-            toNameAndTitle = match
-              { user: \u -> { name: u.name, title: Nothing }
-              , post: \p -> { name: p.name, title: Just p.title }
-              }
-
-          (search # map toNameAndTitle) `shouldEqual`
-            [ { name: "Alice", title: Nothing }
-            , { name: "Bob", title: Just "Alice in Wonderland" }
+          search `shouldEqual`
+            [ { name: "Alice" } # tag @"user"
+            , { name: "Bob", title: "Alice in Wonderland" } # tag @"post"
             ]
         _ -> fail "expected Success"
 

@@ -14,6 +14,8 @@ import * as Data_Semigroup from "../Data.Semigroup/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_String_CodeUnits from "../Data.String.CodeUnits/index.js";
 import * as Data_String_Common from "../Data.String.Common/index.js";
+import * as Data_Variant from "../Data.Variant/index.js";
+import * as Data_Variant_Internal from "../Data.Variant.Internal/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Exception from "../Effect.Exception/index.js";
@@ -27,6 +29,7 @@ import * as Prospero_Om from "../Prospero.Om/index.js";
 import * as Prospero_RootResolver from "../Prospero.RootResolver/index.js";
 import * as Prospero_Schema from "../Prospero.Schema/index.js";
 import * as Prospero_Subscription from "../Prospero.Subscription/index.js";
+import * as Prospero_VariantHelper from "../Prospero.VariantHelper/index.js";
 import * as Record_Studio_Keys from "../Record.Studio.Keys/index.js";
 import * as Ref_Lifted from "../Ref.Lifted/index.js";
 import * as Test_Example_Types from "../Test.Example.Types/index.js";
@@ -316,24 +319,32 @@ var runQuery2 = /* #__PURE__ */ runQuery1(/* #__PURE__ */ readForeignRecord(/* #
 var map2 = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var readForeignFieldsCons5 = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(searchIsSymbol);
 var readForeignGqlUnion = /* #__PURE__ */ Prospero_Client_GqlUnion.readForeignGqlUnion();
-var readGqlUnionCons = /* #__PURE__ */ Prospero_Client_GqlUnion.readGqlUnionCons({
+var postIsSymbol = {
     reflectSymbol: function () {
         return "post";
     }
-});
+};
+var readGqlUnionCons = /* #__PURE__ */ Prospero_Client_GqlUnion.readGqlUnionCons(postIsSymbol);
 var readGqlUnionCons1 = /* #__PURE__ */ Prospero_Client_GqlUnion.readGqlUnionCons(userIsSymbol)(readForeignRecord1)()(Prospero_Client_GqlUnion.readGqlUnionNil);
 var runQuery3 = /* #__PURE__ */ runQuery(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(termIsSymbol)(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()()))(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons5(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignGqlUnion(/* #__PURE__ */ readGqlUnionCons(readForeignRecord1)()(readGqlUnionCons1))))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))({
     reflectSymbol: function () {
         return "search(term: $term) { ... on User { name } ... on Post { name } }";
     }
 });
-var match = /* #__PURE__ */ Prospero_Client_GqlUnion.match()()();
+var match = /* #__PURE__ */ Prospero_VariantHelper.match()()()();
 var runQuery4 = /* #__PURE__ */ runQuery1(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons5(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignGqlUnion(/* #__PURE__ */ readGqlUnionCons(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons3(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(titleIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())()()))()(readGqlUnionCons1))))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))({
     reflectSymbol: function () {
         return "search(term: \"alice\") {\x0a          ... on User { name }\x0a          ... on Post { title, name }\x0a        }";
     }
 });
-var shouldEqual3 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(/* #__PURE__ */ Data_Show.showRecord()()(/* #__PURE__ */ Data_Show.showRecordFieldsCons(nameIsSymbol)(/* #__PURE__ */ Data_Show.showRecordFieldsConsNil(titleIsSymbol)(/* #__PURE__ */ Data_Maybe.showMaybe(Data_Show.showString)))(Data_Show.showString))))(/* #__PURE__ */ Data_Eq.eqArray(/* #__PURE__ */ Data_Eq.eqRec()(/* #__PURE__ */ Data_Eq.eqRowCons(/* #__PURE__ */ Data_Eq.eqRowCons(Data_Eq.eqRowNil)()(titleIsSymbol)(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqString)))()(nameIsSymbol)(Data_Eq.eqString))));
+var variantTagsCons = /* #__PURE__ */ Data_Variant_Internal.variantTagsCons(/* #__PURE__ */ Data_Variant_Internal.variantTagsCons(Data_Variant_Internal.variantTagsNil)(userIsSymbol))(postIsSymbol);
+var showRecord = /* #__PURE__ */ Data_Show.showRecord()();
+var eqRec = /* #__PURE__ */ Data_Eq.eqRec();
+var eqRowCons = /* #__PURE__ */ Data_Eq.eqRowCons(Data_Eq.eqRowNil)();
+var shouldEqual3 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(/* #__PURE__ */ Prospero_Client_GqlUnion.showGqlUnion(/* #__PURE__ */ Data_Variant.showVariant()(variantTagsCons)(/* #__PURE__ */ Data_Variant.showVariantCons(/* #__PURE__ */ Data_Variant.showVariantCons(Data_Variant.showVariantNil)(/* #__PURE__ */ showRecord(/* #__PURE__ */ Data_Show.showRecordFieldsConsNil(nameIsSymbol)(Data_Show.showString))))(/* #__PURE__ */ showRecord(/* #__PURE__ */ Data_Show.showRecordFieldsCons(nameIsSymbol)(/* #__PURE__ */ Data_Show.showRecordFieldsConsNil(titleIsSymbol)(Data_Show.showString))(Data_Show.showString)))))))(/* #__PURE__ */ Data_Eq.eqArray(/* #__PURE__ */ Prospero_Client_GqlUnion.eqGqlUnion(/* #__PURE__ */ Data_Variant.eqVariant()(variantTagsCons)(/* #__PURE__ */ Data_Variant.eqVariantCons(/* #__PURE__ */ Data_Variant.eqVariantCons(Data_Variant.eqVariantNil)(/* #__PURE__ */ eqRec(/* #__PURE__ */ eqRowCons(nameIsSymbol)(Data_Eq.eqString))))(/* #__PURE__ */ eqRec(/* #__PURE__ */ Data_Eq.eqRowCons(/* #__PURE__ */ eqRowCons(titleIsSymbol)(Data_Eq.eqString))()(nameIsSymbol)(Data_Eq.eqString)))))));
+var tag = /* #__PURE__ */ Prospero_VariantHelper.tag()();
+var tag1 = /* #__PURE__ */ tag(userIsSymbol);
+var tag2 = /* #__PURE__ */ tag(postIsSymbol);
 var userTableLayer = function (initial) {
     return Yoga_Om_Layer.makeLayer(mapFlipped($$new(initial))(function (v) {
         return {
@@ -358,10 +369,10 @@ var serverHandleErrors = function (logger) {
 var schema = function (newPostSource) {
     var users = bind(asks(function (v) {
         return v.userRepo;
-    }))(function ($969) {
+    }))(function ($998) {
         return toOm((function (v) {
             return v.findAll;
-        })($969));
+        })($998));
     });
     var user = function (v) {
         return bind(ask)(function (v1) {
@@ -390,10 +401,10 @@ var schema = function (newPostSource) {
     };
     var posts = bind(asks(function (v) {
         return v.postRepo;
-    }))(function ($970) {
+    }))(function ($999) {
         return toOm((function (v) {
             return v.findAll;
-        })($970));
+        })($999));
     });
     var hello = pure("world");
     var greeting = pure("Welcome!");
@@ -637,27 +648,12 @@ var exampleSpec = /* #__PURE__ */ (function () {
                     return scoped(serverHandleErrors(logger))(appLayer(logger))(function (v) {
                         return bind1(runQuery4(v.url)({}))(function (r) {
                             if (r instanceof Prospero_Client.Success) {
-                                var toNameAndTitle = match({
-                                    user: function (u) {
-                                        return {
-                                            name: u.name,
-                                            title: Data_Maybe.Nothing.value
-                                        };
-                                    },
-                                    post: function (p) {
-                                        return {
-                                            name: p.name,
-                                            title: new Data_Maybe.Just(p.title)
-                                        };
-                                    }
-                                });
-                                return shouldEqual3(map2(toNameAndTitle)(r.value0.search))([ {
-                                    name: "Alice",
-                                    title: Data_Maybe.Nothing.value
-                                }, {
+                                return shouldEqual3(r.value0.search)([ tag1({
+                                    name: "Alice"
+                                }), tag2({
                                     name: "Bob",
-                                    title: new Data_Maybe.Just("Alice in Wonderland")
-                                } ]);
+                                    title: "Alice in Wonderland"
+                                }) ]);
                             };
                             return fail("expected Success");
                         });

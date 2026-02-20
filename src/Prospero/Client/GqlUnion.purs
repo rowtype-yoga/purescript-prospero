@@ -1,9 +1,6 @@
 module Prospero.Client.GqlUnion
   ( GqlUnion(..)
   , class ReadGqlUnion, readGqlUnionImpl
-  , match
-  , on
-  , case_
   ) where
 
 import Prelude
@@ -15,8 +12,6 @@ import Data.String.CodeUnits as SCU
 import Data.String.Common (toLower) as String
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Data.Variant (Variant, inj)
-import Data.Variant (case_, match, on) as Variant
-import Data.Variant.Internal (class VariantMatchCases)
 import Foreign (F, ForeignError(..), fail) as F
 import Foreign (Foreign)
 import Foreign.Index (readProp) as F
@@ -34,29 +29,8 @@ lowercaseFirst s = case SCU.uncons s of
 newtype GqlUnion (row :: Row Type) = GqlUnion (Variant row)
 
 instance Newtype (GqlUnion row) (Variant row)
-
-match
-  :: forall rl r r1 r2 b
-   . RL.RowToList r rl
-  => VariantMatchCases rl r1 b
-  => Row.Union r1 () r2
-  => Record r
-  -> GqlUnion r2
-  -> b
-match handlers (GqlUnion v) = Variant.match handlers v
-
-on
-  :: forall @sym a b r1 r2
-   . Row.Cons sym a r1 r2
-  => IsSymbol sym
-  => (a -> b)
-  -> (GqlUnion r1 -> b)
-  -> GqlUnion r2
-  -> b
-on f g (GqlUnion v) = Variant.on (Proxy :: _ sym) f (g <<< GqlUnion) v
-
-case_ :: forall a. GqlUnion () -> a
-case_ (GqlUnion v) = Variant.case_ v
+derive newtype instance Show (Variant row) => Show (GqlUnion row)
+derive newtype instance Eq (Variant row) => Eq (GqlUnion row)
 
 instance
   ( RowToList row rl
