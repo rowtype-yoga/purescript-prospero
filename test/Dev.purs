@@ -113,7 +113,7 @@ instance IsGql Object "Comment" Comment
 
 -- Unions
 
-newtype SearchResult = SearchResult (Variant (User :: User, Post :: Post, Comment :: Comment))
+newtype SearchResult = SearchResult (Variant ("User" :: User, "Post" :: Post, "Comment" :: Comment))
 
 derive instance Newtype SearchResult _
 instance IsGql Union "SearchResult" SearchResult

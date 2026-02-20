@@ -31,24 +31,9 @@ var Email = function (x) {
 var User = function (x) {
     return x;
 };
-var UserResult = /* #__PURE__ */ (function () {
-    function UserResult(value0) {
-        this.value0 = value0;
-    };
-    UserResult.create = function (value0) {
-        return new UserResult(value0);
-    };
-    return UserResult;
-})();
-var PostResult = /* #__PURE__ */ (function () {
-    function PostResult(value0) {
-        this.value0 = value0;
-    };
-    PostResult.create = function (value0) {
-        return new PostResult(value0);
-    };
-    return PostResult;
-})();
+var SearchResult = function (x) {
+    return x;
+};
 var showRole = {
     show: function (v) {
         if (v instanceof Admin) {
@@ -60,10 +45,15 @@ var showRole = {
         if (v instanceof Viewer) {
             return "viewer";
         };
-        throw new Error("Failed pattern match at Test.Example.Types (line 18, column 1 - line 21, column 25): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Example.Types (line 19, column 1 - line 22, column 25): " + [ v.constructor.name ]);
     }
 };
 var newtypeUser_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
+var newtypeSearchResult_ = {
     Coercible0: function () {
         return undefined;
     }
@@ -83,26 +73,6 @@ var isGqlScalar$34Email$34Email = {};
 var isGqlObject$34User$34User = {};
 var isGqlObject$34Post$34Post = {};
 var isGqlEnum$34Role$34Role = {};
-var genericSearchResult_ = {
-    to: function (x) {
-        if (x instanceof Data_Generic_Rep.Inl) {
-            return new UserResult(x.value0);
-        };
-        if (x instanceof Data_Generic_Rep.Inr) {
-            return new PostResult(x.value0);
-        };
-        throw new Error("Failed pattern match at Test.Example.Types (line 63, column 1 - line 63, column 39): " + [ x.constructor.name ]);
-    },
-    from: function (x) {
-        if (x instanceof UserResult) {
-            return new Data_Generic_Rep.Inl(x.value0);
-        };
-        if (x instanceof PostResult) {
-            return new Data_Generic_Rep.Inr(x.value0);
-        };
-        throw new Error("Failed pattern match at Test.Example.Types (line 63, column 1 - line 63, column 39): " + [ x.constructor.name ]);
-    }
-};
 var genericRole_ = {
     to: function (x) {
         if (x instanceof Data_Generic_Rep.Inl) {
@@ -114,7 +84,7 @@ var genericRole_ = {
         if (x instanceof Data_Generic_Rep.Inr && x.value0 instanceof Data_Generic_Rep.Inr) {
             return Viewer.value;
         };
-        throw new Error("Failed pattern match at Test.Example.Types (line 15, column 1 - line 15, column 31): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Example.Types (line 16, column 1 - line 16, column 31): " + [ x.constructor.name ]);
     },
     from: function (x) {
         if (x instanceof Admin) {
@@ -126,7 +96,7 @@ var genericRole_ = {
         if (x instanceof Viewer) {
             return new Data_Generic_Rep.Inr(new Data_Generic_Rep.Inr(Data_Generic_Rep.NoArguments.value));
         };
-        throw new Error("Failed pattern match at Test.Example.Types (line 15, column 1 - line 15, column 31): " + [ x.constructor.name ]);
+        throw new Error("Failed pattern match at Test.Example.Types (line 16, column 1 - line 16, column 31): " + [ x.constructor.name ]);
     }
 };
 var fromInputValueRole = {
@@ -177,8 +147,7 @@ export {
     User,
     Post,
     mkPost,
-    UserResult,
-    PostResult,
+    SearchResult,
     genericRole_,
     eqRole,
     showRole,
@@ -190,7 +159,7 @@ export {
     isGqlObject$34User$34User,
     newtypePost_,
     isGqlObject$34Post$34Post,
-    genericSearchResult_,
+    newtypeSearchResult_,
     isGqlUnion$34SearchResult$34S
 };
 //# sourceMappingURL=index.js.map

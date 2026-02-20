@@ -11,7 +11,7 @@ import Data.String.CodeUnits as SCU
 import Data.Tuple (Tuple(..))
 import Partial.Unsafe (unsafePartial)
 import PureScript.CST.Types (Type) as CST
-import Tidy.Codegen (binaryOp, binderCtor, dataCtor, declData, declDerive, declInstance, declNewtype, declType, exprIdent, exprString, instValue, printModule, typeApp, typeCtor, typeOp, typeRecord, typeRow, typeString, typeWildcard)
+import Tidy.Codegen (binaryOp, binderCtor, dataCtor, declData, declDerive, declInstance, declNewtype, declType, exprIdent, exprString, instValue, printModule, typeApp, typeCtor, typeOp, typeParens, typeRecord, typeRow, typeString, typeWildcard)
 import Tidy.Codegen.Monad (codegenModule, importClass, importFrom, importOpen, importType, importTypeOp, importValue, write, writeAndExport)
 import Unsafe.Coerce (unsafeCoerce)
 
@@ -288,7 +288,7 @@ generateModule moduleName sdl = unsafePartial do
       Just name -> do
         let members = fromMaybe [] t.possibleTypes <#> _.name
         let variantRow = typeRow (members <#> \m -> Tuple m (typeCtor m)) Nothing
-        writeAndExport $ declNewtype name [] name (typeApp (typeCtor "Variant") [ variantRow ])
+        writeAndExport $ declNewtype name [] name (typeParens (typeApp (typeCtor "Variant") [ variantRow ]))
         write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeWildcard ]
         write $ declInstance Nothing [] "IsGql" [ typeCtor "Union", typeString name, typeCtor name ] []
       Nothing -> pure unit

@@ -27,11 +27,11 @@ var compare3 = /* #__PURE__ */ Data_Ord.compare(Data_Ord.ordBoolean);
 var ordMap = /* #__PURE__ */ Data_Map_Internal.ordMap(Data_Ord.ordString);
 var traverse = /* #__PURE__ */ Data_Traversable.traverse(Data_Traversable.traversableArray)(Data_Either.applicativeEither);
 var map = /* #__PURE__ */ Data_Functor.map(Data_Either.functorEither);
+var wrap = /* #__PURE__ */ Data_Newtype.wrap();
 var bind = /* #__PURE__ */ Control_Bind.bind(Data_Either.bindEither);
 var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var lmap = /* #__PURE__ */ Data_Bifunctor.lmap(Data_Bifunctor.bifunctorEither);
 var insert = /* #__PURE__ */ Record_Builder.insert()();
-var wrap = /* #__PURE__ */ Data_Newtype.wrap();
 var InputString = /* #__PURE__ */ (function () {
     function InputString(value0) {
         this.value0 = value0;
@@ -164,7 +164,7 @@ var showInputValue = {
         if (v instanceof InputNull) {
             return "InputNull";
         };
-        throw new Error("Failed pattern match at Prospero.InputValue (line 33, column 10 - line 41, column 29): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.InputValue (line 34, column 10 - line 42, column 29): " + [ v.constructor.name ]);
     }
 };
 var show4 = /* #__PURE__ */ Data_Show.show(showInputValue);
@@ -182,7 +182,7 @@ var showInputError = {
         if (v instanceof UnknownEnumValue) {
             return "Unknown enum value '" + (v.value0 + "'");
         };
-        throw new Error("Failed pattern match at Prospero.InputValue (line 52, column 10 - line 56, column 69): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.InputValue (line 53, column 10 - line 57, column 69): " + [ v.constructor.name ]);
     }
 };
 var fromInputValueString = {
@@ -380,6 +380,14 @@ var fromInputValueArray = function (dictFromInputValue) {
         }
     };
 };
+var fromInputValueDefaulted = function (dictFromInputValue) {
+    var fromInputValue1 = fromInputValue(dictFromInputValue);
+    return {
+        fromInputValue: function (v) {
+            return map(wrap)(fromInputValue1(v));
+        }
+    };
+};
 var fromInputValueMaybe = function (dictFromInputValue) {
     var fromInputValue1 = fromInputValue(dictFromInputValue);
     return {
@@ -481,6 +489,7 @@ export {
     fromInputValueBoolean,
     fromInputValueMaybe,
     fromInputValueArray,
+    fromInputValueDefaulted,
     fromInputValueRecord,
     fromInputRecordNilRow,
     fromInputRecordCons

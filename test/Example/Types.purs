@@ -59,7 +59,7 @@ mkPost title author = Post { title, name: author, author }
 
 -- Unions
 
-newtype SearchResult = SearchResult (Variant (User :: User, Post :: Post))
+newtype SearchResult = SearchResult (Variant ("User" :: User, "Post" :: Post))
 
 derive instance Newtype SearchResult _
 instance IsGql Union "SearchResult" SearchResult

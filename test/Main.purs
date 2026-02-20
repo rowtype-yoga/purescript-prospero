@@ -98,7 +98,7 @@ instance FromInputValue Episode where
 
 instance IsGql Enum "Episode" Episode
 
-newtype SearchResult = SearchResult (Variant (Character :: Character))
+newtype SearchResult = SearchResult (Variant ("Character" :: Character))
 
 derive instance Newtype SearchResult _
 
@@ -114,7 +114,7 @@ newtype Droid = Droid { name :: String, primaryFunction :: String }
 derive instance Newtype Droid _
 instance IsGql Object "Droid" Droid
 
-newtype ClientSearchResult = ClientSearchResult (Variant (Human :: Human, Droid :: Droid))
+newtype ClientSearchResult = ClientSearchResult (Variant ("Human" :: Human, "Droid" :: Droid))
 
 derive instance Newtype ClientSearchResult _
 instance IsGql Union "ClientSearchResult" ClientSearchResult

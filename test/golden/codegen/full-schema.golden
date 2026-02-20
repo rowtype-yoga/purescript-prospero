@@ -54,7 +54,7 @@ instance IsGql InputObject "CreateUserInput" CreateUserInput
 instance FromInputValue CreateUserInput where
   fromInputValue = newtypeFromInputValue
 
-newtype SearchResult = SearchResult (Variant (User :: User, Post :: Post))
+newtype SearchResult = SearchResult (Variant ("User" :: User, "Post" :: Post))
 
 derive instance Newtype SearchResult _
 instance IsGql Union "SearchResult" SearchResult

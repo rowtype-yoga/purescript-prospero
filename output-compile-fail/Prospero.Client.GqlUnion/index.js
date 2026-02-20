@@ -15,8 +15,6 @@ import * as Foreign_Index from "../Foreign.Index/index.js";
 import * as Type_Proxy from "../Type.Proxy/index.js";
 import * as Yoga_JSON from "../Yoga.JSON/index.js";
 var fail = /* #__PURE__ */ Foreign.fail(Data_Identity.monadIdentity);
-var on1 = /* #__PURE__ */ Data_Variant.on();
-var match1 = /* #__PURE__ */ Data_Variant.match()()();
 var alt = /* #__PURE__ */ Control_Alt.alt(/* #__PURE__ */ Control_Monad_Except_Trans.altExceptT(Data_List_Types.semigroupNonEmptyList)(Data_Identity.monadIdentity));
 var bind = /* #__PURE__ */ Control_Bind.bind(/* #__PURE__ */ Control_Monad_Except_Trans.bindExceptT(Data_Identity.monadIdentity));
 var readProp = /* #__PURE__ */ Foreign_Index.readProp(Data_Identity.monadIdentity);
@@ -25,6 +23,9 @@ var pure = /* #__PURE__ */ Control_Applicative.pure(/* #__PURE__ */ Control_Mona
 var inj = /* #__PURE__ */ Data_Variant.inj();
 var GqlUnion = function (x) {
     return x;
+};
+var showGqlUnion = function (dictShow) {
+    return dictShow;
 };
 var readGqlUnionNil = {
     readGqlUnionImpl: function (v) {
@@ -37,6 +38,9 @@ var newtypeGqlUnionVariant = {
     Coercible0: function () {
         return undefined;
     }
+};
+var eqGqlUnion = function (dictEq) {
+    return dictEq;
 };
 var readGqlUnionImpl = function (dict) {
     return dict.readGqlUnionImpl;
@@ -51,31 +55,6 @@ var readForeignGqlUnion = function () {
         };
     };
 };
-var on = function () {
-    return function (dictIsSymbol) {
-        var on2 = on1(dictIsSymbol);
-        return function (f) {
-            return function (g) {
-                return function (v) {
-                    return on2(Type_Proxy["Proxy"].value)(f)(function ($54) {
-                        return g(GqlUnion($54));
-                    })(v);
-                };
-            };
-        };
-    };
-};
-var match = function () {
-    return function () {
-        return function () {
-            return function (handlers) {
-                return function (v) {
-                    return match1(handlers)(v);
-                };
-            };
-        };
-    };
-};
 var lowercaseFirst = function (s) {
     var v = Data_String_CodeUnits.uncons(s);
     if (v instanceof Data_Maybe.Nothing) {
@@ -84,7 +63,7 @@ var lowercaseFirst = function (s) {
     if (v instanceof Data_Maybe.Just) {
         return Data_String_Common.toLower(Data_String_CodeUnits.singleton(v.value0.head)) + v.value0.tail;
     };
-    throw new Error("Failed pattern match at Prospero.Client.GqlUnion (line 30, column 20 - line 32, column 69): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Client.GqlUnion (line 25, column 20 - line 27, column 69): " + [ v.constructor.name ]);
 };
 var readGqlUnionCons = function (dictIsSymbol) {
     var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
@@ -98,8 +77,8 @@ var readGqlUnionCons = function (dictIsSymbol) {
                     readGqlUnionImpl: function (v) {
                         return function (o) {
                             return alt(readGqlUnionImpl1(Type_Proxy["Proxy"].value)(o))(bind(bind(readProp("__typename")(o))(readImpl))(function (typeName) {
-                                var $51 = lowercaseFirst(typeName) === reflectSymbol(Type_Proxy["Proxy"].value);
-                                if ($51) {
+                                var $40 = lowercaseFirst(typeName) === reflectSymbol(Type_Proxy["Proxy"].value);
+                                if ($40) {
                                     return bind(readImpl1(o))(function (v1) {
                                         return pure(inj1(Type_Proxy["Proxy"].value)(v1));
                                     });
@@ -113,16 +92,12 @@ var readGqlUnionCons = function (dictIsSymbol) {
         };
     };
 };
-var case_ = function (v) {
-    return Data_Variant.case_(v);
-};
 export {
     GqlUnion,
     readGqlUnionImpl,
-    match,
-    on,
-    case_,
     newtypeGqlUnionVariant,
+    showGqlUnion,
+    eqGqlUnion,
     readForeignGqlUnion,
     readGqlUnionNil,
     readGqlUnionCons

@@ -21,7 +21,7 @@ newtype Dog = Dog { name :: String }
 
 derive instance Newtype Dog _
 instance IsGql Object "Dog" Dog
-newtype Animal = Animal (Variant (Cat :: Cat, Dog :: Dog))
+newtype Animal = Animal (Variant ("Cat" :: Cat, "Dog" :: Dog))
 
 derive instance Newtype Animal _
 instance IsGql Union "Animal" Animal

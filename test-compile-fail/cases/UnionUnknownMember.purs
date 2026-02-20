@@ -20,7 +20,7 @@ newtype Droid = Droid { name :: String }
 derive instance Newtype Droid _
 instance IsGql Object "Droid" Droid
 
-newtype SearchResult = SearchResult (Variant (Human :: Human, Droid :: Droid))
+newtype SearchResult = SearchResult (Variant ("Human" :: Human, "Droid" :: Droid))
 
 derive instance Newtype SearchResult _
 instance IsGql Union "SearchResult" SearchResult
