@@ -9,7 +9,7 @@ import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Maybe (Maybe(..))
 import Data.Newtype (un)
 import Data.String (Pattern(..), contains, toLower)
-import Prospero.Client as GqlUnion
+import Prospero.Client.GqlUnion as GqlUnion
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Exception (Error, throwException)

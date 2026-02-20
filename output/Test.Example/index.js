@@ -19,6 +19,7 @@ import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Exception from "../Effect.Exception/index.js";
 import * as Heterogeneous_Mapping from "../Heterogeneous.Mapping/index.js";
 import * as Prospero_Client from "../Prospero.Client/index.js";
+import * as Prospero_Client_GqlUnion from "../Prospero.Client.GqlUnion/index.js";
 import * as Prospero_Fastify from "../Prospero.Fastify/index.js";
 import * as Prospero_InputValue from "../Prospero.InputValue/index.js";
 import * as Prospero_Metadata from "../Prospero.Metadata/index.js";
@@ -312,21 +313,21 @@ var runQuery1 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #_
 });
 var map2 = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var readForeignFieldsCons5 = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(searchIsSymbol);
-var readForeignGqlUnion = /* #__PURE__ */ Prospero_Client.readForeignGqlUnion();
-var readGqlUnionCons = /* #__PURE__ */ Prospero_Client.readGqlUnionCons(PostIsSymbol);
-var readGqlUnionCons1 = /* #__PURE__ */ Prospero_Client.readGqlUnionCons(UserIsSymbol)(readForeignRecord1)()(Prospero_Client.readGqlUnionNil);
+var readForeignGqlUnion = /* #__PURE__ */ Prospero_Client_GqlUnion.readForeignGqlUnion();
+var readGqlUnionCons = /* #__PURE__ */ Prospero_Client_GqlUnion.readGqlUnionCons(PostIsSymbol);
+var readGqlUnionCons1 = /* #__PURE__ */ Prospero_Client_GqlUnion.readGqlUnionCons(UserIsSymbol)(readForeignRecord1)()(Prospero_Client_GqlUnion.readGqlUnionNil);
 var runQuery2 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons5(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignGqlUnion(/* #__PURE__ */ readGqlUnionCons(readForeignRecord1)()(readGqlUnionCons1))))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))({
     reflectSymbol: function () {
         return "search(term: \"alice\") { ... on User { name } ... on Post { name } }";
     }
 });
-var match = /* #__PURE__ */ Prospero_Client.match()()();
+var match = /* #__PURE__ */ Prospero_Client_GqlUnion.match()()();
 var runQuery3 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons5(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignGqlUnion(/* #__PURE__ */ readGqlUnionCons(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons3(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(titleIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())()()))()(readGqlUnionCons1))))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))({
     reflectSymbol: function () {
         return "search(term: \"alice\") { ... on User { name } ... on Post { title, name } }";
     }
 });
-var on = /* #__PURE__ */ Prospero_Client.on();
+var on = /* #__PURE__ */ Prospero_Client_GqlUnion.on();
 var on1 = /* #__PURE__ */ on(PostIsSymbol);
 var on2 = /* #__PURE__ */ on(UserIsSymbol);
 var userTableLayer = function (initial) {
@@ -635,7 +636,7 @@ var exampleSpec = /* #__PURE__ */ (function () {
                                     return v2.name;
                                 })(on2(function (v2) {
                                     return v2.name;
-                                })(Prospero_Client.case_));
+                                })(Prospero_Client_GqlUnion.case_));
                                 return shouldEqual2(map2(userName)(v1.value0.result.search))([ "Alice" ]);
                             };
                             if (v1 instanceof Data_Maybe.Nothing) {
