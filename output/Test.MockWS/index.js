@@ -3,8 +3,6 @@ import * as $foreign from "./foreign.js";
 
 export {
     mkMockWS,
-    mockSent,
-    mockReceive,
-    mockClose
+    mockSent
 } from "./foreign.js";
 //# sourceMappingURL=index.js.map

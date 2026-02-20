@@ -18,8 +18,6 @@ import Effect.Aff (Aff, launchAff_)
 import Effect.Aff.AVar as AVar
 import Effect.Class (liftEffect)
 import Effect.Exception (error)
-import Ref.Lifted as Ref
-import Unsafe.Coerce (unsafeCoerce)
 import Fetch (Method(..), fetch)
 import Foreign (Foreign)
 import Prospero.Client.WebSocket as CWS
@@ -193,11 +191,8 @@ subscribe url params callback = do
   let Selection q = subscriptionSelection @q @fields
   let query = "subscription " <> substituteParams q params
   ackVar <- AVar.empty
-  wsRef <- Ref.new (unsafeCoerce unit :: CWS.ClientWebSocket)
   let
-    onOpen = do
-      ws <- Ref.read wsRef
-      CWS.send ws (writeJSON { "type": "connection_init" })
+    onOpen ws' = CWS.send ws' (writeJSON { "type": "connection_init" })
     onMessage msg = case parseServerMessage msg of
       Just ConnectionAck ->
         launchAff_ (void $ AVar.tryPut unit ackVar)
@@ -209,7 +204,6 @@ subscribe url params callback = do
         callback (Failure (NonEmptyArray.singleton { message: errMsg }))
       _ -> pure unit
   ws <- CWS.connect url onOpen onMessage (pure unit) (\_ -> pure unit) # liftEffect
-  Ref.write ws wsRef
   AVar.take ackVar
   CWS.send ws (writeJSON { "type": "subscribe", id: "1", payload: { query } }) # liftEffect
   pure do

@@ -1348,8 +1348,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "responds to connection_init with connection_ack" do
         ws <- MockWS.mkMockWS # liftEffect
         let handler _ = pure (pure unit)
-        GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
-        MockWS.mockReceive ws """{"type":"connection_init"}""" # liftEffect
+        { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
+        onMessage """{"type":"connection_init"}""" # liftEffect
         sent <- MockWS.mockSent ws # liftEffect
         let parsed = map parseType sent
         parsed `shouldEqual` [ Just "connection_ack" ]
@@ -1357,8 +1357,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "executes query via subscribe message" do
         ws <- MockWS.mkMockWS # liftEffect
         let handler _ = pure (pure unit)
-        GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
-        MockWS.mockReceive ws """{"type":"subscribe","id":"1","payload":{"query":"{ characters { name } }"}}""" # liftEffect
+        { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
+        onMessage """{"type":"subscribe","id":"1","payload":{"query":"{ characters { name } }"}}""" # liftEffect
         delay (Milliseconds 100.0)
         sent <- MockWS.mockSent ws # liftEffect
         (Array.length sent >= 1) `shouldEqual` true
@@ -1375,8 +1375,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             pure (pure unit)
         source <- Sub.mkEventSource # liftEffect
         let schema = mkGraphQLWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
-        GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
-        MockWS.mockReceive ws """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
+        { onMessage } <- GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
+        onMessage """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
         fieldName <- Ref.read received # liftEffect
         fieldName `shouldEqual` Just "newMessage"
 
@@ -1386,17 +1386,17 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let handler _ = pure (Ref.write true unsubbed)
         source <- Sub.mkEventSource # liftEffect
         let schema = mkGraphQLWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
-        GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
-        MockWS.mockReceive ws """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
-        MockWS.mockReceive ws """{"type":"complete","id":"sub1"}""" # liftEffect
+        { onMessage } <- GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
+        onMessage """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
+        onMessage """{"type":"complete","id":"sub1"}""" # liftEffect
         result <- Ref.read unsubbed # liftEffect
         result `shouldEqual` true
 
       it "responds to ping with pong" do
         ws <- MockWS.mkMockWS # liftEffect
         let handler _ = pure (pure unit)
-        GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
-        MockWS.mockReceive ws """{"type":"ping"}""" # liftEffect
+        { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
+        onMessage """{"type":"ping"}""" # liftEffect
         sent <- MockWS.mockSent ws # liftEffect
         let types = Array.mapMaybe parseType sent
         (Array.elem "pong" types) `shouldEqual` true
@@ -1406,8 +1406,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let handler _ = pure (pure unit)
         let mutations = { greet: pure "hello" :: Om Ctx Errs String }
         let schema = mkGraphQLWithMutations (queries :: Queries Ctx Errs) mutations
-        GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
-        MockWS.mockReceive ws """{"type":"subscribe","id":"m1","payload":{"query":"mutation { greet }"}}""" # liftEffect
+        { onMessage } <- GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
+        onMessage """{"type":"subscribe","id":"m1","payload":{"query":"mutation { greet }"}}""" # liftEffect
         delay (Milliseconds 100.0)
         sent <- MockWS.mockSent ws # liftEffect
         let types = Array.mapMaybe parseType sent
@@ -1417,8 +1417,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "returns error for invalid query in subscribe" do
         ws <- MockWS.mkMockWS # liftEffect
         let handler _ = pure (pure unit)
-        GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
-        MockWS.mockReceive ws """{"type":"subscribe","id":"e1","payload":{"query":"{ !invalid"}}""" # liftEffect
+        { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
+        onMessage """{"type":"subscribe","id":"e1","payload":{"query":"{ !invalid"}}""" # liftEffect
         sent <- MockWS.mockSent ws # liftEffect
         let types = Array.mapMaybe parseType sent
         (Array.elem "error" types) `shouldEqual` true
@@ -1426,8 +1426,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
       it "ignores unknown message types" do
         ws <- MockWS.mkMockWS # liftEffect
         let handler _ = pure (pure unit)
-        GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
-        MockWS.mockReceive ws """{"type":"unknown_message"}""" # liftEffect
+        { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
+        onMessage """{"type":"unknown_message"}""" # liftEffect
         sent <- MockWS.mockSent ws # liftEffect
         Array.length sent `shouldEqual` 0
 
@@ -1437,9 +1437,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let handler _ = pure (Ref.write true unsubbed)
         source <- Sub.mkEventSource # liftEffect
         let schema = mkGraphQLWithSubscriptions (queries :: Queries Ctx Errs) ({ newMessage: source } :: { newMessage :: Sub.EventSource Message })
-        GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
-        MockWS.mockReceive ws """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
-        MockWS.mockClose ws # liftEffect
+        { onMessage, onClose } <- GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
+        onMessage """{"type":"subscribe","id":"sub1","payload":{"query":"subscription { newMessage { text } }"}}""" # liftEffect
+        onClose # liftEffect
         result <- Ref.read unsubbed # liftEffect
         result `shouldEqual` true
 
@@ -2279,8 +2279,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               info.send (ObjectValue (Object.fromFoldable [ "text" /\ StringValue msg.text, "from" /\ StringValue msg.from ]))
             launchAff_ (void $ AVar.tryPut unit subscribedVar)
             pure unsub
-        server <- TWSS.startWSServer \ws ->
-          GQLWS.handleGraphQLWS schema runTestAff handler ws
+        server <- TWSS.startWSServer (\ws ->
+          GQLWS.handleGraphQLWS schema runTestAff handler ws) # liftEffect
         let url = TWSS.wsServerUrl server
         resultVar <- AVar.empty
         unsub <- Client.subscribe @SubscriptionQueries @"newMessage { text }" url {}
@@ -2289,7 +2289,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         Sub.emit source (Message { text: "hello world", from: "Alice" }) # liftEffect
         result <- AVar.take resultVar
         unsub # liftEffect
-        TWSS.closeWSServer server # liftEffect
+        TWSS.closeWSServer server
         case result of
           Client.Success d -> d.newMessage.text `shouldEqual` "hello world"
           _ -> fail "expected Success"

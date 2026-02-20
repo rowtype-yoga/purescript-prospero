@@ -64,11 +64,11 @@ var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var discard1 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var $$new = /* #__PURE__ */ Ref_Lifted["new"](Effect_Class.monadEffectEffect);
+var pure = /* #__PURE__ */ Control_Applicative.pure(Effect.applicativeEffect);
 var writeJSON3 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(writeForeignFieldsCons2));
 var read = /* #__PURE__ */ Ref_Lifted.read(Effect_Class.monadEffectEffect);
 var lookup = /* #__PURE__ */ Data_Map_Internal.lookup(Data_Ord.ordString);
 var $$delete = /* #__PURE__ */ Data_Map_Internal["delete"](Data_Ord.ordString);
-var pure = /* #__PURE__ */ Control_Applicative.pure(Effect.applicativeEffect);
 var traverse_ = /* #__PURE__ */ Data_Foldable.traverse_(Effect.applicativeEffect)(Data_List_Types.foldableList);
 var identity = /* #__PURE__ */ Control_Category.identity(Control_Category.categoryFn);
 var write = /* #__PURE__ */ Ref_Lifted.write(Effect_Class.monadEffectEffect);
@@ -114,7 +114,7 @@ var selFieldName = function (v) {
     if (v instanceof Prospero_Execution.FieldWithArgs) {
         return v.value0.fieldName;
     };
-    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 117, column 16 - line 119, column 39): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 118, column 16 - line 120, column 39): " + [ v.constructor.name ]);
 };
 var selChildren = function (v) {
     if (v instanceof Prospero_Execution.Field) {
@@ -123,7 +123,7 @@ var selChildren = function (v) {
     if (v instanceof Prospero_Execution.FieldWithArgs) {
         return v.value2;
     };
-    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 122, column 15 - line 124, column 33): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 123, column 15 - line 125, column 33): " + [ v.constructor.name ]);
 };
 var responseToInput = function (v) {
     if (v instanceof Prospero_ResponseValue.StringValue) {
@@ -150,7 +150,7 @@ var responseToInput = function (v) {
     if (v instanceof Prospero_ResponseValue.ObjectValue) {
         return new Prospero_InputValue.InputObject(fromFoldable(toUnfoldable(map1(responseToInput)(v.value0))));
     };
-    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 162, column 19 - line 170, column 107): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 163, column 19 - line 171, column 107): " + [ v.constructor.name ]);
 };
 var parseMessage = function (str) {
     return bind(map2(Prospero_ResponseValue.foreignToResponseValue)(Data_Either.hush(Control_Monad_Except.runExcept(Yoga_JSON.parseJSON(str)))))(function (parsed) {
@@ -262,7 +262,7 @@ var handleSubscribe = function (schema) {
                                 if (payload.variables instanceof Data_Maybe.Just) {
                                     return payload.variables.value0;
                                 };
-                                throw new Error("Failed pattern match at Prospero.GraphQLWS (line 81, column 12 - line 83, column 18): " + [ payload.variables.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.GraphQLWS (line 82, column 12 - line 84, column 18): " + [ payload.variables.constructor.name ]);
                             })();
                             var v = Prospero_Parser.parseOperation(payload.query)(vars);
                             if (v instanceof Data_Either.Left) {
@@ -292,7 +292,7 @@ var handleSubscribe = function (schema) {
                                     });
                                 }));
                             };
-                            throw new Error("Failed pattern match at Prospero.GraphQLWS (line 84, column 3 - line 104, column 52): " + [ v.constructor.name ]);
+                            throw new Error("Failed pattern match at Prospero.GraphQLWS (line 85, column 3 - line 105, column 52): " + [ v.constructor.name ]);
                         };
                     };
                 };
@@ -306,45 +306,47 @@ var handleGraphQLWS = function (schema) {
             return function (ws) {
                 return function __do() {
                     var subs = $$new(Data_Map_Internal.empty)();
-                    Prospero_WebSocket.onMessage(ws)(function (msg) {
-                        var v = parseMessage(msg);
-                        if (v instanceof Data_Maybe.Just && v.value0 instanceof ConnectionInit) {
-                            return Prospero_WebSocket.send(ws)(writeJSON3({
-                                type: "connection_ack"
-                            }));
-                        };
-                        if (v instanceof Data_Maybe.Just && v.value0 instanceof Ping) {
-                            return Prospero_WebSocket.send(ws)(writeJSON3({
-                                type: "pong"
-                            }));
-                        };
-                        if (v instanceof Data_Maybe.Just && v.value0 instanceof Subscribe) {
-                            return handleSubscribe(schema)(run)(onSubscribe)(ws)(subs)(v.value0.value0)(v.value0.value1);
-                        };
-                        if (v instanceof Data_Maybe.Just && v.value0 instanceof Complete) {
-                            return function __do() {
-                                var currentSubs = read(subs)();
-                                var v1 = lookup(v.value0.value0)(currentSubs);
-                                if (v1 instanceof Data_Maybe.Just) {
-                                    v1.value0();
-                                    return modify($$delete(v.value0.value0))(subs)();
-                                };
-                                if (v1 instanceof Data_Maybe.Nothing) {
-                                    return Data_Unit.unit;
-                                };
-                                throw new Error("Failed pattern match at Prospero.GraphQLWS (line 58, column 9 - line 62, column 31): " + [ v1.constructor.name ]);
+                    return {
+                        onMessage: function (msg) {
+                            var v = parseMessage(msg);
+                            if (v instanceof Data_Maybe.Just && v.value0 instanceof ConnectionInit) {
+                                return Prospero_WebSocket.send(ws)(writeJSON3({
+                                    type: "connection_ack"
+                                }));
                             };
-                        };
-                        if (v instanceof Data_Maybe.Nothing) {
-                            return pure(Data_Unit.unit);
-                        };
-                        throw new Error("Failed pattern match at Prospero.GraphQLWS (line 49, column 5 - line 63, column 27): " + [ v.constructor.name ]);
-                    })();
-                    return Prospero_WebSocket.onClose(ws)(function __do() {
-                        var currentSubs = read(subs)();
-                        traverse_(identity)(Data_Map_Internal.values(currentSubs))();
-                        return write(Data_Map_Internal.empty)(subs)();
-                    })();
+                            if (v instanceof Data_Maybe.Just && v.value0 instanceof Ping) {
+                                return Prospero_WebSocket.send(ws)(writeJSON3({
+                                    type: "pong"
+                                }));
+                            };
+                            if (v instanceof Data_Maybe.Just && v.value0 instanceof Subscribe) {
+                                return handleSubscribe(schema)(run)(onSubscribe)(ws)(subs)(v.value0.value0)(v.value0.value1);
+                            };
+                            if (v instanceof Data_Maybe.Just && v.value0 instanceof Complete) {
+                                return function __do() {
+                                    var currentSubs = read(subs)();
+                                    var v1 = lookup(v.value0.value0)(currentSubs);
+                                    if (v1 instanceof Data_Maybe.Just) {
+                                        v1.value0();
+                                        return modify($$delete(v.value0.value0))(subs)();
+                                    };
+                                    if (v1 instanceof Data_Maybe.Nothing) {
+                                        return Data_Unit.unit;
+                                    };
+                                    throw new Error("Failed pattern match at Prospero.GraphQLWS (line 58, column 13 - line 62, column 35): " + [ v1.constructor.name ]);
+                                };
+                            };
+                            if (v instanceof Data_Maybe.Nothing) {
+                                return pure(Data_Unit.unit);
+                            };
+                            throw new Error("Failed pattern match at Prospero.GraphQLWS (line 49, column 9 - line 63, column 31): " + [ v.constructor.name ]);
+                        },
+                        onClose: function __do() {
+                            var currentSubs = read(subs)();
+                            traverse_(identity)(Data_Map_Internal.values(currentSubs))();
+                            return write(Data_Map_Internal.empty)(subs)();
+                        }
+                    };
                 };
             };
         };

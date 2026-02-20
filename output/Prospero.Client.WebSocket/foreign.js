@@ -1,11 +1,9 @@
-import WebSocket from "ws";
-
 export const connectImpl = (url) => (onOpen) => (onMessage) => (onClose) => (onError) => () => {
   const ws = new WebSocket(url, ["graphql-transport-ws"]);
-  ws.on("open", () => onOpen());
-  ws.on("message", (data) => onMessage(data.toString())());
-  ws.on("close", () => onClose());
-  ws.on("error", (err) => onError(err.message)());
+  ws.addEventListener("open", () => onOpen(ws)());
+  ws.addEventListener("message", (event) => onMessage(typeof event.data === "string" ? event.data : event.data.toString())());
+  ws.addEventListener("close", () => onClose());
+  ws.addEventListener("error", (err) => onError(err.message || "WebSocket error")());
   return ws;
 };
 

@@ -68,6 +68,8 @@ workspace:
       path: /Users/mark/code/purescript-yoga-pino-om
     ref-lifted:
       path: /Users/mark/Developer/purescript-ref-lifted
+    yoga-bun-yoga:
+      path: /Users/mark/Developer/purescript-yoga-bun-yoga
     yoga-fastify-om:
       git: https://github.com/rowtype-yoga/purescript-yoga-fastify-om.git
       ref: v0.2.0
@@ -142,3 +144,4 @@ package:
       - vitest
       - golden-test
       - node-fs
+      - yoga-bun-yoga

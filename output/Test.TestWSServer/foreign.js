@@ -1,25 +1,37 @@
-import { WebSocketServer } from "ws";
-import http from "http";
-
 export const startWSServerImpl = (onConnection) => (onError, onSuccess) => {
-  const server = http.createServer();
-  const wss = new WebSocketServer({ server });
-  wss.on("connection", (ws) => {
-    onConnection(ws)();
-  });
-  server.listen(0, () => {
-    const port = server.address().port;
-    onSuccess({
-      url: `ws://localhost:${port}`,
-      close: () => {
-        wss.close();
-        server.close();
+  const handlers = new WeakMap();
+
+  const server = Bun.serve({
+    port: 0,
+    fetch(req, server) {
+      const upgraded = server.upgrade(req);
+      if (upgraded) return undefined;
+      return new Response("Not found", { status: 404 });
+    },
+    websocket: {
+      open(ws) {
+        const cbs = onConnection(ws)();
+        handlers.set(ws, cbs);
       },
-    });
+      message(ws, message) {
+        const cbs = handlers.get(ws);
+        if (cbs) cbs.onMessage(typeof message === "string" ? message : message.toString())();
+      },
+      close(ws) {
+        const cbs = handlers.get(ws);
+        if (cbs) cbs.onClose();
+        handlers.delete(ws);
+      },
+    },
   });
+
+  onSuccess({
+    url: `ws://localhost:${server.port}`,
+    close: () => { server.stop(); },
+  });
+
   return (cancelError, onCancelerError, onCancelerSuccess) => {
-    wss.close();
-    server.close();
+    server.stop();
     onCancelerSuccess();
   };
 };

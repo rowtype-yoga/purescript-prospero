@@ -187,10 +187,7 @@ export {
     registerMultipart
 } from "../Prospero.Upload/index.js";
 export {
-    createWsServer,
-    onClose,
-    onConnection,
-    onMessage,
+    close,
     send
 } from "../Prospero.WebSocket/index.js";
 export {

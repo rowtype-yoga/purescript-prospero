@@ -16,7 +16,6 @@ import Effect.Class (liftEffect)
 import Ref.Lifted as Ref
 import Control.Monad.Except (runExcept)
 import Data.Either (hush) as Either
-import Foreign (Foreign)
 import Foreign.Object as Object
 import Prospero.Execution (Selection(..))
 import Prospero.GraphQLError as GE
@@ -42,29 +41,31 @@ handleGraphQLWS
   -> (forall a. Om ctx errs a -> Aff a)
   -> SubscriptionHandler
   -> WS.WebSocket
-  -> Effect Unit
+  -> Effect { onMessage :: String -> Effect Unit, onClose :: Effect Unit }
 handleGraphQLWS schema run onSubscribe ws = do
   subs <- Ref.new (Map.empty :: Map.Map String (Effect Unit))
-  WS.onMessage ws \msg ->
-    case parseMessage msg of
-      Just ConnectionInit ->
-        WS.send ws (writeJSON { "type": "connection_ack" })
-      Just Ping ->
-        WS.send ws (writeJSON { "type": "pong" })
-      Just (Subscribe id payload) ->
-        handleSubscribe schema run onSubscribe ws subs id payload
-      Just (Complete id) -> do
-        currentSubs <- Ref.read subs
-        case Map.lookup id currentSubs of
-          Just unsub -> do
-            unsub
-            Ref.modify (Map.delete id) subs
+  pure
+    { onMessage: \msg ->
+        case parseMessage msg of
+          Just ConnectionInit ->
+            WS.send ws (writeJSON { "type": "connection_ack" })
+          Just Ping ->
+            WS.send ws (writeJSON { "type": "pong" })
+          Just (Subscribe id payload) ->
+            handleSubscribe schema run onSubscribe ws subs id payload
+          Just (Complete id) -> do
+            currentSubs <- Ref.read subs
+            case Map.lookup id currentSubs of
+              Just unsub -> do
+                unsub
+                Ref.modify (Map.delete id) subs
+              Nothing -> pure unit
           Nothing -> pure unit
-      Nothing -> pure unit
-  WS.onClose ws do
-    currentSubs <- Ref.read subs
-    traverse_ identity (Map.values currentSubs)
-    Ref.write Map.empty subs
+    , onClose: do
+        currentSubs <- Ref.read subs
+        traverse_ identity (Map.values currentSubs)
+        Ref.write Map.empty subs
+    }
 
 handleSubscribe
   :: forall ctx errs gql

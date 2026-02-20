@@ -26,7 +26,6 @@ import * as Fetch_Internal_RequestBody from "../Fetch.Internal.RequestBody/index
 import * as Foreign from "../Foreign/index.js";
 import * as Prospero_Client_GqlUnion from "../Prospero.Client.GqlUnion/index.js";
 import * as Prospero_Client_WebSocket from "../Prospero.Client.WebSocket/index.js";
-import * as Ref_Lifted from "../Ref.Lifted/index.js";
 import * as Type_Proxy from "../Type.Proxy/index.js";
 import * as Yoga_JSON from "../Yoga.JSON/index.js";
 var writeForeignRecord = /* #__PURE__ */ Yoga_JSON.writeForeignRecord();
@@ -75,8 +74,6 @@ var readJSON_2 = /* #__PURE__ */ Yoga_JSON.readJSON_(/* #__PURE__ */ readForeign
 })(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())))(Yoga_JSON.readForeignFieldsNilRowRo)()()));
 var bind2 = /* #__PURE__ */ Control_Bind.bind(Control_Bind.bindArray);
 var intercalate = /* #__PURE__ */ Data_Array.intercalate(Data_Monoid.monoidString);
-var $$new = /* #__PURE__ */ Ref_Lifted["new"](Effect_Aff.monadEffectAff);
-var read = /* #__PURE__ */ Ref_Lifted.read(Effect_Class.monadEffectEffect);
 var writeForeignFieldsCons = /* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(typeIsSymbol)(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()();
 var writeJSON1 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(writeForeignFieldsCons));
 var $$void = /* #__PURE__ */ Data_Functor["void"](Effect_Aff.functorAff);
@@ -84,7 +81,6 @@ var pure1 = /* #__PURE__ */ Control_Applicative.pure(Effect.applicativeEffect);
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var discard = /* #__PURE__ */ Control_Bind.discard(Control_Bind.discardUnit);
 var discard1 = /* #__PURE__ */ discard(Effect_Aff.bindAff);
-var write = /* #__PURE__ */ Ref_Lifted.write(Effect_Aff.monadEffectAff);
 var writeForeignFieldsCons1 = /* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons({
     reflectSymbol: function () {
         return "id";
@@ -1154,7 +1150,7 @@ var childKind = function () {
 var assertNonEmpty$34$34 = undefined;
 var assertNonEmpty = {};
 var runSelectionWith = function (dictReadForeign) {
-    var read1 = Yoga_JSON.read(dictReadForeign);
+    var read = Yoga_JSON.read(dictReadForeign);
     return function (dictWriteForeign) {
         return function (prefix) {
             return function (url) {
@@ -1171,7 +1167,7 @@ var runSelectionWith = function (dictReadForeign) {
                             }
                         }))(function (v1) {
                             return bind(v1.json)(function (foreign_) {
-                                var v2 = read1(foreign_);
+                                var v2 = read(foreign_);
                                 if (v2 instanceof Data_Either.Left) {
                                     return throwError(Effect_Exception.error(show(v2.value0)));
                                 };
@@ -1192,10 +1188,10 @@ var runSelectionWith = function (dictReadForeign) {
                                                 message: "No data returned"
                                             }));
                                         };
-                                        throw new Error("Failed pattern match at Prospero.Client (line 120, column 12 - line 124, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                        throw new Error("Failed pattern match at Prospero.Client (line 118, column 12 - line 122, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
                                     })());
                                 };
-                                throw new Error("Failed pattern match at Prospero.Client (line 117, column 3 - line 124, column 94): " + [ v2.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Client (line 115, column 3 - line 122, column 94): " + [ v2.constructor.name ]);
                             });
                         });
                     };
@@ -1217,9 +1213,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $493 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($494) {
-        return $foreign.jsonToGraphQLArgs($493($494));
+    var $489 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($490) {
+        return $foreign.jsonToGraphQLArgs($489($490));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1246,7 +1242,7 @@ var recoverPartialSuccess = function (v) {
     if (v instanceof Failure) {
         return Data_Maybe.Nothing.value;
     };
-    throw new Error("Failed pattern match at Prospero.Client (line 45, column 1 - line 45, column 110): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Client (line 43, column 1 - line 43, column 110): " + [ v.constructor.name ]);
 };
 var parseServerMessage = function (str) {
     return bind1(readJSON_(str))(function (v) {
@@ -1267,7 +1263,7 @@ var parseServerMessage = function (str) {
                 if (v2 instanceof Data_Maybe.Nothing) {
                     return new Data_Maybe.Just(new ServerError("Unknown error"));
                 };
-                throw new Error("Failed pattern match at Prospero.Client (line 235, column 7 - line 237, column 54): " + [ v2.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Client (line 229, column 7 - line 231, column 54): " + [ v2.constructor.name ]);
             });
         };
         if (v.type === "complete") {
@@ -1347,7 +1343,7 @@ var subscribe = function () {
                 return function () {
                     return function (dictWriteForeign) {
                         return function (dictReadForeign) {
-                            var read1 = Yoga_JSON.read(dictReadForeign);
+                            var read = Yoga_JSON.read(dictReadForeign);
                             return function (dictIsSymbol) {
                                 var subscriptionSelection2 = subscriptionSelection1(dictIsSymbol);
                                 return function (url) {
@@ -1355,55 +1351,50 @@ var subscribe = function () {
                                         return function (callback) {
                                             var query = "subscription " + $foreign.substituteParams(subscriptionSelection2)(params);
                                             return bind(Effect_Aff_AVar.empty)(function (ackVar) {
-                                                return bind($$new(Data_Unit.unit))(function (wsRef) {
-                                                    var onOpen = function __do() {
-                                                        var ws = read(wsRef)();
-                                                        return Prospero_Client_WebSocket.send(ws)(writeJSON1({
-                                                            type: "connection_init"
-                                                        }))();
+                                                var onOpen = function (ws$prime) {
+                                                    return Prospero_Client_WebSocket.send(ws$prime)(writeJSON1({
+                                                        type: "connection_init"
+                                                    }));
+                                                };
+                                                var onMessage = function (msg) {
+                                                    var v1 = parseServerMessage(msg);
+                                                    if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ConnectionAck) {
+                                                        return Effect_Aff.launchAff_($$void(Effect_Aff_AVar.tryPut(Data_Unit.unit)(ackVar)));
                                                     };
-                                                    var onMessage = function (msg) {
-                                                        var v1 = parseServerMessage(msg);
-                                                        if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ConnectionAck) {
-                                                            return Effect_Aff.launchAff_($$void(Effect_Aff_AVar.tryPut(Data_Unit.unit)(ackVar)));
+                                                    if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Next) {
+                                                        var v2 = read(v1.value0.value0);
+                                                        if (v2 instanceof Data_Either.Right) {
+                                                            return callback(new Success(v2.value0));
                                                         };
-                                                        if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof Next) {
-                                                            var v2 = read1(v1.value0.value0);
-                                                            if (v2 instanceof Data_Either.Right) {
-                                                                return callback(new Success(v2.value0));
-                                                            };
-                                                            if (v2 instanceof Data_Either.Left) {
-                                                                return pure1(Data_Unit.unit);
-                                                            };
-                                                            throw new Error("Failed pattern match at Prospero.Client (line 205, column 9 - line 207, column 30): " + [ v2.constructor.name ]);
+                                                        if (v2 instanceof Data_Either.Left) {
+                                                            return pure1(Data_Unit.unit);
                                                         };
-                                                        if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ServerError) {
-                                                            return callback(new Failure(Data_Array_NonEmpty.singleton({
-                                                                message: v1.value0.value0
-                                                            })));
-                                                        };
-                                                        return pure1(Data_Unit.unit);
+                                                        throw new Error("Failed pattern match at Prospero.Client (line 200, column 9 - line 202, column 30): " + [ v2.constructor.name ]);
                                                     };
-                                                    return bind(liftEffect(Prospero_Client_WebSocket.connect(url)(onOpen)(onMessage)(pure1(Data_Unit.unit))(function (v1) {
-                                                        return pure1(Data_Unit.unit);
-                                                    })))(function (ws) {
-                                                        return discard1(write(ws)(wsRef))(function () {
-                                                            return discard1(Effect_Aff_AVar.take(ackVar))(function () {
-                                                                return discard1(liftEffect(Prospero_Client_WebSocket.send(ws)(writeJSON2({
-                                                                    type: "subscribe",
-                                                                    id: "1",
-                                                                    payload: {
-                                                                        query: query
-                                                                    }
-                                                                }))))(function () {
-                                                                    return pure(function __do() {
-                                                                        Prospero_Client_WebSocket.send(ws)(writeJSON3({
-                                                                            type: "complete",
-                                                                            id: "1"
-                                                                        }))();
-                                                                        return Prospero_Client_WebSocket.close(ws)();
-                                                                    });
-                                                                });
+                                                    if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ServerError) {
+                                                        return callback(new Failure(Data_Array_NonEmpty.singleton({
+                                                            message: v1.value0.value0
+                                                        })));
+                                                    };
+                                                    return pure1(Data_Unit.unit);
+                                                };
+                                                return bind(liftEffect(Prospero_Client_WebSocket.connect(url)(onOpen)(onMessage)(pure1(Data_Unit.unit))(function (v1) {
+                                                    return pure1(Data_Unit.unit);
+                                                })))(function (ws) {
+                                                    return discard1(Effect_Aff_AVar.take(ackVar))(function () {
+                                                        return discard1(liftEffect(Prospero_Client_WebSocket.send(ws)(writeJSON2({
+                                                            type: "subscribe",
+                                                            id: "1",
+                                                            payload: {
+                                                                query: query
+                                                            }
+                                                        }))))(function () {
+                                                            return pure(function __do() {
+                                                                Prospero_Client_WebSocket.send(ws)(writeJSON3({
+                                                                    type: "complete",
+                                                                    id: "1"
+                                                                }))();
+                                                                return Prospero_Client_WebSocket.close(ws)();
                                                             });
                                                         });
                                                     });
