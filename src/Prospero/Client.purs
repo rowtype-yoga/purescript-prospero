@@ -274,12 +274,18 @@ class
   ParseGqlGo (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
   | head tail acc innerRL accRL paramsIn -> outRL paramsOut
 
--- Space
+-- Space / newline
 instance
   ( SkipSpaces tail rest
   , ParseGqlAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
   ParseGqlGo " " tail acc parentName innerRL accRL paramsIn outRL paramsOut
+
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut
+  ) =>
+  ParseGqlGo "\n" tail acc parentName innerRL accRL paramsIn outRL paramsOut
 
 -- Comma
 else instance
@@ -1573,4 +1579,5 @@ class SkipSpacesGo :: Symbol -> Symbol -> Symbol -> Constraint
 class SkipSpacesGo head tail result | head tail -> result
 
 instance SkipSpaces tail result => SkipSpacesGo " " tail result
+else instance SkipSpaces tail result => SkipSpacesGo "\n" tail result
 else instance Symbol.Cons head tail result => SkipSpacesGo head tail result

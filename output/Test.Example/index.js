@@ -316,12 +316,11 @@ var runQuery2 = /* #__PURE__ */ runQuery1(/* #__PURE__ */ readForeignRecord(/* #
 var map2 = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorArray);
 var readForeignFieldsCons5 = /* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(searchIsSymbol);
 var readForeignGqlUnion = /* #__PURE__ */ Prospero_Client_GqlUnion.readForeignGqlUnion();
-var postIsSymbol = {
+var readGqlUnionCons = /* #__PURE__ */ Prospero_Client_GqlUnion.readGqlUnionCons({
     reflectSymbol: function () {
         return "post";
     }
-};
-var readGqlUnionCons = /* #__PURE__ */ Prospero_Client_GqlUnion.readGqlUnionCons(postIsSymbol);
+});
 var readGqlUnionCons1 = /* #__PURE__ */ Prospero_Client_GqlUnion.readGqlUnionCons(userIsSymbol)(readForeignRecord1)()(Prospero_Client_GqlUnion.readGqlUnionNil);
 var runQuery3 = /* #__PURE__ */ runQuery(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(termIsSymbol)(Yoga_JSON.writeForeignString)(Yoga_JSON.writeForeignFieldsNilRowR)()()()))(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons5(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignGqlUnion(/* #__PURE__ */ readGqlUnionCons(readForeignRecord1)()(readGqlUnionCons1))))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))({
     reflectSymbol: function () {
@@ -331,12 +330,10 @@ var runQuery3 = /* #__PURE__ */ runQuery(/* #__PURE__ */ writeForeignRecord(/* #
 var match = /* #__PURE__ */ Prospero_Client_GqlUnion.match()()();
 var runQuery4 = /* #__PURE__ */ runQuery1(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons5(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignGqlUnion(/* #__PURE__ */ readGqlUnionCons(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons3(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(titleIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())()()))()(readGqlUnionCons1))))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))({
     reflectSymbol: function () {
-        return "search(term: \"alice\") { ... on User { name } ... on Post { title, name } }";
+        return "search(term: \"alice\") {\x0a          ... on User { name }\x0a          ... on Post { title, name }\x0a        }";
     }
 });
-var on = /* #__PURE__ */ Prospero_Client_GqlUnion.on();
-var on1 = /* #__PURE__ */ on(postIsSymbol);
-var on2 = /* #__PURE__ */ on(userIsSymbol);
+var shouldEqual3 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(/* #__PURE__ */ Data_Show.showRecord()()(/* #__PURE__ */ Data_Show.showRecordFieldsCons(nameIsSymbol)(/* #__PURE__ */ Data_Show.showRecordFieldsConsNil(titleIsSymbol)(/* #__PURE__ */ Data_Maybe.showMaybe(Data_Show.showString)))(Data_Show.showString))))(/* #__PURE__ */ Data_Eq.eqArray(/* #__PURE__ */ Data_Eq.eqRec()(/* #__PURE__ */ Data_Eq.eqRowCons(/* #__PURE__ */ Data_Eq.eqRowCons(Data_Eq.eqRowNil)()(titleIsSymbol)(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqString)))()(nameIsSymbol)(Data_Eq.eqString))));
 var userTableLayer = function (initial) {
     return Yoga_Om_Layer.makeLayer(mapFlipped($$new(initial))(function (v) {
         return {
@@ -361,10 +358,10 @@ var serverHandleErrors = function (logger) {
 var schema = function (newPostSource) {
     var users = bind(asks(function (v) {
         return v.userRepo;
-    }))(function ($950) {
+    }))(function ($969) {
         return toOm((function (v) {
             return v.findAll;
-        })($950));
+        })($969));
     });
     var user = function (v) {
         return bind(ask)(function (v1) {
@@ -393,10 +390,10 @@ var schema = function (newPostSource) {
     };
     var posts = bind(asks(function (v) {
         return v.postRepo;
-    }))(function ($951) {
+    }))(function ($970) {
         return toOm((function (v) {
             return v.findAll;
-        })($951));
+        })($970));
     });
     var hello = pure("world");
     var greeting = pure("Welcome!");
@@ -619,15 +616,15 @@ var exampleSpec = /* #__PURE__ */ (function () {
                     }))(function (r) {
                         var v1 = Prospero_Client.recoverPartialSuccess(r);
                         if (v1 instanceof Data_Maybe.Just) {
-                            var userName = match({
+                            var result = mapFlipped1(v1.value0.result.search)(match({
                                 user: function (v2) {
                                     return v2.name;
                                 },
                                 post: function (v2) {
                                     return v2.name;
                                 }
-                            });
-                            return shouldEqual2(map2(userName)(v1.value0.result.search))([ "Alice" ]);
+                            }));
+                            return shouldEqual2(result)([ "Alice" ]);
                         };
                         if (v1 instanceof Data_Maybe.Nothing) {
                             return fail("expected Success");
@@ -639,19 +636,27 @@ var exampleSpec = /* #__PURE__ */ (function () {
                 return it("search with different-shape fragments uses GqlUnion")(bind1(liftEffect(Yoga_Pino.pino))(function (logger) {
                     return scoped(serverHandleErrors(logger))(appLayer(logger))(function (v) {
                         return bind1(runQuery4(v.url)({}))(function (r) {
-                            var v1 = Prospero_Client.recoverPartialSuccess(r);
-                            if (v1 instanceof Data_Maybe.Just) {
-                                var userName = on1(function (v2) {
-                                    return v2.name;
-                                })(on2(function (v2) {
-                                    return v2.name;
-                                })(Prospero_Client_GqlUnion.case_));
-                                return shouldEqual2(map2(userName)(v1.value0.result.search))([ "Alice" ]);
+                            if (r instanceof Prospero_Client.Success) {
+                                var toNameAndTitle = match({
+                                    user: function (u) {
+                                        return {
+                                            name: u.name,
+                                            title: Data_Maybe.Nothing.value
+                                        };
+                                    },
+                                    post: function (p) {
+                                        return {
+                                            name: p.name,
+                                            title: new Data_Maybe.Just(p.title)
+                                        };
+                                    }
+                                });
+                                return shouldEqual3(map2(toNameAndTitle)(r.value0.search))([ {
+                                    name: "Alice",
+                                    title: Data_Maybe.Nothing.value
+                                } ]);
                             };
-                            if (v1 instanceof Data_Maybe.Nothing) {
-                                return fail("expected Success");
-                            };
-                            throw new Error("Failed pattern match at Test.Example (line 75, column 7 - line 83, column 43): " + [ v1.constructor.name ]);
+                            return fail("expected Success");
                         });
                     });
                 }));

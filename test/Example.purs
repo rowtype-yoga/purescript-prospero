@@ -63,24 +63,31 @@ exampleSpec = describe "Example app" do
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
       r <- runQuery @Schema @"""search(term: $term) { ... on User { name } ... on Post { name } }""" url { term: "alice" }
       case recoverPartialSuccess r of
-        Just { result: d } -> do
-          let userName = match { user: _.name, post: _.name }
-          (d.search # map userName) `shouldEqual` [ "Alice" ]
+        Just { result: { search } } -> do
+          let result = search <#> match { user: _.name, post: _.name }
+          result `shouldEqual` [ "Alice" ]
         Nothing -> fail "expected Success"
 
   it "search with different-shape fragments uses GqlUnion" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
-      r <- runQuery @Schema @"""search(term: "alice") { ... on User { name } ... on Post { title, name } }""" url {}
-      case recoverPartialSuccess r of
-        Just { result: d } -> do
+      r <- runQuery @Schema
+        @"""search(term: "alice") {
+          ... on User { name }
+          ... on Post { title, name }
+        }"""
+        url
+        {}
+      case r of
+        Success { search } -> do
           let
-            userName =
-              case_
-                # on @"user" _.name
-                # on @"post" _.name
-          (map userName d.search) `shouldEqual` [ "Alice" ]
-        Nothing -> fail "expected Success"
+            toNameAndTitle = match
+              { user: \u -> { name: u.name, title: Nothing }
+              , post: \p -> { name: p.name, title: Just p.title }
+              }
+
+          (search # map toNameAndTitle) `shouldEqual` [ { name: "Alice", title: Nothing } ]
+        _ -> fail "expected Success"
 
   where
   appLayer logger = wireLayers

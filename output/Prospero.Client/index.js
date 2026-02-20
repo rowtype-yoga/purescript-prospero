@@ -205,6 +205,9 @@ var unionResultConsNil = {};
 var unionResultConsConsGqlUni = function () {
     return {};
 };
+var skipSpacesGo$34$bslashx0a$34 = function () {
+    return {};
+};
 var skipSpacesGo$34$32$34 = function () {
     return {};
 };
@@ -635,6 +638,11 @@ var parseGqlGo$34$123$34 = function () {
                 };
             };
         };
+    };
+};
+var parseGqlGo$34$bslashx0a$34 = function () {
+    return function () {
+        return {};
     };
 };
 var parseGqlGo$34$colon$34 = function () {
@@ -1119,9 +1127,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $474 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($475) {
-        return $foreign.jsonToGraphQLArgs($474($475));
+    var $476 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($477) {
+        return $foreign.jsonToGraphQLArgs($476($477));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1394,6 +1402,7 @@ export {
     parseGqlTrimmed$34$34NilNil,
     parseGqlTrimmed,
     parseGqlGo$34$32$34,
+    parseGqlGo$34$bslashx0a$34,
     parseGqlGo$34$44$34,
     parseGqlGo$34$40$34,
     parseGqlGo$34$123$34,
@@ -1623,6 +1632,7 @@ export {
     skipSpaces$34$34$34$34,
     skipSpaces,
     skipSpacesGo$34$32$34,
+    skipSpacesGo$34$bslashx0a$34,
     skipSpacesGo
 };
 export {
