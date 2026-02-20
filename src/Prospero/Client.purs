@@ -1288,13 +1288,13 @@ instance
 
 class ParseGqlChildByKind (kind :: Type) (childType :: Type) (sym :: Symbol) (paramsIn :: RL.RowList Type) (nestedResult :: Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | kind childType sym paramsIn -> nestedResult paramsOut rest
 
--- Union child: parse fragment spreads, collapse to Record if all same shape, else GqlUnion
+-- Union child: parse fragment spreads, always produce GqlUnion Variant
 instance
   ( Generic a rep
   , ParseGqlUnionNested sym rep RL.Nil paramsIn nestedRL paramsOut rest
-  , UnionResult nestedRL nestedResult
+  , ListToRow nestedRL nestedRow
   ) =>
-  ParseGqlChildByKind Union a sym paramsIn nestedResult paramsOut rest
+  ParseGqlChildByKind Union a sym paramsIn (GqlUnion nestedRow) paramsOut rest
 
 -- Object child (plain record, no IsGql)
 else instance
@@ -1313,19 +1313,6 @@ else instance
   , ListToRow nestedRL nestedRow
   ) =>
   ParseGqlChildByKind kind a sym paramsIn (Record nestedRow) paramsOut rest
-
--- Decide union result: if all branches have the same value type, use it directly; otherwise GqlUnion
-class UnionResult (nestedRL :: RL.RowList Type) (result :: Type) | nestedRL -> result
-
-instance UnionResult (RL.Cons name ty RL.Nil) ty
-
-else instance
-  UnionResult (RL.Cons name2 ty rest) result
-  => UnionResult (RL.Cons name1 ty (RL.Cons name2 ty rest)) result
-
-else instance
-  ListToRow (RL.Cons name1 ty1 (RL.Cons name2 ty2 rest)) row
-  => UnionResult (RL.Cons name1 ty1 (RL.Cons name2 ty2 rest)) (GqlUnion row)
 
 -- Find a union member type by its IsGql name in a Generic rep
 class FindUnionMember (typeName :: Symbol) (rep :: Type) (memberType :: Type) | typeName rep -> memberType

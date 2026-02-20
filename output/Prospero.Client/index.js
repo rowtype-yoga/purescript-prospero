@@ -216,13 +216,6 @@ var unwrapFieldArray = function () {
     return {};
 };
 var unwrapField = {};
-var unionResultConsNil = {};
-var unionResultConsConsGqlUni = function () {
-    return {};
-};
-var unionResultConsCons = function () {
-    return {};
-};
 var skipSpacesGo$34$32$34 = function () {
     return {};
 };
@@ -717,7 +710,7 @@ var parseGqlChildByKindUnitRe = function () {
         };
     };
 };
-var parseGqlChildByKindUnion = function (dictGeneric) {
+var parseGqlChildByKindUnionG = function (dictGeneric) {
     return function () {
         return function () {
             return {};
@@ -1113,9 +1106,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $485 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($486) {
-        return $foreign.jsonToGraphQLArgs($485($486));
+    var $482 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($483) {
+        return $foreign.jsonToGraphQLArgs($482($483));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1169,8 +1162,8 @@ var readGqlUnionCons = function (dictIsSymbol) {
                     readGqlUnionImpl: function (v) {
                         return function (o) {
                             return alt(readGqlUnionImpl1(Type_Proxy["Proxy"].value)(o))(bind2(bind2(readProp("__typename")(o))(readImpl))(function (typeName) {
-                                var $464 = typeName === reflectSymbol(Type_Proxy["Proxy"].value);
-                                if ($464) {
+                                var $461 = typeName === reflectSymbol(Type_Proxy["Proxy"].value);
+                                if ($461) {
                                     return bind2(readImpl1(o))(function (v1) {
                                         return pure1(inj1(Type_Proxy["Proxy"].value)(v1));
                                     });
@@ -1599,12 +1592,9 @@ export {
     childKindRecordUnit,
     childKind,
     parseGqlChild,
-    parseGqlChildByKindUnion,
+    parseGqlChildByKindUnionG,
     parseGqlChildByKindUnitRe,
     parseGqlChildByKindRecord,
-    unionResultConsNil,
-    unionResultConsCons,
-    unionResultConsConsGqlUni,
     findUnionMemberConstructo,
     findUnionMemberSum,
     findUnionMember,

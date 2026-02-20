@@ -3,7 +3,7 @@ module Test.CompileFail.LiteralUnclosedString where
 
 import Prelude
 import Prospero.Client as Client
-import Prospero.Gql.Query (Query) as Gql
+import Prospero.GqlQuery (Query) as Gql
 import Effect.Aff (Aff)
 
 type Q = { character :: Gql.Query { name :: String } { name :: String } }

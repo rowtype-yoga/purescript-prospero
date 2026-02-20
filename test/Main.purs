@@ -2135,11 +2135,11 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               :: Client.Selection UnionQueries { search :: Array (Client.GqlUnion ("Human" :: { homePlanet :: String }, "Droid" :: { primaryFunction :: String })) } (term :: String)
         pure unit
 
-      it "union with same-shape branches collapses to flat record" do
+      it "union with same-shape branches produces GqlUnion" do
         let
           _ =
             Client.selection @UnionQueries @"search(term: $term) { ... on Human { name } ... on Droid { name } }"
-              :: Client.Selection UnionQueries { search :: Array { name :: String } } (term :: String)
+              :: Client.Selection UnionQueries { search :: Array (Client.GqlUnion ("Human" :: { name :: String }, "Droid" :: { name :: String })) } (term :: String)
         pure unit
 
       it "union with single branch compiles" do

@@ -3,7 +3,7 @@ module Test.CompileFail.UnionMissingSyntax where
 
 import Prelude
 import Prospero.Client as Client
-import Prospero.Gql.Query (Query) as Gql
+import Prospero.GqlQuery (Query) as Gql
 import Data.Generic.Rep (class Generic)
 import Data.Newtype (class Newtype)
 import Effect.Aff (Aff)

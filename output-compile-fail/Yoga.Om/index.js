@@ -64,13 +64,13 @@ var void1 = /* #__PURE__ */ Data_Functor["void"](Effect.functorEffect);
 var shrink = /* #__PURE__ */ Record_Studio_Shrink.shrink();
 var composeFlipped = /* #__PURE__ */ Control_Semigroupoid.composeFlipped(Record_Builder.semigroupoidBuilder);
 var insert = /* #__PURE__ */ Record_Builder.insert()();
-var lift = /* #__PURE__ */ Control_Monad_Trans_Class.lift(/* #__PURE__ */ Uncurried_RWSET.monadTransRWSET(Data_Monoid.monoidUnit))(Effect_Aff.monadAff);
 var exceptionIsSymbol = {
     reflectSymbol: function () {
         return "exception";
     }
 };
 var singletonVariantRecord = /* #__PURE__ */ Yoga_Om_Error.singletonVariantRecord()()()(exceptionIsSymbol);
+var lift = /* #__PURE__ */ Control_Monad_Trans_Class.lift(/* #__PURE__ */ Uncurried_RWSET.monadTransRWSET(Data_Monoid.monoidUnit))(Effect_Aff.monadAff);
 var on = /* #__PURE__ */ Data_Variant.on();
 var inj = /* #__PURE__ */ Data_Variant.inj();
 var on1 = /* #__PURE__ */ on(exceptionIsSymbol);
@@ -254,7 +254,7 @@ var runOmEffect = function (ctx) {
                     }
                 })(v1.value1.value0.value0)();
             };
-            throw new Error("Failed pattern match at Yoga.Om (line 399, column 55 - line 401, column 85): " + [ v1.constructor.name ]);
+            throw new Error("Failed pattern match at Yoga.Om (line 404, column 55 - line 406, column 85): " + [ v1.constructor.name ]);
         };
     };
 };
@@ -271,7 +271,7 @@ var runOm = function () {
                             if (v1.value1.value0 instanceof Data_Either.Left) {
                                 return match(errorHandlers)(v1.value1.value0.value0);
                             };
-                            throw new Error("Failed pattern match at Yoga.Om (line 389, column 29 - line 391, column 53): " + [ v1.constructor.name ]);
+                            throw new Error("Failed pattern match at Yoga.Om (line 394, column 29 - line 396, column 53): " + [ v1.constructor.name ]);
                         });
                     };
                 };
@@ -363,7 +363,7 @@ var applyParOm = {
                                         });
                                     })(Yoga_Om_Error.parallelErrorToError(Yoga_Om_Error.newParallelError(res.value0)));
                                 };
-                                throw new Error("Failed pattern match at Yoga.Om (line 559, column 7 - line 564, column 38): " + [ res.constructor.name ]);
+                                throw new Error("Failed pattern match at Yoga.Om (line 564, column 7 - line 569, column 38): " + [ res.constructor.name ]);
                             });
                         };
                     };
@@ -412,7 +412,7 @@ var parallelParOmOm = {
                         if (res instanceof Data_Either.Left) {
                             return throwError1(res.value0);
                         };
-                        throw new Error("Failed pattern match at Yoga.Om (line 589, column 1 - line 611, column 59): " + [ res.constructor.name ]);
+                        throw new Error("Failed pattern match at Yoga.Om (line 594, column 1 - line 616, column 59): " + [ res.constructor.name ]);
                     };
                     if (res instanceof Data_Either.Left) {
                         var $271 = Yoga_Om_Error.toParallelError(res.value0);
@@ -553,7 +553,7 @@ var mappingExpandAndRunOmReco = function () {
                                     if (v2.value1.value0 instanceof Data_Either.Left) {
                                         return v.value1(v2.value1.value0.value0);
                                     };
-                                    throw new Error("Failed pattern match at Yoga.Om (line 479, column 31 - line 481, column 59): " + [ v2.constructor.name ]);
+                                    throw new Error("Failed pattern match at Yoga.Om (line 484, column 31 - line 486, column 59): " + [ v2.constructor.name ]);
                                 });
                             };
                         }
@@ -577,6 +577,11 @@ var $$throw = function (dictSingletonVariantRecord) {
     };
 };
 var throw1 = /* #__PURE__ */ $$throw(singletonVariantRecord)(monadThrowVariantExceptio);
+var fatal = function (msg) {
+    return throw1({
+        exception: Effect_Exception.error(msg)
+    });
+};
 var fromAff = function (e) {
     return bind2(lift($$try(e)))(Data_Either.either(function ($322) {
         return throw1((function (v) {
@@ -598,7 +603,7 @@ var handleErrors$prime = function (handle) {
                 if (result instanceof Data_Either.Right) {
                     return pure3(result.value0);
                 };
-                throw new Error("Failed pattern match at Yoga.Om (line 220, column 3 - line 222, column 21): " + [ result.constructor.name ]);
+                throw new Error("Failed pattern match at Yoga.Om (line 225, column 3 - line 227, column 21): " + [ result.constructor.name ]);
             });
         });
     };
@@ -776,6 +781,7 @@ export {
     runReader,
     tap,
     tapM,
+    fatal,
     $$throw as throw,
     throwLeftAs,
     throwLeftAsM,

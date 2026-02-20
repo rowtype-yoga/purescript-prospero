@@ -3,7 +3,7 @@ module Test.CompileFail.NonUnionFragmentSpread where
 
 import Prelude
 import Prospero.Client as Client
-import Prospero.Gql.Query (Query) as Gql
+import Prospero.GqlQuery (Query) as Gql
 import Data.Newtype (class Newtype)
 import Effect.Aff (Aff)
 import Prospero.Metadata (class IsGql, Object)

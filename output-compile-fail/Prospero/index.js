@@ -75,6 +75,7 @@ export {
     withDirectives
 } from "../Prospero.Directive/index.js";
 export {
+    runServeGraphQL,
     runSimple,
     serveGraphQL
 } from "../Prospero.Fastify/index.js";
