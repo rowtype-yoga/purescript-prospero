@@ -274,7 +274,7 @@ class
   ParseGqlGo (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
   | head tail acc innerRL accRL paramsIn -> outRL paramsOut
 
--- Space / newline
+-- Whitespace
 instance
   ( SkipSpaces tail rest
   , ParseGqlAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut
@@ -286,6 +286,18 @@ else instance
   , ParseGqlAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
   ParseGqlGo "\n" tail acc parentName innerRL accRL paramsIn outRL paramsOut
+
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut
+  ) =>
+  ParseGqlGo "\t" tail acc parentName innerRL accRL paramsIn outRL paramsOut
+
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut
+  ) =>
+  ParseGqlGo "\r" tail acc parentName innerRL accRL paramsIn outRL paramsOut
 
 -- Comma
 else instance
@@ -429,12 +441,27 @@ else instance
   ) =>
   ParseGqlNestedGo "}" tail acc parentName innerRL accRL paramsIn (RL.Cons acc resultType accRL) paramsIn tail
 
--- Space/comma
+-- Whitespace / comma
 else instance
   ( SkipSpaces tail rest
   , ParseGqlNestedAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut restOut
   ) =>
   ParseGqlNestedGo " " tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlNestedAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedGo "\n" tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlNestedAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedGo "\t" tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlNestedAfterSpace rest acc parentName innerRL accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedGo "\r" tail acc parentName innerRL accRL paramsIn outRL paramsOut restOut
 
 else instance
   ( SkipSpaces tail rest
@@ -617,12 +644,27 @@ class
   ParseGqlAliasedFieldGo (head :: Symbol) (tail :: Symbol) (fieldAcc :: Symbol) (alias :: Symbol) (parentName :: Symbol) (innerRL :: RL.RowList Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type)
   | head tail fieldAcc alias innerRL accRL paramsIn -> outRL paramsOut
 
--- Space: field name done, check what follows
+-- Whitespace: field name done, check what follows
 instance
   ( SkipSpaces tail rest
   , ParseGqlAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
   ) =>
   ParseGqlAliasedFieldGo " " tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+  ) =>
+  ParseGqlAliasedFieldGo "\n" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+  ) =>
+  ParseGqlAliasedFieldGo "\t" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
+  ) =>
+  ParseGqlAliasedFieldGo "\r" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut
 
 -- Open paren: args
 else instance
@@ -749,14 +791,29 @@ instance
   ) =>
   ParseGqlNestedAliasedFieldGo "}" tail fieldAcc alias parentName innerRL accRL paramsIn (RL.Cons alias resultType accRL) paramsIn tail
 
--- Space: field name done, check what follows
+-- Whitespace: field name done, check what follows
 else instance
   ( SkipSpaces tail rest
   , ParseGqlNestedAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
   ) =>
   ParseGqlNestedAliasedFieldGo " " tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlNestedAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedFieldGo "\n" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlNestedAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedFieldGo "\t" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlNestedAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlNestedAliasedFieldGo "\r" tail fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
 
--- Comma: same as space
+-- Comma: same as whitespace
 else instance
   ( SkipSpaces tail rest
   , ParseGqlNestedAliasedAfterSpace rest fieldAcc alias parentName innerRL accRL paramsIn outRL paramsOut restOut
@@ -925,12 +982,27 @@ else instance
   ) =>
   ParseGqlArgsGo ":" tail acc argsRL paramsIn paramsOut rest2
 
--- Space before colon: skip
+-- Whitespace before colon: skip
 else instance
   ( SkipSpaces tail rest
   , ParseGqlArgsColon rest acc argsRL paramsIn paramsOut rest2
   ) =>
   ParseGqlArgsGo " " tail acc argsRL paramsIn paramsOut rest2
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlArgsColon rest acc argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlArgsGo "\n" tail acc argsRL paramsIn paramsOut rest2
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlArgsColon rest acc argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlArgsGo "\t" tail acc argsRL paramsIn paramsOut rest2
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlArgsColon rest acc argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlArgsGo "\r" tail acc argsRL paramsIn paramsOut rest2
 
 -- Regular char: accumulate
 else instance
@@ -1107,12 +1179,27 @@ else instance
   , ParseGqlArgsStart rest argsRL paramsIn paramsOut rest2
   ) =>
   ParseGqlLiteralSkip "," tail argsRL paramsIn paramsOut rest2
--- " ": space after value, expect "," or ")"
+-- Whitespace after value: expect "," or ")"
 else instance
   ( SkipSpaces tail rest
   , ParseGqlLiteralSep rest argsRL paramsIn paramsOut rest2
   ) =>
   ParseGqlLiteralSkip " " tail argsRL paramsIn paramsOut rest2
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlLiteralSep rest argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlLiteralSkip "\n" tail argsRL paramsIn paramsOut rest2
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlLiteralSep rest argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlLiteralSkip "\t" tail argsRL paramsIn paramsOut rest2
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlLiteralSep rest argsRL paramsIn paramsOut rest2
+  ) =>
+  ParseGqlLiteralSkip "\r" tail argsRL paramsIn paramsOut rest2
 -- End of string: unclosed
 else instance
   Fail (Text "Unclosed '(' — expected ')'") =>
@@ -1385,12 +1472,27 @@ class ParseGqlUnionNestedGo (head :: Symbol) (tail :: Symbol) (rep :: Type) (acc
 -- Close brace: done
 instance ParseGqlUnionNestedGo "}" tail rep accRL paramsIn accRL paramsIn tail
 
--- Space: skip
+-- Whitespace: skip
 else instance
   ( SkipSpaces tail rest
   , ParseGqlUnionNested rest rep accRL paramsIn outRL paramsOut restOut
   ) =>
   ParseGqlUnionNestedGo " " tail rep accRL paramsIn outRL paramsOut restOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlUnionNested rest rep accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlUnionNestedGo "\n" tail rep accRL paramsIn outRL paramsOut restOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlUnionNested rest rep accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlUnionNestedGo "\t" tail rep accRL paramsIn outRL paramsOut restOut
+else instance
+  ( SkipSpaces tail rest
+  , ParseGqlUnionNested rest rep accRL paramsIn outRL paramsOut restOut
+  ) =>
+  ParseGqlUnionNestedGo "\r" tail rep accRL paramsIn outRL paramsOut restOut
 
 -- Dot: start of "... on Type { fields }"
 else instance
@@ -1532,8 +1634,11 @@ else instance
 
 class ParseFragmentTypeNameGo (head :: Symbol) (tail :: Symbol) (acc :: Symbol) (typeName :: Symbol) (rest :: Symbol) | head tail acc -> typeName rest
 
--- Space: type name done, rest is remainder
+-- Whitespace: type name done, rest is remainder
 instance ParseFragmentTypeNameGo " " tail acc acc tail
+else instance ParseFragmentTypeNameGo "\n" tail acc acc tail
+else instance ParseFragmentTypeNameGo "\t" tail acc acc tail
+else instance ParseFragmentTypeNameGo "\r" tail acc acc tail
 
 -- Open brace: type name done, put brace back
 else instance
@@ -1580,4 +1685,6 @@ class SkipSpacesGo head tail result | head tail -> result
 
 instance SkipSpaces tail result => SkipSpacesGo " " tail result
 else instance SkipSpaces tail result => SkipSpacesGo "\n" tail result
+else instance SkipSpaces tail result => SkipSpacesGo "\t" tail result
+else instance SkipSpaces tail result => SkipSpacesGo "\r" tail result
 else instance Symbol.Cons head tail result => SkipSpacesGo head tail result

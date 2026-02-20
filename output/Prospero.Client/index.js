@@ -205,7 +205,13 @@ var unionResultConsNil = {};
 var unionResultConsConsGqlUni = function () {
     return {};
 };
+var skipSpacesGo$34$bslashx0d$34 = function () {
+    return {};
+};
 var skipSpacesGo$34$bslashx0a$34 = function () {
+    return {};
+};
+var skipSpacesGo$34$bslashx09$34 = function () {
     return {};
 };
 var skipSpacesGo$34$32$34 = function () {
@@ -279,6 +285,21 @@ var scalarResultBooleanBoolea = {};
 var scalarResult = {};
 var recordRowRecord = {};
 var parseGqlUnionNestedGo$34$125$34 = {};
+var parseGqlUnionNestedGo$34$bslashx0 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlUnionNestedGo$34$bslashx01 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlUnionNestedGo$34$bslashx02 = function () {
+    return function () {
+        return {};
+    };
+};
 var parseGqlUnionNestedGo$34$dot$34 = function () {
     return function () {
         return function () {
@@ -397,6 +418,21 @@ var parseGqlNestedGo$34$123$34 = function () {
         };
     };
 };
+var parseGqlNestedGo$34$bslashx0d$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedGo$34$bslashx0a$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedGo$34$bslashx09$34 = function () {
+    return function () {
+        return {};
+    };
+};
 var parseGqlNestedGo$34$colon$34 = function () {
     return function () {
         return function () {
@@ -486,6 +522,21 @@ var parseGqlNestedAliasedFiel5 = function () {
     };
 };
 var parseGqlNestedAliasedFiel6 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedAliasedFiel7 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedAliasedFiel8 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlNestedAliasedFiel9 = function () {
     return function () {
         return {};
     };
@@ -594,6 +645,21 @@ var parseGqlNested = function () {
         return {};
     };
 };
+var parseGqlLiteralSkip$34$bslashx0d$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlLiteralSkip$34$bslashx0a$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlLiteralSkip$34$bslashx09$34 = function () {
+    return function () {
+        return {};
+    };
+};
 var parseGqlLiteralSkip$34$44$34 = function () {
     return function () {
         return {};
@@ -640,7 +706,17 @@ var parseGqlGo$34$123$34 = function () {
         };
     };
 };
+var parseGqlGo$34$bslashx0d$34 = function () {
+    return function () {
+        return {};
+    };
+};
 var parseGqlGo$34$bslashx0a$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlGo$34$bslashx09$34 = function () {
     return function () {
         return {};
     };
@@ -731,6 +807,21 @@ var parseGqlArgsStart = function () {
         return {};
     };
 };
+var parseGqlArgsGo$34$bslashx0d$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlArgsGo$34$bslashx0a$34 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlArgsGo$34$bslashx09$34 = function () {
+    return function () {
+        return {};
+    };
+};
 var parseGqlArgsGo$34$colon$34 = function () {
     return function () {
         return {};
@@ -814,6 +905,21 @@ var parseGqlAliasedFieldGo$34$123$34 = function () {
                 };
             };
         };
+    };
+};
+var parseGqlAliasedFieldGo$34$bslashx = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlAliasedFieldGo$34$bslashx1 = function () {
+    return function () {
+        return {};
+    };
+};
+var parseGqlAliasedFieldGo$34$bslashx2 = function () {
+    return function () {
+        return {};
     };
 };
 var parseGqlAliasedFieldGo$34$40$34 = function () {
@@ -958,6 +1064,9 @@ var parseGql = function () {
 var parseFragmentTypeNameGo$34$123 = function () {
     return {};
 };
+var parseFragmentTypeNameGo$34$bslash = {};
+var parseFragmentTypeNameGo$34$bslash1 = {};
+var parseFragmentTypeNameGo$34$bslash2 = {};
 var parseFragmentTypeNameGo$34$34 = function () {
     return {};
 };
@@ -1127,9 +1236,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $476 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($477) {
-        return $foreign.jsonToGraphQLArgs($476($477));
+    var $501 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($502) {
+        return $foreign.jsonToGraphQLArgs($501($502));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1403,6 +1512,8 @@ export {
     parseGqlTrimmed,
     parseGqlGo$34$32$34,
     parseGqlGo$34$bslashx0a$34,
+    parseGqlGo$34$bslashx09$34,
+    parseGqlGo$34$bslashx0d$34,
     parseGqlGo$34$44$34,
     parseGqlGo$34$40$34,
     parseGqlGo$34$123$34,
@@ -1421,6 +1532,9 @@ export {
     parseGqlNestedGo$34$125$34$34$34,
     parseGqlNestedGo$34$125$34Cons,
     parseGqlNestedGo$34$32$34,
+    parseGqlNestedGo$34$bslashx0a$34,
+    parseGqlNestedGo$34$bslashx09$34,
+    parseGqlNestedGo$34$bslashx0d$34,
     parseGqlNestedGo$34$44$34,
     parseGqlNestedGo$34$40$34,
     parseGqlNestedGo$34$123$34,
@@ -1444,6 +1558,9 @@ export {
     parseGqlAfterArgs$34$34Cons,
     parseGqlAfterArgs,
     parseGqlAliasedFieldGo$34$32$34,
+    parseGqlAliasedFieldGo$34$bslashx2,
+    parseGqlAliasedFieldGo$34$bslashx1,
+    parseGqlAliasedFieldGo$34$bslashx,
     parseGqlAliasedFieldGo$34$40$34,
     parseGqlAliasedFieldGo$34$123$34,
     parseGqlAliasedFieldGo$34$34C,
@@ -1455,6 +1572,9 @@ export {
     parseGqlAliasedAfterSpace,
     parseGqlAliasedAfterArgs$34,
     parseGqlAliasedAfterArgs,
+    parseGqlNestedAliasedFiel9,
+    parseGqlNestedAliasedFiel8,
+    parseGqlNestedAliasedFiel7,
     parseGqlNestedAliasedFiel6,
     parseGqlNestedAliasedFiel5,
     parseGqlNestedAliasedFiel4,
@@ -1480,6 +1600,9 @@ export {
     parseGqlArgsGo$34$41$34$34$34,
     parseGqlArgsGo$34$colon$34,
     parseGqlArgsGo$34$32$34,
+    parseGqlArgsGo$34$bslashx0a$34,
+    parseGqlArgsGo$34$bslashx09$34,
+    parseGqlArgsGo$34$bslashx0d$34,
     parseGqlArgsGo,
     parseGqlArgsColon$34$34,
     parseGqlArgsColon,
@@ -1508,6 +1631,9 @@ export {
     parseGqlLiteralSkip$34$41$34,
     parseGqlLiteralSkip$34$44$34,
     parseGqlLiteralSkip$34$32$34,
+    parseGqlLiteralSkip$34$bslashx0a$34,
+    parseGqlLiteralSkip$34$bslashx09$34,
+    parseGqlLiteralSkip$34$bslashx0d$34,
     parseGqlLiteralSkip$34$34,
     parseGqlLiteralSkip,
     parseGqlLiteralSep$34$34,
@@ -1603,6 +1729,9 @@ export {
     parseGqlUnionNested,
     parseGqlUnionNestedGo$34$125$34,
     parseGqlUnionNestedGo$34$32$34,
+    parseGqlUnionNestedGo$34$bslashx02,
+    parseGqlUnionNestedGo$34$bslashx01,
+    parseGqlUnionNestedGo$34$bslashx0,
     parseGqlUnionNestedGo$34$dot$34,
     parseGqlUnionNestedGo,
     parseGqlUnionBrace$34$34,
@@ -1624,6 +1753,9 @@ export {
     parseFragmentTypeName$34$34,
     parseFragmentTypeName,
     parseFragmentTypeNameGo$34$32,
+    parseFragmentTypeNameGo$34$bslash2,
+    parseFragmentTypeNameGo$34$bslash1,
+    parseFragmentTypeNameGo$34$bslash,
     parseFragmentTypeNameGo$34$123,
     parseFragmentTypeNameGo$34$34,
     parseFragmentTypeNameGo,
@@ -1633,6 +1765,8 @@ export {
     skipSpaces,
     skipSpacesGo$34$32$34,
     skipSpacesGo$34$bslashx0a$34,
+    skipSpacesGo$34$bslashx09$34,
+    skipSpacesGo$34$bslashx0d$34,
     skipSpacesGo
 };
 export {

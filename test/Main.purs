@@ -2026,6 +2026,22 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let Client.Selection q = Client.selection @CharacterFields @"  name ,  age  "
         q `shouldEqual` "{ name age }"
 
+      it "handles tabs in selection" do
+        let Client.Selection q = Client.selection @CharacterFields @"name\tage"
+        q `shouldEqual` "{ name\tage }"
+
+      it "handles carriage returns in selection" do
+        let Client.Selection q = Client.selection @CharacterFields @"name\r\nage"
+        q `shouldEqual` "{ name\r\nage }"
+
+      it "handles newlines in arguments" do
+        let Client.Selection q = Client.selection @ClientQueries @"character(name:\n$name)\n{\nname\n}"
+        q `shouldEqual` "{ character(name:\n$name)\n{\nname\n} }"
+
+      it "handles tabs in arguments" do
+        let Client.Selection q = Client.selection @ClientQueries @"character(name:\t$name)\t{\tname\t}"
+        q `shouldEqual` "{ character(name:\t$name)\t{\tname\t} }"
+
       it "selects nested object fields" do
         let Client.Selection q = Client.selection @TeamFields @"members { name age }"
         q `shouldEqual` "{ members { name age } }"
