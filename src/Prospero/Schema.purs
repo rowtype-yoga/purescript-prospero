@@ -18,9 +18,9 @@ module Prospero.Schema
   , enumToString
   , enumFromString
   , genericFromInputValue
-  , class GqlUnionMembers
-  , unionMemberTypes
-  , resolveUnion
+  , class GqlVariantMembers
+  , variantMemberTypes
+  , resolveVariant
   , class GqlSchemaByKind
   , toGqlTypeByKind
   , resolveByKind
@@ -44,7 +44,7 @@ import Data.Symbol (class IsSymbol, reflectSymbol)
 import Prim.Row as Row
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
-import Data.Generic.Rep (class Generic, Constructor(..), NoArguments(..), Sum(..), Argument(..), from, to)
+import Data.Generic.Rep (class Generic, Constructor(..), NoArguments(..), Sum(..), from, to)
 import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
@@ -307,8 +307,9 @@ instance
 
 instance
   ( IsSymbol name
-  , Generic a rep
-  , GqlUnionMembers ctx errs rep
+  , Newtype a (Variant row)
+  , RowToList row rl
+  , GqlVariantMembers ctx errs rl row
   ) =>
   GqlSchemaByKind ctx errs Gql.Union name a (GqlNonNull (G.GqlUnion "Union" ())) where
   toGqlTypeByKind _ = NonNullType
@@ -323,12 +324,12 @@ instance
         }
     )
     where
-    memberTypeNames = Array.mapMaybe extractTypeName (unionMemberTypes @ctx @errs @rep)
+    memberTypeNames = Array.mapMaybe extractTypeName (variantMemberTypes @ctx @errs @rl @row)
     extractTypeName = case _ of
       NonNullType (NamedType { name: n }) -> Just n
       NamedType { name: n } -> Just n
       _ -> Nothing
-  resolveByKind a = resolveUnion @ctx @errs (from a)
+  resolveByKind a = resolveVariant @ctx @errs @rl (unwrap a)
 
 instance
   ( IsSymbol name
@@ -603,30 +604,26 @@ genericFromInputValue = case _ of
   InputString s -> note (UnknownEnumValue s) (to <$> enumFromString @rep s)
   v -> Left (TypeMismatch { expected: "Enum", got: v })
 
--- Union support via Generic
+-- Union support via Variant
 
-class GqlUnionMembers :: Type -> Row Type -> Type -> Constraint
-class GqlUnionMembers ctx errs rep where
-  unionMemberTypes :: Array GqlType
-  resolveUnion :: rep -> Step ctx errs
+class GqlVariantMembers :: Type -> Row Type -> RL.RowList Type -> Row Type -> Constraint
+class GqlVariantMembers ctx errs rl row | rl -> row where
+  variantMemberTypes :: Array GqlType
+  resolveVariant :: Variant row -> Step ctx errs
 
-instance
-  ( IsSymbol name
-  , GqlSchema ctx errs a gql
-  ) =>
-  GqlUnionMembers ctx errs (Constructor name (Argument a)) where
-  unionMemberTypes = [ toGqlType @ctx @errs (Proxy :: _ a) ]
-  resolveUnion (Constructor (Argument a)) = resolve @ctx @errs a
+instance GqlVariantMembers ctx errs RL.Nil () where
+  variantMemberTypes = []
+  resolveVariant = V.case_
 
 instance
-  ( GqlUnionMembers ctx errs a
-  , GqlUnionMembers ctx errs b
+  ( IsSymbol label
+  , GqlSchema ctx errs ty gql
+  , Row.Cons label ty r1 row
+  , GqlVariantMembers ctx errs tail r1
   ) =>
-  GqlUnionMembers ctx errs (Sum a b) where
-  unionMemberTypes = unionMemberTypes @ctx @errs @a <> unionMemberTypes @ctx @errs @b
-  resolveUnion = case _ of
-    Inl a -> resolveUnion @ctx @errs a
-    Inr b -> resolveUnion @ctx @errs b
+  GqlVariantMembers ctx errs (RL.Cons label ty tail) row where
+  variantMemberTypes = Array.cons (toGqlType @ctx @errs (Proxy :: _ ty)) (variantMemberTypes @ctx @errs @tail @r1)
+  resolveVariant = V.on (Proxy :: _ label) (resolve @ctx @errs) (resolveVariant @ctx @errs @tail)
 
 -- Helpers for Name type renaming
 
