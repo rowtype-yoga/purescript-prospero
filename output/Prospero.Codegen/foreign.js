@@ -25,6 +25,7 @@ const convertInputValue = (iv) => ({
   name: iv.name,
   type: convertTypeRef(iv.type),
   description: toMaybe(iv.description),
+  defaultValue: toMaybe(iv.defaultValue),
 });
 
 const convertType = (t) => ({

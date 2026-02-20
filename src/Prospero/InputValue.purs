@@ -8,6 +8,7 @@ import Data.Map (Map)
 import Data.Map as Map
 import Data.Maybe (Maybe(..))
 import Data.Newtype (class Newtype, wrap)
+import Prospero.Metadata (Defaulted)
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Data.Traversable (traverse)
 import Prim.Row as Row
@@ -81,6 +82,9 @@ instance FromInputValue a => FromInputValue (Maybe a) where
 instance FromInputValue a => FromInputValue (Array a) where
   fromInputValue (InputList vs) = traverse fromInputValue vs
   fromInputValue v = Left (TypeMismatch { expected: "List", got: v })
+
+instance FromInputValue a => FromInputValue (Defaulted value a) where
+  fromInputValue v = wrap <$> fromInputValue v
 
 instance
   ( RowToList r rl

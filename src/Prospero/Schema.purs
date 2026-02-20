@@ -49,7 +49,7 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (class IsGql, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlCost, gqlCost, class HasGqlCacheControl, gqlCacheControl, class HasGqlName, gqlFieldName, class HasGqlExcluded, gqlExcluded)
+import Prospero.Metadata (class IsGql, Described, Deprecated, Defaulted, Cost, MaxAge, Private, Named, Name, Excluded, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlDefaultValue, gqlDefaultValue, class HasGqlCost, gqlCost, class HasGqlCacheControl, gqlCacheControl, class HasGqlName, gqlFieldName, class HasGqlExcluded, gqlExcluded)
 import Prospero.Metadata as Gql
 import Prospero.Scalars (ID(..))
 
@@ -178,6 +178,10 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Described desc a) 
   resolve = resolve @ctx @errs <<< unwrap
 
 else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Deprecated reason a) gql where
+  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
+  resolve = resolve @ctx @errs <<< unwrap
+
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Defaulted value a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve = resolve @ctx @errs <<< unwrap
 
@@ -524,6 +528,7 @@ instance GqlArgTypes String (GqlNonNull GqlString)
 else instance GqlArgTypes Int (GqlNonNull GqlInt)
 else instance GqlArgTypes Number (GqlNonNull GqlFloat)
 else instance GqlArgTypes Boolean (GqlNonNull GqlBoolean)
+else instance GqlArgTypes a gql => GqlArgTypes (Defaulted value a) gql
 else instance GqlArgTypes a gql => GqlArgTypes (Maybe a) (GqlNullable gql)
 else instance GqlArgTypes ID (GqlNonNull G.GqlID)
 else instance GqlArgTypes a gql => GqlArgTypes (Array a) (GqlNonNull (GqlList gql))
@@ -547,6 +552,7 @@ instance
   ( IsSymbol name
   , FromInputValue ty
   , GqlSchema ctx errs ty gql
+  , HasGqlDefaultValue ty
   , GqlSchemaArgs ctx errs tail
   ) =>
   GqlSchemaArgs ctx errs (RL.Cons name ty tail) where
@@ -556,7 +562,7 @@ instance
         { name: reflectSymbol (Proxy :: _ name)
         , description: Nothing
         , "type": toGqlType @ctx @errs (Proxy :: _ ty)
-        , defaultValue: Nothing
+        , defaultValue: gqlDefaultValue (Proxy :: _ ty)
         }
     Array.cons iv (toGqlInputValues @ctx @errs (Proxy :: _ tail))
 

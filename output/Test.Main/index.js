@@ -112,7 +112,7 @@ var UploadIsSymbol = {
         return "Upload";
     }
 };
-var gqlSchemaArgsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(fileIsSymbol)(Prospero_Upload.fromInputValueUpload)(/* #__PURE__ */ gqlSchema(UploadIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindScalarGqlN(UploadIsSymbol)()))(Prospero_Schema.gqlSchemaArgsNil);
+var gqlSchemaArgsCons = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(fileIsSymbol)(Prospero_Upload.fromInputValueUpload)(/* #__PURE__ */ gqlSchema(UploadIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindScalarGqlN(UploadIsSymbol)()))(Prospero_Metadata.hasGqlDefaultValue)(Prospero_Schema.gqlSchemaArgsNil);
 var gqlSchemaOm = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaStringGqlNonNull);
 var gqlFieldArgsRecordFunctio = /* #__PURE__ */ Prospero_Schema.gqlFieldArgsRecordFunctio();
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
@@ -218,7 +218,7 @@ var CreateUserInputIsSymbol = {
         return "CreateUserInput";
     }
 };
-var gqlSchemaArgsCons1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Schema.gqlSchemaArgsNil);
+var gqlSchemaArgsCons1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(nameIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Metadata.hasGqlDefaultValue)(Prospero_Schema.gqlSchemaArgsNil);
 var gqlSchemaOm1 = /* #__PURE__ */ Prospero_Schema.gqlSchemaOm(Prospero_Schema.gqlSchemaIDGqlNonNullGqlI);
 var EpisodeIsSymbol = {
     reflectSymbol: function () {
@@ -879,7 +879,7 @@ var fromInputValue1 = /* #__PURE__ */ Prospero_InputValue.fromInputValue(fromInp
 var fromInputValueCreateUserI = {
     fromInputValue: /* #__PURE__ */ Prospero_InputValue.newtypeFromInputValue()()(/* #__PURE__ */ Prospero_InputValue.fromInputRecordCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(fromInputRecordCons)()())
 };
-var gqlSchemaArgsCons2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(inputIsSymbol)(fromInputValueCreateUserI)(/* #__PURE__ */ gqlSchema(CreateUserInputIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindInputObjec(CreateUserInputIsSymbol)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(gqlSchemaArgsCons1))))(Prospero_Schema.gqlSchemaArgsNil);
+var gqlSchemaArgsCons2 = /* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(inputIsSymbol)(fromInputValueCreateUserI)(/* #__PURE__ */ gqlSchema(CreateUserInputIsSymbol)(/* #__PURE__ */ Prospero_Schema.gqlSchemaByKindInputObjec(CreateUserInputIsSymbol)()()(/* #__PURE__ */ Prospero_Schema.gqlSchemaArgsCons(emailIsSymbol)(Prospero_InputValue.fromInputValueString)(Prospero_Schema.gqlSchemaStringGqlNonNull)(Prospero_Metadata.hasGqlDefaultValue)(gqlSchemaArgsCons1))))(Prospero_Metadata.hasGqlDefaultValue)(Prospero_Schema.gqlSchemaArgsNil);
 var eqEpisode = {
     eq: function (x) {
         return function (y) {
@@ -2343,8 +2343,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1685 = k === "exists";
-                                                                                                                    if ($1685) {
+                                                                                                                    var $1689 = k === "exists";
+                                                                                                                    if ($1689) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;

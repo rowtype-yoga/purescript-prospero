@@ -26,6 +26,9 @@ var Described = function (x) {
 var Deprecated = function (x) {
     return x;
 };
+var Defaulted = function (x) {
+    return x;
+};
 var Cost = function (x) {
     return x;
 };
@@ -60,6 +63,11 @@ var newtypeDescribed_ = {
     }
 };
 var newtypeDeprecated_ = {
+    Coercible0: function () {
+        return undefined;
+    }
+};
+var newtypeDefaulted_ = {
     Coercible0: function () {
         return undefined;
     }
@@ -118,6 +126,19 @@ var hasGqlDeprecated = {
         return Data_Maybe.Nothing.value;
     }
 };
+var hasGqlDefaultValueDefault = function (dictIsSymbol) {
+    var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
+    return {
+        gqlDefaultValue: function (v) {
+            return new Data_Maybe.Just(reflectSymbol(Type_Proxy["Proxy"].value));
+        }
+    };
+};
+var hasGqlDefaultValue = {
+    gqlDefaultValue: function (v) {
+        return Data_Maybe.Nothing.value;
+    }
+};
 var hasGqlCostCost = function (dictReflectable) {
     var reflectType = Data_Reflectable.reflectType(dictReflectable);
     return {
@@ -165,6 +186,14 @@ var hasGqlNameCost = function (dictHasGqlName) {
         }
     };
 };
+var hasGqlNameDefaulted = function (dictHasGqlName) {
+    var gqlFieldName1 = gqlFieldName(dictHasGqlName);
+    return {
+        gqlFieldName: function (v) {
+            return gqlFieldName1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
 var hasGqlNameDeprecated = function (dictHasGqlName) {
     var gqlFieldName1 = gqlFieldName(dictHasGqlName);
     return {
@@ -203,6 +232,14 @@ var gqlExcluded = function (dict) {
 var gqlDescription = function (dict) {
     return dict.gqlDescription;
 };
+var hasGqlDescriptionDefaulte = function (dictHasGqlDescription) {
+    var gqlDescription1 = gqlDescription(dictHasGqlDescription);
+    return {
+        gqlDescription: function (v) {
+            return gqlDescription1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
 var hasGqlDescriptionNamed = function (dictHasGqlDescription) {
     var gqlDescription1 = gqlDescription(dictHasGqlDescription);
     return {
@@ -214,6 +251,14 @@ var hasGqlDescriptionNamed = function (dictHasGqlDescription) {
 var gqlDeprecationReason = function (dict) {
     return dict.gqlDeprecationReason;
 };
+var hasGqlDeprecatedDefaulted = function (dictHasGqlDeprecated) {
+    var gqlDeprecationReason1 = gqlDeprecationReason(dictHasGqlDeprecated);
+    return {
+        gqlDeprecationReason: function (v) {
+            return gqlDeprecationReason1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
 var hasGqlDeprecatedNamed = function (dictHasGqlDeprecated) {
     var gqlDeprecationReason1 = gqlDeprecationReason(dictHasGqlDeprecated);
     return {
@@ -222,8 +267,43 @@ var hasGqlDeprecatedNamed = function (dictHasGqlDeprecated) {
         }
     };
 };
+var gqlDefaultValue = function (dict) {
+    return dict.gqlDefaultValue;
+};
+var hasGqlDefaultValueDepreca = function (dictHasGqlDefaultValue) {
+    var gqlDefaultValue1 = gqlDefaultValue(dictHasGqlDefaultValue);
+    return {
+        gqlDefaultValue: function (v) {
+            return gqlDefaultValue1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
+var hasGqlDefaultValueDescrib = function (dictHasGqlDefaultValue) {
+    var gqlDefaultValue1 = gqlDefaultValue(dictHasGqlDefaultValue);
+    return {
+        gqlDefaultValue: function (v) {
+            return gqlDefaultValue1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
+var hasGqlDefaultValueNamed = function (dictHasGqlDefaultValue) {
+    var gqlDefaultValue1 = gqlDefaultValue(dictHasGqlDefaultValue);
+    return {
+        gqlDefaultValue: function (v) {
+            return gqlDefaultValue1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
 var gqlCost = function (dict) {
     return dict.gqlCost;
+};
+var hasGqlCostDefaulted = function (dictHasGqlCost) {
+    var gqlCost1 = gqlCost(dictHasGqlCost);
+    return {
+        gqlCost: function (v) {
+            return gqlCost1(Type_Proxy["Proxy"].value);
+        }
+    };
 };
 var hasGqlCostDeprecated = function (dictHasGqlCost) {
     var gqlCost1 = gqlCost(dictHasGqlCost);
@@ -253,6 +333,14 @@ var gqlCacheControl = function (dict) {
     return dict.gqlCacheControl;
 };
 var hasGqlCacheControlCost = function (dictHasGqlCacheControl) {
+    var gqlCacheControl1 = gqlCacheControl(dictHasGqlCacheControl);
+    return {
+        gqlCacheControl: function (v) {
+            return gqlCacheControl1(Type_Proxy["Proxy"].value);
+        }
+    };
+};
+var hasGqlCacheControlDefault = function (dictHasGqlCacheControl) {
     var gqlCacheControl1 = gqlCacheControl(dictHasGqlCacheControl);
     return {
         gqlCacheControl: function (v) {
@@ -299,13 +387,16 @@ var hasGqlCacheControlPrivate = function (dictHasGqlCacheControl) {
 var excluded = coerce;
 var described = coerce;
 var deprecated = coerce;
+var defaulted = coerce;
 var cost = coerce;
 export {
     gqlDescription,
     gqlDeprecationReason,
+    gqlDefaultValue,
     gqlCost,
     described,
     deprecated,
+    defaulted,
     cost,
     maxAge,
     $$private as private,
@@ -317,17 +408,26 @@ export {
     gqlCacheControl,
     hasGqlDescriptionDescribe,
     hasGqlDescriptionNamed,
+    hasGqlDescriptionDefaulte,
     hasGqlDescription,
     hasGqlDeprecatedDeprecate,
     hasGqlDeprecatedNamed,
+    hasGqlDeprecatedDefaulted,
     hasGqlDeprecated,
+    hasGqlDefaultValueDefault,
+    hasGqlDefaultValueDescrib,
+    hasGqlDefaultValueDepreca,
+    hasGqlDefaultValueNamed,
+    hasGqlDefaultValue,
     hasGqlCostCost,
     hasGqlCostDescribed,
     hasGqlCostDeprecated,
     hasGqlCostNamed,
+    hasGqlCostDefaulted,
     hasGqlCost,
     newtypeDescribed_,
     newtypeDeprecated_,
+    newtypeDefaulted_,
     newtypeCost_,
     newtypeMaxAge_,
     newtypePrivate_,
@@ -342,6 +442,7 @@ export {
     hasGqlNameCost,
     hasGqlNameMaxAge,
     hasGqlNamePrivate,
+    hasGqlNameDefaulted,
     hasGqlName,
     hasGqlCacheControlMaxAge,
     hasGqlCacheControlPrivate,
@@ -349,6 +450,7 @@ export {
     hasGqlCacheControlDepreca,
     hasGqlCacheControlCost,
     hasGqlCacheControlNamed,
+    hasGqlCacheControlDefault,
     hasGqlCacheControl
 };
 //# sourceMappingURL=index.js.map

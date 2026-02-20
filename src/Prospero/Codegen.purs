@@ -56,6 +56,7 @@ type IField =
 type IInputValue =
   { name :: String
   , description :: Maybe String
+  , defaultValue :: Maybe String
   }
 
 -- The "type" field uses a recursive structure.
@@ -129,7 +130,12 @@ typeRefToType ref = unsafePartial case refKind ref of
 argsToType :: forall e. Array IInputValue -> CST.Type e
 argsToType args = unsafePartial
   if Array.null args then typeCtor "Unit"
-  else typeRecord (args <#> \arg -> Tuple arg.name (typeRefToType (inputValueTypeRef arg))) Nothing
+  else typeRecord (args <#> \arg -> Tuple arg.name (wrapDefaulted arg (typeRefToType (inputValueTypeRef arg)))) Nothing
+
+wrapDefaulted :: forall e. IInputValue -> CST.Type e -> CST.Type e
+wrapDefaulted iv baseType = unsafePartial case iv.defaultValue of
+  Just value -> typeApp (typeCtor "Defaulted") [ typeString value, baseType ]
+  Nothing -> baseType
 
 wrapFieldMetadata :: forall e. IField -> CST.Type e -> CST.Type e
 wrapFieldMetadata f = wrapMetadata { description: f.description, isDeprecated: f.isDeprecated, deprecationReason: f.deprecationReason }
@@ -196,6 +202,7 @@ generateModule moduleName sdl = unsafePartial do
 
     _ <- importFrom "Prospero.Metadata" (importType "Described")
     _ <- importFrom "Prospero.Metadata" (importType "Deprecated")
+    _ <- importFrom "Prospero.Metadata" (importType "Defaulted")
     _ <- importFrom "Type.Function" (importTypeOp "#")
 
     -- Scalars

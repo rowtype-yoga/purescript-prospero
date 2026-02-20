@@ -3,6 +3,8 @@ module Prospero.Metadata
   , gqlDescription
   , class HasGqlDeprecated
   , gqlDeprecationReason
+  , class HasGqlDefaultValue
+  , gqlDefaultValue
   , class IsGql
   , Object
   , Enum
@@ -16,6 +18,8 @@ module Prospero.Metadata
   , described
   , Deprecated
   , deprecated
+  , Defaulted
+  , defaulted
   , Cost
   , cost
   , MaxAge
@@ -52,6 +56,8 @@ instance IsSymbol desc => HasGqlDescription (Described desc a) where
   gqlDescription _ = Just (reflectSymbol (Proxy :: _ desc))
 else instance HasGqlDescription a => HasGqlDescription (Named gqlName a) where
   gqlDescription _ = gqlDescription (Proxy :: _ a)
+else instance HasGqlDescription a => HasGqlDescription (Defaulted value a) where
+  gqlDescription _ = gqlDescription (Proxy :: _ a)
 else instance HasGqlDescription ty where
   gqlDescription _ = Nothing
 
@@ -63,8 +69,25 @@ instance IsSymbol reason => HasGqlDeprecated (Deprecated reason a) where
   gqlDeprecationReason _ = Just (reflectSymbol (Proxy :: _ reason))
 else instance HasGqlDeprecated a => HasGqlDeprecated (Named gqlName a) where
   gqlDeprecationReason _ = gqlDeprecationReason (Proxy :: _ a)
+else instance HasGqlDeprecated a => HasGqlDeprecated (Defaulted value a) where
+  gqlDeprecationReason _ = gqlDeprecationReason (Proxy :: _ a)
 else instance HasGqlDeprecated ty where
   gqlDeprecationReason _ = Nothing
+
+class HasGqlDefaultValue :: Type -> Constraint
+class HasGqlDefaultValue ty where
+  gqlDefaultValue :: Proxy ty -> Maybe String
+
+instance IsSymbol value => HasGqlDefaultValue (Defaulted value a) where
+  gqlDefaultValue _ = Just (reflectSymbol (Proxy :: _ value))
+else instance HasGqlDefaultValue a => HasGqlDefaultValue (Described desc a) where
+  gqlDefaultValue _ = gqlDefaultValue (Proxy :: _ a)
+else instance HasGqlDefaultValue a => HasGqlDefaultValue (Deprecated reason a) where
+  gqlDefaultValue _ = gqlDefaultValue (Proxy :: _ a)
+else instance HasGqlDefaultValue a => HasGqlDefaultValue (Named gqlName a) where
+  gqlDefaultValue _ = gqlDefaultValue (Proxy :: _ a)
+else instance HasGqlDefaultValue ty where
+  gqlDefaultValue _ = Nothing
 
 -- Kind tags for IsGql
 
@@ -90,6 +113,8 @@ else instance HasGqlCost a => HasGqlCost (Deprecated reason a) where
   gqlCost _ = gqlCost (Proxy :: _ a)
 else instance HasGqlCost a => HasGqlCost (Named gqlName a) where
   gqlCost _ = gqlCost (Proxy :: _ a)
+else instance HasGqlCost a => HasGqlCost (Defaulted value a) where
+  gqlCost _ = gqlCost (Proxy :: _ a)
 else instance HasGqlCost ty where
   gqlCost _ = 1
 
@@ -110,6 +135,14 @@ derive instance Newtype (Deprecated reason a) _
 
 deprecated :: forall @reason a. a -> Deprecated reason a
 deprecated = coerce
+
+newtype Defaulted :: Symbol -> Type -> Type
+newtype Defaulted value a = Defaulted a
+
+derive instance Newtype (Defaulted value a) _
+
+defaulted :: forall @value a. a -> Defaulted value a
+defaulted = coerce
 
 newtype Cost :: Int -> Type -> Type
 newtype Cost cost a = Cost a
@@ -188,6 +221,8 @@ else instance HasGqlName a => HasGqlName (MaxAge seconds a) where
   gqlFieldName _ = gqlFieldName (Proxy :: _ a)
 else instance HasGqlName a => HasGqlName (Private a) where
   gqlFieldName _ = gqlFieldName (Proxy :: _ a)
+else instance HasGqlName a => HasGqlName (Defaulted value a) where
+  gqlFieldName _ = gqlFieldName (Proxy :: _ a)
 else instance HasGqlName ty where
   gqlFieldName _ = Nothing
 
@@ -210,6 +245,8 @@ else instance HasGqlCacheControl a => HasGqlCacheControl (Deprecated reason a) w
 else instance HasGqlCacheControl a => HasGqlCacheControl (Cost cost a) where
   gqlCacheControl _ = gqlCacheControl (Proxy :: _ a)
 else instance HasGqlCacheControl a => HasGqlCacheControl (Named gqlName a) where
+  gqlCacheControl _ = gqlCacheControl (Proxy :: _ a)
+else instance HasGqlCacheControl a => HasGqlCacheControl (Defaulted value a) where
   gqlCacheControl _ = gqlCacheControl (Proxy :: _ a)
 else instance HasGqlCacheControl ty where
   gqlCacheControl _ = { maxAge: Nothing, isPrivate: false }
