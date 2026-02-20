@@ -11,8 +11,8 @@ import Data.String.CodeUnits as SCU
 import Data.Tuple (Tuple(..))
 import Partial.Unsafe (unsafePartial)
 import PureScript.CST.Types (Type) as CST
-import Tidy.Codegen (binderCtor, dataCtor, declData, declDerive, declInstance, declNewtype, declType, exprIdent, exprString, instValue, printModule, typeApp, typeCtor, typeRecord, typeString, typeWildcard)
-import Tidy.Codegen.Monad (codegenModule, importClass, importFrom, importOpen, importType, importValue, write, writeAndExport)
+import Tidy.Codegen (binaryOp, binderCtor, dataCtor, declData, declDerive, declInstance, declNewtype, declType, exprIdent, exprString, instValue, printModule, typeApp, typeCtor, typeOp, typeRecord, typeString, typeWildcard)
+import Tidy.Codegen.Monad (codegenModule, importClass, importFrom, importOpen, importType, importTypeOp, importValue, write, writeAndExport)
 import Unsafe.Coerce (unsafeCoerce)
 
 -- FFI (returns PureScript-shaped Maybe values via JS conversion)
@@ -31,19 +31,31 @@ type IntrospectionSchema =
 type IType =
   { name :: Maybe String
   , kind :: String
+  , description :: Maybe String
   , fields :: Maybe (Array IField)
-  , enumValues :: Maybe (Array { name :: String })
+  , enumValues :: Maybe (Array IEnumValue)
   , possibleTypes :: Maybe (Array { name :: String })
   , inputFields :: Maybe (Array IInputValue)
+  }
+
+type IEnumValue =
+  { name :: String
+  , description :: Maybe String
+  , isDeprecated :: Boolean
+  , deprecationReason :: Maybe String
   }
 
 type IField =
   { name :: String
   , args :: Array IInputValue
+  , description :: Maybe String
+  , isDeprecated :: Boolean
+  , deprecationReason :: Maybe String
   }
 
 type IInputValue =
   { name :: String
+  , description :: Maybe String
   }
 
 -- The "type" field uses a recursive structure.
@@ -119,6 +131,27 @@ argsToType args = unsafePartial
   if Array.null args then typeCtor "Unit"
   else typeRecord (args <#> \arg -> Tuple arg.name (typeRefToType (inputValueTypeRef arg))) Nothing
 
+wrapFieldMetadata :: forall e. IField -> CST.Type e -> CST.Type e
+wrapFieldMetadata f = wrapMetadata { description: f.description, isDeprecated: f.isDeprecated, deprecationReason: f.deprecationReason }
+
+wrapInputMetadata :: forall e. IInputValue -> CST.Type e -> CST.Type e
+wrapInputMetadata iv = wrapMetadata { description: iv.description, isDeprecated: false, deprecationReason: Nothing }
+
+wrapMetadata :: forall e. { description :: Maybe String, isDeprecated :: Boolean, deprecationReason :: Maybe String } -> CST.Type e -> CST.Type e
+wrapMetadata meta baseType = unsafePartial do
+  let ops = Array.concat
+        [ case meta.isDeprecated, meta.deprecationReason of
+            true, Just reason -> [ binaryOp "#" (typeApp (typeCtor "Deprecated") [ typeString reason ]) ]
+            true, Nothing -> [ binaryOp "#" (typeApp (typeCtor "Deprecated") [ typeString "" ]) ]
+            _, _ -> []
+        , case meta.description of
+            Just desc -> [ binaryOp "#" (typeApp (typeCtor "Described") [ typeString desc ]) ]
+            Nothing -> []
+        ]
+  case Array.null ops of
+    true -> baseType
+    false -> typeOp baseType ops
+
 -- Main entry point
 
 generateModule :: String -> String -> String
@@ -161,6 +194,10 @@ generateModule moduleName sdl = unsafePartial do
     gqlMutation <- importFrom "Prospero.GqlQuery" (importType "Mutation")
     gqlSubscription <- importFrom "Prospero.GqlQuery" (importType "Subscription")
 
+    _ <- importFrom "Prospero.Metadata" (importType "Described")
+    _ <- importFrom "Prospero.Metadata" (importType "Deprecated")
+    _ <- importFrom "Type.Function" (importTypeOp "#")
+
     -- Scalars
     traverse_ scalars \t -> case t.name of
       Just name -> do
@@ -191,7 +228,7 @@ generateModule moduleName sdl = unsafePartial do
     traverse_ objects \t -> case t.name of
       Just name -> do
         let fields = fromMaybe [] t.fields
-        let recFields = fields <#> \f -> Tuple f.name (typeRefToType (fieldTypeRef f))
+        let recFields = fields <#> \f -> Tuple f.name (wrapFieldMetadata f (typeRefToType (fieldTypeRef f)))
         writeAndExport $ declNewtype name [] name (typeRecord recFields Nothing)
         write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeWildcard ]
         write $ declInstance Nothing [] "IsGql" [ typeCtor "Object", typeString name, typeCtor name ] []
@@ -201,7 +238,7 @@ generateModule moduleName sdl = unsafePartial do
     traverse_ inputObjects \t -> case t.name of
       Just name -> do
         let fields = fromMaybe [] t.inputFields
-        let recFields = fields <#> \f -> Tuple f.name (typeRefToType (inputValueTypeRef f))
+        let recFields = fields <#> \f -> Tuple f.name (wrapInputMetadata f (typeRefToType (inputValueTypeRef f)))
         writeAndExport $ declNewtype name [] name (typeRecord recFields Nothing)
         write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeWildcard ]
         write $ declInstance Nothing [] "IsGql" [ typeCtor "InputObject", typeString name, typeCtor name ] []
@@ -213,7 +250,7 @@ generateModule moduleName sdl = unsafePartial do
     traverse_ interfaces \t -> case t.name of
       Just name -> do
         let fields = fromMaybe [] t.fields
-        let recFields = fields <#> \f -> Tuple f.name (typeRefToType (fieldTypeRef f))
+        let recFields = fields <#> \f -> Tuple f.name (wrapFieldMetadata f (typeRefToType (fieldTypeRef f)))
         writeAndExport $ declNewtype name [] name (typeRecord recFields Nothing)
         write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeWildcard ]
         write $ declInstance Nothing [] "IsGql" [ typeCtor "Interface", typeString name, typeCtor name ] []
@@ -244,8 +281,10 @@ generateModule moduleName sdl = unsafePartial do
     let fields = fromMaybe [] t.fields
     in fields <#> \f -> unsafePartial do
       let resultType = typeRefToType (fieldTypeRef f)
-      if hasArgs then do
-        let argType = argsToType f.args
-        Tuple f.name (typeApp (typeCtor wrapper) [ argType, resultType ])
-      else
-        Tuple f.name (typeApp (typeCtor wrapper) [ resultType ])
+      let wrappedType =
+            if hasArgs then do
+              let argType = argsToType f.args
+              typeApp (typeCtor wrapper) [ argType, resultType ]
+            else
+              typeApp (typeCtor wrapper) [ resultType ]
+      Tuple f.name (wrapFieldMetadata f wrappedType)

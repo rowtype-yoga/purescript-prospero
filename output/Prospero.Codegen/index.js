@@ -16,6 +16,7 @@ import * as Tidy_Codegen from "../Tidy.Codegen/index.js";
 import * as Tidy_Codegen_Class from "../Tidy.Codegen.Class/index.js";
 import * as Tidy_Codegen_Monad from "../Tidy.Codegen.Monad/index.js";
 var toQualifiedNameString = /* #__PURE__ */ Tidy_Codegen_Class.toQualifiedNameString();
+var binaryOp = /* #__PURE__ */ Tidy_Codegen.binaryOp(/* #__PURE__ */ toQualifiedNameString(Tidy_Codegen_Class.fromTokenQualifiedOperato));
 var toQualifiedNameString1 = /* #__PURE__ */ toQualifiedNameString(Tidy_Codegen_Class.fromTokenQualifiedProper);
 var typeCtor = /* #__PURE__ */ Tidy_Codegen.typeCtor(toQualifiedNameString1);
 var elem = /* #__PURE__ */ Data_Array.elem(Data_Eq.eqString);
@@ -40,6 +41,7 @@ var toTokenStringQualifiedPro = /* #__PURE__ */ Tidy_Codegen_Class.toTokenString
 var importType = /* #__PURE__ */ Tidy_Codegen_Monad.importType(toTokenStringQualifiedPro);
 var importClass = /* #__PURE__ */ Tidy_Codegen_Monad.importClass(toTokenStringQualifiedPro);
 var importValue = /* #__PURE__ */ Tidy_Codegen_Monad.importValue(/* #__PURE__ */ Tidy_Codegen_Class.toTokenStringQualifiedIde());
+var importTypeOp = /* #__PURE__ */ Tidy_Codegen_Monad.importTypeOp(/* #__PURE__ */ Tidy_Codegen_Class.toTokenStringQualifiedSym());
 var writeAndExport = /* #__PURE__ */ Tidy_Codegen_Monad.writeAndExport(Control_Monad_Free.freeMonad);
 var toNameStringProper = /* #__PURE__ */ Tidy_Codegen_Class.toNameStringProper();
 var declNewtype = /* #__PURE__ */ Tidy_Codegen.declNewtype(toNameStringProper)(toNameStringProper);
@@ -52,6 +54,49 @@ var instValue = /* #__PURE__ */ Tidy_Codegen.instValue(/* #__PURE__ */ Tidy_Code
 var binderCtor = /* #__PURE__ */ Tidy_Codegen.binderCtor(toQualifiedNameString1);
 var exprIdent = /* #__PURE__ */ Tidy_Codegen.exprIdent(/* #__PURE__ */ toQualifiedNameString(Tidy_Codegen_Class.fromTokenQualifiedIdent));
 var declType = /* #__PURE__ */ Tidy_Codegen.declType(toNameStringProper);
+var wrapMetadata = function (meta) {
+    return function (baseType) {
+        var ops = Data_Array.concat([ (function () {
+            if (meta.isDeprecated && meta.deprecationReason instanceof Data_Maybe.Just) {
+                return [ binaryOp("#")(Tidy_Codegen.typeApp(typeCtor("Deprecated"))([ Tidy_Codegen.typeString(meta.deprecationReason.value0) ])) ];
+            };
+            if (meta.isDeprecated && meta.deprecationReason instanceof Data_Maybe.Nothing) {
+                return [ binaryOp("#")(Tidy_Codegen.typeApp(typeCtor("Deprecated"))([ Tidy_Codegen.typeString("") ])) ];
+            };
+            return [  ];
+        })(), (function () {
+            if (meta.description instanceof Data_Maybe.Just) {
+                return [ binaryOp("#")(Tidy_Codegen.typeApp(typeCtor("Described"))([ Tidy_Codegen.typeString(meta.description.value0) ])) ];
+            };
+            if (meta.description instanceof Data_Maybe.Nothing) {
+                return [  ];
+            };
+            throw new Error("Failed pattern match at Prospero.Codegen (line 147, column 11 - line 149, column 26): " + [ meta.description.constructor.name ]);
+        })() ]);
+        var v = Data_Array["null"](ops);
+        if (v) {
+            return baseType;
+        };
+        if (!v) {
+            return Tidy_Codegen.typeOp(baseType)(ops);
+        };
+        throw new Error("Failed pattern match at Prospero.Codegen (line 151, column 3 - line 153, column 33): " + [ v.constructor.name ]);
+    };
+};
+var wrapInputMetadata = function (iv) {
+    return wrapMetadata({
+        description: iv.description,
+        isDeprecated: false,
+        deprecationReason: Data_Maybe.Nothing.value
+    });
+};
+var wrapFieldMetadata = function (f) {
+    return wrapMetadata({
+        description: f.description,
+        isDeprecated: f.isDeprecated,
+        deprecationReason: f.deprecationReason
+    });
+};
 var refOfType = function (r) {
     return r.ofType;
 };
@@ -85,7 +130,7 @@ var typeRefToType = function (ref) {
         if (v instanceof Data_Maybe.Nothing) {
             return typeCtor("Unit");
         };
-        throw new Error("Failed pattern match at Prospero.Codegen (line 108, column 31 - line 115, column 31): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Codegen (line 120, column 31 - line 127, column 31): " + [ v.constructor.name ]);
     };
     var nonNullType = function (inner) {
         var v = refKind(inner);
@@ -97,7 +142,7 @@ var typeRefToType = function (ref) {
             if (v1 instanceof Data_Maybe.Nothing) {
                 return Tidy_Codegen.typeApp(typeCtor("Array"))([ typeCtor("Unit") ]);
             };
-            throw new Error("Failed pattern match at Prospero.Codegen (line 103, column 15 - line 105, column 64): " + [ v1.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Codegen (line 115, column 15 - line 117, column 64): " + [ v1.constructor.name ]);
         };
         return namedType(inner);
     };
@@ -110,7 +155,7 @@ var typeRefToType = function (ref) {
         if (v1 instanceof Data_Maybe.Nothing) {
             return typeCtor("Unit");
         };
-        throw new Error("Failed pattern match at Prospero.Codegen (line 94, column 17 - line 96, column 31): " + [ v1.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Codegen (line 106, column 17 - line 108, column 31): " + [ v1.constructor.name ]);
     };
     if (v === "LIST") {
         var v1 = refOfType(ref);
@@ -120,7 +165,7 @@ var typeRefToType = function (ref) {
         if (v1 instanceof Data_Maybe.Nothing) {
             return Tidy_Codegen.typeApp(typeCtor("Array"))([ typeCtor("Unit") ]);
         };
-        throw new Error("Failed pattern match at Prospero.Codegen (line 97, column 13 - line 99, column 62): " + [ v1.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Codegen (line 109, column 13 - line 111, column 62): " + [ v1.constructor.name ]);
     };
     return Tidy_Codegen.typeApp(typeCtor("Maybe"))([ namedType(ref) ]);
 };
@@ -138,15 +183,15 @@ var capitalize = function (s) {
     if (v instanceof Data_Maybe.Nothing) {
         return s;
     };
-    throw new Error("Failed pattern match at Prospero.Codegen (line 86, column 16 - line 88, column 15): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Codegen (line 98, column 16 - line 100, column 15): " + [ v.constructor.name ]);
 };
 var builtinTypes = [ "String", "Int", "Float", "Boolean", "ID", "__Schema", "__Type", "__Field", "__InputValue", "__EnumValue", "__Directive", "__DirectiveLocation", "__TypeKind" ];
 var isBuiltin = function (name) {
     return elem(name)(builtinTypes);
 };
 var argsToType = function (args) {
-    var $91 = Data_Array["null"](args);
-    if ($91) {
+    var $102 = Data_Array["null"](args);
+    if ($102) {
         return typeCtor("Unit");
     };
     return typeRecord(mapFlipped(args)(function (arg) {
@@ -170,11 +215,14 @@ var generateModule = function (moduleName) {
                     var fields = Data_Maybe.fromMaybe([  ])(t.fields);
                     return mapFlipped(fields)(function (f) {
                         var resultType = typeRefToType(fieldTypeRef(f));
-                        if (hasArgs) {
-                            var argType = argsToType(f.args);
-                            return new Data_Tuple.Tuple(f.name, Tidy_Codegen.typeApp(typeCtor1(wrapper))([ argType, resultType ]));
-                        };
-                        return new Data_Tuple.Tuple(f.name, Tidy_Codegen.typeApp(typeCtor1(wrapper))([ resultType ]));
+                        var wrappedType = (function () {
+                            if (hasArgs) {
+                                var argType = argsToType(f.args);
+                                return Tidy_Codegen.typeApp(typeCtor1(wrapper))([ argType, resultType ]);
+                            };
+                            return Tidy_Codegen.typeApp(typeCtor1(wrapper))([ resultType ]);
+                        })();
+                        return new Data_Tuple.Tuple(f.name, wrapFieldMetadata(f)(wrappedType));
                     });
                 };
             };
@@ -199,54 +247,54 @@ var generateModule = function (moduleName) {
             if (t.name instanceof Data_Maybe.Nothing) {
                 return false;
             };
-            throw new Error("Failed pattern match at Prospero.Codegen (line 131, column 53 - line 133, column 25): " + [ t.name.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Codegen (line 164, column 53 - line 166, column 25): " + [ t.name.constructor.name ]);
         })(schema.types);
         var scalars = Data_Array.filter((function () {
-            var $107 = eq("SCALAR");
-            return function ($108) {
-                return $107((function (v) {
+            var $118 = eq("SCALAR");
+            return function ($119) {
+                return $118((function (v) {
                     return v.kind;
-                })($108));
+                })($119));
             };
         })())(userTypes);
         var enums = Data_Array.filter((function () {
-            var $109 = eq("ENUM");
-            return function ($110) {
-                return $109((function (v) {
+            var $120 = eq("ENUM");
+            return function ($121) {
+                return $120((function (v) {
                     return v.kind;
-                })($110));
+                })($121));
             };
         })())(userTypes);
         var objects = Data_Array.filter((function () {
-            var $111 = eq("OBJECT");
-            return function ($112) {
-                return $111((function (v) {
+            var $122 = eq("OBJECT");
+            return function ($123) {
+                return $122((function (v) {
                     return v.kind;
-                })($112));
+                })($123));
             };
         })())(userTypes);
         var unions = Data_Array.filter((function () {
-            var $113 = eq("UNION");
-            return function ($114) {
-                return $113((function (v) {
+            var $124 = eq("UNION");
+            return function ($125) {
+                return $124((function (v) {
                     return v.kind;
-                })($114));
+                })($125));
             };
         })())(userTypes);
         var inputObjects = Data_Array.filter((function () {
-            var $115 = eq("INPUT_OBJECT");
-            return function ($116) {
-                return $115((function (v) {
+            var $126 = eq("INPUT_OBJECT");
+            return function ($127) {
+                return $126((function (v) {
                     return v.kind;
-                })($116));
+                })($127));
             };
         })())(userTypes);
         var interfaces = Data_Array.filter((function () {
-            var $117 = eq("INTERFACE");
-            return function ($118) {
-                return $117((function (v) {
+            var $128 = eq("INTERFACE");
+            return function ($129) {
+                return $128((function (v) {
                     return v.kind;
-                })($118));
+                })($129));
             };
         })())(userTypes);
         var queryType = Data_Array.find(function (t) {
@@ -276,120 +324,126 @@ var generateModule = function (moduleName) {
                                                                     return bind(importFrom("Prospero.GqlQuery")(importType("Query")))(function (gqlQuery) {
                                                                         return bind(importFrom("Prospero.GqlQuery")(importType("Mutation")))(function (gqlMutation) {
                                                                             return bind(importFrom("Prospero.GqlQuery")(importType("Subscription")))(function (gqlSubscription) {
-                                                                                return discard(traverse_(scalars)(function (t) {
-                                                                                    if (t.name instanceof Data_Maybe.Just) {
-                                                                                        return discard(writeAndExport(declNewtype(t.name.value0)([  ])(t.name.value0)(typeCtor("String"))))(function () {
-                                                                                            return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Newtype")([ typeCtor(t.name.value0), Tidy_Codegen.typeWildcard ])))(function () {
-                                                                                                return write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("Scalar"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ]));
-                                                                                            });
-                                                                                        });
-                                                                                    };
-                                                                                    if (t.name instanceof Data_Maybe.Nothing) {
-                                                                                        return pure(Data_Unit.unit);
-                                                                                    };
-                                                                                    throw new Error("Failed pattern match at Prospero.Codegen (line 165, column 29 - line 170, column 27): " + [ t.name.constructor.name ]);
-                                                                                }))(function () {
-                                                                                    return discard(traverse_(enums)(function (t) {
-                                                                                        if (t.name instanceof Data_Maybe.Just) {
-                                                                                            var values = mapFlipped(Data_Maybe.fromMaybe([  ])(t.enumValues))(function (v) {
-                                                                                                return v.name;
-                                                                                            });
-                                                                                            var ctors = mapFlipped(values)(function (v) {
-                                                                                                return dataCtor(capitalize(Data_String_Common.toLower(v)))([  ]);
-                                                                                            });
-                                                                                            return discard(writeAndExport(declData(t.name.value0)([  ])(ctors)))(function () {
-                                                                                                return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Generic")([ typeCtor(t.name.value0), Tidy_Codegen.typeWildcard ])))(function () {
-                                                                                                    return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Eq")([ typeCtor(t.name.value0) ])))(function () {
-                                                                                                        return discard(write(declInstance(Data_Maybe.Nothing.value)([  ])("Show")([ typeCtor(t.name.value0) ])(mapFlipped(values)(function (v) {
-                                                                                                            return instValue("show")([ binderCtor(capitalize(Data_String_Common.toLower(v)))([  ]) ])(Tidy_Codegen.exprString(v));
-                                                                                                        }))))(function () {
-                                                                                                            return discard(write(declInstance(Data_Maybe.Nothing.value)([  ])("FromInputValue")([ typeCtor(t.name.value0) ])([ instValue("fromInputValue")([  ])(exprIdent("genericFromInputValue")) ])))(function () {
-                                                                                                                return write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("Enum"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ]));
-                                                                                                            });
-                                                                                                        });
-                                                                                                    });
-                                                                                                });
-                                                                                            });
-                                                                                        };
-                                                                                        if (t.name instanceof Data_Maybe.Nothing) {
-                                                                                            return pure(Data_Unit.unit);
-                                                                                        };
-                                                                                        throw new Error("Failed pattern match at Prospero.Codegen (line 173, column 27 - line 188, column 27): " + [ t.name.constructor.name ]);
-                                                                                    }))(function () {
-                                                                                        return discard(traverse_(objects)(function (t) {
-                                                                                            if (t.name instanceof Data_Maybe.Just) {
-                                                                                                var fields = Data_Maybe.fromMaybe([  ])(t.fields);
-                                                                                                var recFields = mapFlipped(fields)(function (f) {
-                                                                                                    return new Data_Tuple.Tuple(f.name, typeRefToType(fieldTypeRef(f)));
-                                                                                                });
-                                                                                                return discard(writeAndExport(declNewtype(t.name.value0)([  ])(t.name.value0)(typeRecord(recFields)(Data_Maybe.Nothing.value))))(function () {
-                                                                                                    return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Newtype")([ typeCtor(t.name.value0), Tidy_Codegen.typeWildcard ])))(function () {
-                                                                                                        return write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("Object"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ]));
-                                                                                                    });
-                                                                                                });
-                                                                                            };
-                                                                                            if (t.name instanceof Data_Maybe.Nothing) {
-                                                                                                return pure(Data_Unit.unit);
-                                                                                            };
-                                                                                            throw new Error("Failed pattern match at Prospero.Codegen (line 191, column 29 - line 198, column 27): " + [ t.name.constructor.name ]);
-                                                                                        }))(function () {
-                                                                                            return discard(traverse_(inputObjects)(function (t) {
+                                                                                return bind(importFrom("Prospero.Metadata")(importType("Described")))(function () {
+                                                                                    return bind(importFrom("Prospero.Metadata")(importType("Deprecated")))(function () {
+                                                                                        return bind(importFrom("Type.Function")(importTypeOp("#")))(function () {
+                                                                                            return discard(traverse_(scalars)(function (t) {
                                                                                                 if (t.name instanceof Data_Maybe.Just) {
-                                                                                                    var fields = Data_Maybe.fromMaybe([  ])(t.inputFields);
-                                                                                                    var recFields = mapFlipped(fields)(function (f) {
-                                                                                                        return new Data_Tuple.Tuple(f.name, typeRefToType(inputValueTypeRef(f)));
-                                                                                                    });
-                                                                                                    return discard(writeAndExport(declNewtype(t.name.value0)([  ])(t.name.value0)(typeRecord(recFields)(Data_Maybe.Nothing.value))))(function () {
+                                                                                                    return discard(writeAndExport(declNewtype(t.name.value0)([  ])(t.name.value0)(typeCtor("String"))))(function () {
                                                                                                         return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Newtype")([ typeCtor(t.name.value0), Tidy_Codegen.typeWildcard ])))(function () {
-                                                                                                            return discard(write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("InputObject"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ])))(function () {
-                                                                                                                return write(declInstance(Data_Maybe.Nothing.value)([  ])("FromInputValue")([ typeCtor(t.name.value0) ])([ instValue("fromInputValue")([  ])(exprIdent("newtypeFromInputValue")) ]));
-                                                                                                            });
+                                                                                                            return write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("Scalar"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ]));
                                                                                                         });
                                                                                                     });
                                                                                                 };
                                                                                                 if (t.name instanceof Data_Maybe.Nothing) {
                                                                                                     return pure(Data_Unit.unit);
                                                                                                 };
-                                                                                                throw new Error("Failed pattern match at Prospero.Codegen (line 201, column 34 - line 210, column 27): " + [ t.name.constructor.name ]);
+                                                                                                throw new Error("Failed pattern match at Prospero.Codegen (line 202, column 29 - line 207, column 27): " + [ t.name.constructor.name ]);
                                                                                             }))(function () {
-                                                                                                return discard(traverse_(interfaces)(function (t) {
+                                                                                                return discard(traverse_(enums)(function (t) {
                                                                                                     if (t.name instanceof Data_Maybe.Just) {
-                                                                                                        var fields = Data_Maybe.fromMaybe([  ])(t.fields);
-                                                                                                        var recFields = mapFlipped(fields)(function (f) {
-                                                                                                            return new Data_Tuple.Tuple(f.name, typeRefToType(fieldTypeRef(f)));
+                                                                                                        var values = mapFlipped(Data_Maybe.fromMaybe([  ])(t.enumValues))(function (v) {
+                                                                                                            return v.name;
                                                                                                         });
-                                                                                                        return discard(writeAndExport(declNewtype(t.name.value0)([  ])(t.name.value0)(typeRecord(recFields)(Data_Maybe.Nothing.value))))(function () {
-                                                                                                            return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Newtype")([ typeCtor(t.name.value0), Tidy_Codegen.typeWildcard ])))(function () {
-                                                                                                                return write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("Interface"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ]));
+                                                                                                        var ctors = mapFlipped(values)(function (v) {
+                                                                                                            return dataCtor(capitalize(Data_String_Common.toLower(v)))([  ]);
+                                                                                                        });
+                                                                                                        return discard(writeAndExport(declData(t.name.value0)([  ])(ctors)))(function () {
+                                                                                                            return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Generic")([ typeCtor(t.name.value0), Tidy_Codegen.typeWildcard ])))(function () {
+                                                                                                                return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Eq")([ typeCtor(t.name.value0) ])))(function () {
+                                                                                                                    return discard(write(declInstance(Data_Maybe.Nothing.value)([  ])("Show")([ typeCtor(t.name.value0) ])(mapFlipped(values)(function (v) {
+                                                                                                                        return instValue("show")([ binderCtor(capitalize(Data_String_Common.toLower(v)))([  ]) ])(Tidy_Codegen.exprString(v));
+                                                                                                                    }))))(function () {
+                                                                                                                        return discard(write(declInstance(Data_Maybe.Nothing.value)([  ])("FromInputValue")([ typeCtor(t.name.value0) ])([ instValue("fromInputValue")([  ])(exprIdent("genericFromInputValue")) ])))(function () {
+                                                                                                                            return write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("Enum"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ]));
+                                                                                                                        });
+                                                                                                                    });
+                                                                                                                });
                                                                                                             });
                                                                                                         });
                                                                                                     };
                                                                                                     if (t.name instanceof Data_Maybe.Nothing) {
                                                                                                         return pure(Data_Unit.unit);
                                                                                                     };
-                                                                                                    throw new Error("Failed pattern match at Prospero.Codegen (line 213, column 32 - line 220, column 27): " + [ t.name.constructor.name ]);
+                                                                                                    throw new Error("Failed pattern match at Prospero.Codegen (line 210, column 27 - line 225, column 27): " + [ t.name.constructor.name ]);
                                                                                                 }))(function () {
-                                                                                                    return discard(traverse_(unions)(function (t) {
+                                                                                                    return discard(traverse_(objects)(function (t) {
                                                                                                         if (t.name instanceof Data_Maybe.Just) {
-                                                                                                            var members = mapFlipped(Data_Maybe.fromMaybe([  ])(t.possibleTypes))(function (v) {
-                                                                                                                return v.name;
+                                                                                                            var fields = Data_Maybe.fromMaybe([  ])(t.fields);
+                                                                                                            var recFields = mapFlipped(fields)(function (f) {
+                                                                                                                return new Data_Tuple.Tuple(f.name, wrapFieldMetadata(f)(typeRefToType(fieldTypeRef(f))));
                                                                                                             });
-                                                                                                            var ctors = mapFlipped(members)(function (m) {
-                                                                                                                return dataCtor(m + "Result")([ typeCtor(m) ]);
-                                                                                                            });
-                                                                                                            return discard(writeAndExport(declData(t.name.value0)([  ])(ctors)))(function () {
-                                                                                                                return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Generic")([ typeCtor(t.name.value0), Tidy_Codegen.typeWildcard ])))(function () {
-                                                                                                                    return write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("Union"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ]));
+                                                                                                            return discard(writeAndExport(declNewtype(t.name.value0)([  ])(t.name.value0)(typeRecord(recFields)(Data_Maybe.Nothing.value))))(function () {
+                                                                                                                return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Newtype")([ typeCtor(t.name.value0), Tidy_Codegen.typeWildcard ])))(function () {
+                                                                                                                    return write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("Object"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ]));
                                                                                                                 });
                                                                                                             });
                                                                                                         };
                                                                                                         if (t.name instanceof Data_Maybe.Nothing) {
                                                                                                             return pure(Data_Unit.unit);
                                                                                                         };
-                                                                                                        throw new Error("Failed pattern match at Prospero.Codegen (line 223, column 28 - line 230, column 27): " + [ t.name.constructor.name ]);
+                                                                                                        throw new Error("Failed pattern match at Prospero.Codegen (line 228, column 29 - line 235, column 27): " + [ t.name.constructor.name ]);
                                                                                                     }))(function () {
-                                                                                                        var schemaFields = Data_Array.concat([ Data_Maybe.maybe([  ])(rootFields(gqlQuery)(true))(queryType), Data_Maybe.maybe([  ])(rootFields(gqlMutation)(true))(mutationType), Data_Maybe.maybe([  ])(rootFields(gqlSubscription)(false))(subscriptionType) ]);
-                                                                                                        return writeAndExport(declType("Schema")([  ])(typeRecord(schemaFields)(Data_Maybe.Nothing.value)));
+                                                                                                        return discard(traverse_(inputObjects)(function (t) {
+                                                                                                            if (t.name instanceof Data_Maybe.Just) {
+                                                                                                                var fields = Data_Maybe.fromMaybe([  ])(t.inputFields);
+                                                                                                                var recFields = mapFlipped(fields)(function (f) {
+                                                                                                                    return new Data_Tuple.Tuple(f.name, wrapInputMetadata(f)(typeRefToType(inputValueTypeRef(f))));
+                                                                                                                });
+                                                                                                                return discard(writeAndExport(declNewtype(t.name.value0)([  ])(t.name.value0)(typeRecord(recFields)(Data_Maybe.Nothing.value))))(function () {
+                                                                                                                    return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Newtype")([ typeCtor(t.name.value0), Tidy_Codegen.typeWildcard ])))(function () {
+                                                                                                                        return discard(write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("InputObject"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ])))(function () {
+                                                                                                                            return write(declInstance(Data_Maybe.Nothing.value)([  ])("FromInputValue")([ typeCtor(t.name.value0) ])([ instValue("fromInputValue")([  ])(exprIdent("newtypeFromInputValue")) ]));
+                                                                                                                        });
+                                                                                                                    });
+                                                                                                                });
+                                                                                                            };
+                                                                                                            if (t.name instanceof Data_Maybe.Nothing) {
+                                                                                                                return pure(Data_Unit.unit);
+                                                                                                            };
+                                                                                                            throw new Error("Failed pattern match at Prospero.Codegen (line 238, column 34 - line 247, column 27): " + [ t.name.constructor.name ]);
+                                                                                                        }))(function () {
+                                                                                                            return discard(traverse_(interfaces)(function (t) {
+                                                                                                                if (t.name instanceof Data_Maybe.Just) {
+                                                                                                                    var fields = Data_Maybe.fromMaybe([  ])(t.fields);
+                                                                                                                    var recFields = mapFlipped(fields)(function (f) {
+                                                                                                                        return new Data_Tuple.Tuple(f.name, wrapFieldMetadata(f)(typeRefToType(fieldTypeRef(f))));
+                                                                                                                    });
+                                                                                                                    return discard(writeAndExport(declNewtype(t.name.value0)([  ])(t.name.value0)(typeRecord(recFields)(Data_Maybe.Nothing.value))))(function () {
+                                                                                                                        return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Newtype")([ typeCtor(t.name.value0), Tidy_Codegen.typeWildcard ])))(function () {
+                                                                                                                            return write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("Interface"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ]));
+                                                                                                                        });
+                                                                                                                    });
+                                                                                                                };
+                                                                                                                if (t.name instanceof Data_Maybe.Nothing) {
+                                                                                                                    return pure(Data_Unit.unit);
+                                                                                                                };
+                                                                                                                throw new Error("Failed pattern match at Prospero.Codegen (line 250, column 32 - line 257, column 27): " + [ t.name.constructor.name ]);
+                                                                                                            }))(function () {
+                                                                                                                return discard(traverse_(unions)(function (t) {
+                                                                                                                    if (t.name instanceof Data_Maybe.Just) {
+                                                                                                                        var members = mapFlipped(Data_Maybe.fromMaybe([  ])(t.possibleTypes))(function (v) {
+                                                                                                                            return v.name;
+                                                                                                                        });
+                                                                                                                        var ctors = mapFlipped(members)(function (m) {
+                                                                                                                            return dataCtor(m + "Result")([ typeCtor(m) ]);
+                                                                                                                        });
+                                                                                                                        return discard(writeAndExport(declData(t.name.value0)([  ])(ctors)))(function () {
+                                                                                                                            return discard(write(declDerive(Data_Maybe.Nothing.value)([  ])("Generic")([ typeCtor(t.name.value0), Tidy_Codegen.typeWildcard ])))(function () {
+                                                                                                                                return write(declInstance(Data_Maybe.Nothing.value)([  ])("IsGql")([ typeCtor("Union"), Tidy_Codegen.typeString(t.name.value0), typeCtor(t.name.value0) ])([  ]));
+                                                                                                                            });
+                                                                                                                        });
+                                                                                                                    };
+                                                                                                                    if (t.name instanceof Data_Maybe.Nothing) {
+                                                                                                                        return pure(Data_Unit.unit);
+                                                                                                                    };
+                                                                                                                    throw new Error("Failed pattern match at Prospero.Codegen (line 260, column 28 - line 267, column 27): " + [ t.name.constructor.name ]);
+                                                                                                                }))(function () {
+                                                                                                                    var schemaFields = Data_Array.concat([ Data_Maybe.maybe([  ])(rootFields(gqlQuery)(true))(queryType), Data_Maybe.maybe([  ])(rootFields(gqlMutation)(true))(mutationType), Data_Maybe.maybe([  ])(rootFields(gqlSubscription)(false))(subscriptionType) ]);
+                                                                                                                    return writeAndExport(declType("Schema")([  ])(typeRecord(schemaFields)(Data_Maybe.Nothing.value)));
+                                                                                                                });
+                                                                                                            });
+                                                                                                        });
                                                                                                     });
                                                                                                 });
                                                                                             });

@@ -16,18 +16,28 @@ const convertField = (f) => ({
   name: f.name,
   type: convertTypeRef(f.type),
   args: (f.args || []).map(convertInputValue),
+  description: toMaybe(f.description),
+  isDeprecated: f.isDeprecated || false,
+  deprecationReason: toMaybe(f.deprecationReason),
 });
 
 const convertInputValue = (iv) => ({
   name: iv.name,
   type: convertTypeRef(iv.type),
+  description: toMaybe(iv.description),
 });
 
 const convertType = (t) => ({
   name: toMaybe(t.name),
   kind: t.kind,
   fields: toMaybe(t.fields ? t.fields.map(convertField) : null),
-  enumValues: toMaybe(t.enumValues ? t.enumValues.map((v) => ({ name: v.name })) : null),
+  description: toMaybe(t.description),
+  enumValues: toMaybe(t.enumValues ? t.enumValues.map((v) => ({
+    name: v.name,
+    description: toMaybe(v.description),
+    isDeprecated: v.isDeprecated || false,
+    deprecationReason: toMaybe(v.deprecationReason),
+  })) : null),
   possibleTypes: toMaybe(t.possibleTypes ? t.possibleTypes.map((pt) => ({ name: pt.name })) : null),
   inputFields: toMaybe(t.inputFields ? t.inputFields.map(convertInputValue) : null),
 });
