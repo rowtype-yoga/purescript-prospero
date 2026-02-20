@@ -61,11 +61,11 @@ exampleSpec = describe "Example app" do
   it "search with same-shape fragments produces GqlUnion" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
-      r <- runQuery @Schema @"""search(term: "alice") { ... on User { name } ... on Post { name } }""" url {}
+      r <- runQuery @Schema @"""search(term: $term) { ... on User { name } ... on Post { name } }""" url { term: "alice" }
       case recoverPartialSuccess r of
-        Just { result: d } ->
+        Just { result: d } -> do
           let userName = match { user: _.name, post: _.name }
-          in (map userName d.search) `shouldEqual` [ "Alice" ]
+          (d.search # map userName) `shouldEqual` [ "Alice" ]
         Nothing -> fail "expected Success"
 
   it "search with different-shape fragments uses GqlUnion" do
@@ -73,13 +73,13 @@ exampleSpec = describe "Example app" do
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
       r <- runQuery @Schema @"""search(term: "alice") { ... on User { name } ... on Post { title, name } }""" url {}
       case recoverPartialSuccess r of
-        Just { result: d } ->
+        Just { result: d } -> do
           let
             userName =
               case_
                 # on @"user" _.name
                 # on @"post" _.name
-          in (map userName d.search) `shouldEqual` [ "Alice" ]
+          (map userName d.search) `shouldEqual` [ "Alice" ]
         Nothing -> fail "expected Success"
 
   where
