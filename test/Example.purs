@@ -65,7 +65,7 @@ exampleSpec = describe "Example app" do
       case recoverPartialSuccess r of
         Just { result: { search } } -> do
           let result = search <#> match { user: _.name, post: _.name }
-          result `shouldEqual` [ "Alice" ]
+          result `shouldEqual` [ "Alice", "Bob" ]
         Nothing -> fail "expected Success"
 
   it "search with different-shape fragments uses GqlUnion" do
@@ -86,7 +86,10 @@ exampleSpec = describe "Example app" do
               , post: \p -> { name: p.name, title: Just p.title }
               }
 
-          (search # map toNameAndTitle) `shouldEqual` [ { name: "Alice", title: Nothing } ]
+          (search # map toNameAndTitle) `shouldEqual`
+            [ { name: "Alice", title: Nothing }
+            , { name: "Bob", title: Just "Alice in Wonderland" }
+            ]
         _ -> fail "expected Success"
 
   where
@@ -102,6 +105,7 @@ exampleSpec = describe "Example app" do
     , postTable: postTableLayer
         [ mkPost "Hello World" "Alice"
         , mkPost "GraphQL is great" "Bob"
+        , mkPost "Alice in Wonderland" "Bob"
         ]
     , newPostSource: newPostSourceLayer
     , logger: loggerLayer logger

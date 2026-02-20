@@ -559,7 +559,7 @@ var exampleSpec = /* #__PURE__ */ (function () {
                 email: "bob@example.com",
                 role: Test_Example_Types.Editor.value
             } ]),
-            postTable: postTableLayer([ Test_Example_Types.mkPost("Hello World")("Alice"), Test_Example_Types.mkPost("GraphQL is great")("Bob") ]),
+            postTable: postTableLayer([ Test_Example_Types.mkPost("Hello World")("Alice"), Test_Example_Types.mkPost("GraphQL is great")("Bob"), Test_Example_Types.mkPost("Alice in Wonderland")("Bob") ]),
             newPostSource: newPostSourceLayer,
             logger: loggerLayer(logger)
         });
@@ -624,7 +624,7 @@ var exampleSpec = /* #__PURE__ */ (function () {
                                     return v2.name;
                                 }
                             }));
-                            return shouldEqual2(result)([ "Alice" ]);
+                            return shouldEqual2(result)([ "Alice", "Bob" ]);
                         };
                         if (v1 instanceof Data_Maybe.Nothing) {
                             return fail("expected Success");
@@ -654,6 +654,9 @@ var exampleSpec = /* #__PURE__ */ (function () {
                                 return shouldEqual3(map2(toNameAndTitle)(r.value0.search))([ {
                                     name: "Alice",
                                     title: Data_Maybe.Nothing.value
+                                }, {
+                                    name: "Bob",
+                                    title: new Data_Maybe.Just("Alice in Wonderland")
                                 } ]);
                             };
                             return fail("expected Success");
