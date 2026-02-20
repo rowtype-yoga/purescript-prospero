@@ -2372,6 +2372,43 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
       golden "full-schema" $ Codegen.generateModule "Test.Gen" fullSchemaSDL
 
+      golden "subscription" $ Codegen.generateModule "Test.Gen" $ joinWith "\n"
+        [ "type Query { hello: String! }"
+        , "type Subscription { onMessage: String!, onCount: Int! }"
+        ]
+
+      golden "interface" $ Codegen.generateModule "Test.Gen" $ joinWith "\n"
+        [ "interface Node { id: ID! }"
+        , "type User implements Node { id: ID!, name: String! }"
+        , "type Query { node: Node! }"
+        ]
+
+      golden "id-scalar" $ Codegen.generateModule "Test.Gen" "type Query { id: ID!, optionalId: ID }"
+
+      golden "nullable-list" $ Codegen.generateModule "Test.Gen" "type Query { tags: [String] }"
+
+      golden "nested-list" $ Codegen.generateModule "Test.Gen" "type Query { matrix: [[Int!]!]! }"
+
+      golden "deprecated-enum-value" $ Codegen.generateModule "Test.Gen" $ joinWith "\n"
+        [ "enum Status { ACTIVE INACTIVE ARCHIVED @deprecated(reason: \"Use INACTIVE\") }"
+        , "type Query { status: Status! }"
+        ]
+
+      golden "all-root-types" $ Codegen.generateModule "Test.Gen" $ joinWith "\n"
+        [ "type Query { hello: String! }"
+        , "type Mutation { setHello(value: String!): String! }"
+        , "type Subscription { onHello: String! }"
+        ]
+
+      golden "multiple-args" $ Codegen.generateModule "Test.Gen"
+        "type Query { search(query: String!, limit: Int!, offset: Int): [String!]! }"
+
+      golden "described-enum" $ Codegen.generateModule "Test.Gen" $ joinWith "\n"
+        [ "\"\"\"User permission level\"\"\""
+        , "enum Role { ADMIN EDITOR VIEWER }"
+        , "type Query { role: Role! }"
+        ]
+
     serverSpec
 
     exampleSpec
