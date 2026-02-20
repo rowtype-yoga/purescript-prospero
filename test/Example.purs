@@ -217,8 +217,8 @@ schema newPostSource =
     allUsers <- userRepo.findAll # toOm
     allPosts <- postRepo.findAll # toOm
     let t = toLower term
-    let matchingUsers = filter (\u -> contains (Pattern t) (toLower (un User u).name)) allUsers <#> UserResult
-    let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) allPosts <#> PostResult
+    let matchingUsers = filter (\u -> contains (Pattern t) (toLower (un User u).name)) allUsers <#> tag @"User"
+    let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) allPosts <#> tag @"Post"
     pure (matchingUsers <> matchingPosts)
 
   addUser { name, email } = do

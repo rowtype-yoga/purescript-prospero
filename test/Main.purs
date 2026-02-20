@@ -3,6 +3,7 @@ module Test.Main where
 import Prelude
 
 import Data.Generic.Rep (class Generic)
+import Data.Variant (Variant)
 import Data.Array as Array
 import Data.Map as Map
 import Foreign (unsafeToForeign)
@@ -52,6 +53,7 @@ import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.RootResolver (GraphQL, graphql, mkGraphQL, mkGraphQL', mkGraphQLWithMutations, mkGraphQLWithSubscriptions, withFederation, executeQuery, executeOperation)
 import Prospero.Federation (EntityResolvers)
 import Prospero.Step (Step(..))
+import Prospero.VariantHelper (tag)
 import Test.Spec (describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 import Test.Spec.Reporter.Console (consoleReporter)
@@ -96,9 +98,9 @@ instance FromInputValue Episode where
 
 instance IsGql Enum "Episode" Episode
 
-data SearchResult = AsHuman Character | AsDroid Character
+newtype SearchResult = SearchResult (Variant (Character :: Character))
 
-derive instance Generic SearchResult _
+derive instance Newtype SearchResult _
 
 instance IsGql Union "SearchResult" SearchResult
 
@@ -112,9 +114,9 @@ newtype Droid = Droid { name :: String, primaryFunction :: String }
 derive instance Newtype Droid _
 instance IsGql Object "Droid" Droid
 
-data ClientSearchResult = HumanResult Human | DroidResult Droid
+newtype ClientSearchResult = ClientSearchResult (Variant (Human :: Human, Droid :: Droid))
 
-derive instance Generic ClientSearchResult _
+derive instance Newtype ClientSearchResult _
 instance IsGql Union "ClientSearchResult" ClientSearchResult
 
 type Queries ctx errs =
@@ -144,7 +146,7 @@ enumSchema :: forall gql. GraphQL Ctx Errs gql
 enumSchema = mkGraphQL { episode: pure Empire :: Om Ctx Errs Episode }
 
 unionSchema :: forall gql. GraphQL Ctx Errs gql
-unionSchema = mkGraphQL { search: pure (AsDroid bob) :: Om Ctx Errs SearchResult }
+unionSchema = mkGraphQL { search: pure (tag @"Character" bob) :: Om Ctx Errs SearchResult }
 
 testResolve :: Character -> Step Ctx Errs
 testResolve = resolve
@@ -499,7 +501,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "Unions" do
       it "resolves union member" do
-        let step = resolve @Ctx @Errs (AsHuman alice)
+        let step = resolve @Ctx @Errs (tag @"Character" alice :: SearchResult)
         result <- runTestOm $ executeStep [] [ field "name" [] ] step
         result `shouldEqual` ObjectValue
           (Object.fromHomogeneous { name: StringValue "Alice" })
@@ -521,7 +523,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               , "  search: SearchResult!"
               , "}"
               ]
-          , "union SearchResult = Character | Character"
+          , "union SearchResult = Character"
           ]
 
     describe "Introspection" do

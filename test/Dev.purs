@@ -6,6 +6,7 @@ import Data.Array (elem, filter, head)
 import Data.Generic.Rep (class Generic)
 import Data.Maybe (Maybe(..))
 import Data.Newtype (class Newtype, un)
+import Data.Variant (Variant)
 import Data.String (Pattern(..), contains, toLower)
 import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
@@ -17,6 +18,7 @@ import Effect.Ref (Ref)
 import Effect.Ref as Ref
 import Prospero (class IsGql, class FromInputValue, Object, Enum, Union, Interface, Scalar, GraphQL, ID(..), genericFromInputValue, runServeGraphQL)
 import Prospero.RootResolver (mkGraphQLWithMutations)
+import Prospero.VariantHelper (tag)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (Om, ask)
 
@@ -111,9 +113,9 @@ instance IsGql Object "Comment" Comment
 
 -- Unions
 
-data SearchResult = UserResult User | PostResult Post | CommentResult Comment
+newtype SearchResult = SearchResult (Variant (User :: User, Post :: Post, Comment :: Comment))
 
-derive instance Generic SearchResult _
+derive instance Newtype SearchResult _
 instance IsGql Union "SearchResult" SearchResult
 
 -- Data
@@ -360,8 +362,8 @@ queries =
   , comments: pure allComments
   , search: \{ term } -> do
       let t = toLower term
-      let matchingUsers = filter (\u -> contains (Pattern t) (toLower (un User u).name)) users # map UserResult
-      let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) posts # map PostResult
+      let matchingUsers = filter (\u -> contains (Pattern t) (toLower (un User u).name)) users # map (tag @"User")
+      let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) posts # map (tag @"Post")
       pure (matchingUsers <> matchingPosts)
   , node: \{ id: targetId } -> do
       let

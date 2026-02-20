@@ -4,6 +4,7 @@ import Prelude
 
 import Data.Generic.Rep (class Generic)
 import Data.Newtype (class Newtype)
+import Data.Variant (Variant)
 import Prospero.InputValue (class FromInputValue)
 import Prospero.Metadata (class IsGql, Enum, Object, Scalar, Union)
 import Prospero.Schema (genericFromInputValue)
@@ -58,7 +59,7 @@ mkPost title author = Post { title, name: author, author }
 
 -- Unions
 
-data SearchResult = UserResult User | PostResult Post
+newtype SearchResult = SearchResult (Variant (User :: User, Post :: Post))
 
-derive instance Generic SearchResult _
+derive instance Newtype SearchResult _
 instance IsGql Union "SearchResult" SearchResult
