@@ -14,6 +14,7 @@
             {
               "control": ">=6.0.0 <7.0.0"
             },
+            "dodo-printer",
             {
               "effect": ">=4.0.0 <5.0.0"
             },
@@ -30,6 +31,7 @@
             {
               "foreign-object": ">=4.0.0 <5.0.0"
             },
+            "language-cst-parser",
             {
               "maybe": ">=6.0.0 <7.0.0"
             },
@@ -39,6 +41,7 @@
             {
               "ordered-collections": ">=3.0.0 <4.0.0"
             },
+            "partial",
             {
               "prelude": ">=6.0.0 <7.0.0"
             },
@@ -49,6 +52,7 @@
             {
               "strings": ">=6.0.0 <7.0.0"
             },
+            "tidy-codegen",
             {
               "transformers": ">=6.0.0 <7.0.0"
             },
@@ -999,6 +1003,25 @@
         "type-equality"
       ]
     },
+    "dodo-printer": {
+      "type": "registry",
+      "version": "2.2.3",
+      "integrity": "sha256-z6LZV9tXQPBZvHqzUYyCYGB7zHq6u7TOgV6Pr0wiobs=",
+      "dependencies": [
+        "ansi",
+        "either",
+        "foldable-traversable",
+        "integers",
+        "lists",
+        "maybe",
+        "newtype",
+        "partial",
+        "prelude",
+        "safe-coerce",
+        "strings",
+        "tuples"
+      ]
+    },
     "effect": {
       "type": "registry",
       "version": "4.0.0",
@@ -1352,6 +1375,39 @@
       "dependencies": [
         "effect",
         "prelude"
+      ]
+    },
+    "language-cst-parser": {
+      "type": "registry",
+      "version": "0.14.1",
+      "integrity": "sha256-tnue0oM2/EmyNJmLoJDnmUDfinKLJHi2fcSGt7d6ewU=",
+      "dependencies": [
+        "arrays",
+        "const",
+        "control",
+        "either",
+        "enums",
+        "foldable-traversable",
+        "free",
+        "functions",
+        "functors",
+        "identity",
+        "integers",
+        "lazy",
+        "lists",
+        "maybe",
+        "newtype",
+        "numbers",
+        "ordered-collections",
+        "partial",
+        "prelude",
+        "st",
+        "strings",
+        "transformers",
+        "tuples",
+        "typelevel-prelude",
+        "unfoldable",
+        "unsafe-coerce"
       ]
     },
     "lazy": {
@@ -1980,6 +2036,62 @@
         "refs"
       ]
     },
+    "tidy": {
+      "type": "registry",
+      "version": "0.11.1",
+      "integrity": "sha256-YVBajrHqEC0A5OpY5QwXgDzkqbdVs+Ym7qIM/A64MGA=",
+      "dependencies": [
+        "arrays",
+        "control",
+        "dodo-printer",
+        "either",
+        "foldable-traversable",
+        "language-cst-parser",
+        "lists",
+        "maybe",
+        "newtype",
+        "ordered-collections",
+        "partial",
+        "prelude",
+        "strings",
+        "tuples"
+      ]
+    },
+    "tidy-codegen": {
+      "type": "registry",
+      "version": "4.0.1",
+      "integrity": "sha256-nUrlcibw49Celk529Db7FWB519G+rnK4/exHnMmA1wI=",
+      "dependencies": [
+        "arrays",
+        "bifunctors",
+        "control",
+        "dodo-printer",
+        "effect",
+        "either",
+        "enums",
+        "foldable-traversable",
+        "free",
+        "identity",
+        "integers",
+        "language-cst-parser",
+        "lazy",
+        "lists",
+        "maybe",
+        "newtype",
+        "ordered-collections",
+        "partial",
+        "prelude",
+        "record",
+        "safe-coerce",
+        "st",
+        "strings",
+        "tidy",
+        "transformers",
+        "tuples",
+        "type-equality",
+        "unicode"
+      ]
+    },
     "transformers": {
       "type": "registry",
       "version": "6.1.0",
@@ -2359,13 +2471,13 @@
         "either",
         "exceptions",
         "functions",
+        "heterogeneous",
         "maybe",
         "newtype",
         "parallel",
         "prelude",
         "record",
         "record-studio",
-        "ref-lifted",
         "refs",
         "tailrec",
         "transformers",
@@ -2393,7 +2505,6 @@
         "prelude",
         "record",
         "record-studio",
-        "ref-lifted",
         "refs",
         "transformers",
         "type-equality",

@@ -120,6 +120,10 @@ package:
     - yoga-json
     - yoga-om
     - yoga-om-layer
+    - tidy-codegen
+    - language-cst-parser
+    - dodo-printer
+    - partial
   test:
     main: Test.Main
     dependencies:
