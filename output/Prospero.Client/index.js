@@ -84,7 +84,7 @@ var readJSON_2 = /* #__PURE__ */ Yoga_JSON.readJSON_(/* #__PURE__ */ readForeign
         return "message";
     }
 })(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())))(Yoga_JSON.readForeignFieldsNilRowRo)()()));
-var on = /* #__PURE__ */ Data_Variant.on();
+var on1 = /* #__PURE__ */ Data_Variant.on();
 var bind3 = /* #__PURE__ */ Control_Bind.bind(Control_Bind.bindArray);
 var intercalate = /* #__PURE__ */ Data_Array.intercalate(Data_Monoid.monoidString);
 var $$new = /* #__PURE__ */ Ref_Lifted["new"](Effect_Aff.monadEffectAff);
@@ -104,7 +104,7 @@ var writeForeignFieldsCons1 = /* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons({
 })(Yoga_JSON.writeForeignString);
 var writeJSON2 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ writeForeignFieldsCons1(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(payloadIsSymbol)(writeForeignRecord1)(writeForeignFieldsCons)()()())()()()));
 var writeJSON3 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ writeForeignFieldsCons1(writeForeignFieldsCons)()()()));
-var match = /* #__PURE__ */ Data_Variant.match()()();
+var match1 = /* #__PURE__ */ Data_Variant.match()()();
 var ConnectionAck = /* #__PURE__ */ (function () {
     function ConnectionAck() {
 
@@ -1206,13 +1206,13 @@ var parseServerMessage = function (str) {
         return Data_Maybe.Nothing.value;
     });
 };
-var onUnion = function () {
+var on = function () {
     return function (dictIsSymbol) {
-        var on1 = on(dictIsSymbol);
+        var on2 = on1(dictIsSymbol);
         return function (f) {
             return function (g) {
                 return function (v) {
-                    return on1(Type_Proxy["Proxy"].value)(f)(function ($494) {
+                    return on2(Type_Proxy["Proxy"].value)(f)(function ($494) {
                         return g(GqlUnion($494));
                     })(v);
                 };
@@ -1401,18 +1401,18 @@ var runMutation = function () {
         };
     };
 };
-var matchUnion = function () {
+var match = function () {
     return function () {
         return function () {
             return function (handlers) {
                 return function (v) {
-                    return match(handlers)(v);
+                    return match1(handlers)(v);
                 };
             };
         };
     };
 };
-var caseUnion = function (v) {
+var case_ = function (v) {
     return Data_Variant.case_(v);
 };
 export {
@@ -1427,9 +1427,9 @@ export {
     Failure,
     recoverPartialSuccess,
     GqlUnion,
-    matchUnion,
-    onUnion,
-    caseUnion,
+    match,
+    on,
+    case_,
     Selection,
     withArgs,
     renderArgs,

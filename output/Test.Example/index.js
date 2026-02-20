@@ -320,15 +320,15 @@ var runQuery2 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #_
         return "search(term: \"alice\") { ... on User { name } ... on Post { name } }";
     }
 });
-var matchUnion = /* #__PURE__ */ Prospero_Client.matchUnion()()();
+var match = /* #__PURE__ */ Prospero_Client.match()()();
 var runQuery3 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons(/* #__PURE__ */ Yoga_JSON.readForeignMaybe(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons5(/* #__PURE__ */ Yoga_JSON.readForeignArray(/* #__PURE__ */ readForeignGqlUnion(/* #__PURE__ */ readGqlUnionCons(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ readForeignFieldsCons3(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(titleIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()())()()))()(readGqlUnionCons1))))(Yoga_JSON.readForeignFieldsNilRowRo)()())))(readForeignFieldsCons1)()()))({
     reflectSymbol: function () {
         return "search(term: \"alice\") { ... on User { name } ... on Post { title, name } }";
     }
 });
-var onUnion = /* #__PURE__ */ Prospero_Client.onUnion();
-var onUnion1 = /* #__PURE__ */ onUnion(PostIsSymbol);
-var onUnion2 = /* #__PURE__ */ onUnion(UserIsSymbol);
+var on = /* #__PURE__ */ Prospero_Client.on();
+var on1 = /* #__PURE__ */ on(PostIsSymbol);
+var on2 = /* #__PURE__ */ on(UserIsSymbol);
 var userTableLayer = function (initial) {
     return Yoga_Om_Layer.makeLayer(mapFlipped($$new(initial))(function (v) {
         return {
@@ -609,7 +609,7 @@ var exampleSpec = /* #__PURE__ */ (function () {
                     return bind1(runQuery2(v.url)({}))(function (r) {
                         var v1 = Prospero_Client.recoverPartialSuccess(r);
                         if (v1 instanceof Data_Maybe.Just) {
-                            var userName = matchUnion({
+                            var userName = match({
                                 User: function (v2) {
                                     return v2.name;
                                 },
@@ -631,11 +631,11 @@ var exampleSpec = /* #__PURE__ */ (function () {
                         return bind1(runQuery3(v.url)({}))(function (r) {
                             var v1 = Prospero_Client.recoverPartialSuccess(r);
                             if (v1 instanceof Data_Maybe.Just) {
-                                var userName = onUnion1(function (v2) {
+                                var userName = on1(function (v2) {
                                     return v2.name;
-                                })(onUnion2(function (v2) {
+                                })(on2(function (v2) {
                                     return v2.name;
-                                })(Prospero_Client.caseUnion));
+                                })(Prospero_Client.case_));
                                 return shouldEqual2(map2(userName)(v1.value0.result.search))([ "Alice" ]);
                             };
                             if (v1 instanceof Data_Maybe.Nothing) {

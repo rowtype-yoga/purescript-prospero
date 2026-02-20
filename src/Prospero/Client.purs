@@ -59,7 +59,7 @@ newtype GqlUnion (row :: Row Type) = GqlUnion (Variant row)
 
 instance Newtype (GqlUnion row) (Variant row)
 
-matchUnion
+match
   :: forall rl r r1 r2 b
    . RL.RowToList r rl
   => VariantMatchCases rl r1 b
@@ -67,9 +67,9 @@ matchUnion
   => Record r
   -> GqlUnion r2
   -> b
-matchUnion handlers (GqlUnion v) = Variant.match handlers v
+match handlers (GqlUnion v) = Variant.match handlers v
 
-onUnion
+on
   :: forall @sym a b r1 r2
    . Row.Cons sym a r1 r2
   => IsSymbol sym
@@ -77,10 +77,10 @@ onUnion
   -> (GqlUnion r1 -> b)
   -> GqlUnion r2
   -> b
-onUnion f g (GqlUnion v) = Variant.on (Proxy :: _ sym) f (g <<< GqlUnion) v
+on f g (GqlUnion v) = Variant.on (Proxy :: _ sym) f (g <<< GqlUnion) v
 
-caseUnion :: forall a. GqlUnion () -> a
-caseUnion (GqlUnion v) = Variant.case_ v
+case_ :: forall a. GqlUnion () -> a
+case_ (GqlUnion v) = Variant.case_ v
 
 instance
   ( RowToList row rl
