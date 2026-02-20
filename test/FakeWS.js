@@ -1,4 +1,4 @@
-export const mkMockWS = () => {
+export const mkFakeWS = () => {
   const sent = [];
   return {
     send: (msg) => { sent.push(msg); },
@@ -7,4 +7,4 @@ export const mkMockWS = () => {
   };
 };
 
-export const mockSent = (ws) => () => ws._sent;
+export const fakeSent = (ws) => () => ws._sent;

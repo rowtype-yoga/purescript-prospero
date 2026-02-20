@@ -41,7 +41,7 @@ import Prospero.Crypto as Crypto
 import Prospero.PersistedQueries as PQ
 import Prospero.Tracing as Tracing
 import Prospero.GraphQLWS as GQLWS
-import Test.MockWS as MockWS
+import Test.FakeWS as FakeWS
 import Prospero.Defer as Defer
 import Prospero.Upload (Upload(..))
 import Prospero.SchemaTransform as ST
@@ -1346,28 +1346,28 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "graphql-ws protocol" do
       it "responds to connection_init with connection_ack" do
-        ws <- MockWS.mkMockWS # liftEffect
+        ws <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
         onMessage """{"type":"connection_init"}""" # liftEffect
-        sent <- MockWS.mockSent ws # liftEffect
+        sent <- FakeWS.fakeSent ws # liftEffect
         let parsed = map parseType sent
         parsed `shouldEqual` [ Just "connection_ack" ]
 
       it "executes query via subscribe message" do
-        ws <- MockWS.mkMockWS # liftEffect
+        ws <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
         onMessage """{"type":"subscribe","id":"1","payload":{"query":"{ characters { name } }"}}""" # liftEffect
         delay (Milliseconds 100.0)
-        sent <- MockWS.mockSent ws # liftEffect
+        sent <- FakeWS.fakeSent ws # liftEffect
         (Array.length sent >= 1) `shouldEqual` true
         let types = Array.mapMaybe parseType sent
         (Array.elem "next" types) `shouldEqual` true
         (Array.elem "complete" types) `shouldEqual` true
 
       it "handles subscription field" do
-        ws <- MockWS.mkMockWS # liftEffect
+        ws <- FakeWS.mkFakeWS # liftEffect
         received <- Ref.new Nothing # liftEffect
         let
           handler info = do
@@ -1381,7 +1381,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         fieldName `shouldEqual` Just "newMessage"
 
       it "unsubscribes on complete message" do
-        ws <- MockWS.mkMockWS # liftEffect
+        ws <- FakeWS.mkFakeWS # liftEffect
         unsubbed <- Ref.new false # liftEffect
         let handler _ = pure (Ref.write true unsubbed)
         source <- Sub.mkEventSource # liftEffect
@@ -1393,46 +1393,46 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result `shouldEqual` true
 
       it "responds to ping with pong" do
-        ws <- MockWS.mkMockWS # liftEffect
+        ws <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
         onMessage """{"type":"ping"}""" # liftEffect
-        sent <- MockWS.mockSent ws # liftEffect
+        sent <- FakeWS.fakeSent ws # liftEffect
         let types = Array.mapMaybe parseType sent
         (Array.elem "pong" types) `shouldEqual` true
 
       it "executes mutation via graphql-ws protocol" do
-        ws <- MockWS.mkMockWS # liftEffect
+        ws <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         let mutations = { greet: pure "hello" :: Om Ctx Errs String }
         let schema = mkGraphQLWithMutations (queries :: Queries Ctx Errs) mutations
         { onMessage } <- GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
         onMessage """{"type":"subscribe","id":"m1","payload":{"query":"mutation { greet }"}}""" # liftEffect
         delay (Milliseconds 100.0)
-        sent <- MockWS.mockSent ws # liftEffect
+        sent <- FakeWS.fakeSent ws # liftEffect
         let types = Array.mapMaybe parseType sent
         (Array.elem "next" types) `shouldEqual` true
         (Array.elem "complete" types) `shouldEqual` true
 
       it "returns error for invalid query in subscribe" do
-        ws <- MockWS.mkMockWS # liftEffect
+        ws <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
         onMessage """{"type":"subscribe","id":"e1","payload":{"query":"{ !invalid"}}""" # liftEffect
-        sent <- MockWS.mockSent ws # liftEffect
+        sent <- FakeWS.fakeSent ws # liftEffect
         let types = Array.mapMaybe parseType sent
         (Array.elem "error" types) `shouldEqual` true
 
       it "ignores unknown message types" do
-        ws <- MockWS.mkMockWS # liftEffect
+        ws <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
         onMessage """{"type":"unknown_message"}""" # liftEffect
-        sent <- MockWS.mockSent ws # liftEffect
+        sent <- FakeWS.fakeSent ws # liftEffect
         Array.length sent `shouldEqual` 0
 
       it "cleans up subscriptions on close" do
-        ws <- MockWS.mkMockWS # liftEffect
+        ws <- FakeWS.mkFakeWS # liftEffect
         unsubbed <- Ref.new false # liftEffect
         let handler _ = pure (Ref.write true unsubbed)
         source <- Sub.mkEventSource # liftEffect

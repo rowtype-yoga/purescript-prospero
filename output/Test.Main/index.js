@@ -62,8 +62,8 @@ import * as Prospero_Validation from "../Prospero.Validation/index.js";
 import * as Prospero_VariantHelper from "../Prospero.VariantHelper/index.js";
 import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
 import * as Test_Example from "../Test.Example/index.js";
+import * as Test_FakeWS from "../Test.FakeWS/index.js";
 import * as Test_Golden from "../Test.Golden/index.js";
-import * as Test_MockWS from "../Test.MockWS/index.js";
 import * as Test_Server from "../Test.Server/index.js";
 import * as Test_Spec from "../Test.Spec/index.js";
 import * as Test_Spec_Assertions from "../Test.Spec.Assertions/index.js";
@@ -2593,27 +2593,27 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                 }));
                                                                                                                             });
                                                                                                                         })))(function () {
-                                                                                                                            return discard2(describe("graphql-ws protocol")(discard2(it("responds to connection_init with connection_ack")(bind1(liftEffect(Test_MockWS.mkMockWS))(function (ws) {
+                                                                                                                            return discard2(describe("graphql-ws protocol")(discard2(it("responds to connection_init with connection_ack")(bind1(liftEffect(Test_FakeWS.mkFakeWS))(function (ws) {
                                                                                                                                 var handler = function (v) {
                                                                                                                                     return pure1(pure1(Data_Unit.unit));
                                                                                                                                 };
                                                                                                                                 return bind1(liftEffect(Prospero_GraphQLWS.handleGraphQLWS(testSchema)(runTestAff)(handler)(ws)))(function (v) {
                                                                                                                                     return discard3(liftEffect(v.onMessage("{\"type\":\"connection_init\"}")))(function () {
-                                                                                                                                        return bind1(liftEffect(Test_MockWS.mockSent(ws)))(function (sent) {
+                                                                                                                                        return bind1(liftEffect(Test_FakeWS.fakeSent(ws)))(function (sent) {
                                                                                                                                             var parsed = map(parseType)(sent);
                                                                                                                                             return shouldEqual16(parsed)([ new Data_Maybe.Just("connection_ack") ]);
                                                                                                                                         });
                                                                                                                                     });
                                                                                                                                 });
                                                                                                                             })))(function () {
-                                                                                                                                return discard2(it("executes query via subscribe message")(bind1(liftEffect(Test_MockWS.mkMockWS))(function (ws) {
+                                                                                                                                return discard2(it("executes query via subscribe message")(bind1(liftEffect(Test_FakeWS.mkFakeWS))(function (ws) {
                                                                                                                                     var handler = function (v) {
                                                                                                                                         return pure1(pure1(Data_Unit.unit));
                                                                                                                                     };
                                                                                                                                     return bind1(liftEffect(Prospero_GraphQLWS.handleGraphQLWS(testSchema)(runTestAff)(handler)(ws)))(function (v) {
                                                                                                                                         return discard3(liftEffect(v.onMessage("{\"type\":\"subscribe\",\"id\":\"1\",\"payload\":{\"query\":\"{ characters { name } }\"}}")))(function () {
                                                                                                                                             return discard3(Effect_Aff.delay(100.0))(function () {
-                                                                                                                                                return bind1(liftEffect(Test_MockWS.mockSent(ws)))(function (sent) {
+                                                                                                                                                return bind1(liftEffect(Test_FakeWS.fakeSent(ws)))(function (sent) {
                                                                                                                                                     return discard3(shouldEqual6(Data_Array.length(sent) >= 1)(true))(function () {
                                                                                                                                                         var types = Data_Array.mapMaybe(parseType)(sent);
                                                                                                                                                         return discard3(shouldEqual6(elem("next")(types))(true))(function () {
@@ -2625,7 +2625,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                         });
                                                                                                                                     });
                                                                                                                                 })))(function () {
-                                                                                                                                    return discard2(it("handles subscription field")(bind1(liftEffect(Test_MockWS.mkMockWS))(function (ws) {
+                                                                                                                                    return discard2(it("handles subscription field")(bind1(liftEffect(Test_FakeWS.mkFakeWS))(function (ws) {
                                                                                                                                         return bind1(liftEffect(Effect_Ref["new"](Data_Maybe.Nothing.value)))(function (received) {
                                                                                                                                             var handler = function (info) {
                                                                                                                                                 return function __do() {
@@ -2647,7 +2647,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                             });
                                                                                                                                         });
                                                                                                                                     })))(function () {
-                                                                                                                                        return discard2(it("unsubscribes on complete message")(bind1(liftEffect(Test_MockWS.mkMockWS))(function (ws) {
+                                                                                                                                        return discard2(it("unsubscribes on complete message")(bind1(liftEffect(Test_FakeWS.mkFakeWS))(function (ws) {
                                                                                                                                             return bind1(liftEffect(Effect_Ref["new"](false)))(function (unsubbed) {
                                                                                                                                                 var handler = function (v) {
                                                                                                                                                     return pure1(Effect_Ref.write(true)(unsubbed));
@@ -2668,20 +2668,20 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                 });
                                                                                                                                             });
                                                                                                                                         })))(function () {
-                                                                                                                                            return discard2(it("responds to ping with pong")(bind1(liftEffect(Test_MockWS.mkMockWS))(function (ws) {
+                                                                                                                                            return discard2(it("responds to ping with pong")(bind1(liftEffect(Test_FakeWS.mkFakeWS))(function (ws) {
                                                                                                                                                 var handler = function (v) {
                                                                                                                                                     return pure1(pure1(Data_Unit.unit));
                                                                                                                                                 };
                                                                                                                                                 return bind1(liftEffect(Prospero_GraphQLWS.handleGraphQLWS(testSchema)(runTestAff)(handler)(ws)))(function (v) {
                                                                                                                                                     return discard3(liftEffect(v.onMessage("{\"type\":\"ping\"}")))(function () {
-                                                                                                                                                        return bind1(liftEffect(Test_MockWS.mockSent(ws)))(function (sent) {
+                                                                                                                                                        return bind1(liftEffect(Test_FakeWS.fakeSent(ws)))(function (sent) {
                                                                                                                                                             var types = Data_Array.mapMaybe(parseType)(sent);
                                                                                                                                                             return shouldEqual6(elem("pong")(types))(true);
                                                                                                                                                         });
                                                                                                                                                     });
                                                                                                                                                 });
                                                                                                                                             })))(function () {
-                                                                                                                                                return discard2(it("executes mutation via graphql-ws protocol")(bind1(liftEffect(Test_MockWS.mkMockWS))(function (ws) {
+                                                                                                                                                return discard2(it("executes mutation via graphql-ws protocol")(bind1(liftEffect(Test_FakeWS.mkFakeWS))(function (ws) {
                                                                                                                                                     var handler = function (v) {
                                                                                                                                                         return pure1(pure1(Data_Unit.unit));
                                                                                                                                                     };
@@ -2692,7 +2692,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                     return bind1(liftEffect(Prospero_GraphQLWS.handleGraphQLWS(schema)(runTestAff)(handler)(ws)))(function (v) {
                                                                                                                                                         return discard3(liftEffect(v.onMessage("{\"type\":\"subscribe\",\"id\":\"m1\",\"payload\":{\"query\":\"mutation { greet }\"}}")))(function () {
                                                                                                                                                             return discard3(Effect_Aff.delay(100.0))(function () {
-                                                                                                                                                                return bind1(liftEffect(Test_MockWS.mockSent(ws)))(function (sent) {
+                                                                                                                                                                return bind1(liftEffect(Test_FakeWS.fakeSent(ws)))(function (sent) {
                                                                                                                                                                     var types = Data_Array.mapMaybe(parseType)(sent);
                                                                                                                                                                     return discard3(shouldEqual6(elem("next")(types))(true))(function () {
                                                                                                                                                                         return shouldEqual6(elem("complete")(types))(true);
@@ -2702,32 +2702,32 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                         });
                                                                                                                                                     });
                                                                                                                                                 })))(function () {
-                                                                                                                                                    return discard2(it("returns error for invalid query in subscribe")(bind1(liftEffect(Test_MockWS.mkMockWS))(function (ws) {
+                                                                                                                                                    return discard2(it("returns error for invalid query in subscribe")(bind1(liftEffect(Test_FakeWS.mkFakeWS))(function (ws) {
                                                                                                                                                         var handler = function (v) {
                                                                                                                                                             return pure1(pure1(Data_Unit.unit));
                                                                                                                                                         };
                                                                                                                                                         return bind1(liftEffect(Prospero_GraphQLWS.handleGraphQLWS(testSchema)(runTestAff)(handler)(ws)))(function (v) {
                                                                                                                                                             return discard3(liftEffect(v.onMessage("{\"type\":\"subscribe\",\"id\":\"e1\",\"payload\":{\"query\":\"{ !invalid\"}}")))(function () {
-                                                                                                                                                                return bind1(liftEffect(Test_MockWS.mockSent(ws)))(function (sent) {
+                                                                                                                                                                return bind1(liftEffect(Test_FakeWS.fakeSent(ws)))(function (sent) {
                                                                                                                                                                     var types = Data_Array.mapMaybe(parseType)(sent);
                                                                                                                                                                     return shouldEqual6(elem("error")(types))(true);
                                                                                                                                                                 });
                                                                                                                                                             });
                                                                                                                                                         });
                                                                                                                                                     })))(function () {
-                                                                                                                                                        return discard2(it("ignores unknown message types")(bind1(liftEffect(Test_MockWS.mkMockWS))(function (ws) {
+                                                                                                                                                        return discard2(it("ignores unknown message types")(bind1(liftEffect(Test_FakeWS.mkFakeWS))(function (ws) {
                                                                                                                                                             var handler = function (v) {
                                                                                                                                                                 return pure1(pure1(Data_Unit.unit));
                                                                                                                                                             };
                                                                                                                                                             return bind1(liftEffect(Prospero_GraphQLWS.handleGraphQLWS(testSchema)(runTestAff)(handler)(ws)))(function (v) {
                                                                                                                                                                 return discard3(liftEffect(v.onMessage("{\"type\":\"unknown_message\"}")))(function () {
-                                                                                                                                                                    return bind1(liftEffect(Test_MockWS.mockSent(ws)))(function (sent) {
+                                                                                                                                                                    return bind1(liftEffect(Test_FakeWS.fakeSent(ws)))(function (sent) {
                                                                                                                                                                         return shouldEqual11(Data_Array.length(sent))(0);
                                                                                                                                                                     });
                                                                                                                                                                 });
                                                                                                                                                             });
                                                                                                                                                         })))(function () {
-                                                                                                                                                            return it("cleans up subscriptions on close")(bind1(liftEffect(Test_MockWS.mkMockWS))(function (ws) {
+                                                                                                                                                            return it("cleans up subscriptions on close")(bind1(liftEffect(Test_FakeWS.mkFakeWS))(function (ws) {
                                                                                                                                                                 return bind1(liftEffect(Effect_Ref["new"](false)))(function (unsubbed) {
                                                                                                                                                                     var handler = function (v) {
                                                                                                                                                                         return pure1(Effect_Ref.write(true)(unsubbed));
