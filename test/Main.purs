@@ -1346,28 +1346,28 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
     describe "graphql-ws protocol" do
       it "responds to connection_init with connection_ack" do
-        ws <- FakeWS.mkFakeWS # liftEffect
+        { ws, sentMessages } <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
         onMessage """{"type":"connection_init"}""" # liftEffect
-        sent <- FakeWS.fakeSent ws # liftEffect
+        sent <- sentMessages # liftEffect
         let parsed = map parseType sent
         parsed `shouldEqual` [ Just "connection_ack" ]
 
       it "executes query via subscribe message" do
-        ws <- FakeWS.mkFakeWS # liftEffect
+        { ws, sentMessages } <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
         onMessage """{"type":"subscribe","id":"1","payload":{"query":"{ characters { name } }"}}""" # liftEffect
         delay (Milliseconds 100.0)
-        sent <- FakeWS.fakeSent ws # liftEffect
+        sent <- sentMessages # liftEffect
         (Array.length sent >= 1) `shouldEqual` true
         let types = Array.mapMaybe parseType sent
         (Array.elem "next" types) `shouldEqual` true
         (Array.elem "complete" types) `shouldEqual` true
 
       it "handles subscription field" do
-        ws <- FakeWS.mkFakeWS # liftEffect
+        { ws } <- FakeWS.mkFakeWS # liftEffect
         received <- Ref.new Nothing # liftEffect
         let
           handler info = do
@@ -1381,7 +1381,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         fieldName `shouldEqual` Just "newMessage"
 
       it "unsubscribes on complete message" do
-        ws <- FakeWS.mkFakeWS # liftEffect
+        { ws } <- FakeWS.mkFakeWS # liftEffect
         unsubbed <- Ref.new false # liftEffect
         let handler _ = pure (Ref.write true unsubbed)
         source <- Sub.mkEventSource # liftEffect
@@ -1393,46 +1393,46 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         result `shouldEqual` true
 
       it "responds to ping with pong" do
-        ws <- FakeWS.mkFakeWS # liftEffect
+        { ws, sentMessages } <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
         onMessage """{"type":"ping"}""" # liftEffect
-        sent <- FakeWS.fakeSent ws # liftEffect
+        sent <- sentMessages # liftEffect
         let types = Array.mapMaybe parseType sent
         (Array.elem "pong" types) `shouldEqual` true
 
       it "executes mutation via graphql-ws protocol" do
-        ws <- FakeWS.mkFakeWS # liftEffect
+        { ws, sentMessages } <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         let mutations = { greet: pure "hello" :: Om Ctx Errs String }
         let schema = mkGraphQLWithMutations (queries :: Queries Ctx Errs) mutations
         { onMessage } <- GQLWS.handleGraphQLWS schema runTestAff handler ws # liftEffect
         onMessage """{"type":"subscribe","id":"m1","payload":{"query":"mutation { greet }"}}""" # liftEffect
         delay (Milliseconds 100.0)
-        sent <- FakeWS.fakeSent ws # liftEffect
+        sent <- sentMessages # liftEffect
         let types = Array.mapMaybe parseType sent
         (Array.elem "next" types) `shouldEqual` true
         (Array.elem "complete" types) `shouldEqual` true
 
       it "returns error for invalid query in subscribe" do
-        ws <- FakeWS.mkFakeWS # liftEffect
+        { ws, sentMessages } <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
         onMessage """{"type":"subscribe","id":"e1","payload":{"query":"{ !invalid"}}""" # liftEffect
-        sent <- FakeWS.fakeSent ws # liftEffect
+        sent <- sentMessages # liftEffect
         let types = Array.mapMaybe parseType sent
         (Array.elem "error" types) `shouldEqual` true
 
       it "ignores unknown message types" do
-        ws <- FakeWS.mkFakeWS # liftEffect
+        { ws, sentMessages } <- FakeWS.mkFakeWS # liftEffect
         let handler _ = pure (pure unit)
         { onMessage } <- GQLWS.handleGraphQLWS testSchema runTestAff handler ws # liftEffect
         onMessage """{"type":"unknown_message"}""" # liftEffect
-        sent <- FakeWS.fakeSent ws # liftEffect
+        sent <- sentMessages # liftEffect
         Array.length sent `shouldEqual` 0
 
       it "cleans up subscriptions on close" do
-        ws <- FakeWS.mkFakeWS # liftEffect
+        { ws } <- FakeWS.mkFakeWS # liftEffect
         unsubbed <- Ref.new false # liftEffect
         let handler _ = pure (Ref.write true unsubbed)
         source <- Sub.mkEventSource # liftEffect
