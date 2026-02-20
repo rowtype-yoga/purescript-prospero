@@ -1237,13 +1237,22 @@ instance
 
 class ParseGqlChildByKind (kind :: Type) (childType :: Type) (sym :: Symbol) (paramsIn :: RL.RowList Type) (nestedResult :: Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | kind childType sym paramsIn -> nestedResult paramsOut rest
 
--- Union child: parse fragment spreads, always produce GqlUnion Variant
+-- Single union branch unwraps to plain record; multiple branches produce GqlUnion
+class UnionResult (nestedRL :: RL.RowList Type) (result :: Type) | nestedRL -> result
+
+instance UnionResult (RL.Cons name ty RL.Nil) ty
+
+else instance
+  ListToRow (RL.Cons name1 ty1 (RL.Cons name2 ty2 rest)) row
+  => UnionResult (RL.Cons name1 ty1 (RL.Cons name2 ty2 rest)) (GqlUnion row)
+
+-- Union child: parse fragment spreads; single branch unwraps, multiple branches produce GqlUnion
 instance
   ( Generic a rep
   , ParseGqlUnionNested sym rep RL.Nil paramsIn nestedRL paramsOut rest
-  , ListToRow nestedRL nestedRow
+  , UnionResult nestedRL nestedResult
   ) =>
-  ParseGqlChildByKind Union a sym paramsIn (GqlUnion nestedRow) paramsOut rest
+  ParseGqlChildByKind Union a sym paramsIn nestedResult paramsOut rest
 
 -- Object child (plain record, no IsGql)
 else instance

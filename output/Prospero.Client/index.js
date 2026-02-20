@@ -201,6 +201,10 @@ var unwrapFieldArray = function () {
     return {};
 };
 var unwrapField = {};
+var unionResultConsNil = {};
+var unionResultConsConsGqlUni = function () {
+    return {};
+};
 var skipSpacesGo$34$32$34 = function () {
     return {};
 };
@@ -690,7 +694,7 @@ var parseGqlChildByKindUnitRe = function () {
         };
     };
 };
-var parseGqlChildByKindUnionG = function (dictGeneric) {
+var parseGqlChildByKindUnion = function (dictGeneric) {
     return function () {
         return function () {
             return {};
@@ -1115,9 +1119,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $472 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($473) {
-        return $foreign.jsonToGraphQLArgs($472($473));
+    var $474 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($475) {
+        return $foreign.jsonToGraphQLArgs($474($475));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1543,7 +1547,9 @@ export {
     childKindRecordUnit,
     childKind,
     parseGqlChild,
-    parseGqlChildByKindUnionG,
+    unionResultConsNil,
+    unionResultConsConsGqlUni,
+    parseGqlChildByKindUnion,
     parseGqlChildByKindUnitRe,
     parseGqlChildByKindRecord,
     lowercaseFirst,

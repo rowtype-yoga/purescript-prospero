@@ -2142,9 +2142,12 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
               :: Client.Selection UnionQueries { search :: Array (Client.GqlUnion (human :: { name :: String }, droid :: { name :: String })) } (term :: String)
         pure unit
 
-      it "union with single branch compiles" do
-        let Client.Selection q = Client.selection @UnionQueries @"search(term: $term) { ... on Droid { primaryFunction } }"
-        q `shouldEqual` "{ search(term: $term) { __typename  ... on Droid { primaryFunction } } }"
+      it "union with single branch unwraps to plain record" do
+        let
+          _ =
+            Client.selection @UnionQueries @"search(term: $term) { ... on Droid { primaryFunction } }"
+              :: Client.Selection UnionQueries { search :: Array { primaryFunction :: String } } (term :: String)
+        pure unit
 
       it "aliases a scalar field" do
         let Client.Selection q = Client.selection @ClientQueries @"h: hello"
