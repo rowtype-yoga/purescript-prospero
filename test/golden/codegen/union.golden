@@ -5,6 +5,7 @@ import Prelude
 import Data.Generic.Rep (class Generic)
 import Data.Maybe (Maybe)
 import Data.Newtype (class Newtype)
+import Data.Variant (Variant)
 import Prospero.GqlQuery (Mutation, Query, Subscription)
 import Prospero.InputValue (class FromInputValue)
 import Prospero.Metadata (Defaulted, Deprecated, Described, Enum, InputObject, Interface, Object, Scalar, Union, class IsGql)
@@ -20,8 +21,8 @@ newtype Dog = Dog { name :: String }
 
 derive instance Newtype Dog _
 instance IsGql Object "Dog" Dog
-data Animal = CatResult Cat | DogResult Dog
+newtype Animal = Animal (Variant (Cat :: Cat, Dog :: Dog))
 
-derive instance Generic Animal _
+derive instance Newtype Animal _
 instance IsGql Union "Animal" Animal
 type Schema = { animal :: Query Unit Animal }

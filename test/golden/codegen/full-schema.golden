@@ -13,6 +13,7 @@ import Prelude
 import Data.Generic.Rep (class Generic)
 import Data.Maybe (Maybe)
 import Data.Newtype (class Newtype)
+import Data.Variant (Variant)
 import Prospero.GqlQuery (Mutation, Query, Subscription)
 import Prospero.InputValue (class FromInputValue)
 import Prospero.Metadata (Defaulted, Deprecated, Described, Enum, InputObject, Interface, Object, Scalar, Union, class IsGql)
@@ -53,9 +54,9 @@ instance IsGql InputObject "CreateUserInput" CreateUserInput
 instance FromInputValue CreateUserInput where
   fromInputValue = newtypeFromInputValue
 
-data SearchResult = UserResult User | PostResult Post
+newtype SearchResult = SearchResult (Variant (User :: User, Post :: Post))
 
-derive instance Generic SearchResult _
+derive instance Newtype SearchResult _
 instance IsGql Union "SearchResult" SearchResult
 type Schema =
   { hello :: Query Unit String # Described "Get greeting"
