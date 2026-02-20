@@ -1,0 +1,27 @@
+module Test.Gen (Schema, Animal(..), Cat(..), Dog(..)) where
+
+import Prelude
+
+import Data.Generic.Rep (class Generic)
+import Data.Maybe (Maybe)
+import Data.Newtype (class Newtype)
+import Prospero.GqlQuery (Mutation, Query, Subscription)
+import Prospero.InputValue (class FromInputValue)
+import Prospero.Metadata (Deprecated, Described, Enum, InputObject, Interface, Object, Scalar, Union, class IsGql)
+import Prospero.Scalars (ID)
+import Prospero.Schema (genericFromInputValue, newtypeFromInputValue)
+import Type.Function (type (#))
+
+newtype Cat = Cat { name :: String }
+
+derive instance Newtype Cat _
+instance IsGql Object "Cat" Cat
+newtype Dog = Dog { name :: String }
+
+derive instance Newtype Dog _
+instance IsGql Object "Dog" Dog
+data Animal = CatResult Cat | DogResult Dog
+
+derive instance Generic Animal _
+instance IsGql Union "Animal" Animal
+type Schema = { animal :: Query Unit Animal }

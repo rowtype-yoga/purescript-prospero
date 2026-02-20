@@ -68,6 +68,7 @@ import Test.Server (serverSpec)
 import Test.Example (exampleSpec)
 import Test.Integration (integrationSpec)
 import Prospero.Codegen (generateModule) as Codegen
+import Test.Golden as Golden
 
 newtype Character = Character { name :: String, age :: Int }
 
@@ -2333,100 +2334,43 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         status `shouldEqual` 400
 
     describe "Codegen" do
-      it "generates newtype for scalar" do
-        let result = Codegen.generateModule "Test.Gen" "scalar Email\ntype Query { hello: String! }"
-        String.contains (String.Pattern "newtype Email = Email String") result `shouldEqual` true
-        String.contains (String.Pattern "IsGql Scalar \"Email\" Email") result `shouldEqual` true
+      let golden = Golden.goldenTest { goldenDir: "test/golden/codegen", diffDir: "test/golden/codegen/diff" }
 
-      it "generates data type for enum" do
-        let result = Codegen.generateModule "Test.Gen" "enum Role { ADMIN EDITOR }\ntype Query { hello: String! }"
-        String.contains (String.Pattern "data Role") result `shouldEqual` true
-        String.contains (String.Pattern "Admin") result `shouldEqual` true
-        String.contains (String.Pattern "Editor") result `shouldEqual` true
-        String.contains (String.Pattern "IsGql Enum \"Role\" Role") result `shouldEqual` true
+      golden "scalar" $ Codegen.generateModule "Test.Gen" "scalar Email\ntype Query { hello: String! }"
 
-      it "generates newtype for object" do
-        let result = Codegen.generateModule "Test.Gen" "type User { name: String!, age: Int! }\ntype Query { user: User! }"
-        String.contains (String.Pattern "newtype User = User") result `shouldEqual` true
-        String.contains (String.Pattern "name :: String") result `shouldEqual` true
-        String.contains (String.Pattern "age :: Int") result `shouldEqual` true
-        String.contains (String.Pattern "IsGql Object \"User\" User") result `shouldEqual` true
+      golden "enum" $ Codegen.generateModule "Test.Gen" "enum Role { ADMIN EDITOR }\ntype Query { hello: String! }"
 
-      it "generates data type for union" do
-        let result = Codegen.generateModule "Test.Gen" "type Cat { name: String! }\ntype Dog { name: String! }\nunion Animal = Cat | Dog\ntype Query { animal: Animal! }"
-        String.contains (String.Pattern "data Animal") result `shouldEqual` true
-        String.contains (String.Pattern "CatResult Cat") result `shouldEqual` true
-        String.contains (String.Pattern "DogResult Dog") result `shouldEqual` true
-        String.contains (String.Pattern "IsGql Union \"Animal\" Animal") result `shouldEqual` true
+      golden "object" $ Codegen.generateModule "Test.Gen" "type User { name: String!, age: Int! }\ntype Query { user: User! }"
 
-      it "generates schema type alias" do
-        let result = Codegen.generateModule "Test.Gen" "type Query { hello: String!, count: Int! }"
-        String.contains (String.Pattern "type Schema") result `shouldEqual` true
-        String.contains (String.Pattern "hello :: Query Unit String") result `shouldEqual` true
-        String.contains (String.Pattern "count :: Query Unit Int") result `shouldEqual` true
+      golden "union" $ Codegen.generateModule "Test.Gen" "type Cat { name: String! }\ntype Dog { name: String! }\nunion Animal = Cat | Dog\ntype Query { animal: Animal! }"
 
-      it "generates Maybe for nullable fields" do
-        let result = Codegen.generateModule "Test.Gen" "type Query { user: String }"
-        String.contains (String.Pattern "Maybe String") result `shouldEqual` true
+      golden "schema" $ Codegen.generateModule "Test.Gen" "type Query { hello: String!, count: Int! }"
 
-      it "generates Array for list fields" do
-        let result = Codegen.generateModule "Test.Gen" "type Query { users: [String!]! }"
-        String.contains (String.Pattern "Array String") result `shouldEqual` true
+      golden "nullable" $ Codegen.generateModule "Test.Gen" "type Query { user: String }"
 
-      it "generates args record for query fields" do
-        let result = Codegen.generateModule "Test.Gen" "type Query { user(name: String!): String }"
-        String.contains (String.Pattern "name :: String") result `shouldEqual` true
+      golden "list" $ Codegen.generateModule "Test.Gen" "type Query { users: [String!]! }"
 
-      it "generates module header" do
-        let result = Codegen.generateModule "My.Schema" "type Query { hello: String! }"
-        String.contains (String.Pattern "module My.Schema") result `shouldEqual` true
+      golden "args" $ Codegen.generateModule "Test.Gen" "type Query { user(name: String!): String }"
 
-      it "generates input object" do
-        let result = Codegen.generateModule "Test.Gen" "input CreateUser { name: String!, email: String! }\ntype Query { hello: String! }"
-        String.contains (String.Pattern "newtype CreateUser = CreateUser") result `shouldEqual` true
-        String.contains (String.Pattern "IsGql InputObject \"CreateUser\" CreateUser") result `shouldEqual` true
-        String.contains (String.Pattern "FromInputValue") result `shouldEqual` true
+      golden "module-name" $ Codegen.generateModule "My.Schema" "type Query { hello: String! }"
 
-      it "generates mutation fields" do
-        let result = Codegen.generateModule "Test.Gen" "type Query { hello: String! }\ntype Mutation { addUser(name: String!): String! }"
-        String.contains (String.Pattern "Mutation") result `shouldEqual` true
-        String.contains (String.Pattern "addUser") result `shouldEqual` true
+      golden "input-object" $ Codegen.generateModule "Test.Gen" "input CreateUser { name: String!, email: String! }\ntype Query { hello: String! }"
 
-      it "wraps described fields with Described" do
-        let result = Codegen.generateModule "Test.Gen" "type User {\n  \"\"\"The user name\"\"\"\n  name: String!\n}\ntype Query { user: User! }"
-        String.contains (String.Pattern "Described") result `shouldEqual` true
-        String.contains (String.Pattern "\"The user name\"") result `shouldEqual` true
+      golden "mutation" $ Codegen.generateModule "Test.Gen" "type Query { hello: String! }\ntype Mutation { addUser(name: String!): String! }"
 
-      it "wraps deprecated fields with Deprecated" do
-        let result = Codegen.generateModule "Test.Gen" "type User {\n  name: String!\n  oldName: String @deprecated(reason: \"Use name instead\")\n}\ntype Query { user: User! }"
-        String.contains (String.Pattern "Deprecated") result `shouldEqual` true
-        String.contains (String.Pattern "\"Use name instead\"") result `shouldEqual` true
+      golden "described-field" $ Codegen.generateModule "Test.Gen" "type User {\n  \"\"\"The user name\"\"\"\n  name: String!\n}\ntype Query { user: User! }"
 
-      it "wraps fields with both Described and Deprecated" do
-        let result = Codegen.generateModule "Test.Gen" "type User {\n  \"\"\"A short bio\"\"\"\n  bio: String @deprecated(reason: \"No longer supported\")\n}\ntype Query { user: User! }"
-        String.contains (String.Pattern "Described") result `shouldEqual` true
-        String.contains (String.Pattern "\"A short bio\"") result `shouldEqual` true
-        String.contains (String.Pattern "Deprecated") result `shouldEqual` true
-        String.contains (String.Pattern "\"No longer supported\"") result `shouldEqual` true
+      golden "deprecated-field" $ Codegen.generateModule "Test.Gen" "type User {\n  name: String!\n  oldName: String @deprecated(reason: \"Use name instead\")\n}\ntype Query { user: User! }"
 
-      it "does not add metadata wrappers for plain fields" do
-        let result = Codegen.generateModule "Test.Gen" "type User { name: String! }\ntype Query { user: User! }"
-        String.contains (String.Pattern "# Described") result `shouldEqual` false
-        String.contains (String.Pattern "# Deprecated") result `shouldEqual` false
+      golden "described-and-deprecated" $ Codegen.generateModule "Test.Gen" "type User {\n  \"\"\"A short bio\"\"\"\n  bio: String @deprecated(reason: \"No longer supported\")\n}\ntype Query { user: User! }"
 
-      it "wraps described query fields in schema" do
-        let result = Codegen.generateModule "Test.Gen" "type Query {\n  \"\"\"Get greeting\"\"\"\n  hello: String!\n}"
-        String.contains (String.Pattern "Described") result `shouldEqual` true
-        String.contains (String.Pattern "\"Get greeting\"") result `shouldEqual` true
+      golden "plain-no-metadata" $ Codegen.generateModule "Test.Gen" "type User { name: String! }\ntype Query { user: User! }"
 
-      it "roundtrips SDL with metadata through codegen" do
-        let sdl = toSDL profileSchema
-        let result = Codegen.generateModule "Test.Gen" sdl
-        String.contains (String.Pattern "newtype Profile = Profile") result `shouldEqual` true
-        String.contains (String.Pattern "displayName :: String # Described \"The user's display name\"") result `shouldEqual` true
-        String.contains (String.Pattern "oldField :: String # Deprecated \"Use displayName instead\"") result `shouldEqual` true
-        String.contains (String.Pattern "bio :: String # Described \"A short biography\"") result `shouldEqual` true
-        String.contains (String.Pattern "profile :: Query Unit Profile") result `shouldEqual` true
+      golden "described-query-field" $ Codegen.generateModule "Test.Gen" "type Query {\n  \"\"\"Get greeting\"\"\"\n  hello: String!\n}"
+
+      golden "roundtrip-profile" $ Codegen.generateModule "Test.Gen" (toSDL profileSchema)
+
+      golden "full-schema" $ Codegen.generateModule "Test.Gen" fullSchemaSDL
 
     serverSpec
 
@@ -2656,6 +2600,45 @@ expectedSDL = joinWith "\n\n"
       , "  name: String!"
       , "}"
       ]
+  ]
+
+fullSchemaSDL :: String
+fullSchemaSDL = joinWith "\n"
+  [ "scalar Email"
+  , ""
+  , "enum Role { ADMIN EDITOR VIEWER }"
+  , ""
+  , "type User {"
+  , "  \"\"\"The user's display name\"\"\""
+  , "  name: String!"
+  , "  age: Int!"
+  , "  email: Email!"
+  , "  role: Role!"
+  , "}"
+  , ""
+  , "type Post {"
+  , "  title: String!"
+  , "  author: String!"
+  , "}"
+  , ""
+  , "union SearchResult = User | Post"
+  , ""
+  , "input CreateUserInput {"
+  , "  name: String!"
+  , "  email: String!"
+  , "}"
+  , ""
+  , "type Query {"
+  , "  \"\"\"Get greeting\"\"\""
+  , "  hello: String!"
+  , "  users: [User!]!"
+  , "  user(name: String!): User"
+  , "  search(term: String!): [SearchResult!]!"
+  , "}"
+  , ""
+  , "type Mutation {"
+  , "  addUser(input: CreateUserInput!): User!"
+  , "}"
   ]
 
 extractTypeNames :: ResponseValue -> Array String

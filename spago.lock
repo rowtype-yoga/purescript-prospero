@@ -89,6 +89,7 @@
             {
               "foreign": ">=7.0.0 <8.0.0"
             },
+            "golden-test",
             "node-fs",
             {
               "spec": ">=7.0.0 <8.0.0"
@@ -693,6 +694,9 @@
     },
     "extra_packages": {
       "compile-fail": "0.2.0",
+      "golden-test": {
+        "path": "/Users/mark/code/purescript-golden-test"
+      },
       "ref-lifted": {
         "path": "/Users/mark/Developer/purescript-ref-lifted"
       },
@@ -1243,6 +1247,23 @@
         "tailrec",
         "tuples",
         "unfoldable"
+      ]
+    },
+    "golden-test": {
+      "type": "local",
+      "path": "/Users/mark/code/purescript-golden-test",
+      "dependencies": [
+        "aff",
+        "effect",
+        "either",
+        "maybe",
+        "node-buffer",
+        "node-fs",
+        "node-path",
+        "node-process",
+        "prelude",
+        "spec",
+        "strings"
       ]
     },
     "heterogeneous": {

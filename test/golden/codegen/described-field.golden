@@ -1,0 +1,19 @@
+module Test.Gen (Schema, User(..)) where
+
+import Prelude
+
+import Data.Generic.Rep (class Generic)
+import Data.Maybe (Maybe)
+import Data.Newtype (class Newtype)
+import Prospero.GqlQuery (Mutation, Query, Subscription)
+import Prospero.InputValue (class FromInputValue)
+import Prospero.Metadata (Deprecated, Described, Enum, InputObject, Interface, Object, Scalar, Union, class IsGql)
+import Prospero.Scalars (ID)
+import Prospero.Schema (genericFromInputValue, newtypeFromInputValue)
+import Type.Function (type (#))
+
+newtype User = User { name :: String # Described "The user name" }
+
+derive instance Newtype User _
+instance IsGql Object "User" User
+type Schema = { user :: Query Unit User }

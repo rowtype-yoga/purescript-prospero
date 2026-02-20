@@ -1,0 +1,66 @@
+module Test.Gen
+  ( Schema
+  , CreateUserInput(..)
+  , Email(..)
+  , Post(..)
+  , Role(..)
+  , SearchResult(..)
+  , User(..)
+  ) where
+
+import Prelude
+
+import Data.Generic.Rep (class Generic)
+import Data.Maybe (Maybe)
+import Data.Newtype (class Newtype)
+import Prospero.GqlQuery (Mutation, Query, Subscription)
+import Prospero.InputValue (class FromInputValue)
+import Prospero.Metadata (Deprecated, Described, Enum, InputObject, Interface, Object, Scalar, Union, class IsGql)
+import Prospero.Scalars (ID)
+import Prospero.Schema (genericFromInputValue, newtypeFromInputValue)
+import Type.Function (type (#))
+
+newtype Email = Email String
+
+derive instance Newtype Email _
+instance IsGql Scalar "Email" Email
+data Role = Admin | Editor | Viewer
+
+derive instance Generic Role _
+derive instance Eq Role
+instance Show Role where
+  show Admin = "ADMIN"
+  show Editor = "EDITOR"
+  show Viewer = "VIEWER"
+
+instance FromInputValue Role where
+  fromInputValue = genericFromInputValue
+
+instance IsGql Enum "Role" Role
+newtype User = User
+  { name :: String # Described "The user's display name", age :: Int, email :: Email, role :: Role }
+
+derive instance Newtype User _
+instance IsGql Object "User" User
+newtype Post = Post { title :: String, author :: String }
+
+derive instance Newtype Post _
+instance IsGql Object "Post" Post
+newtype CreateUserInput = CreateUserInput { name :: String, email :: String }
+
+derive instance Newtype CreateUserInput _
+instance IsGql InputObject "CreateUserInput" CreateUserInput
+instance FromInputValue CreateUserInput where
+  fromInputValue = newtypeFromInputValue
+
+data SearchResult = UserResult User | PostResult Post
+
+derive instance Generic SearchResult _
+instance IsGql Union "SearchResult" SearchResult
+type Schema =
+  { hello :: Query Unit String # Described "Get greeting"
+  , users :: Query Unit (Array User)
+  , user :: Query { name :: String } (Maybe User)
+  , search :: Query { term :: String } (Array SearchResult)
+  , addUser :: Mutation { input :: CreateUserInput } User
+  }

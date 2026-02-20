@@ -4,6 +4,8 @@ workspace:
   extraPackages:
     compile-fail: "0.2.0"
     vitest: "2.0.1"
+    golden-test:
+      path: /Users/mark/code/purescript-golden-test
     yoga-om:
       path: /Users/mark/Developer/purescript-yoga-om
     yoga-options:
@@ -138,4 +140,5 @@ package:
       - yoga-pino-om
       - compile-fail
       - vitest
+      - golden-test
       - node-fs
