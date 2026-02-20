@@ -11,7 +11,7 @@ import Data.String.CodeUnits as SCU
 import Data.Tuple (Tuple(..))
 import Partial.Unsafe (unsafePartial)
 import PureScript.CST.Types (Type) as CST
-import Tidy.Codegen (binaryOp, binderCtor, dataCtor, declData, declDerive, declInstance, declNewtype, declType, exprIdent, exprString, instValue, printModule, typeApp, typeCtor, typeOp, typeRecord, typeString, typeWildcard)
+import Tidy.Codegen (binaryOp, binderCtor, dataCtor, declData, declDerive, declInstance, declNewtype, declType, exprIdent, exprString, instValue, printModule, typeApp, typeCtor, typeOp, typeRecord, typeRow, typeString, typeWildcard)
 import Tidy.Codegen.Monad (codegenModule, importClass, importFrom, importOpen, importType, importTypeOp, importValue, write, writeAndExport)
 import Unsafe.Coerce (unsafeCoerce)
 
@@ -204,6 +204,7 @@ generateModule moduleName sdl = unsafePartial do
     _ <- importFrom "Data.Maybe" (importType "Maybe")
     _ <- importFrom "Data.Generic.Rep" (importClass "Generic")
     _ <- importFrom "Data.Newtype" (importClass "Newtype")
+    _ <- importFrom "Data.Variant" (importType "Variant")
     _ <- importFrom "Prospero.Metadata" (importClass "IsGql")
     _ <- importFrom "Prospero.Metadata" (importType "Object")
     _ <- importFrom "Prospero.Metadata" (importType "Enum")
@@ -286,9 +287,9 @@ generateModule moduleName sdl = unsafePartial do
     traverse_ unions \t -> case t.name of
       Just name -> do
         let members = fromMaybe [] t.possibleTypes <#> _.name
-        let ctors = members <#> \m -> dataCtor (m <> "Result") [ typeCtor m ]
-        writeAndExport $ declData name [] ctors
-        write $ declDerive Nothing [] "Generic" [ typeCtor name, typeWildcard ]
+        let variantRow = typeRow (members <#> \m -> Tuple m (typeCtor m)) Nothing
+        writeAndExport $ declNewtype name [] name (typeApp (typeCtor "Variant") [ variantRow ])
+        write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeWildcard ]
         write $ declInstance Nothing [] "IsGql" [ typeCtor "Union", typeString name, typeCtor name ] []
       Nothing -> pure unit
 
