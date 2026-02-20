@@ -9,7 +9,7 @@ import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Maybe (Maybe(..))
 import Data.Newtype (un)
 import Data.String (Pattern(..), contains, toLower)
-import Prospero.Client (matchUnion)
+import Prospero.Client (caseUnion, matchUnion, onUnion)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Exception (Error, throwException)
@@ -74,7 +74,11 @@ exampleSpec = describe "Example app" do
       r <- runQuery @Schema @"""search(term: "alice") { ... on User { name } ... on Post { title, name } }""" url {}
       case recoverPartialSuccess r of
         Just { result: d } ->
-          let userName = matchUnion { "User": _.name, "Post": _.name }
+          let
+            userName =
+              caseUnion
+                # onUnion @"User" _.name
+                # onUnion @"Post" _.name
           in (map userName d.search) `shouldEqual` [ "Alice" ]
         Nothing -> fail "expected Success"
 

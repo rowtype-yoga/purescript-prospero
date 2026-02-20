@@ -326,6 +326,9 @@ var runQuery3 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #_
         return "search(term: \"alice\") { ... on User { name } ... on Post { title, name } }";
     }
 });
+var onUnion = /* #__PURE__ */ Prospero_Client.onUnion();
+var onUnion1 = /* #__PURE__ */ onUnion(PostIsSymbol);
+var onUnion2 = /* #__PURE__ */ onUnion(UserIsSymbol);
 var userTableLayer = function (initial) {
     return Yoga_Om_Layer.makeLayer(mapFlipped($$new(initial))(function (v) {
         return {
@@ -350,10 +353,10 @@ var serverHandleErrors = function (logger) {
 var schema = function (newPostSource) {
     var users = bind(asks(function (v) {
         return v.userRepo;
-    }))(function ($938) {
+    }))(function ($941) {
         return toOm((function (v) {
             return v.findAll;
-        })($938));
+        })($941));
     });
     var user = function (v) {
         return bind(ask)(function (v1) {
@@ -382,10 +385,10 @@ var schema = function (newPostSource) {
     };
     var posts = bind(asks(function (v) {
         return v.postRepo;
-    }))(function ($939) {
+    }))(function ($942) {
         return toOm((function (v) {
             return v.findAll;
-        })($939));
+        })($942));
     });
     var hello = pure("world");
     var greeting = pure("Welcome!");
@@ -628,20 +631,17 @@ var exampleSpec = /* #__PURE__ */ (function () {
                         return bind1(runQuery3(v.url)({}))(function (r) {
                             var v1 = Prospero_Client.recoverPartialSuccess(r);
                             if (v1 instanceof Data_Maybe.Just) {
-                                var userName = matchUnion({
-                                    User: function (v2) {
-                                        return v2.name;
-                                    },
-                                    Post: function (v2) {
-                                        return v2.name;
-                                    }
-                                });
+                                var userName = onUnion1(function (v2) {
+                                    return v2.name;
+                                })(onUnion2(function (v2) {
+                                    return v2.name;
+                                })(Prospero_Client.caseUnion));
                                 return shouldEqual2(map2(userName)(v1.value0.result.search))([ "Alice" ]);
                             };
                             if (v1 instanceof Data_Maybe.Nothing) {
                                 return fail("expected Success");
                             };
-                            throw new Error("Failed pattern match at Test.Example (line 75, column 7 - line 79, column 43): " + [ v1.constructor.name ]);
+                            throw new Error("Failed pattern match at Test.Example (line 75, column 7 - line 83, column 43): " + [ v1.constructor.name ]);
                         });
                     });
                 }));

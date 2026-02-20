@@ -13,7 +13,7 @@ import Data.String.Common (split) as String
 import Data.String.Pattern (Pattern(..))
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Data.Variant (Variant, inj)
-import Data.Variant (match) as Variant
+import Data.Variant (case_, match, on) as Variant
 import Data.Variant.Internal (class VariantMatchCases)
 import Control.Alt ((<|>))
 import Control.Monad.Error.Class (throwError)
@@ -68,6 +68,19 @@ matchUnion
   -> GqlUnion r2
   -> b
 matchUnion handlers (GqlUnion v) = Variant.match handlers v
+
+onUnion
+  :: forall @sym a b r1 r2
+   . Row.Cons sym a r1 r2
+  => IsSymbol sym
+  => (a -> b)
+  -> (GqlUnion r1 -> b)
+  -> GqlUnion r2
+  -> b
+onUnion f g (GqlUnion v) = Variant.on (Proxy :: _ sym) f (g <<< GqlUnion) v
+
+caseUnion :: forall a. GqlUnion () -> a
+caseUnion (GqlUnion v) = Variant.case_ v
 
 instance
   ( RowToList row rl
