@@ -2419,6 +2419,15 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         String.contains (String.Pattern "Described") result `shouldEqual` true
         String.contains (String.Pattern "\"Get greeting\"") result `shouldEqual` true
 
+      it "roundtrips SDL with metadata through codegen" do
+        let sdl = toSDL profileSchema
+        let result = Codegen.generateModule "Test.Gen" sdl
+        String.contains (String.Pattern "newtype Profile = Profile") result `shouldEqual` true
+        String.contains (String.Pattern "displayName :: String # Described \"The user's display name\"") result `shouldEqual` true
+        String.contains (String.Pattern "oldField :: String # Deprecated \"Use displayName instead\"") result `shouldEqual` true
+        String.contains (String.Pattern "bio :: String # Described \"A short biography\"") result `shouldEqual` true
+        String.contains (String.Pattern "profile :: Query Unit Profile") result `shouldEqual` true
+
     serverSpec
 
     exampleSpec

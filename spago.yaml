@@ -95,6 +95,19 @@ workspace:
 package:
   name: prospero
   dependencies:
+    - debug
+    - dodo-printer
+    - fetch
+    - language-cst-parser
+    - node-fs
+    - node-process
+    - partial
+    - ref-lifted
+    - tidy-codegen
+    - yoga-fastify
+    - yoga-json
+    - yoga-om
+    - yoga-om-layer
     - aff: ">=7.0.0 <9.0.0"
     - arrays: ">=7.0.0 <8.0.0"
     - control: ">=6.0.0 <7.0.0"
@@ -114,18 +127,6 @@ package:
     - typelevel-prelude: ">=7.0.0 <8.0.0"
     - unsafe-coerce: ">=6.0.0 <7.0.0"
     - variant: ">=8.0.0 <9.0.0"
-    - ref-lifted
-    - fetch
-    - yoga-fastify
-    - yoga-json
-    - yoga-om
-    - yoga-om-layer
-    - tidy-codegen
-    - language-cst-parser
-    - dodo-printer
-    - partial
-    - node-fs
-    - node-process
   test:
     main: Test.Main
     dependencies:
