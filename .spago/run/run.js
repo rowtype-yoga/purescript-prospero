@@ -1,3 +1,3 @@
-import { main } from 'file:///Users/mark/Developer/purescript-prospero/output/Prospero.Codegen.Main/index.js'
+import { main } from 'file:///Users/mark/Developer/purescript-prospero/output/Test.Main/index.js'
 
 main()

@@ -2392,6 +2392,33 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         String.contains (String.Pattern "Mutation") result `shouldEqual` true
         String.contains (String.Pattern "addUser") result `shouldEqual` true
 
+      it "wraps described fields with Described" do
+        let result = Codegen.generateModule "Test.Gen" "type User {\n  \"\"\"The user name\"\"\"\n  name: String!\n}\ntype Query { user: User! }"
+        String.contains (String.Pattern "Described") result `shouldEqual` true
+        String.contains (String.Pattern "\"The user name\"") result `shouldEqual` true
+
+      it "wraps deprecated fields with Deprecated" do
+        let result = Codegen.generateModule "Test.Gen" "type User {\n  name: String!\n  oldName: String @deprecated(reason: \"Use name instead\")\n}\ntype Query { user: User! }"
+        String.contains (String.Pattern "Deprecated") result `shouldEqual` true
+        String.contains (String.Pattern "\"Use name instead\"") result `shouldEqual` true
+
+      it "wraps fields with both Described and Deprecated" do
+        let result = Codegen.generateModule "Test.Gen" "type User {\n  \"\"\"A short bio\"\"\"\n  bio: String @deprecated(reason: \"No longer supported\")\n}\ntype Query { user: User! }"
+        String.contains (String.Pattern "Described") result `shouldEqual` true
+        String.contains (String.Pattern "\"A short bio\"") result `shouldEqual` true
+        String.contains (String.Pattern "Deprecated") result `shouldEqual` true
+        String.contains (String.Pattern "\"No longer supported\"") result `shouldEqual` true
+
+      it "does not add metadata wrappers for plain fields" do
+        let result = Codegen.generateModule "Test.Gen" "type User { name: String! }\ntype Query { user: User! }"
+        String.contains (String.Pattern "# Described") result `shouldEqual` false
+        String.contains (String.Pattern "# Deprecated") result `shouldEqual` false
+
+      it "wraps described query fields in schema" do
+        let result = Codegen.generateModule "Test.Gen" "type Query {\n  \"\"\"Get greeting\"\"\"\n  hello: String!\n}"
+        String.contains (String.Pattern "Described") result `shouldEqual` true
+        String.contains (String.Pattern "\"Get greeting\"") result `shouldEqual` true
+
     serverSpec
 
     exampleSpec
