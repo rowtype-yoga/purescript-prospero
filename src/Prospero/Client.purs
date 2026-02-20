@@ -1263,6 +1263,46 @@ else instance
   ) =>
   ParseGqlChildByKind kind a sym paramsIn (Record nestedRow) paramsOut rest
 
+-- Lowercase the first character of a Symbol: "User" -> "user"
+class LowercaseFirst (input :: Symbol) (output :: Symbol) | input -> output
+
+instance
+  ( Symbol.Cons h t input
+  , LowercaseChar h lh
+  , Symbol.Append lh t output
+  ) =>
+  LowercaseFirst input output
+
+class LowercaseChar (upper :: Symbol) (lower :: Symbol) | upper -> lower
+
+instance LowercaseChar "A" "a"
+else instance LowercaseChar "B" "b"
+else instance LowercaseChar "C" "c"
+else instance LowercaseChar "D" "d"
+else instance LowercaseChar "E" "e"
+else instance LowercaseChar "F" "f"
+else instance LowercaseChar "G" "g"
+else instance LowercaseChar "H" "h"
+else instance LowercaseChar "I" "i"
+else instance LowercaseChar "J" "j"
+else instance LowercaseChar "K" "k"
+else instance LowercaseChar "L" "l"
+else instance LowercaseChar "M" "m"
+else instance LowercaseChar "N" "n"
+else instance LowercaseChar "O" "o"
+else instance LowercaseChar "P" "p"
+else instance LowercaseChar "Q" "q"
+else instance LowercaseChar "R" "r"
+else instance LowercaseChar "S" "s"
+else instance LowercaseChar "T" "t"
+else instance LowercaseChar "U" "u"
+else instance LowercaseChar "V" "v"
+else instance LowercaseChar "W" "w"
+else instance LowercaseChar "X" "x"
+else instance LowercaseChar "Y" "y"
+else instance LowercaseChar "Z" "z"
+else instance LowercaseChar c c
+
 -- Find a union member type by its IsGql name in a Generic rep
 class FindUnionMember (typeName :: Symbol) (rep :: Type) (memberType :: Type) | typeName rep -> memberType
 
@@ -1343,12 +1383,13 @@ else instance
   , ParseFragmentTypeName afterOn typeName afterTypeName
   , FindUnionMember typeName rep memberType
   , ChildRecord memberType memberName memberInner
+  , LowercaseFirst memberName lcMemberName
   , RowToList memberInner memberInnerRL
   , SkipSpaces afterTypeName rest
   , ParseGqlUnionBrace rest memberName memberInnerRL paramsIn fragmentRL paramsAfterFrag afterBrace
   , ListToRow fragmentRL fragmentRow
   , SkipSpaces afterBrace rest2
-  , ParseGqlUnionNested rest2 rep (RL.Cons memberName (Record fragmentRow) accRL) paramsAfterFrag outRL paramsOut restOut
+  , ParseGqlUnionNested rest2 rep (RL.Cons lcMemberName (Record fragmentRow) accRL) paramsAfterFrag outRL paramsOut restOut
   ) =>
   ParseGqlUnionNestedGo "." tail rep accRL paramsIn outRL paramsOut restOut
 

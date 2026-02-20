@@ -282,7 +282,9 @@ var parseGqlUnionNestedGo$34$dot$34 = function () {
                             return function () {
                                 return function () {
                                     return function () {
-                                        return {};
+                                        return function () {
+                                            return {};
+                                        };
                                     };
                                 };
                             };
@@ -965,6 +967,40 @@ var matchOrContinue = function () {
     return {};
 };
 var matchOrContinue1 = {};
+var lowercaseFirst = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
+var lowercaseChar$34Z$34$34z$34 = {};
+var lowercaseChar$34Y$34$34y$34 = {};
+var lowercaseChar$34X$34$34x$34 = {};
+var lowercaseChar$34W$34$34w$34 = {};
+var lowercaseChar$34V$34$34v$34 = {};
+var lowercaseChar$34U$34$34u$34 = {};
+var lowercaseChar$34T$34$34t$34 = {};
+var lowercaseChar$34S$34$34s$34 = {};
+var lowercaseChar$34R$34$34r$34 = {};
+var lowercaseChar$34Q$34$34q$34 = {};
+var lowercaseChar$34P$34$34p$34 = {};
+var lowercaseChar$34O$34$34o$34 = {};
+var lowercaseChar$34N$34$34n$34 = {};
+var lowercaseChar$34M$34$34m$34 = {};
+var lowercaseChar$34L$34$34l$34 = {};
+var lowercaseChar$34K$34$34k$34 = {};
+var lowercaseChar$34J$34$34j$34 = {};
+var lowercaseChar$34I$34$34i$34 = {};
+var lowercaseChar$34H$34$34h$34 = {};
+var lowercaseChar$34G$34$34g$34 = {};
+var lowercaseChar$34F$34$34f$34 = {};
+var lowercaseChar$34E$34$34e$34 = {};
+var lowercaseChar$34D$34$34d$34 = {};
+var lowercaseChar$34C$34$34c$34 = {};
+var lowercaseChar$34B$34$34b$34 = {};
+var lowercaseChar$34A$34$34a$34 = {};
+var lowercaseChar = {};
 var findUnionMemberSum = function () {
     return {};
 };
@@ -1079,9 +1115,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $444 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($445) {
-        return $foreign.jsonToGraphQLArgs($444($445));
+    var $472 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($473) {
+        return $foreign.jsonToGraphQLArgs($472($473));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1510,6 +1546,34 @@ export {
     parseGqlChildByKindUnionG,
     parseGqlChildByKindUnitRe,
     parseGqlChildByKindRecord,
+    lowercaseFirst,
+    lowercaseChar$34A$34$34a$34,
+    lowercaseChar$34B$34$34b$34,
+    lowercaseChar$34C$34$34c$34,
+    lowercaseChar$34D$34$34d$34,
+    lowercaseChar$34E$34$34e$34,
+    lowercaseChar$34F$34$34f$34,
+    lowercaseChar$34G$34$34g$34,
+    lowercaseChar$34H$34$34h$34,
+    lowercaseChar$34I$34$34i$34,
+    lowercaseChar$34J$34$34j$34,
+    lowercaseChar$34K$34$34k$34,
+    lowercaseChar$34L$34$34l$34,
+    lowercaseChar$34M$34$34m$34,
+    lowercaseChar$34N$34$34n$34,
+    lowercaseChar$34O$34$34o$34,
+    lowercaseChar$34P$34$34p$34,
+    lowercaseChar$34Q$34$34q$34,
+    lowercaseChar$34R$34$34r$34,
+    lowercaseChar$34S$34$34s$34,
+    lowercaseChar$34T$34$34t$34,
+    lowercaseChar$34U$34$34u$34,
+    lowercaseChar$34V$34$34v$34,
+    lowercaseChar$34W$34$34w$34,
+    lowercaseChar$34X$34$34x$34,
+    lowercaseChar$34Y$34$34y$34,
+    lowercaseChar$34Z$34$34z$34,
+    lowercaseChar,
     findUnionMemberConstructo,
     findUnionMemberSum,
     findUnionMember,

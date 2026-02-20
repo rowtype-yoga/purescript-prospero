@@ -9,7 +9,7 @@ import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Maybe (Maybe(..))
 import Data.Newtype (un)
 import Data.String (Pattern(..), contains, toLower)
-import Prospero.Client.GqlUnion as GqlUnion
+import Prospero.Client.GqlUnion (match, on, case_)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Exception (Error, throwException)
@@ -64,7 +64,7 @@ exampleSpec = describe "Example app" do
       r <- runQuery @Schema @"""search(term: "alice") { ... on User { name } ... on Post { name } }""" url {}
       case recoverPartialSuccess r of
         Just { result: d } ->
-          let userName = GqlUnion.match { "User": _.name, "Post": _.name }
+          let userName = match { user: _.name, post: _.name }
           in (map userName d.search) `shouldEqual` [ "Alice" ]
         Nothing -> fail "expected Success"
 
@@ -76,9 +76,9 @@ exampleSpec = describe "Example app" do
         Just { result: d } ->
           let
             userName =
-              GqlUnion.case_
-                # GqlUnion.on @"User" _.name
-                # GqlUnion.on @"Post" _.name
+              case_
+                # on @"user" _.name
+                # on @"post" _.name
           in (map userName d.search) `shouldEqual` [ "Alice" ]
         Nothing -> fail "expected Success"
 

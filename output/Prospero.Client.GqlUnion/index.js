@@ -5,6 +5,9 @@ import * as Control_Bind from "../Control.Bind/index.js";
 import * as Control_Monad_Except_Trans from "../Control.Monad.Except.Trans/index.js";
 import * as Data_Identity from "../Data.Identity/index.js";
 import * as Data_List_Types from "../Data.List.Types/index.js";
+import * as Data_Maybe from "../Data.Maybe/index.js";
+import * as Data_String_CodeUnits from "../Data.String.CodeUnits/index.js";
+import * as Data_String_Common from "../Data.String.Common/index.js";
 import * as Data_Symbol from "../Data.Symbol/index.js";
 import * as Data_Variant from "../Data.Variant/index.js";
 import * as Foreign from "../Foreign/index.js";
@@ -12,14 +15,14 @@ import * as Foreign_Index from "../Foreign.Index/index.js";
 import * as Type_Proxy from "../Type.Proxy/index.js";
 import * as Yoga_JSON from "../Yoga.JSON/index.js";
 var fail = /* #__PURE__ */ Foreign.fail(Data_Identity.monadIdentity);
+var on1 = /* #__PURE__ */ Data_Variant.on();
+var match1 = /* #__PURE__ */ Data_Variant.match()()();
 var alt = /* #__PURE__ */ Control_Alt.alt(/* #__PURE__ */ Control_Monad_Except_Trans.altExceptT(Data_List_Types.semigroupNonEmptyList)(Data_Identity.monadIdentity));
 var bind = /* #__PURE__ */ Control_Bind.bind(/* #__PURE__ */ Control_Monad_Except_Trans.bindExceptT(Data_Identity.monadIdentity));
 var readProp = /* #__PURE__ */ Foreign_Index.readProp(Data_Identity.monadIdentity);
 var readImpl = /* #__PURE__ */ Yoga_JSON.readImpl(Yoga_JSON.readForeignString);
 var pure = /* #__PURE__ */ Control_Applicative.pure(/* #__PURE__ */ Control_Monad_Except_Trans.applicativeExceptT(Data_Identity.monadIdentity));
 var inj = /* #__PURE__ */ Data_Variant.inj();
-var on1 = /* #__PURE__ */ Data_Variant.on();
-var match1 = /* #__PURE__ */ Data_Variant.match()()();
 var GqlUnion = function (x) {
     return x;
 };
@@ -48,41 +51,14 @@ var readForeignGqlUnion = function () {
         };
     };
 };
-var readGqlUnionCons = function (dictIsSymbol) {
-    var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
-    var inj1 = inj(dictIsSymbol);
-    return function (dictReadForeign) {
-        var readImpl1 = Yoga_JSON.readImpl(dictReadForeign);
-        return function () {
-            return function (dictReadGqlUnion) {
-                var readGqlUnionImpl1 = readGqlUnionImpl(dictReadGqlUnion);
-                return {
-                    readGqlUnionImpl: function (v) {
-                        return function (o) {
-                            return alt(readGqlUnionImpl1(Type_Proxy["Proxy"].value)(o))(bind(bind(readProp("__typename")(o))(readImpl))(function (typeName) {
-                                var $41 = typeName === reflectSymbol(Type_Proxy["Proxy"].value);
-                                if ($41) {
-                                    return bind(readImpl1(o))(function (v1) {
-                                        return pure(inj1(Type_Proxy["Proxy"].value)(v1));
-                                    });
-                                };
-                                return fail(new Foreign.ForeignError("__typename did not match " + reflectSymbol(Type_Proxy["Proxy"].value)));
-                            }));
-                        };
-                    }
-                };
-            };
-        };
-    };
-};
 var on = function () {
     return function (dictIsSymbol) {
         var on2 = on1(dictIsSymbol);
         return function (f) {
             return function (g) {
                 return function (v) {
-                    return on2(Type_Proxy["Proxy"].value)(f)(function ($49) {
-                        return g(GqlUnion($49));
+                    return on2(Type_Proxy["Proxy"].value)(f)(function ($54) {
+                        return g(GqlUnion($54));
                     })(v);
                 };
             };
@@ -95,6 +71,43 @@ var match = function () {
             return function (handlers) {
                 return function (v) {
                     return match1(handlers)(v);
+                };
+            };
+        };
+    };
+};
+var lowercaseFirst = function (s) {
+    var v = Data_String_CodeUnits.uncons(s);
+    if (v instanceof Data_Maybe.Nothing) {
+        return s;
+    };
+    if (v instanceof Data_Maybe.Just) {
+        return Data_String_Common.toLower(Data_String_CodeUnits.singleton(v.value0.head)) + v.value0.tail;
+    };
+    throw new Error("Failed pattern match at Prospero.Client.GqlUnion (line 30, column 20 - line 32, column 69): " + [ v.constructor.name ]);
+};
+var readGqlUnionCons = function (dictIsSymbol) {
+    var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
+    var inj1 = inj(dictIsSymbol);
+    return function (dictReadForeign) {
+        var readImpl1 = Yoga_JSON.readImpl(dictReadForeign);
+        return function () {
+            return function (dictReadGqlUnion) {
+                var readGqlUnionImpl1 = readGqlUnionImpl(dictReadGqlUnion);
+                return {
+                    readGqlUnionImpl: function (v) {
+                        return function (o) {
+                            return alt(readGqlUnionImpl1(Type_Proxy["Proxy"].value)(o))(bind(bind(readProp("__typename")(o))(readImpl))(function (typeName) {
+                                var $51 = lowercaseFirst(typeName) === reflectSymbol(Type_Proxy["Proxy"].value);
+                                if ($51) {
+                                    return bind(readImpl1(o))(function (v1) {
+                                        return pure(inj1(Type_Proxy["Proxy"].value)(v1));
+                                    });
+                                };
+                                return fail(new Foreign.ForeignError("__typename did not match " + reflectSymbol(Type_Proxy["Proxy"].value)));
+                            }));
+                        };
+                    }
                 };
             };
         };

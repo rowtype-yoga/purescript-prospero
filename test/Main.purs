@@ -2132,14 +2132,14 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let
           _ =
             Client.selection @UnionQueries @"search(term: $term) { ... on Human { homePlanet } ... on Droid { primaryFunction } }"
-              :: Client.Selection UnionQueries { search :: Array (Client.GqlUnion ("Human" :: { homePlanet :: String }, "Droid" :: { primaryFunction :: String })) } (term :: String)
+              :: Client.Selection UnionQueries { search :: Array (Client.GqlUnion (human :: { homePlanet :: String }, droid :: { primaryFunction :: String })) } (term :: String)
         pure unit
 
       it "union with same-shape branches produces GqlUnion" do
         let
           _ =
             Client.selection @UnionQueries @"search(term: $term) { ... on Human { name } ... on Droid { name } }"
-              :: Client.Selection UnionQueries { search :: Array (Client.GqlUnion ("Human" :: { name :: String }, "Droid" :: { name :: String })) } (term :: String)
+              :: Client.Selection UnionQueries { search :: Array (Client.GqlUnion (human :: { name :: String }, droid :: { name :: String })) } (term :: String)
         pure unit
 
       it "union with single branch compiles" do
@@ -2215,7 +2215,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let
           _ =
             Client.selection @UnionQueries @"search(term: \"hello\") { ... on Human { name } ... on Droid { primaryFunction } }"
-              :: Client.Selection UnionQueries { search :: Array (Client.GqlUnion ("Human" :: { name :: String }, "Droid" :: { primaryFunction :: String })) } ()
+              :: Client.Selection UnionQueries { search :: Array (Client.GqlUnion (human :: { name :: String }, droid :: { primaryFunction :: String })) } ()
         pure unit
 
       it "string literal with spaces inside" do

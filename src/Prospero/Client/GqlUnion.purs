@@ -10,6 +10,9 @@ import Prelude
 
 import Control.Alt ((<|>))
 import Data.Newtype (class Newtype)
+import Data.Maybe (Maybe(..))
+import Data.String.CodeUnits as SCU
+import Data.String.Common (toLower) as String
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Data.Variant (Variant, inj)
 import Data.Variant (case_, match, on) as Variant
@@ -22,6 +25,11 @@ import Prim.RowList as RL
 import Prim.RowList (class RowToList)
 import Type.Proxy (Proxy(..))
 import Yoga.JSON (class ReadForeign, readImpl)
+
+lowercaseFirst :: String -> String
+lowercaseFirst s = case SCU.uncons s of
+  Nothing -> s
+  Just { head: c, tail } -> String.toLower (SCU.singleton c) <> tail
 
 newtype GqlUnion (row :: Row Type) = GqlUnion (Variant row)
 
@@ -73,7 +81,7 @@ instance
   readGqlUnionImpl _ o =
     readGqlUnionImpl (Proxy :: _ tail) o <|> do
       typeName <- F.readProp "__typename" o >>= readImpl
-      if typeName == reflectSymbol (Proxy :: _ name) then do
+      if lowercaseFirst typeName == reflectSymbol (Proxy :: _ name) then do
         value :: ty <- readImpl o
         pure (GqlUnion (inj (Proxy :: _ name) value))
       else
