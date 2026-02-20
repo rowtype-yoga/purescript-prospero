@@ -160,12 +160,12 @@ var typeRefToType = function (ref) {
     if (v === "LIST") {
         var v1 = refOfType(ref);
         if (v1 instanceof Data_Maybe.Just) {
-            return Tidy_Codegen.typeApp(typeCtor("Array"))([ typeRefToType(v1.value0) ]);
+            return Tidy_Codegen.typeApp(typeCtor("Maybe"))([ Tidy_Codegen.typeApp(typeCtor("Array"))([ typeRefToType(v1.value0) ]) ]);
         };
         if (v1 instanceof Data_Maybe.Nothing) {
-            return Tidy_Codegen.typeApp(typeCtor("Array"))([ typeCtor("Unit") ]);
+            return Tidy_Codegen.typeApp(typeCtor("Maybe"))([ Tidy_Codegen.typeApp(typeCtor("Array"))([ typeCtor("Unit") ]) ]);
         };
-        throw new Error("Failed pattern match at Prospero.Codegen (line 109, column 13 - line 111, column 62): " + [ v1.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Codegen (line 109, column 13 - line 111, column 93): " + [ v1.constructor.name ]);
     };
     return Tidy_Codegen.typeApp(typeCtor("Maybe"))([ namedType(ref) ]);
 };

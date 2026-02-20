@@ -107,8 +107,8 @@ typeRefToType ref = unsafePartial case refKind ref of
     Just inner -> nonNullType inner
     Nothing -> typeCtor "Unit"
   "LIST" -> case refOfType ref of
-    Just inner -> typeApp (typeCtor "Array") [ typeRefToType inner ]
-    Nothing -> typeApp (typeCtor "Array") [ typeCtor "Unit" ]
+    Just inner -> typeApp (typeCtor "Maybe") [ typeApp (typeCtor "Array") [ typeRefToType inner ] ]
+    Nothing -> typeApp (typeCtor "Maybe") [ typeApp (typeCtor "Array") [ typeCtor "Unit" ] ]
   _ -> typeApp (typeCtor "Maybe") [ namedType ref ]
   where
   nonNullType inner = unsafePartial case refKind inner of

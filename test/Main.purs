@@ -2409,6 +2409,28 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         , "type Query { role: Role! }"
         ]
 
+      golden "float-and-boolean" $ Codegen.generateModule "Test.Gen"
+        "type Query { price: Float!, rating: Float, active: Boolean!, published: Boolean }"
+
+      golden "keyword-fields" $ Codegen.generateModule "Test.Gen" $ joinWith "\n"
+        [ "type User { type: String!, data: Int!, class: Boolean! }"
+        , "type Query { user: User! }"
+        ]
+
+      golden "list-nullability-variants" $ Codegen.generateModule "Test.Gen" $ joinWith "\n"
+        [ "type Query {"
+        , "  a: [String!]!"
+        , "  b: [String]!"
+        , "  c: [String!]"
+        , "  d: [String]"
+        , "}"
+        ]
+
+      golden "recursive-type" $ Codegen.generateModule "Test.Gen" $ joinWith "\n"
+        [ "type TreeNode { value: String!, children: [TreeNode!]! }"
+        , "type Query { root: TreeNode! }"
+        ]
+
     serverSpec
 
     exampleSpec

@@ -12,4 +12,4 @@ import Prospero.Scalars (ID)
 import Prospero.Schema (genericFromInputValue, newtypeFromInputValue)
 import Type.Function (type (#))
 
-type Schema = { tags :: Query Unit (Array (Maybe String)) }
+type Schema = { tags :: Query Unit (Maybe (Array (Maybe String))) }
