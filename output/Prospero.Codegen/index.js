@@ -71,7 +71,7 @@ var wrapMetadata = function (meta) {
             if (meta.description instanceof Data_Maybe.Nothing) {
                 return [  ];
             };
-            throw new Error("Failed pattern match at Prospero.Codegen (line 153, column 11 - line 155, column 26): " + [ meta.description.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Codegen (line 172, column 11 - line 174, column 26): " + [ meta.description.constructor.name ]);
         })() ]);
         var v = Data_Array["null"](ops);
         if (v) {
@@ -80,7 +80,7 @@ var wrapMetadata = function (meta) {
         if (!v) {
             return Tidy_Codegen.typeOp(baseType)(ops);
         };
-        throw new Error("Failed pattern match at Prospero.Codegen (line 157, column 3 - line 159, column 33): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Codegen (line 176, column 3 - line 178, column 33): " + [ v.constructor.name ]);
     };
 };
 var wrapInputMetadata = function (iv) {
@@ -96,17 +96,6 @@ var wrapFieldMetadata = function (f) {
         isDeprecated: f.isDeprecated,
         deprecationReason: f.deprecationReason
     });
-};
-var wrapDefaulted = function (iv) {
-    return function (baseType) {
-        if (iv.defaultValue instanceof Data_Maybe.Just) {
-            return Tidy_Codegen.typeApp(typeCtor("Defaulted"))([ Tidy_Codegen.typeString(iv.defaultValue.value0), baseType ]);
-        };
-        if (iv.defaultValue instanceof Data_Maybe.Nothing) {
-            return baseType;
-        };
-        throw new Error("Failed pattern match at Prospero.Codegen (line 136, column 43 - line 138, column 22): " + [ iv.defaultValue.constructor.name ]);
-    };
 };
 var refOfType = function (r) {
     return r.ofType;
@@ -180,6 +169,68 @@ var typeRefToType = function (ref) {
     };
     return Tidy_Codegen.typeApp(typeCtor("Maybe"))([ namedType(ref) ]);
 };
+var namedTypeRef = function (r) {
+    var v = refName(r);
+    if (v instanceof Data_Maybe.Just && v.value0 === "String") {
+        return typeCtor("String");
+    };
+    if (v instanceof Data_Maybe.Just && v.value0 === "Int") {
+        return typeCtor("Int");
+    };
+    if (v instanceof Data_Maybe.Just && v.value0 === "Float") {
+        return typeCtor("Number");
+    };
+    if (v instanceof Data_Maybe.Just && v.value0 === "Boolean") {
+        return typeCtor("Boolean");
+    };
+    if (v instanceof Data_Maybe.Just && v.value0 === "ID") {
+        return typeCtor("ID");
+    };
+    if (v instanceof Data_Maybe.Just) {
+        return typeCtor(v.value0);
+    };
+    if (v instanceof Data_Maybe.Nothing) {
+        return typeCtor("Unit");
+    };
+    throw new Error("Failed pattern match at Prospero.Codegen (line 150, column 32 - line 157, column 29): " + [ v.constructor.name ]);
+};
+var nonNullTypeRef = function ($copy_ref) {
+    var $tco_done = false;
+    var $tco_result;
+    function $tco_loop(ref) {
+        var v = refKind(ref);
+        if (v === "NON_NULL") {
+            var v1 = refOfType(ref);
+            if (v1 instanceof Data_Maybe.Just) {
+                $copy_ref = v1.value0;
+                return;
+            };
+            if (v1 instanceof Data_Maybe.Nothing) {
+                $tco_done = true;
+                return typeCtor("Unit");
+            };
+            throw new Error("Failed pattern match at Prospero.Codegen (line 141, column 17 - line 143, column 31): " + [ v1.constructor.name ]);
+        };
+        if (v === "LIST") {
+            var v1 = refOfType(ref);
+            if (v1 instanceof Data_Maybe.Just) {
+                $tco_done = true;
+                return Tidy_Codegen.typeApp(typeCtor("Array"))([ typeRefToType(v1.value0) ]);
+            };
+            if (v1 instanceof Data_Maybe.Nothing) {
+                $tco_done = true;
+                return Tidy_Codegen.typeApp(typeCtor("Array"))([ typeCtor("Unit") ]);
+            };
+            throw new Error("Failed pattern match at Prospero.Codegen (line 144, column 13 - line 146, column 62): " + [ v1.constructor.name ]);
+        };
+        $tco_done = true;
+        return namedTypeRef(ref);
+    };
+    while (!$tco_done) {
+        $tco_result = $tco_loop($copy_ref);
+    };
+    return $tco_result;
+};
 var inputValueTypeRef = function (iv) {
     return iv.type;
 };
@@ -201,13 +252,20 @@ var isBuiltin = function (name) {
     return elem(name)(builtinTypes);
 };
 var argsToType = function (args) {
-    var $104 = Data_Array["null"](args);
-    if ($104) {
+    var argToField = function (arg) {
+        if (arg.defaultValue instanceof Data_Maybe.Just) {
+            return new Data_Tuple.Tuple(arg.name, Tidy_Codegen.typeApp(typeCtor("Defaulted"))([ Tidy_Codegen.typeString(arg.defaultValue.value0), nonNullTypeRef(inputValueTypeRef(arg)) ]));
+        };
+        if (arg.defaultValue instanceof Data_Maybe.Nothing) {
+            return new Data_Tuple.Tuple(arg.name, typeRefToType(inputValueTypeRef(arg)));
+        };
+        throw new Error("Failed pattern match at Prospero.Codegen (line 135, column 34 - line 137, column 70): " + [ arg.defaultValue.constructor.name ]);
+    };
+    var $120 = Data_Array["null"](args);
+    if ($120) {
         return typeCtor("Unit");
     };
-    return typeRecord(mapFlipped(args)(function (arg) {
-        return new Data_Tuple.Tuple(arg.name, wrapDefaulted(arg)(typeRefToType(inputValueTypeRef(arg))));
-    }))(Data_Maybe.Nothing.value);
+    return typeRecord(mapFlipped(args)(argToField))(Data_Maybe.Nothing.value);
 };
 var generateModule = function (moduleName) {
     return function (sdl) {
@@ -258,54 +316,54 @@ var generateModule = function (moduleName) {
             if (t.name instanceof Data_Maybe.Nothing) {
                 return false;
             };
-            throw new Error("Failed pattern match at Prospero.Codegen (line 170, column 53 - line 172, column 25): " + [ t.name.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Codegen (line 189, column 53 - line 191, column 25): " + [ t.name.constructor.name ]);
         })(schema.types);
         var scalars = Data_Array.filter((function () {
-            var $120 = eq("SCALAR");
-            return function ($121) {
-                return $120((function (v) {
+            var $136 = eq("SCALAR");
+            return function ($137) {
+                return $136((function (v) {
                     return v.kind;
-                })($121));
+                })($137));
             };
         })())(userTypes);
         var enums = Data_Array.filter((function () {
-            var $122 = eq("ENUM");
-            return function ($123) {
-                return $122((function (v) {
+            var $138 = eq("ENUM");
+            return function ($139) {
+                return $138((function (v) {
                     return v.kind;
-                })($123));
+                })($139));
             };
         })())(userTypes);
         var objects = Data_Array.filter((function () {
-            var $124 = eq("OBJECT");
-            return function ($125) {
-                return $124((function (v) {
+            var $140 = eq("OBJECT");
+            return function ($141) {
+                return $140((function (v) {
                     return v.kind;
-                })($125));
+                })($141));
             };
         })())(userTypes);
         var unions = Data_Array.filter((function () {
-            var $126 = eq("UNION");
-            return function ($127) {
-                return $126((function (v) {
+            var $142 = eq("UNION");
+            return function ($143) {
+                return $142((function (v) {
                     return v.kind;
-                })($127));
+                })($143));
             };
         })())(userTypes);
         var inputObjects = Data_Array.filter((function () {
-            var $128 = eq("INPUT_OBJECT");
-            return function ($129) {
-                return $128((function (v) {
+            var $144 = eq("INPUT_OBJECT");
+            return function ($145) {
+                return $144((function (v) {
                     return v.kind;
-                })($129));
+                })($145));
             };
         })())(userTypes);
         var interfaces = Data_Array.filter((function () {
-            var $130 = eq("INTERFACE");
-            return function ($131) {
-                return $130((function (v) {
+            var $146 = eq("INTERFACE");
+            return function ($147) {
+                return $146((function (v) {
                     return v.kind;
-                })($131));
+                })($147));
             };
         })())(userTypes);
         var queryType = Data_Array.find(function (t) {
@@ -350,7 +408,7 @@ var generateModule = function (moduleName) {
                                                                                                     if (t.name instanceof Data_Maybe.Nothing) {
                                                                                                         return pure(Data_Unit.unit);
                                                                                                     };
-                                                                                                    throw new Error("Failed pattern match at Prospero.Codegen (line 209, column 29 - line 214, column 27): " + [ t.name.constructor.name ]);
+                                                                                                    throw new Error("Failed pattern match at Prospero.Codegen (line 228, column 29 - line 233, column 27): " + [ t.name.constructor.name ]);
                                                                                                 }))(function () {
                                                                                                     return discard(traverse_(enums)(function (t) {
                                                                                                         if (t.name instanceof Data_Maybe.Just) {
@@ -377,7 +435,7 @@ var generateModule = function (moduleName) {
                                                                                                         if (t.name instanceof Data_Maybe.Nothing) {
                                                                                                             return pure(Data_Unit.unit);
                                                                                                         };
-                                                                                                        throw new Error("Failed pattern match at Prospero.Codegen (line 217, column 27 - line 232, column 27): " + [ t.name.constructor.name ]);
+                                                                                                        throw new Error("Failed pattern match at Prospero.Codegen (line 236, column 27 - line 251, column 27): " + [ t.name.constructor.name ]);
                                                                                                     }))(function () {
                                                                                                         return discard(traverse_(objects)(function (t) {
                                                                                                             if (t.name instanceof Data_Maybe.Just) {
@@ -394,7 +452,7 @@ var generateModule = function (moduleName) {
                                                                                                             if (t.name instanceof Data_Maybe.Nothing) {
                                                                                                                 return pure(Data_Unit.unit);
                                                                                                             };
-                                                                                                            throw new Error("Failed pattern match at Prospero.Codegen (line 235, column 29 - line 242, column 27): " + [ t.name.constructor.name ]);
+                                                                                                            throw new Error("Failed pattern match at Prospero.Codegen (line 254, column 29 - line 261, column 27): " + [ t.name.constructor.name ]);
                                                                                                         }))(function () {
                                                                                                             return discard(traverse_(inputObjects)(function (t) {
                                                                                                                 if (t.name instanceof Data_Maybe.Just) {
@@ -413,7 +471,7 @@ var generateModule = function (moduleName) {
                                                                                                                 if (t.name instanceof Data_Maybe.Nothing) {
                                                                                                                     return pure(Data_Unit.unit);
                                                                                                                 };
-                                                                                                                throw new Error("Failed pattern match at Prospero.Codegen (line 245, column 34 - line 254, column 27): " + [ t.name.constructor.name ]);
+                                                                                                                throw new Error("Failed pattern match at Prospero.Codegen (line 264, column 34 - line 273, column 27): " + [ t.name.constructor.name ]);
                                                                                                             }))(function () {
                                                                                                                 return discard(traverse_(interfaces)(function (t) {
                                                                                                                     if (t.name instanceof Data_Maybe.Just) {
@@ -430,7 +488,7 @@ var generateModule = function (moduleName) {
                                                                                                                     if (t.name instanceof Data_Maybe.Nothing) {
                                                                                                                         return pure(Data_Unit.unit);
                                                                                                                     };
-                                                                                                                    throw new Error("Failed pattern match at Prospero.Codegen (line 257, column 32 - line 264, column 27): " + [ t.name.constructor.name ]);
+                                                                                                                    throw new Error("Failed pattern match at Prospero.Codegen (line 276, column 32 - line 283, column 27): " + [ t.name.constructor.name ]);
                                                                                                                 }))(function () {
                                                                                                                     return discard(traverse_(unions)(function (t) {
                                                                                                                         if (t.name instanceof Data_Maybe.Just) {
@@ -449,7 +507,7 @@ var generateModule = function (moduleName) {
                                                                                                                         if (t.name instanceof Data_Maybe.Nothing) {
                                                                                                                             return pure(Data_Unit.unit);
                                                                                                                         };
-                                                                                                                        throw new Error("Failed pattern match at Prospero.Codegen (line 267, column 28 - line 274, column 27): " + [ t.name.constructor.name ]);
+                                                                                                                        throw new Error("Failed pattern match at Prospero.Codegen (line 286, column 28 - line 293, column 27): " + [ t.name.constructor.name ]);
                                                                                                                     }))(function () {
                                                                                                                         var schemaFields = Data_Array.concat([ Data_Maybe.maybe([  ])(rootFields(gqlQuery)(true))(queryType), Data_Maybe.maybe([  ])(rootFields(gqlMutation)(true))(mutationType), Data_Maybe.maybe([  ])(rootFields(gqlSubscription)(false))(subscriptionType) ]);
                                                                                                                         return writeAndExport(declType("Schema")([  ])(typeRecord(schemaFields)(Data_Maybe.Nothing.value)));

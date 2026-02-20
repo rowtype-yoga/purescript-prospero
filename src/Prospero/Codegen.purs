@@ -130,12 +130,31 @@ typeRefToType ref = unsafePartial case refKind ref of
 argsToType :: forall e. Array IInputValue -> CST.Type e
 argsToType args = unsafePartial
   if Array.null args then typeCtor "Unit"
-  else typeRecord (args <#> \arg -> Tuple arg.name (wrapDefaulted arg (typeRefToType (inputValueTypeRef arg)))) Nothing
+  else typeRecord (args <#> argToField) Nothing
+  where
+  argToField arg = unsafePartial case arg.defaultValue of
+    Just value -> Tuple arg.name (typeApp (typeCtor "Defaulted") [ typeString value, nonNullTypeRef (inputValueTypeRef arg) ])
+    Nothing -> Tuple arg.name (typeRefToType (inputValueTypeRef arg))
 
-wrapDefaulted :: forall e. IInputValue -> CST.Type e -> CST.Type e
-wrapDefaulted iv baseType = unsafePartial case iv.defaultValue of
-  Just value -> typeApp (typeCtor "Defaulted") [ typeString value, baseType ]
-  Nothing -> baseType
+nonNullTypeRef :: forall e. TypeRef -> CST.Type e
+nonNullTypeRef ref = unsafePartial case refKind ref of
+  "NON_NULL" -> case refOfType ref of
+    Just inner -> nonNullTypeRef inner
+    Nothing -> typeCtor "Unit"
+  "LIST" -> case refOfType ref of
+    Just inner -> typeApp (typeCtor "Array") [ typeRefToType inner ]
+    Nothing -> typeApp (typeCtor "Array") [ typeCtor "Unit" ]
+  _ -> namedTypeRef ref
+
+namedTypeRef :: forall e. TypeRef -> CST.Type e
+namedTypeRef r = unsafePartial case refName r of
+  Just "String" -> typeCtor "String"
+  Just "Int" -> typeCtor "Int"
+  Just "Float" -> typeCtor "Number"
+  Just "Boolean" -> typeCtor "Boolean"
+  Just "ID" -> typeCtor "ID"
+  Just n -> typeCtor n
+  Nothing -> typeCtor "Unit"
 
 wrapFieldMetadata :: forall e. IField -> CST.Type e -> CST.Type e
 wrapFieldMetadata f = wrapMetadata { description: f.description, isDeprecated: f.isDeprecated, deprecationReason: f.deprecationReason }

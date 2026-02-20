@@ -14,6 +14,5 @@ import Type.Function (type (#))
 
 type Schema =
   { search ::
-      Query { query :: String, limit :: Defaulted "10" (Maybe Int), offset :: Maybe Int }
-        (Array String)
+      Query { query :: String, limit :: Defaulted "10" Int, offset :: Maybe Int } (Array String)
   }
