@@ -2431,6 +2431,9 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         , "type Query { root: TreeNode! }"
         ]
 
+      golden "default-args" $ Codegen.generateModule "Test.Gen"
+        "type Query { search(query: String!, limit: Int = 10, offset: Int): [String!]! }"
+
     serverSpec
 
     exampleSpec
