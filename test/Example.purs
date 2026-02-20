@@ -4,13 +4,12 @@ module Test.Example
 
 import Prelude
 
-import Data.Array (filter, head, snoc, mapMaybe)
+import Data.Array (filter, head, snoc)
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Maybe (Maybe(..))
 import Data.Newtype (un)
 import Data.String (Pattern(..), contains, toLower)
-import Data.Variant as Variant
-import Type.Proxy (Proxy(..))
+import Prospero.Client (matchUnion)
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Exception (Error, throwException)
@@ -74,12 +73,8 @@ exampleSpec = describe "Example app" do
       r <- runQuery @Schema @"""search(term: "alice") { ... on User { name } ... on Post { title, name } }""" url {}
       case recoverPartialSuccess r of
         Just { result: d } ->
-          let
-            userName (GqlUnion v) =
-              v # Variant.on (Proxy :: _ "User") (Just <<< _.name)
-                  (Variant.on (Proxy :: _ "Post") (Just <<< _.name) (const Nothing))
-          in
-            (mapMaybe userName d.search) `shouldEqual` [ "Alice" ]
+          let userName = matchUnion { "User": _.name, "Post": _.name }
+          in (map userName d.search) `shouldEqual` [ "Alice" ]
         Nothing -> fail "expected Success"
 
   where

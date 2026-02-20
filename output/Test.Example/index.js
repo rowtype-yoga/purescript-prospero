@@ -14,7 +14,6 @@ import * as Data_Semigroup from "../Data.Semigroup/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_String_CodeUnits from "../Data.String.CodeUnits/index.js";
 import * as Data_String_Common from "../Data.String.Common/index.js";
-import * as Data_Variant from "../Data.Variant/index.js";
 import * as Effect_Aff from "../Effect.Aff/index.js";
 import * as Effect_Class from "../Effect.Class/index.js";
 import * as Effect_Exception from "../Effect.Exception/index.js";
@@ -32,7 +31,6 @@ import * as Ref_Lifted from "../Ref.Lifted/index.js";
 import * as Test_Example_Types from "../Test.Example.Types/index.js";
 import * as Test_Spec from "../Test.Spec/index.js";
 import * as Test_Spec_Assertions from "../Test.Spec.Assertions/index.js";
-import * as Type_Proxy from "../Type.Proxy/index.js";
 import * as Yoga_Fastify_Fastify from "../Yoga.Fastify.Fastify/index.js";
 import * as Yoga_JSON from "../Yoga.JSON/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
@@ -325,9 +323,7 @@ var runQuery3 = /* #__PURE__ */ runQuery(/* #__PURE__ */ readForeignRecord(/* #_
         return "search(term: \"alice\") { ... on User { name } ... on Post { title, name } }";
     }
 });
-var on = /* #__PURE__ */ Data_Variant.on();
-var on1 = /* #__PURE__ */ on(UserIsSymbol);
-var on2 = /* #__PURE__ */ on(PostIsSymbol);
+var matchUnion = /* #__PURE__ */ Prospero_Client.matchUnion()()();
 var userTableLayer = function (initial) {
     return Yoga_Om_Layer.makeLayer(mapFlipped($$new(initial))(function (v) {
         return {
@@ -352,10 +348,10 @@ var serverHandleErrors = function (logger) {
 var schema = function (newPostSource) {
     var users = bind(asks(function (v) {
         return v.userRepo;
-    }))(function ($935) {
+    }))(function ($932) {
         return toOm((function (v) {
             return v.findAll;
-        })($935));
+        })($932));
     });
     var user = function (v) {
         return bind(ask)(function (v1) {
@@ -384,10 +380,10 @@ var schema = function (newPostSource) {
     };
     var posts = bind(asks(function (v) {
         return v.postRepo;
-    }))(function ($936) {
+    }))(function ($933) {
         return toOm((function (v) {
             return v.findAll;
-        })($936));
+        })($933));
     });
     var hello = pure("world");
     var greeting = pure("Welcome!");
@@ -585,7 +581,7 @@ var exampleSpec = /* #__PURE__ */ (function () {
                         if (v1 instanceof Data_Maybe.Nothing) {
                             return fail("expected Success");
                         };
-                        throw new Error("Failed pattern match at Test.Example (line 54, column 7 - line 56, column 43): " + [ v1.constructor.name ]);
+                        throw new Error("Failed pattern match at Test.Example (line 53, column 7 - line 55, column 43): " + [ v1.constructor.name ]);
                     })())(function () {
                         return bind1(runQuery1(v.url)({}))(function (r2) {
                             var v1 = Prospero_Client.recoverPartialSuccess(r2);
@@ -597,7 +593,7 @@ var exampleSpec = /* #__PURE__ */ (function () {
                             if (v1 instanceof Data_Maybe.Nothing) {
                                 return fail("expected Success");
                             };
-                            throw new Error("Failed pattern match at Test.Example (line 58, column 7 - line 60, column 43): " + [ v1.constructor.name ]);
+                            throw new Error("Failed pattern match at Test.Example (line 57, column 7 - line 59, column 43): " + [ v1.constructor.name ]);
                         });
                     });
                 });
@@ -615,7 +611,7 @@ var exampleSpec = /* #__PURE__ */ (function () {
                         if (v1 instanceof Data_Maybe.Nothing) {
                             return fail("expected Success");
                         };
-                        throw new Error("Failed pattern match at Test.Example (line 66, column 7 - line 69, column 43): " + [ v1.constructor.name ]);
+                        throw new Error("Failed pattern match at Test.Example (line 65, column 7 - line 68, column 43): " + [ v1.constructor.name ]);
                     });
                 });
             })))(function () {
@@ -624,23 +620,20 @@ var exampleSpec = /* #__PURE__ */ (function () {
                         return bind1(runQuery3(v.url)({}))(function (r) {
                             var v1 = Prospero_Client.recoverPartialSuccess(r);
                             if (v1 instanceof Data_Maybe.Just) {
-                                var userName = function (v2) {
-                                    return on1(Type_Proxy["Proxy"].value)(function ($937) {
-                                        return Data_Maybe.Just.create((function (v4) {
-                                            return v4.name;
-                                        })($937));
-                                    })(on2(Type_Proxy["Proxy"].value)(function ($938) {
-                                        return Data_Maybe.Just.create((function (v4) {
-                                            return v4.name;
-                                        })($938));
-                                    })(Data_Function["const"](Data_Maybe.Nothing.value)))(v2);
-                                };
-                                return shouldEqual2(Data_Array.mapMaybe(userName)(v1.value0.result.search))([ "Alice" ]);
+                                var userName = matchUnion({
+                                    User: function (v2) {
+                                        return v2.name;
+                                    },
+                                    Post: function (v2) {
+                                        return v2.name;
+                                    }
+                                });
+                                return shouldEqual2(map2(userName)(v1.value0.result.search))([ "Alice" ]);
                             };
                             if (v1 instanceof Data_Maybe.Nothing) {
                                 return fail("expected Success");
                             };
-                            throw new Error("Failed pattern match at Test.Example (line 75, column 7 - line 83, column 43): " + [ v1.constructor.name ]);
+                            throw new Error("Failed pattern match at Test.Example (line 74, column 7 - line 78, column 43): " + [ v1.constructor.name ]);
                         });
                     });
                 }));

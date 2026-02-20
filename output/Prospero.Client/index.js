@@ -103,6 +103,7 @@ var writeForeignFieldsCons1 = /* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons({
 })(Yoga_JSON.writeForeignString);
 var writeJSON2 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ writeForeignFieldsCons1(/* #__PURE__ */ Yoga_JSON.writeForeignFieldsCons(payloadIsSymbol)(writeForeignRecord1)(writeForeignFieldsCons)()()())()()()));
 var writeJSON3 = /* #__PURE__ */ Yoga_JSON.writeJSON(/* #__PURE__ */ writeForeignRecord(/* #__PURE__ */ writeForeignFieldsCons1(writeForeignFieldsCons)()()()));
+var match = /* #__PURE__ */ Data_Variant.match()()();
 var ConnectionAck = /* #__PURE__ */ (function () {
     function ConnectionAck() {
 
@@ -1087,10 +1088,10 @@ var runSelectionWith = function (dictReadForeign) {
                                                 message: "No data returned"
                                             }));
                                         };
-                                        throw new Error("Failed pattern match at Prospero.Client (line 159, column 12 - line 163, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                        throw new Error("Failed pattern match at Prospero.Client (line 171, column 12 - line 175, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
                                     })());
                                 };
-                                throw new Error("Failed pattern match at Prospero.Client (line 156, column 3 - line 163, column 94): " + [ v2.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Client (line 168, column 3 - line 175, column 94): " + [ v2.constructor.name ]);
                             });
                         });
                     };
@@ -1112,9 +1113,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $479 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($480) {
-        return $foreign.jsonToGraphQLArgs($479($480));
+    var $485 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($486) {
+        return $foreign.jsonToGraphQLArgs($485($486));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1141,7 +1142,7 @@ var recoverPartialSuccess = function (v) {
     if (v instanceof Failure) {
         return Data_Maybe.Nothing.value;
     };
-    throw new Error("Failed pattern match at Prospero.Client (line 49, column 1 - line 49, column 110): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Client (line 51, column 1 - line 51, column 110): " + [ v.constructor.name ]);
 };
 var readGqlUnionImpl = function (dict) {
     return dict.readGqlUnionImpl;
@@ -1168,8 +1169,8 @@ var readGqlUnionCons = function (dictIsSymbol) {
                     readGqlUnionImpl: function (v) {
                         return function (o) {
                             return alt(readGqlUnionImpl1(Type_Proxy["Proxy"].value)(o))(bind2(bind2(readProp("__typename")(o))(readImpl))(function (typeName) {
-                                var $460 = typeName === reflectSymbol(Type_Proxy["Proxy"].value);
-                                if ($460) {
+                                var $464 = typeName === reflectSymbol(Type_Proxy["Proxy"].value);
+                                if ($464) {
                                     return bind2(readImpl1(o))(function (v1) {
                                         return pure1(inj1(Type_Proxy["Proxy"].value)(v1));
                                     });
@@ -1202,7 +1203,7 @@ var parseServerMessage = function (str) {
                 if (v2 instanceof Data_Maybe.Nothing) {
                     return new Data_Maybe.Just(new ServerError("Unknown error"));
                 };
-                throw new Error("Failed pattern match at Prospero.Client (line 274, column 7 - line 276, column 54): " + [ v2.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Client (line 286, column 7 - line 288, column 54): " + [ v2.constructor.name ]);
             });
         };
         if (v.type === "complete") {
@@ -1310,7 +1311,7 @@ var subscribe = function () {
                                                             if (v2 instanceof Data_Either.Left) {
                                                                 return pure2(Data_Unit.unit);
                                                             };
-                                                            throw new Error("Failed pattern match at Prospero.Client (line 244, column 9 - line 246, column 30): " + [ v2.constructor.name ]);
+                                                            throw new Error("Failed pattern match at Prospero.Client (line 256, column 9 - line 258, column 30): " + [ v2.constructor.name ]);
                                                         };
                                                         if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ServerError) {
                                                             return callback(new Failure(Data_Array_NonEmpty.singleton({
@@ -1392,6 +1393,17 @@ var runMutation = function () {
         };
     };
 };
+var matchUnion = function () {
+    return function () {
+        return function () {
+            return function (handlers) {
+                return function (v) {
+                    return match(handlers)(v);
+                };
+            };
+        };
+    };
+};
 export {
     jsonToGraphQLArgs,
     substituteParams,
@@ -1404,6 +1416,7 @@ export {
     Failure,
     recoverPartialSuccess,
     GqlUnion,
+    matchUnion,
     Selection,
     withArgs,
     renderArgs,

@@ -13,6 +13,8 @@ import Data.String.Common (split) as String
 import Data.String.Pattern (Pattern(..))
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Data.Variant (Variant, inj)
+import Data.Variant (match) as Variant
+import Data.Variant.Internal (class VariantMatchCases)
 import Control.Alt ((<|>))
 import Control.Monad.Error.Class (throwError)
 import Effect (Effect)
@@ -56,6 +58,16 @@ recoverPartialSuccess (Failure _) = Nothing
 newtype GqlUnion (row :: Row Type) = GqlUnion (Variant row)
 
 instance Newtype (GqlUnion row) (Variant row)
+
+matchUnion
+  :: forall rl r r1 r2 b
+   . RL.RowToList r rl
+  => VariantMatchCases rl r1 b
+  => Row.Union r1 () r2
+  => Record r
+  -> GqlUnion r2
+  -> b
+matchUnion handlers (GqlUnion v) = Variant.match handlers v
 
 instance
   ( RowToList row rl
