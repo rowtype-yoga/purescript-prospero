@@ -4,17 +4,19 @@ module Test.Example
 
 import Prelude
 
-import Data.Array (filter, head, snoc)
+import Data.Array (filter, head, snoc, mapMaybe)
 import Data.Array.NonEmpty (NonEmptyArray)
 import Data.Maybe (Maybe(..))
 import Data.Newtype (un)
 import Data.String (Pattern(..), contains, toLower)
+import Data.Variant as Variant
+import Type.Proxy (Proxy(..))
 import Effect.Aff (Aff)
 import Effect.Class (liftEffect)
 import Effect.Exception (Error, throwException)
 import Effect.Exception as Exn
 import Effect.Ref (Ref)
-import Effect.Ref as Ref
+import Prospero (Om)
 import Prospero.Client (recoverPartialSuccess, runMutation, runQuery)
 import Prospero.Fastify (serveGraphQL)
 import Prospero.GqlQuery (Query, Mutation, Subscription) as Gql
@@ -22,12 +24,14 @@ import Prospero.Om (query, recoverPartialSuccess) as Om
 import Prospero.RootResolver (GraphQL, graphql)
 import Prospero.Subscription (EventSource)
 import Prospero.Subscription as Sub
+import Ref.Lifted as Ref
 import Test.Example.Types (Email(..), Post(..), Role(..), SearchResult(..), User(..), mkPost)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 import Yoga.Fastify.Fastify as F
 import Yoga.Om (ask, asks, toOm, runOmsInOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeLayer, makeScopedLayer, scoped, wireLayers)
+import Prospero.Client (GqlUnion(..), QueryResult(..), selection, runSelection)
 import Yoga.Pino as Pino
 import Yoga.PinoOm (logInfo)
 
@@ -58,9 +62,15 @@ exampleSpec = describe "Example app" do
   it "search finds matching users and posts" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
-      r <- runQuery @Schema @"search(term: $term) { ... on User { name } ... on Post { title } }" url { term: "alice" }
+      r <- runQuery @Schema @"""search(term: "alice") { ... on User { name } ... on Post { title, name } }""" url {}
       case recoverPartialSuccess r of
-        Just { result: d } -> (map _.name d.search) `shouldEqual` [ Just "Alice" ]
+        Just { result: d } ->
+          let
+            userName (GqlUnion v) =
+              v # Variant.on (Proxy :: _ "User") (Just <<< _.name)
+                  (Variant.on (Proxy :: _ "Post") (Just <<< _.name) (const Nothing))
+          in
+            (mapMaybe userName d.search) `shouldEqual` [ "Alice" ]
         Nothing -> fail "expected Success"
 
   where
@@ -209,7 +219,7 @@ schema newPostSource =
     { postRepo } <- ask
     let post = mkPost title author
     postRepo.addPost post # toOm
-    Sub.emit newPostSource post # toOm
+    Sub.emit newPostSource post
     pure post
 
 -- Errors
@@ -223,7 +233,7 @@ handleErrors
 handleErrors =
   { exception: \err -> throwException err # liftEffect
   , wrongArgumentType: \err -> throwException (Exn.error err) # liftEffect
-  , queryError: \errs -> throwException (Exn.error (show (map _.message errs))) # liftEffect
+  , queryError: \errs -> throwException (Exn.error (show (_.message <$> errs))) # liftEffect
   }
 
 -- Repos
@@ -250,7 +260,7 @@ makeUserRepo ref =
   , findByName: \name -> do
       users <- Ref.read ref # liftEffect
       pure (head (filter (\u -> (un User u).name == name) users))
-  , addUser: \user -> Ref.modify_ (flip snoc user) ref # liftEffect
+  , addUser: \user -> Ref.modify (flip snoc user) ref # liftEffect
   }
 
 postRepoLayer :: OmLayer (postTable :: Ref (Array Post), scope :: Scope) () { postRepo :: PostRepo }
@@ -261,19 +271,17 @@ postRepoLayer = makeLayer do
 makePostRepo :: Ref (Array Post) -> PostRepo
 makePostRepo ref =
   { findAll: Ref.read ref # liftEffect
-  , addPost: \post -> Ref.modify_ (flip snoc post) ref # liftEffect
+  , addPost: \post -> Ref.modify (flip snoc post) ref # liftEffect
   }
 
 -- Tables
 
 userTableLayer :: Array User -> OmLayer (scope :: Scope) () { userTable :: Ref (Array User) }
-userTableLayer initial = makeLayer do
-  Ref.new initial # liftEffect <#> \ref -> { userTable: ref }
+userTableLayer initial = makeLayer $ Ref.new initial <#> { userTable: _ }
 
 postTableLayer :: Array Post -> OmLayer (scope :: Scope) () { postTable :: Ref (Array Post) }
-postTableLayer initial = makeLayer do
-  Ref.new initial # liftEffect <#> \ref -> { postTable: ref }
+postTableLayer initial = makeLayer $ Ref.new initial <#> { postTable: _ }
 
 newPostSourceLayer :: OmLayer (scope :: Scope) () { newPostSource :: EventSource Post }
 newPostSourceLayer = makeLayer do
-  Sub.mkEventSource # liftEffect <#> \source -> { newPostSource: source }
+  liftEffect Sub.mkEventSource <#> { newPostSource: _ }

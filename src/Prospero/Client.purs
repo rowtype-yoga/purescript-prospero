@@ -12,12 +12,17 @@ import Data.Newtype (class Newtype)
 import Data.String.Common (split) as String
 import Data.String.Pattern (Pattern(..))
 import Data.Symbol (class IsSymbol, reflectSymbol)
+import Data.Variant (Variant, inj)
+import Control.Alt ((<|>))
 import Control.Monad.Error.Class (throwError)
 import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
 import Effect.Aff.AVar as AVar
 import Effect.Class (liftEffect)
 import Effect.Exception (error)
+import Foreign (F, ForeignError(..), fail) as F
+import Foreign.Index (readProp) as F
+import Prim.Row as Row
 import Ref.Lifted as Ref
 import Unsafe.Coerce (unsafeCoerce)
 import Fetch (Method(..), fetch)
@@ -31,7 +36,7 @@ import Prim.Symbol as Symbol
 import Prim.TypeError (class Fail, Text, Beside, Quote, Above)
 import Type.Proxy (Proxy(..))
 import Type.RowList (class ListToRow)
-import Yoga.JSON (class ReadForeign, class WriteForeign, writeJSON, readJSON_, read)
+import Yoga.JSON (class ReadForeign, class WriteForeign, writeJSON, readJSON_, read, readImpl)
 import Yoga.Om (Om)
 
 type ClientError = { message :: String }
@@ -45,6 +50,41 @@ recoverPartialSuccess :: forall r. QueryResult r -> Maybe { result :: Record r, 
 recoverPartialSuccess (Success d) = Just { result: d, errors: [] }
 recoverPartialSuccess (PartialSuccess d errs) = Just { result: d, errors: NonEmptyArray.toArray errs }
 recoverPartialSuccess (Failure _) = Nothing
+
+-- GqlUnion: a Variant decoded from a GraphQL union via __typename
+
+newtype GqlUnion (row :: Row Type) = GqlUnion (Variant row)
+
+instance Newtype (GqlUnion row) (Variant row)
+
+instance
+  ( RowToList row rl
+  , ReadGqlUnion rl row
+  ) =>
+  ReadForeign (GqlUnion row) where
+  readImpl o = readGqlUnionImpl (Proxy :: _ rl) o
+
+class ReadGqlUnion (rl :: RL.RowList Type) (row :: Row Type) where
+  readGqlUnionImpl :: Proxy rl -> Foreign -> F.F (GqlUnion row)
+
+instance ReadGqlUnion RL.Nil row where
+  readGqlUnionImpl _ _ = F.fail (F.ForeignError "No matching __typename for union")
+
+instance
+  ( IsSymbol name
+  , ReadForeign ty
+  , Row.Cons name ty trash row
+  , ReadGqlUnion tail row
+  ) =>
+  ReadGqlUnion (RL.Cons name ty tail) row where
+  readGqlUnionImpl _ o =
+    readGqlUnionImpl (Proxy :: _ tail) o <|> do
+      typeName <- F.readProp "__typename" o >>= readImpl
+      if typeName == reflectSymbol (Proxy :: _ name) then do
+        value :: ty <- readImpl o
+        pure (GqlUnion (inj (Proxy :: _ name) value))
+      else
+        F.fail (F.ForeignError ("__typename did not match " <> reflectSymbol (Proxy :: _ name)))
 
 newtype Selection (parent :: Type) (result :: Type) (params :: Row Type) = Selection String
 
@@ -62,6 +102,8 @@ renderArgs = writeJSON >>> jsonToGraphQLArgs
 foreign import jsonToGraphQLArgs :: String -> String
 
 foreign import substituteParams :: String -> forall r. Record r -> String
+
+foreign import injectTypename :: String -> String
 
 class RecordRow (rec :: Type) (row :: Row Type) | rec -> row
 
@@ -238,7 +280,7 @@ parseServerMessage str = do
 renderGql :: forall @sym. IsSymbol sym => Proxy sym -> String
 renderGql _ = do
   let raw = reflectSymbol (Proxy :: _ sym)
-  normalizeFieldList raw
+  injectTypename (normalizeFieldList raw)
 
 normalizeFieldList :: String -> String
 normalizeFieldList s = do
@@ -300,9 +342,8 @@ else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
-  , ListToRow nestedRL nestedRow
-  , WrapResult fieldType (Record nestedRow) resultType
+  , ParseGqlChild childType rest paramsIn nestedResult paramsAfterNested afterBrace
+  , WrapResult fieldType nestedResult resultType
   , SkipSpaces afterBrace rest2
   , ParseGqlContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) paramsAfterNested outRL paramsOut
   ) =>
@@ -366,9 +407,8 @@ instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
-  , ListToRow nestedRL nestedRow
-  , WrapResult fieldType (Record nestedRow) resultType
+  , ParseGqlChild childType rest paramsIn nestedResult paramsAfterNested afterBrace
+  , WrapResult fieldType nestedResult resultType
   , SkipSpaces afterBrace rest2
   , ParseGqlContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) paramsAfterNested outRL paramsOut
   ) =>
@@ -450,9 +490,8 @@ else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
-  , ListToRow nestedRL nestedRow
-  , WrapResult fieldType (Record nestedRow) resultType
+  , ParseGqlChild childType rest paramsIn nestedResult paramsAfterNested afterBrace
+  , WrapResult fieldType nestedResult resultType
   , SkipSpaces afterBrace rest2
   , ParseGqlNestedContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) paramsAfterNested outRL paramsOut restOut
   ) =>
@@ -520,9 +559,8 @@ else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL acc fieldType
   , UnwrapField fieldType childType
-  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
-  , ListToRow nestedRL nestedRow
-  , WrapResult fieldType (Record nestedRow) resultType
+  , ParseGqlChild childType rest paramsIn nestedResult paramsAfterNested afterBrace
+  , WrapResult fieldType nestedResult resultType
   , SkipSpaces afterBrace rest2
   , ParseGqlNestedContinue rest2 parentName innerRL (RL.Cons acc resultType accRL) paramsAfterNested outRL paramsOut restOut
   ) =>
@@ -634,9 +672,8 @@ else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL fieldAcc fieldType
   , UnwrapField fieldType childType
-  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
-  , ListToRow nestedRL nestedRow
-  , WrapResult fieldType (Record nestedRow) resultType
+  , ParseGqlChild childType rest paramsIn nestedResult paramsAfterNested afterBrace
+  , WrapResult fieldType nestedResult resultType
   , SkipSpaces afterBrace rest2
   , ParseGqlContinue rest2 parentName innerRL (RL.Cons alias resultType accRL) paramsAfterNested outRL paramsOut
   ) =>
@@ -686,9 +723,8 @@ instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL fieldAcc fieldType
   , UnwrapField fieldType childType
-  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
-  , ListToRow nestedRL nestedRow
-  , WrapResult fieldType (Record nestedRow) resultType
+  , ParseGqlChild childType rest paramsIn nestedResult paramsAfterNested afterBrace
+  , WrapResult fieldType nestedResult resultType
   , SkipSpaces afterBrace rest2
   , ParseGqlContinue rest2 parentName innerRL (RL.Cons alias resultType accRL) paramsAfterNested outRL paramsOut
   ) =>
@@ -775,9 +811,8 @@ else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL fieldAcc fieldType
   , UnwrapField fieldType childType
-  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
-  , ListToRow nestedRL nestedRow
-  , WrapResult fieldType (Record nestedRow) resultType
+  , ParseGqlChild childType rest paramsIn nestedResult paramsAfterNested afterBrace
+  , WrapResult fieldType nestedResult resultType
   , SkipSpaces afterBrace rest2
   , ParseGqlNestedContinue rest2 parentName innerRL (RL.Cons alias resultType accRL) paramsAfterNested outRL paramsOut restOut
   ) =>
@@ -829,9 +864,8 @@ else instance
   ( SkipSpaces tail rest
   , FindField parentName innerRL fieldAcc fieldType
   , UnwrapField fieldType childType
-  , ParseGqlChild childType rest paramsIn nestedRL paramsAfterNested afterBrace
-  , ListToRow nestedRL nestedRow
-  , WrapResult fieldType (Record nestedRow) resultType
+  , ParseGqlChild childType rest paramsIn nestedResult paramsAfterNested afterBrace
+  , WrapResult fieldType nestedResult resultType
   , SkipSpaces afterBrace rest2
   , ParseGqlNestedContinue rest2 parentName innerRL (RL.Cons alias resultType accRL) paramsAfterNested outRL paramsOut restOut
   ) =>
@@ -1206,6 +1240,7 @@ else instance WrapResult a selResult resultType => WrapResult (Array a) selResul
 else instance WrapResult a selResult resultType => WrapResult (Maybe a) selResult (Maybe resultType)
 else instance WrapResult a selResult selResult
 
+
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 -- Argument extraction from schema field types
 -- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1230,29 +1265,32 @@ instance ChildKind (Record inner) Unit
 else instance (IsGql kind name a) => ChildKind a kind
 
 -- Dispatch on child kind to parse nested selection
-class ParseGqlChild (childType :: Type) (sym :: Symbol) (paramsIn :: RL.RowList Type) (nestedRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | childType sym paramsIn -> nestedRL paramsOut rest
+-- nestedResult is the final wrapped type: GqlUnion row for unions, Record row for objects
+class ParseGqlChild (childType :: Type) (sym :: Symbol) (paramsIn :: RL.RowList Type) (nestedResult :: Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | childType sym paramsIn -> nestedResult paramsOut rest
 
 instance
   ( ChildKind childType kind
-  , ParseGqlChildByKind kind childType sym paramsIn nestedRL paramsOut rest
+  , ParseGqlChildByKind kind childType sym paramsIn nestedResult paramsOut rest
   ) =>
-  ParseGqlChild childType sym paramsIn nestedRL paramsOut rest
+  ParseGqlChild childType sym paramsIn nestedResult paramsOut rest
 
-class ParseGqlChildByKind (kind :: Type) (childType :: Type) (sym :: Symbol) (paramsIn :: RL.RowList Type) (nestedRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | kind childType sym paramsIn -> nestedRL paramsOut rest
+class ParseGqlChildByKind (kind :: Type) (childType :: Type) (sym :: Symbol) (paramsIn :: RL.RowList Type) (nestedResult :: Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | kind childType sym paramsIn -> nestedResult paramsOut rest
 
--- Union child: parse fragment spreads
+-- Union child: parse fragment spreads, produce GqlUnion
 instance
   ( Generic a rep
   , ParseGqlUnionNested sym rep RL.Nil paramsIn nestedRL paramsOut rest
+  , ListToRow nestedRL nestedRow
   ) =>
-  ParseGqlChildByKind Union a sym paramsIn nestedRL paramsOut rest
+  ParseGqlChildByKind Union a sym paramsIn (GqlUnion nestedRow) paramsOut rest
 
 -- Object child (plain record, no IsGql)
 else instance
   ( RowToList inner childInnerRL
   , ParseGqlNested sym "Object" childInnerRL RL.Nil paramsIn nestedRL paramsOut rest
+  , ListToRow nestedRL nestedRow
   ) =>
-  ParseGqlChildByKind Unit (Record inner) sym paramsIn nestedRL paramsOut rest
+  ParseGqlChildByKind Unit (Record inner) sym paramsIn (Record nestedRow) paramsOut rest
 
 -- Object child (newtype with IsGql): parse fields normally
 else instance
@@ -1260,8 +1298,9 @@ else instance
   , IsGql kind name a
   , RowToList inner childInnerRL
   , ParseGqlNested sym name childInnerRL RL.Nil paramsIn nestedRL paramsOut rest
+  , ListToRow nestedRL nestedRow
   ) =>
-  ParseGqlChildByKind kind a sym paramsIn nestedRL paramsOut rest
+  ParseGqlChildByKind kind a sym paramsIn (Record nestedRow) paramsOut rest
 
 -- Find a union member type by its IsGql name in a Generic rep
 class FindUnionMember (typeName :: Symbol) (rep :: Type) (memberType :: Type) | typeName rep -> memberType
@@ -1365,10 +1404,9 @@ else instance
   , RowToList memberInner memberInnerRL
   , SkipSpaces afterTypeName rest
   , ParseGqlUnionBrace rest memberName memberInnerRL paramsIn fragmentRL paramsAfterFrag afterBrace
-  , WrapMaybeRL fragmentRL wrappedRL
-  , AppendRL wrappedRL accRL mergedRL
+  , ListToRow fragmentRL fragmentRow
   , SkipSpaces afterBrace rest2
-  , ParseGqlUnionNested rest2 rep mergedRL paramsAfterFrag outRL paramsOut restOut
+  , ParseGqlUnionNested rest2 rep (RL.Cons memberName (Record fragmentRow) accRL) paramsAfterFrag outRL paramsOut restOut
   ) =>
   ParseGqlUnionNestedGo "." tail rep accRL paramsIn outRL paramsOut restOut
 

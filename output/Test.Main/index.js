@@ -395,7 +395,10 @@ var mkDataLoader = /* #__PURE__ */ Prospero_DataLoader.mkDataLoader(Data_Ord.ord
 var toOm = /* #__PURE__ */ Yoga_Om.toOm(Yoga_Om.toOmAff);
 var load = /* #__PURE__ */ Prospero_DataLoader.load(Data_Ord.ordString);
 var shouldEqual14 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(Data_Show.showString))(/* #__PURE__ */ Data_Eq.eqArray(Data_Eq.eqString));
+var mkEventSource = /* #__PURE__ */ Prospero_Subscription.mkEventSource(Effect_Class.monadEffectEffect);
+var subscribe = /* #__PURE__ */ Prospero_Subscription.subscribe(Effect_Class.monadEffectEffect);
 var append1 = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
+var emit = /* #__PURE__ */ Prospero_Subscription.emit(Effect_Class.monadEffectEffect);
 var shouldEqual15 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Prospero_ResponseValue.showResponseValue))(/* #__PURE__ */ Data_Maybe.eqMaybe(Prospero_ResponseValue.eqResponseValue));
 var shouldEqual16 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Show.showArray(showMaybe))(/* #__PURE__ */ Data_Eq.eqArray(eqMaybe));
 var shouldEqual17 = /* #__PURE__ */ shouldEqual(/* #__PURE__ */ Data_Maybe.showMaybe(Data_Show.showInt))(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqInt));
@@ -546,7 +549,7 @@ var newMessage$32$123$32text$32$125IsSymbol = {
 var subscriptionSelection1 = /* #__PURE__ */ subscriptionSelection(newMessage$32$123$32text$32$125IsSymbol);
 var fromFoldable1 = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
 var $$void = /* #__PURE__ */ Data_Functor["void"](Effect_Aff.functorAff);
-var subscribe = /* #__PURE__ */ Prospero_Client.subscribe()()()()()(writeForeignRecord1)(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(newMessageIsSymbol)(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(textIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()()))(Yoga_JSON.readForeignFieldsNilRowRo)()()))(newMessage$32$123$32text$32$125IsSymbol);
+var subscribe1 = /* #__PURE__ */ Prospero_Client.subscribe()()()()()(writeForeignRecord1)(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(newMessageIsSymbol)(/* #__PURE__ */ readForeignRecord(/* #__PURE__ */ Yoga_JSON.readForeignFieldsCons(textIsSymbol)(Yoga_JSON.readForeignString)(Yoga_JSON.readForeignFieldsNilRowRo)()()))(Yoga_JSON.readForeignFieldsNilRowRo)()()))(newMessage$32$123$32text$32$125IsSymbol);
 var runQuery3 = /* #__PURE__ */ runQuery(readForeignRecord2)(characters$32$123$32name$32age$32$125IsSymbol);
 var fetch = /* #__PURE__ */ Fetch.fetch()();
 var toCoreRequestOptionsRowRo = /* #__PURE__ */ Fetch_Internal_Request.toCoreRequestOptionsRowRo()();
@@ -2317,8 +2320,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1668 = k === "exists";
-                                                                                                                    if ($1668) {
+                                                                                                                    var $1671 = k === "exists";
+                                                                                                                    if ($1671) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;
@@ -2352,21 +2355,21 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                             }));
                                                                                                         });
                                                                                                     })))(function () {
-                                                                                                        return discard2(describe("Subscriptions")(discard2(it("renders subscription type in SDL")(bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
+                                                                                                        return discard2(describe("Subscriptions")(discard2(it("renders subscription type in SDL")(bind1(liftEffect(mkEventSource))(function (source) {
                                                                                                             var sdl = Prospero_SDL.toSDL(subscriptionSchema(source));
                                                                                                             return discard3(shouldEqual6(contains("type Subscription")(sdl))(true))(function () {
                                                                                                                 return shouldEqual6(contains("newMessage: Message!")(sdl))(true);
                                                                                                             });
                                                                                                         })))(function () {
-                                                                                                            return discard2(it("EventSource emits to subscribers")(bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
+                                                                                                            return discard2(it("EventSource emits to subscribers")(bind1(liftEffect(mkEventSource))(function (source) {
                                                                                                                 return bind1(liftEffect(Effect_Ref["new"]([  ])))(function (received) {
-                                                                                                                    return bind1(liftEffect(Prospero_Subscription.subscribe(source)(function (msg) {
+                                                                                                                    return bind1(liftEffect(subscribe(source)(function (msg) {
                                                                                                                         return Effect_Ref.modify_(function (v) {
                                                                                                                             return append1(v)([ msg ]);
                                                                                                                         })(received);
                                                                                                                     })))(function () {
-                                                                                                                        return discard3(liftEffect(Prospero_Subscription.emit(source)("hello")))(function () {
-                                                                                                                            return discard3(liftEffect(Prospero_Subscription.emit(source)("world")))(function () {
+                                                                                                                        return discard3(liftEffect(emit(source)("hello")))(function () {
+                                                                                                                            return discard3(liftEffect(emit(source)("world")))(function () {
                                                                                                                                 return bind1(liftEffect(Effect_Ref.read(received)))(function (msgs) {
                                                                                                                                     return shouldEqual14(msgs)([ "hello", "world" ]);
                                                                                                                                 });
@@ -2375,16 +2378,16 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                     });
                                                                                                                 });
                                                                                                             })))(function () {
-                                                                                                                return discard2(it("unsubscribe stops delivery")(bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
+                                                                                                                return discard2(it("unsubscribe stops delivery")(bind1(liftEffect(mkEventSource))(function (source) {
                                                                                                                     return bind1(liftEffect(Effect_Ref["new"]([  ])))(function (received) {
-                                                                                                                        return bind1(liftEffect(Prospero_Subscription.subscribe(source)(function (msg) {
+                                                                                                                        return bind1(liftEffect(subscribe(source)(function (msg) {
                                                                                                                             return Effect_Ref.modify_(function (v) {
                                                                                                                                 return append1(v)([ msg ]);
                                                                                                                             })(received);
                                                                                                                         })))(function (unsub) {
-                                                                                                                            return discard3(liftEffect(Prospero_Subscription.emit(source)("before")))(function () {
+                                                                                                                            return discard3(liftEffect(emit(source)("before")))(function () {
                                                                                                                                 return discard3(liftEffect(unsub))(function () {
-                                                                                                                                    return discard3(liftEffect(Prospero_Subscription.emit(source)("after")))(function () {
+                                                                                                                                    return discard3(liftEffect(emit(source)("after")))(function () {
                                                                                                                                         return bind1(liftEffect(Effect_Ref.read(received)))(function (msgs) {
                                                                                                                                             return shouldEqual14(msgs)([ "before" ]);
                                                                                                                                         });
@@ -2394,20 +2397,20 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                         });
                                                                                                                     });
                                                                                                                 })))(function () {
-                                                                                                                    return discard2(it("multiple subscribers all receive events")(bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
+                                                                                                                    return discard2(it("multiple subscribers all receive events")(bind1(liftEffect(mkEventSource))(function (source) {
                                                                                                                         return bind1(liftEffect(Effect_Ref["new"]([  ])))(function (r1) {
                                                                                                                             return bind1(liftEffect(Effect_Ref["new"]([  ])))(function (r2) {
-                                                                                                                                return bind1(liftEffect(Prospero_Subscription.subscribe(source)(function (msg) {
+                                                                                                                                return bind1(liftEffect(subscribe(source)(function (msg) {
                                                                                                                                     return Effect_Ref.modify_(function (v) {
                                                                                                                                         return append1(v)([ msg ]);
                                                                                                                                     })(r1);
                                                                                                                                 })))(function () {
-                                                                                                                                    return bind1(liftEffect(Prospero_Subscription.subscribe(source)(function (msg) {
+                                                                                                                                    return bind1(liftEffect(subscribe(source)(function (msg) {
                                                                                                                                         return Effect_Ref.modify_(function (v) {
                                                                                                                                             return append1(v)([ msg ]);
                                                                                                                                         })(r2);
                                                                                                                                     })))(function () {
-                                                                                                                                        return discard3(liftEffect(Prospero_Subscription.emit(source)("x")))(function () {
+                                                                                                                                        return discard3(liftEffect(emit(source)("x")))(function () {
                                                                                                                                             return bind1(liftEffect(Effect_Ref.read(r1)))(function (m1) {
                                                                                                                                                 return bind1(liftEffect(Effect_Ref.read(r2)))(function (m2) {
                                                                                                                                                     return discard3(shouldEqual14(m1)([ "x" ]))(function () {
@@ -2421,22 +2424,22 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                             });
                                                                                                                         });
                                                                                                                     })))(function () {
-                                                                                                                        return discard2(it("unsubscribe one does not affect other subscribers")(bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
+                                                                                                                        return discard2(it("unsubscribe one does not affect other subscribers")(bind1(liftEffect(mkEventSource))(function (source) {
                                                                                                                             return bind1(liftEffect(Effect_Ref["new"]([  ])))(function (r1) {
                                                                                                                                 return bind1(liftEffect(Effect_Ref["new"]([  ])))(function (r2) {
-                                                                                                                                    return bind1(liftEffect(Prospero_Subscription.subscribe(source)(function (msg) {
+                                                                                                                                    return bind1(liftEffect(subscribe(source)(function (msg) {
                                                                                                                                         return Effect_Ref.modify_(function (v) {
                                                                                                                                             return append1(v)([ msg ]);
                                                                                                                                         })(r1);
                                                                                                                                     })))(function (unsub1) {
-                                                                                                                                        return bind1(liftEffect(Prospero_Subscription.subscribe(source)(function (msg) {
+                                                                                                                                        return bind1(liftEffect(subscribe(source)(function (msg) {
                                                                                                                                             return Effect_Ref.modify_(function (v) {
                                                                                                                                                 return append1(v)([ msg ]);
                                                                                                                                             })(r2);
                                                                                                                                         })))(function () {
-                                                                                                                                            return discard3(liftEffect(Prospero_Subscription.emit(source)("a")))(function () {
+                                                                                                                                            return discard3(liftEffect(emit(source)("a")))(function () {
                                                                                                                                                 return discard3(liftEffect(unsub1))(function () {
-                                                                                                                                                    return discard3(liftEffect(Prospero_Subscription.emit(source)("b")))(function () {
+                                                                                                                                                    return discard3(liftEffect(emit(source)("b")))(function () {
                                                                                                                                                         return bind1(liftEffect(Effect_Ref.read(r1)))(function (m1) {
                                                                                                                                                             return bind1(liftEffect(Effect_Ref.read(r2)))(function (m2) {
                                                                                                                                                                 return discard3(shouldEqual14(m1)([ "a" ]))(function () {
@@ -2452,8 +2455,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                 });
                                                                                                                             });
                                                                                                                         })))(function () {
-                                                                                                                            return it("emit with no subscribers does nothing")(bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
-                                                                                                                                return discard3(liftEffect(Prospero_Subscription.emit(source)("lonely")))(function () {
+                                                                                                                            return it("emit with no subscribers does nothing")(bind1(liftEffect(mkEventSource))(function (source) {
+                                                                                                                                return discard3(liftEffect(emit(source)("lonely")))(function () {
                                                                                                                                     return pure2(Data_Unit.unit);
                                                                                                                                 });
                                                                                                                             }));
@@ -2675,7 +2678,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                     return pure1(Data_Unit.unit);
                                                                                                                                                 };
                                                                                                                                             };
-                                                                                                                                            return bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
+                                                                                                                                            return bind1(liftEffect(mkEventSource))(function (source) {
                                                                                                                                                 var schema = mkGraphQLWithSubscriptions(queries)({
                                                                                                                                                     newMessage: source
                                                                                                                                                 });
@@ -2694,7 +2697,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                 var handler = function (v) {
                                                                                                                                                     return pure1(Effect_Ref.write(true)(unsubbed));
                                                                                                                                                 };
-                                                                                                                                                return bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
+                                                                                                                                                return bind1(liftEffect(mkEventSource))(function (source) {
                                                                                                                                                     var schema = mkGraphQLWithSubscriptions(queries)({
                                                                                                                                                         newMessage: source
                                                                                                                                                     });
@@ -2774,7 +2777,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                     var handler = function (v) {
                                                                                                                                                                         return pure1(Effect_Ref.write(true)(unsubbed));
                                                                                                                                                                     };
-                                                                                                                                                                    return bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
+                                                                                                                                                                    return bind1(liftEffect(mkEventSource))(function (source) {
                                                                                                                                                                         var schema = mkGraphQLWithSubscriptions(queries)({
                                                                                                                                                                             newMessage: source
                                                                                                                                                                         });
@@ -3640,10 +3643,10 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                                                             });
                                                                                                                                                                                                                                                         })))(function () {
                                                                                                                                                                                                                                                             return discard2(it("builds query for Gql.Query with Record args")(shouldEqual2(selection8)("{ character { name } }")))(function () {
-                                                                                                                                                                                                                                                                return discard2(it("selects union with single fragment spread")(shouldEqual2(selection10)("{ search(term: $term) { ... on Human { name } } }")))(function () {
-                                                                                                                                                                                                                                                                    return discard2(it("selects union with multiple fragment spreads")(shouldEqual2(selection11)("{ search(term: $term) { ... on Human { name homePlanet } ... on Droid { name primaryFunction } } }")))(function () {
-                                                                                                                                                                                                                                                                        return discard2(it("union result fields are wrapped in Maybe")(pure2(Data_Unit.unit)))(function () {
-                                                                                                                                                                                                                                                                            return discard2(it("union with single branch compiles")(shouldEqual2(selection13)("{ search(term: $term) { ... on Droid { primaryFunction } } }")))(function () {
+                                                                                                                                                                                                                                                                return discard2(it("selects union with single fragment spread")(shouldEqual2(selection10)("{ search(term: $term) { __typename  ... on Human { name } } }")))(function () {
+                                                                                                                                                                                                                                                                    return discard2(it("selects union with multiple fragment spreads")(shouldEqual2(selection11)("{ search(term: $term) { __typename  ... on Human { name homePlanet } ... on Droid { name primaryFunction } } }")))(function () {
+                                                                                                                                                                                                                                                                        return discard2(it("union result is a GqlUnion Variant keyed by type name")(pure2(Data_Unit.unit)))(function () {
+                                                                                                                                                                                                                                                                            return discard2(it("union with single branch compiles")(shouldEqual2(selection13)("{ search(term: $term) { __typename  ... on Droid { primaryFunction } } }")))(function () {
                                                                                                                                                                                                                                                                                 return discard2(it("aliases a scalar field")(shouldEqual2(selection14)("{ h: hello }")))(function () {
                                                                                                                                                                                                                                                                                     return discard2(it("aliases a nested field")(shouldEqual2(selection15)("{ c: characters { name } }")))(function () {
                                                                                                                                                                                                                                                                                         return discard2(it("aliases a field with args")(shouldEqual2(selection16)("{ c: character(name: $name) { name } }")))(function () {
@@ -3699,14 +3702,14 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                 return discard2(describe("Client (subscriptionSelection)")(discard2(it("builds subscription selection string")(shouldEqual2(subscriptionSelection1)("{ newMessage { text } }")))(function () {
                                                                                                                                                                                                     return discard2(it("infers correct subscription result type")(pure2(Data_Unit.unit)))(function () {
                                                                                                                                                                                                         return discard2(it("infers subscription with multiple fields")(pure2(Data_Unit.unit)))(function () {
-                                                                                                                                                                                                            return it("streams data end-to-end via subscribe")(bind1(liftEffect(Prospero_Subscription.mkEventSource))(function (source) {
+                                                                                                                                                                                                            return it("streams data end-to-end via subscribe")(bind1(liftEffect(mkEventSource))(function (source) {
                                                                                                                                                                                                                 return bind1(Effect_Aff_AVar.empty)(function (subscribedVar) {
                                                                                                                                                                                                                     var schema = mkGraphQLWithSubscriptions(queries)({
                                                                                                                                                                                                                         newMessage: source
                                                                                                                                                                                                                     });
                                                                                                                                                                                                                     var handler = function (info) {
                                                                                                                                                                                                                         return function __do() {
-                                                                                                                                                                                                                            var unsub = Prospero_Subscription.subscribe(source)(function (v) {
+                                                                                                                                                                                                                            var unsub = subscribe(source)(function (v) {
                                                                                                                                                                                                                                 return info.send(new Prospero_ResponseValue.ObjectValue(fromFoldable1([ new Data_Tuple.Tuple("text", new Prospero_ResponseValue.StringValue(v.text)), new Data_Tuple.Tuple("from", new Prospero_ResponseValue.StringValue(v.from)) ])));
                                                                                                                                                                                                                             })();
                                                                                                                                                                                                                             Effect_Aff.launchAff_($$void(Effect_Aff_AVar.tryPut(Data_Unit.unit)(subscribedVar)))();
@@ -3718,11 +3721,11 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                     }))(function (server) {
                                                                                                                                                                                                                         var url = Test_TestWSServer.wsServerUrl(server);
                                                                                                                                                                                                                         return bind1(Effect_Aff_AVar.empty)(function (resultVar) {
-                                                                                                                                                                                                                            return bind1(subscribe(url)({})(function (result) {
+                                                                                                                                                                                                                            return bind1(subscribe1(url)({})(function (result) {
                                                                                                                                                                                                                                 return Effect_Aff.launchAff_($$void(Effect_Aff_AVar.tryPut(result)(resultVar)));
                                                                                                                                                                                                                             }))(function (unsub) {
                                                                                                                                                                                                                                 return discard3(Effect_Aff_AVar.take(subscribedVar))(function () {
-                                                                                                                                                                                                                                    return discard3(liftEffect(Prospero_Subscription.emit(source)({
+                                                                                                                                                                                                                                    return discard3(liftEffect(emit(source)({
                                                                                                                                                                                                                                         text: "hello world",
                                                                                                                                                                                                                                         from: "Alice"
                                                                                                                                                                                                                                     })))(function () {

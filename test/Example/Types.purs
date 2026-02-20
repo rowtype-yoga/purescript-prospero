@@ -5,9 +5,8 @@ import Prelude
 import Data.Generic.Rep (class Generic)
 import Data.Newtype (class Newtype)
 import Prospero.InputValue (class FromInputValue)
-import Prospero.Metadata (class IsGql, Deprecated, Enum, Object, Scalar, Union, deprecated)
+import Prospero.Metadata (class IsGql, Enum, Object, Scalar, Union)
 import Prospero.Schema (genericFromInputValue)
-import Type.Function (type (#))
 
 -- Enums
 
@@ -47,14 +46,15 @@ instance IsGql Object "User" User
 
 newtype Post = Post
   { title :: String
-  , author :: String # Deprecated "Use the author query instead"
+  , name :: String
+  , author :: String
   }
 
 derive instance Newtype Post _
 instance IsGql Object "Post" Post
 
 mkPost :: String -> String -> Post
-mkPost title author = Post { title, author: deprecated @"Use the author query instead" author }
+mkPost title author = Post { title, name: author, author }
 
 -- Unions
 

@@ -61,7 +61,7 @@ import Yoga.Om (Om, toOm, inParallel)
 import Prospero.GqlQuery (Query, Subscription) as Gql
 import Data.Array.NonEmpty as NEA
 import Fetch (Method(..), fetch) as Fetch
-import Prospero.Client (Selection(..), QueryResult(..), withArgs, selection, subscriptionSelection, subscribe, runQuery, runSelection) as Client
+import Prospero.Client (GqlUnion(..), Selection(..), QueryResult(..), withArgs, selection, subscriptionSelection, subscribe, runQuery, runSelection) as Client
 import Effect.Aff.AVar as AVar
 import Test.TestWSServer as TWSS
 import Test.Server (serverSpec)
@@ -2122,22 +2122,22 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
       it "selects union with single fragment spread" do
         let Client.Selection q = Client.selection @UnionQueries @"search(term: $term) { ... on Human { name } }"
-        q `shouldEqual` "{ search(term: $term) { ... on Human { name } } }"
+        q `shouldEqual` "{ search(term: $term) { __typename  ... on Human { name } } }"
 
       it "selects union with multiple fragment spreads" do
         let Client.Selection q = Client.selection @UnionQueries @"search(term: $term) { ... on Human { name homePlanet } ... on Droid { name primaryFunction } }"
-        q `shouldEqual` "{ search(term: $term) { ... on Human { name homePlanet } ... on Droid { name primaryFunction } } }"
+        q `shouldEqual` "{ search(term: $term) { __typename  ... on Human { name homePlanet } ... on Droid { name primaryFunction } } }"
 
-      it "union result fields are wrapped in Maybe" do
+      it "union result is a GqlUnion Variant keyed by type name" do
         let
           _ =
             Client.selection @UnionQueries @"search(term: $term) { ... on Human { homePlanet } ... on Droid { primaryFunction } }"
-              :: Client.Selection UnionQueries { search :: Array { homePlanet :: Maybe String, primaryFunction :: Maybe String } } (term :: String)
+              :: Client.Selection UnionQueries { search :: Array (Client.GqlUnion ("Human" :: { homePlanet :: String }, "Droid" :: { primaryFunction :: String })) } (term :: String)
         pure unit
 
       it "union with single branch compiles" do
         let Client.Selection q = Client.selection @UnionQueries @"search(term: $term) { ... on Droid { primaryFunction } }"
-        q `shouldEqual` "{ search(term: $term) { ... on Droid { primaryFunction } } }"
+        q `shouldEqual` "{ search(term: $term) { __typename  ... on Droid { primaryFunction } } }"
 
       it "aliases a scalar field" do
         let Client.Selection q = Client.selection @ClientQueries @"h: hello"
@@ -2208,7 +2208,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let
           _ =
             Client.selection @UnionQueries @"search(term: \"hello\") { ... on Human { name } ... on Droid { primaryFunction } }"
-              :: Client.Selection UnionQueries { search :: Array { name :: Maybe String, primaryFunction :: Maybe String } } ()
+              :: Client.Selection UnionQueries { search :: Array (Client.GqlUnion ("Human" :: { name :: String }, "Droid" :: { primaryFunction :: String })) } ()
         pure unit
 
       it "string literal with spaces inside" do
