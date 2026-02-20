@@ -124,6 +124,8 @@ package:
     - language-cst-parser
     - dodo-printer
     - partial
+    - node-fs
+    - node-process
   test:
     main: Test.Main
     dependencies:

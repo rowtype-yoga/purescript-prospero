@@ -38,6 +38,8 @@
             {
               "newtype": ">=5.0.0 <6.0.0"
             },
+            "node-fs",
+            "node-process",
             {
               "ordered-collections": ">=3.0.0 <4.0.0"
             },
