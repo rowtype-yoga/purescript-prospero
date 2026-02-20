@@ -480,62 +480,62 @@ var selection11 = /* #__PURE__ */ selection({
         return "search(term: $term) { ... on Human { name homePlanet } ... on Droid { name primaryFunction } }";
     }
 });
-var selection13 = /* #__PURE__ */ selection({
+var selection14 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "search(term: $term) { ... on Droid { primaryFunction } }";
     }
 });
-var selection14 = /* #__PURE__ */ selection({
+var selection15 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "h: hello";
     }
 });
-var selection15 = /* #__PURE__ */ selection({
+var selection16 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "c: characters { name }";
     }
 });
-var selection16 = /* #__PURE__ */ selection({
+var selection17 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "c: character(name: $name) { name }";
     }
 });
-var selection17 = /* #__PURE__ */ selection({
+var selection18 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "characters { n: name }";
     }
 });
-var selection20 = /* #__PURE__ */ selection({
+var selection21 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "character(name: \"Alice\") { name }";
     }
 });
-var selection21 = /* #__PURE__ */ selection({
+var selection22 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "character(name: true) { name }";
     }
 });
-var selection22 = /* #__PURE__ */ selection({
+var selection23 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "character(name: null) { name }";
     }
 });
-var selection23 = /* #__PURE__ */ selection({
+var selection24 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "character(name: 42) { name }";
     }
 });
-var selection24 = /* #__PURE__ */ selection({
+var selection25 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "character(name: ACTIVE) { name }";
     }
 });
-var selection26 = /* #__PURE__ */ selection({
+var selection27 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "character(name: \"hello world\") { name }";
     }
 });
-var selection27 = /* #__PURE__ */ selection({
+var selection28 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "character(name: true ) { name }";
     }
@@ -2320,8 +2320,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1671 = k === "exists";
-                                                                                                                    if ($1671) {
+                                                                                                                    var $1674 = k === "exists";
+                                                                                                                    if ($1674) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;
@@ -3646,14 +3646,16 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                                                                 return discard2(it("selects union with single fragment spread")(shouldEqual2(selection10)("{ search(term: $term) { __typename  ... on Human { name } } }")))(function () {
                                                                                                                                                                                                                                                                     return discard2(it("selects union with multiple fragment spreads")(shouldEqual2(selection11)("{ search(term: $term) { __typename  ... on Human { name homePlanet } ... on Droid { name primaryFunction } } }")))(function () {
                                                                                                                                                                                                                                                                         return discard2(it("union result is a GqlUnion Variant keyed by type name")(pure2(Data_Unit.unit)))(function () {
-                                                                                                                                                                                                                                                                            return discard2(it("union with single branch compiles")(shouldEqual2(selection13)("{ search(term: $term) { __typename  ... on Droid { primaryFunction } } }")))(function () {
-                                                                                                                                                                                                                                                                                return discard2(it("aliases a scalar field")(shouldEqual2(selection14)("{ h: hello }")))(function () {
-                                                                                                                                                                                                                                                                                    return discard2(it("aliases a nested field")(shouldEqual2(selection15)("{ c: characters { name } }")))(function () {
-                                                                                                                                                                                                                                                                                        return discard2(it("aliases a field with args")(shouldEqual2(selection16)("{ c: character(name: $name) { name } }")))(function () {
-                                                                                                                                                                                                                                                                                            return discard2(it("aliases inside nested braces")(shouldEqual2(selection17)("{ characters { n: name } }")))(function () {
-                                                                                                                                                                                                                                                                                                return discard2(it("alias result uses alias as label")(pure2(Data_Unit.unit)))(function () {
-                                                                                                                                                                                                                                                                                                    return discard2(it("nested alias result uses alias as label")(pure2(Data_Unit.unit)))(function () {
-                                                                                                                                                                                                                                                                                                        return it("alias with args and nested alias")(pure2(Data_Unit.unit));
+                                                                                                                                                                                                                                                                            return discard2(it("union with same-shape branches collapses to flat record")(pure2(Data_Unit.unit)))(function () {
+                                                                                                                                                                                                                                                                                return discard2(it("union with single branch compiles")(shouldEqual2(selection14)("{ search(term: $term) { __typename  ... on Droid { primaryFunction } } }")))(function () {
+                                                                                                                                                                                                                                                                                    return discard2(it("aliases a scalar field")(shouldEqual2(selection15)("{ h: hello }")))(function () {
+                                                                                                                                                                                                                                                                                        return discard2(it("aliases a nested field")(shouldEqual2(selection16)("{ c: characters { name } }")))(function () {
+                                                                                                                                                                                                                                                                                            return discard2(it("aliases a field with args")(shouldEqual2(selection17)("{ c: character(name: $name) { name } }")))(function () {
+                                                                                                                                                                                                                                                                                                return discard2(it("aliases inside nested braces")(shouldEqual2(selection18)("{ characters { n: name } }")))(function () {
+                                                                                                                                                                                                                                                                                                    return discard2(it("alias result uses alias as label")(pure2(Data_Unit.unit)))(function () {
+                                                                                                                                                                                                                                                                                                        return discard2(it("nested alias result uses alias as label")(pure2(Data_Unit.unit)))(function () {
+                                                                                                                                                                                                                                                                                                            return it("alias with args and nested alias")(pure2(Data_Unit.unit));
+                                                                                                                                                                                                                                                                                                        });
                                                                                                                                                                                                                                                                                                     });
                                                                                                                                                                                                                                                                                                 });
                                                                                                                                                                                                                                                                                             });
@@ -3682,15 +3684,15 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                 });
                                                                                                                                                                                             });
                                                                                                                                                                                         })))(function () {
-                                                                                                                                                                                            return discard2(describe("Client (literal arguments)")(discard2(it("string literal argument")(shouldEqual2(selection20)("{ character(name: \"Alice\") { name } }")))(function () {
+                                                                                                                                                                                            return discard2(describe("Client (literal arguments)")(discard2(it("string literal argument")(shouldEqual2(selection21)("{ character(name: \"Alice\") { name } }")))(function () {
                                                                                                                                                                                                 return discard2(it("string literal has no params")(pure2(Data_Unit.unit)))(function () {
-                                                                                                                                                                                                    return discard2(it("bareword literal argument (boolean)")(shouldEqual2(selection21)("{ character(name: true) { name } }")))(function () {
-                                                                                                                                                                                                        return discard2(it("bareword literal argument (null)")(shouldEqual2(selection22)("{ character(name: null) { name } }")))(function () {
-                                                                                                                                                                                                            return discard2(it("bareword literal argument (number)")(shouldEqual2(selection23)("{ character(name: 42) { name } }")))(function () {
-                                                                                                                                                                                                                return discard2(it("bareword literal argument (enum)")(shouldEqual2(selection24)("{ character(name: ACTIVE) { name } }")))(function () {
+                                                                                                                                                                                                    return discard2(it("bareword literal argument (boolean)")(shouldEqual2(selection22)("{ character(name: true) { name } }")))(function () {
+                                                                                                                                                                                                        return discard2(it("bareword literal argument (null)")(shouldEqual2(selection23)("{ character(name: null) { name } }")))(function () {
+                                                                                                                                                                                                            return discard2(it("bareword literal argument (number)")(shouldEqual2(selection24)("{ character(name: 42) { name } }")))(function () {
+                                                                                                                                                                                                                return discard2(it("bareword literal argument (enum)")(shouldEqual2(selection25)("{ character(name: ACTIVE) { name } }")))(function () {
                                                                                                                                                                                                                     return discard2(it("string literal with union field")(pure2(Data_Unit.unit)))(function () {
-                                                                                                                                                                                                                        return discard2(it("string literal with spaces inside")(shouldEqual2(selection26)("{ character(name: \"hello world\") { name } }")))(function () {
-                                                                                                                                                                                                                            return it("literal argument with space before closing paren")(shouldEqual2(selection27)("{ character(name: true ) { name } }"));
+                                                                                                                                                                                                                        return discard2(it("string literal with spaces inside")(shouldEqual2(selection27)("{ character(name: \"hello world\") { name } }")))(function () {
+                                                                                                                                                                                                                            return it("literal argument with space before closing paren")(shouldEqual2(selection28)("{ character(name: true ) { name } }"));
                                                                                                                                                                                                                         });
                                                                                                                                                                                                                     });
                                                                                                                                                                                                                 });

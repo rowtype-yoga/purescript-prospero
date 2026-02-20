@@ -193,13 +193,6 @@ var wrapResultArrayArray = function () {
     return {};
 };
 var wrapResult = {};
-var wrapMaybeRLNilNil = {};
-var wrapMaybeRLConsMaybeConsM = function () {
-    return {};
-};
-var wrapMaybeRLConsConsMaybe = function () {
-    return {};
-};
 var unwrapFieldSubscription = function () {
     return {};
 };
@@ -222,6 +215,13 @@ var unwrapFieldArray = function () {
     return {};
 };
 var unwrapField = {};
+var unionResultConsNil = {};
+var unionResultConsConsGqlUni = function () {
+    return {};
+};
+var unionResultConsCons = function () {
+    return {};
+};
 var skipSpacesGo$34$32$34 = function () {
     return {};
 };
@@ -716,7 +716,7 @@ var parseGqlChildByKindUnitRe = function () {
         };
     };
 };
-var parseGqlChildByKindUnionG = function (dictGeneric) {
+var parseGqlChildByKindUnion = function (dictGeneric) {
     return function () {
         return function () {
             return {};
@@ -1048,10 +1048,6 @@ var childKind = function () {
 };
 var assertNonEmpty$34$34 = undefined;
 var assertNonEmpty = {};
-var appendRLNil = {};
-var appendRLConsCons = function () {
-    return {};
-};
 var runSelectionWith = function (dictReadForeign) {
     var read1 = Yoga_JSON.read(dictReadForeign);
     return function (dictWriteForeign) {
@@ -1116,9 +1112,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $481 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($482) {
-        return $foreign.jsonToGraphQLArgs($481($482));
+    var $479 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($480) {
+        return $foreign.jsonToGraphQLArgs($479($480));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1172,8 +1168,8 @@ var readGqlUnionCons = function (dictIsSymbol) {
                     readGqlUnionImpl: function (v) {
                         return function (o) {
                             return alt(readGqlUnionImpl1(Type_Proxy["Proxy"].value)(o))(bind2(bind2(readProp("__typename")(o))(readImpl))(function (typeName) {
-                                var $462 = typeName === reflectSymbol(Type_Proxy["Proxy"].value);
-                                if ($462) {
+                                var $460 = typeName === reflectSymbol(Type_Proxy["Proxy"].value);
+                                if ($460) {
                                     return bind2(readImpl1(o))(function (v1) {
                                         return pure1(inj1(Type_Proxy["Proxy"].value)(v1));
                                     });
@@ -1590,9 +1586,12 @@ export {
     childKindRecordUnit,
     childKind,
     parseGqlChild,
-    parseGqlChildByKindUnionG,
+    parseGqlChildByKindUnion,
     parseGqlChildByKindUnitRe,
     parseGqlChildByKindRecord,
+    unionResultConsNil,
+    unionResultConsCons,
+    unionResultConsConsGqlUni,
     findUnionMemberConstructo,
     findUnionMemberSum,
     findUnionMember,
@@ -1603,11 +1602,6 @@ export {
     extractMemberNameSum,
     matchOrContinue1,
     matchOrContinue,
-    wrapMaybeRLNilNil,
-    wrapMaybeRLConsMaybeConsM,
-    wrapMaybeRLConsConsMaybe,
-    appendRLNil,
-    appendRLConsCons,
     parseGqlUnionNested$34$34,
     parseGqlUnionNested,
     parseGqlUnionNestedGo$34$125$34,

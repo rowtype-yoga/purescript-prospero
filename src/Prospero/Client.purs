@@ -1276,13 +1276,13 @@ instance
 
 class ParseGqlChildByKind (kind :: Type) (childType :: Type) (sym :: Symbol) (paramsIn :: RL.RowList Type) (nestedResult :: Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | kind childType sym paramsIn -> nestedResult paramsOut rest
 
--- Union child: parse fragment spreads, produce GqlUnion
+-- Union child: parse fragment spreads, collapse to Record if all same shape, else GqlUnion
 instance
   ( Generic a rep
   , ParseGqlUnionNested sym rep RL.Nil paramsIn nestedRL paramsOut rest
-  , ListToRow nestedRL nestedRow
+  , UnionResult nestedRL nestedResult
   ) =>
-  ParseGqlChildByKind Union a sym paramsIn (GqlUnion nestedRow) paramsOut rest
+  ParseGqlChildByKind Union a sym paramsIn nestedResult paramsOut rest
 
 -- Object child (plain record, no IsGql)
 else instance
@@ -1301,6 +1301,19 @@ else instance
   , ListToRow nestedRL nestedRow
   ) =>
   ParseGqlChildByKind kind a sym paramsIn (Record nestedRow) paramsOut rest
+
+-- Decide union result: if all branches have the same value type, use it directly; otherwise GqlUnion
+class UnionResult (nestedRL :: RL.RowList Type) (result :: Type) | nestedRL -> result
+
+instance UnionResult (RL.Cons name ty RL.Nil) ty
+
+else instance
+  UnionResult (RL.Cons name2 ty rest) result
+  => UnionResult (RL.Cons name1 ty (RL.Cons name2 ty rest)) result
+
+else instance
+  ListToRow (RL.Cons name1 ty1 (RL.Cons name2 ty2 rest)) row
+  => UnionResult (RL.Cons name1 ty1 (RL.Cons name2 ty2 rest)) (GqlUnion row)
 
 -- Find a union member type by its IsGql name in a Generic rep
 class FindUnionMember (typeName :: Symbol) (rep :: Type) (memberType :: Type) | typeName rep -> memberType
@@ -1350,25 +1363,6 @@ class MatchOrContinue (typeName :: Symbol) (memberName :: Symbol) (memberVal :: 
 
 instance MatchOrContinue name name a right a
 else instance (FindUnionMember name right result) => MatchOrContinue name otherName otherVal right result
-
--- Wrap each field in Maybe (unless already Maybe)
-class WrapMaybeRL (rl :: RL.RowList Type) (out :: RL.RowList Type) | rl -> out
-
-instance WrapMaybeRL RL.Nil RL.Nil
-else instance
-  ( WrapMaybeRL rest out
-  ) =>
-  WrapMaybeRL (RL.Cons name (Maybe t) rest) (RL.Cons name (Maybe t) out)
-else instance
-  ( WrapMaybeRL rest out
-  ) =>
-  WrapMaybeRL (RL.Cons name t rest) (RL.Cons name (Maybe t) out)
-
--- Append two RowLists
-class AppendRL (a :: RL.RowList Type) (b :: RL.RowList Type) (out :: RL.RowList Type) | a b -> out
-
-instance AppendRL RL.Nil b b
-else instance AppendRL rest b out => AppendRL (RL.Cons name ty rest) b (RL.Cons name ty out)
 
 -- Parse inside braces of a union-typed field: "... on User { name } ... on Post { title } }"
 class ParseGqlUnionNested (sym :: Symbol) (rep :: Type) (accRL :: RL.RowList Type) (paramsIn :: RL.RowList Type) (outRL :: RL.RowList Type) (paramsOut :: RL.RowList Type) (rest :: Symbol) | sym rep accRL paramsIn -> outRL paramsOut rest
