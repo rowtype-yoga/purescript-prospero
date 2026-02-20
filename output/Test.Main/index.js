@@ -480,6 +480,11 @@ var selection11 = /* #__PURE__ */ selection({
         return "search(term: $term) { ... on Human { name homePlanet } ... on Droid { name primaryFunction } }";
     }
 });
+var selection14 = /* #__PURE__ */ selection({
+    reflectSymbol: function () {
+        return "search(term: $term) { ... on Droid { primaryFunction } }";
+    }
+});
 var selection15 = /* #__PURE__ */ selection({
     reflectSymbol: function () {
         return "h: hello";
@@ -2315,8 +2320,8 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                         })))(function () {
                                                                                                             return it("handles batch returning partial results")(bind1(mkDataLoader(function (keys) {
                                                                                                                 return pure2(fromFoldable(Data_Array.mapMaybe(function (k) {
-                                                                                                                    var $1674 = k === "exists";
-                                                                                                                    if ($1674) {
+                                                                                                                    var $1673 = k === "exists";
+                                                                                                                    if ($1673) {
                                                                                                                         return new Data_Maybe.Just(new Data_Tuple.Tuple(k, "found"));
                                                                                                                     };
                                                                                                                     return Data_Maybe.Nothing.value;
@@ -3642,7 +3647,7 @@ var main = /* #__PURE__ */ Effect_Aff.launchAff_(/* #__PURE__ */ Test_Spec_Runne
                                                                                                                                                                                                                                                                     return discard2(it("selects union with multiple fragment spreads")(shouldEqual2(selection11)("{ search(term: $term) { __typename  ... on Human { name homePlanet } ... on Droid { name primaryFunction } } }")))(function () {
                                                                                                                                                                                                                                                                         return discard2(it("union result is a GqlUnion Variant keyed by type name")(pure2(Data_Unit.unit)))(function () {
                                                                                                                                                                                                                                                                             return discard2(it("union with same-shape branches produces GqlUnion")(pure2(Data_Unit.unit)))(function () {
-                                                                                                                                                                                                                                                                                return discard2(it("union with single branch unwraps to plain record")(pure2(Data_Unit.unit)))(function () {
+                                                                                                                                                                                                                                                                                return discard2(it("union with single branch unwraps to plain record")(shouldEqual2(selection14)("{ search(term: $term) { __typename  ... on Droid { primaryFunction } } }")))(function () {
                                                                                                                                                                                                                                                                                     return discard2(it("aliases a scalar field")(shouldEqual2(selection15)("{ h: hello }")))(function () {
                                                                                                                                                                                                                                                                                         return discard2(it("aliases a nested field")(shouldEqual2(selection16)("{ c: characters { name } }")))(function () {
                                                                                                                                                                                                                                                                                             return discard2(it("aliases a field with args")(shouldEqual2(selection17)("{ c: character(name: $name) { name } }")))(function () {

@@ -2144,10 +2144,11 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
 
       it "union with single branch unwraps to plain record" do
         let
-          _ =
+          sel =
             Client.selection @UnionQueries @"search(term: $term) { ... on Droid { primaryFunction } }"
               :: Client.Selection UnionQueries { search :: Array { primaryFunction :: String } } (term :: String)
-        pure unit
+          Client.Selection q = sel
+        q `shouldEqual` "{ search(term: $term) { __typename  ... on Droid { primaryFunction } } }"
 
       it "aliases a scalar field" do
         let Client.Selection q = Client.selection @ClientQueries @"h: hello"
