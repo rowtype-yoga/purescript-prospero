@@ -1,7 +1,8 @@
 export const serveImpl = (options) => {
   const server = Bun.serve(options);
   return {
-    stop: (close) => server.stop(close),
+    stopForce: () => server.stop(true),
+    stopGraceful: () => server.stop(false),
     upgrade: (req) => () => server.upgrade(req),
     port: server.port
   };

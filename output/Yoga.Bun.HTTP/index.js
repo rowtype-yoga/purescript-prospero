@@ -33,18 +33,14 @@ var serve = function () {
         return function __do() {
             var serverImpl = $foreign.serveImpl(opts);
             return {
-                stop: function (closeActiveConnections) {
-                    if (closeActiveConnections instanceof WaitForOpenConnections) {
-                        return Promise_Aff.toAffE(function () {
-                            return serverImpl.stop(false);
-                        });
+                stop: function (v) {
+                    if (v instanceof WaitForOpenConnections) {
+                        return Promise_Aff.toAffE(serverImpl.stopGraceful);
                     };
-                    if (closeActiveConnections instanceof ForceTerminateAllOpenConnections) {
-                        return Promise_Aff.toAffE(function () {
-                            return serverImpl.stop(true);
-                        });
+                    if (v instanceof ForceTerminateAllOpenConnections) {
+                        return Promise_Aff.toAffE(serverImpl.stopForce);
                     };
-                    throw new Error("Failed pattern match at Yoga.Bun.HTTP (line 41, column 40 - line 43, column 95): " + [ closeActiveConnections.constructor.name ]);
+                    throw new Error("Failed pattern match at Yoga.Bun.HTTP (line 41, column 13 - line 43, column 82): " + [ v.constructor.name ]);
                 },
                 upgrade: Effect_Uncurried.runEffectFn1(serverImpl.upgrade),
                 port: serverImpl.port
@@ -61,8 +57,8 @@ var responseRedirect = function (url) {
 };
 var responseError = $foreign.responseErrorImpl;
 var mkFetch = function (fetchAff) {
-    return function ($5) {
-        return fromAff(fetchAff($5))();
+    return function ($6) {
+        return fromAff(fetchAff($6))();
     };
 };
 var jsonResponse = function () {
