@@ -4,7 +4,7 @@ module Test.CompileFail.UnionUnknownMember where
 import Prelude
 import Prospero.Client as Client
 import Prospero.GqlQuery (Query) as Gql
-import Data.Generic.Rep (class Generic)
+import Data.Variant (Variant)
 import Data.Newtype (class Newtype)
 import Data.Maybe (Maybe)
 import Effect.Aff (Aff)
@@ -20,9 +20,9 @@ newtype Droid = Droid { name :: String }
 derive instance Newtype Droid _
 instance IsGql Object "Droid" Droid
 
-data SearchResult = HumanResult Human | DroidResult Droid
+newtype SearchResult = SearchResult (Variant (Human :: Human, Droid :: Droid))
 
-derive instance Generic SearchResult _
+derive instance Newtype SearchResult _
 instance IsGql Union "SearchResult" SearchResult
 
 type Q = { search :: Gql.Query Unit (Array SearchResult) }
