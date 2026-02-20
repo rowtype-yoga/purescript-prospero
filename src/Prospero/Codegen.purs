@@ -11,15 +11,15 @@ import Data.String.CodeUnits as SCU
 import Data.Tuple (Tuple(..))
 import Partial.Unsafe (unsafePartial)
 import PureScript.CST.Types (Type) as CST
-import Tidy.Codegen (binderCtor, dataCtor, declData, declDerive, declInstance, declNewtype, declType, exprIdent, exprString, instValue, printModule, typeApp, typeCtor, typeRecord, typeString, typeVar)
+import Tidy.Codegen (binderCtor, dataCtor, declData, declDerive, declInstance, declNewtype, declType, exprIdent, exprString, instValue, printModule, typeApp, typeCtor, typeRecord, typeString, typeWildcard)
 import Tidy.Codegen.Monad (codegenModule, importClass, importFrom, importOpen, importType, importValue, write, writeAndExport)
 import Unsafe.Coerce (unsafeCoerce)
 
--- FFI
+-- FFI (returns PureScript-shaped Maybe values via JS conversion)
 
 foreign import introspectSDLImpl :: String -> IntrospectionSchema
 
--- Types coerced from JS introspection result
+-- Introspection types — JS FFI converts nulls to PureScript Maybe
 
 type IntrospectionSchema =
   { types :: Array IType
@@ -46,18 +46,26 @@ type IInputValue =
   { name :: String
   }
 
--- Foreign accessors for the recursive ofType chain
+-- The "type" field uses a recursive structure.
+-- We use a foreign data type and accessor functions since PureScript
+-- doesn't allow recursive type aliases.
 
-fieldType :: IField -> { name :: Maybe String, kind :: String, ofType :: Maybe OfType }
-fieldType f = (unsafeCoerce f)."type"
+foreign import data TypeRef :: Type
 
-inputValueType :: IInputValue -> { name :: Maybe String, kind :: String, ofType :: Maybe OfType }
-inputValueType iv = (unsafeCoerce iv)."type"
+fieldTypeRef :: IField -> TypeRef
+fieldTypeRef f = (unsafeCoerce f)."type"
 
-foreign import data OfType :: Type
+inputValueTypeRef :: IInputValue -> TypeRef
+inputValueTypeRef iv = (unsafeCoerce iv)."type"
 
-ofTypeRecord :: OfType -> { name :: Maybe String, kind :: String, ofType :: Maybe OfType }
-ofTypeRecord = unsafeCoerce
+refName :: TypeRef -> Maybe String
+refName r = (unsafeCoerce r).name
+
+refKind :: TypeRef -> String
+refKind r = (unsafeCoerce r).kind
+
+refOfType :: TypeRef -> Maybe TypeRef
+refOfType r = (unsafeCoerce r).ofType
 
 -- Built-in types to skip
 
@@ -81,25 +89,23 @@ capitalize s = case SCU.uncons s of
 
 -- Type reference conversion
 
-type TypeRef = { name :: Maybe String, kind :: String, ofType :: Maybe OfType }
-
 typeRefToType :: forall e. TypeRef -> CST.Type e
-typeRefToType ref = unsafePartial case ref.kind of
-  "NON_NULL" -> case ref.ofType of
-    Just ot -> nonNullType (ofTypeRecord ot)
+typeRefToType ref = unsafePartial case refKind ref of
+  "NON_NULL" -> case refOfType ref of
+    Just inner -> nonNullType inner
     Nothing -> typeCtor "Unit"
-  "LIST" -> case ref.ofType of
-    Just ot -> typeApp (typeCtor "Array") [ typeRefToType (ofTypeRecord ot) ]
+  "LIST" -> case refOfType ref of
+    Just inner -> typeApp (typeCtor "Array") [ typeRefToType inner ]
     Nothing -> typeApp (typeCtor "Array") [ typeCtor "Unit" ]
   _ -> typeApp (typeCtor "Maybe") [ namedType ref ]
   where
-  nonNullType inner = unsafePartial case inner.kind of
-    "LIST" -> case inner.ofType of
-      Just ot -> typeApp (typeCtor "Array") [ typeRefToType (ofTypeRecord ot) ]
+  nonNullType inner = unsafePartial case refKind inner of
+    "LIST" -> case refOfType inner of
+      Just listInner -> typeApp (typeCtor "Array") [ typeRefToType listInner ]
       Nothing -> typeApp (typeCtor "Array") [ typeCtor "Unit" ]
     _ -> namedType inner
 
-  namedType r = unsafePartial case r.name of
+  namedType r = unsafePartial case refName r of
     Just "String" -> typeCtor "String"
     Just "Int" -> typeCtor "Int"
     Just "Float" -> typeCtor "Number"
@@ -111,7 +117,7 @@ typeRefToType ref = unsafePartial case ref.kind of
 argsToType :: forall e. Array IInputValue -> CST.Type e
 argsToType args = unsafePartial
   if Array.null args then typeCtor "Unit"
-  else typeRecord (args <#> \arg -> Tuple arg.name (typeRefToType (inputValueType arg))) Nothing
+  else typeRecord (args <#> \arg -> Tuple arg.name (typeRefToType (inputValueTypeRef arg))) Nothing
 
 -- Main entry point
 
@@ -159,7 +165,7 @@ generateModule moduleName sdl = unsafePartial do
     traverse_ scalars \t -> case t.name of
       Just name -> do
         writeAndExport $ declNewtype name [] name (typeCtor "String")
-        write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeVar "_" ]
+        write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeWildcard ]
         write $ declInstance Nothing [] "IsGql" [ typeCtor "Scalar", typeString name, typeCtor name ] []
       Nothing -> pure unit
 
@@ -169,7 +175,7 @@ generateModule moduleName sdl = unsafePartial do
         let values = fromMaybe [] t.enumValues <#> _.name
         let ctors = values <#> \v -> dataCtor (capitalize (String.toLower v)) []
         writeAndExport $ declData name [] ctors
-        write $ declDerive Nothing [] "Generic" [ typeCtor name, typeVar "_" ]
+        write $ declDerive Nothing [] "Generic" [ typeCtor name, typeWildcard ]
         write $ declDerive Nothing [] "Eq" [ typeCtor name ]
         write $ declInstance Nothing [] "Show" [ typeCtor name ]
           (values <#> \v ->
@@ -185,9 +191,9 @@ generateModule moduleName sdl = unsafePartial do
     traverse_ objects \t -> case t.name of
       Just name -> do
         let fields = fromMaybe [] t.fields
-        let recFields = fields <#> \f -> Tuple f.name (typeRefToType (fieldType f))
+        let recFields = fields <#> \f -> Tuple f.name (typeRefToType (fieldTypeRef f))
         writeAndExport $ declNewtype name [] name (typeRecord recFields Nothing)
-        write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeVar "_" ]
+        write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeWildcard ]
         write $ declInstance Nothing [] "IsGql" [ typeCtor "Object", typeString name, typeCtor name ] []
       Nothing -> pure unit
 
@@ -195,9 +201,9 @@ generateModule moduleName sdl = unsafePartial do
     traverse_ inputObjects \t -> case t.name of
       Just name -> do
         let fields = fromMaybe [] t.inputFields
-        let recFields = fields <#> \f -> Tuple f.name (typeRefToType (inputValueType f))
+        let recFields = fields <#> \f -> Tuple f.name (typeRefToType (inputValueTypeRef f))
         writeAndExport $ declNewtype name [] name (typeRecord recFields Nothing)
-        write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeVar "_" ]
+        write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeWildcard ]
         write $ declInstance Nothing [] "IsGql" [ typeCtor "InputObject", typeString name, typeCtor name ] []
         write $ declInstance Nothing [] "FromInputValue" [ typeCtor name ]
           [ instValue "fromInputValue" [] (exprIdent "newtypeFromInputValue") ]
@@ -207,9 +213,9 @@ generateModule moduleName sdl = unsafePartial do
     traverse_ interfaces \t -> case t.name of
       Just name -> do
         let fields = fromMaybe [] t.fields
-        let recFields = fields <#> \f -> Tuple f.name (typeRefToType (fieldType f))
+        let recFields = fields <#> \f -> Tuple f.name (typeRefToType (fieldTypeRef f))
         writeAndExport $ declNewtype name [] name (typeRecord recFields Nothing)
-        write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeVar "_" ]
+        write $ declDerive Nothing [] "Newtype" [ typeCtor name, typeWildcard ]
         write $ declInstance Nothing [] "IsGql" [ typeCtor "Interface", typeString name, typeCtor name ] []
       Nothing -> pure unit
 
@@ -219,7 +225,7 @@ generateModule moduleName sdl = unsafePartial do
         let members = fromMaybe [] t.possibleTypes <#> _.name
         let ctors = members <#> \m -> dataCtor (m <> "Result") [ typeCtor m ]
         writeAndExport $ declData name [] ctors
-        write $ declDerive Nothing [] "Generic" [ typeCtor name, typeVar "_" ]
+        write $ declDerive Nothing [] "Generic" [ typeCtor name, typeWildcard ]
         write $ declInstance Nothing [] "IsGql" [ typeCtor "Union", typeString name, typeCtor name ] []
       Nothing -> pure unit
 
@@ -237,7 +243,7 @@ generateModule moduleName sdl = unsafePartial do
   rootFields wrapper hasArgs t =
     let fields = fromMaybe [] t.fields
     in fields <#> \f -> unsafePartial do
-      let resultType = typeRefToType (fieldType f)
+      let resultType = typeRefToType (fieldTypeRef f)
       if hasArgs then do
         let argType = argsToType f.args
         Tuple f.name (typeApp (typeCtor wrapper) [ argType, resultType ])

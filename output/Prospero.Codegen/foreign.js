@@ -1,7 +1,45 @@
 import { buildSchema, introspectionFromSchema } from "graphql";
+import * as Maybe from "../Data.Maybe/index.js";
+
+const toMaybe = (v) => v == null ? Maybe.Nothing.value : Maybe.Just.create(v);
+
+const convertTypeRef = (ref) => {
+  if (!ref) return null;
+  return {
+    name: toMaybe(ref.name),
+    kind: ref.kind,
+    ofType: toMaybe(ref.ofType ? convertTypeRef(ref.ofType) : null),
+  };
+};
+
+const convertField = (f) => ({
+  name: f.name,
+  type: convertTypeRef(f.type),
+  args: (f.args || []).map(convertInputValue),
+});
+
+const convertInputValue = (iv) => ({
+  name: iv.name,
+  type: convertTypeRef(iv.type),
+});
+
+const convertType = (t) => ({
+  name: toMaybe(t.name),
+  kind: t.kind,
+  fields: toMaybe(t.fields ? t.fields.map(convertField) : null),
+  enumValues: toMaybe(t.enumValues ? t.enumValues.map((v) => ({ name: v.name })) : null),
+  possibleTypes: toMaybe(t.possibleTypes ? t.possibleTypes.map((pt) => ({ name: pt.name })) : null),
+  inputFields: toMaybe(t.inputFields ? t.inputFields.map(convertInputValue) : null),
+});
 
 export const introspectSDLImpl = (sdl) => {
   const schema = buildSchema(sdl);
   const result = introspectionFromSchema(schema);
-  return result.__schema;
+  const s = result.__schema;
+  return {
+    types: s.types.map(convertType),
+    queryType: toMaybe(s.queryType),
+    mutationType: toMaybe(s.mutationType),
+    subscriptionType: toMaybe(s.subscriptionType),
+  };
 };

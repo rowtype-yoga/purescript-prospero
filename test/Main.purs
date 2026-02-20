@@ -67,6 +67,7 @@ import Test.TestWSServer as TWSS
 import Test.Server (serverSpec)
 import Test.Example (exampleSpec)
 import Test.Integration (integrationSpec)
+import Prospero.Codegen (generateModule) as Codegen
 
 newtype Character = Character { name :: String, age :: Int }
 
@@ -2330,6 +2331,66 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         { status } <- Fetch.fetch (address <> "/graphql") {}
         F.close server
         status `shouldEqual` 400
+
+    describe "Codegen" do
+      it "generates newtype for scalar" do
+        let result = Codegen.generateModule "Test.Gen" "scalar Email\ntype Query { hello: String! }"
+        String.contains (String.Pattern "newtype Email = Email String") result `shouldEqual` true
+        String.contains (String.Pattern "IsGql Scalar \"Email\" Email") result `shouldEqual` true
+
+      it "generates data type for enum" do
+        let result = Codegen.generateModule "Test.Gen" "enum Role { ADMIN EDITOR }\ntype Query { hello: String! }"
+        String.contains (String.Pattern "data Role") result `shouldEqual` true
+        String.contains (String.Pattern "Admin") result `shouldEqual` true
+        String.contains (String.Pattern "Editor") result `shouldEqual` true
+        String.contains (String.Pattern "IsGql Enum \"Role\" Role") result `shouldEqual` true
+
+      it "generates newtype for object" do
+        let result = Codegen.generateModule "Test.Gen" "type User { name: String!, age: Int! }\ntype Query { user: User! }"
+        String.contains (String.Pattern "newtype User = User") result `shouldEqual` true
+        String.contains (String.Pattern "name :: String") result `shouldEqual` true
+        String.contains (String.Pattern "age :: Int") result `shouldEqual` true
+        String.contains (String.Pattern "IsGql Object \"User\" User") result `shouldEqual` true
+
+      it "generates data type for union" do
+        let result = Codegen.generateModule "Test.Gen" "type Cat { name: String! }\ntype Dog { name: String! }\nunion Animal = Cat | Dog\ntype Query { animal: Animal! }"
+        String.contains (String.Pattern "data Animal") result `shouldEqual` true
+        String.contains (String.Pattern "CatResult Cat") result `shouldEqual` true
+        String.contains (String.Pattern "DogResult Dog") result `shouldEqual` true
+        String.contains (String.Pattern "IsGql Union \"Animal\" Animal") result `shouldEqual` true
+
+      it "generates schema type alias" do
+        let result = Codegen.generateModule "Test.Gen" "type Query { hello: String!, count: Int! }"
+        String.contains (String.Pattern "type Schema") result `shouldEqual` true
+        String.contains (String.Pattern "hello :: Query Unit String") result `shouldEqual` true
+        String.contains (String.Pattern "count :: Query Unit Int") result `shouldEqual` true
+
+      it "generates Maybe for nullable fields" do
+        let result = Codegen.generateModule "Test.Gen" "type Query { user: String }"
+        String.contains (String.Pattern "Maybe String") result `shouldEqual` true
+
+      it "generates Array for list fields" do
+        let result = Codegen.generateModule "Test.Gen" "type Query { users: [String!]! }"
+        String.contains (String.Pattern "Array String") result `shouldEqual` true
+
+      it "generates args record for query fields" do
+        let result = Codegen.generateModule "Test.Gen" "type Query { user(name: String!): String }"
+        String.contains (String.Pattern "name :: String") result `shouldEqual` true
+
+      it "generates module header" do
+        let result = Codegen.generateModule "My.Schema" "type Query { hello: String! }"
+        String.contains (String.Pattern "module My.Schema") result `shouldEqual` true
+
+      it "generates input object" do
+        let result = Codegen.generateModule "Test.Gen" "input CreateUser { name: String!, email: String! }\ntype Query { hello: String! }"
+        String.contains (String.Pattern "newtype CreateUser = CreateUser") result `shouldEqual` true
+        String.contains (String.Pattern "IsGql InputObject \"CreateUser\" CreateUser") result `shouldEqual` true
+        String.contains (String.Pattern "FromInputValue") result `shouldEqual` true
+
+      it "generates mutation fields" do
+        let result = Codegen.generateModule "Test.Gen" "type Query { hello: String! }\ntype Mutation { addUser(name: String!): String! }"
+        String.contains (String.Pattern "Mutation") result `shouldEqual` true
+        String.contains (String.Pattern "addUser") result `shouldEqual` true
 
     serverSpec
 
