@@ -1,6 +1,5 @@
 module Prospero.Bun
-  ( graphqlOptions
-  , BunGraphQLOptions
+  ( serve
   ) where
 
 import Prelude
@@ -33,29 +32,22 @@ type WSCallbacks =
   , onClose :: Effect Unit
   }
 
-type BunGraphQLOptions =
-  { fetch :: Foreign
-  , websocket ::
-      { open :: Foreign
-      , message :: Foreign
-      , close :: Foreign
-      }
-  }
-
-graphqlOptions
+serve
   :: forall ctx errs gql
    . GraphQL ctx errs gql
   -> (forall a. Om ctx errs a -> Aff a)
   -> SubscriptionHandler
-  -> Effect BunGraphQLOptions
-graphqlOptions schema run onSubscribe = do
+  -> { port :: Int }
+  -> Effect Bun.BunServer
+serve schema run onSubscribe opts = do
   callbacksRef <- Ref.new (Nothing :: Maybe WSCallbacks)
-  pure
-    { fetch: unsafeCoerce (mkEffectFn2 (fetchHandler schema run))
+  Bun.serve
+    { port: opts.port
+    , fetch: unsafeCoerce (mkEffectFn2 (fetchHandler schema run))
     , websocket:
-        { open: unsafeCoerce (mkEffectFn1 (wsOpen schema run onSubscribe callbacksRef))
-        , message: unsafeCoerce (mkEffectFn2 (wsMessage callbacksRef))
-        , close: unsafeCoerce (mkEffectFn2 (wsClose callbacksRef))
+        { open: mkEffectFn1 (wsOpen schema run onSubscribe callbacksRef)
+        , message: mkEffectFn2 (wsMessage callbacksRef)
+        , close: mkEffectFn2 (wsClose callbacksRef)
         }
     }
 
@@ -69,7 +61,7 @@ fetchHandler
 fetchHandler schema run reqF serverF = Promise.fromAff do
   let req = unsafeCoerce reqF :: Request
   let method = Bun.requestMethod req
-  if upgradeRequested reqF then liftEffect do
+  if upgradeRequested req then liftEffect do
     _ <- upgrade serverF reqF
     pure (unsafeCoerce unit)
   else case method of
@@ -136,8 +128,8 @@ wsClose callbacksRef _ _ = do
     Just cbs -> cbs.onClose
     Nothing -> pure unit
 
-upgradeRequested :: Foreign -> Boolean
-upgradeRequested reqF = Bun.requestHeader (unsafeCoerce reqF) "upgrade" == Just "websocket"
+upgradeRequested :: Request -> Boolean
+upgradeRequested req = Bun.requestHeader req "upgrade" == Just "websocket"
 
 upgrade :: Foreign -> Foreign -> Effect Boolean
 upgrade serverF reqF = (unsafeCoerce serverF).upgrade reqF

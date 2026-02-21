@@ -67,6 +67,7 @@ import Prospero.Client (GqlUnion(..), Selection(..), QueryResult(..), withArgs, 
 import Effect.Aff.AVar as AVar
 import Test.TestWSServer as TWSS
 import Test.Server (serverSpec)
+import Test.BunServer (bunServerSpec)
 import Test.Example (exampleSpec)
 import Test.Integration (integrationSpec)
 import Prospero.Codegen (generateModule) as Codegen
@@ -2437,6 +2438,8 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         "type Query { search(query: String!, limit: Int = 10, offset: Int): [String!]! }"
 
     serverSpec
+
+    bunServerSpec
 
     exampleSpec
 

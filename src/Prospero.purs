@@ -10,6 +10,7 @@ module Prospero
   , module Prospero.SDL
   , module Prospero.Http
   , module Prospero.Fastify
+  , module Prospero.Bun
   , module Prospero.Wrapper
   , module Prospero.DataLoader
   , module Prospero.Subscription
@@ -40,6 +41,7 @@ import Prospero.Types (GqlType(..), GqlTypeKind(Scalar, Object, Interface, Union
 import Prospero.SDL (toSDL, federationSDL)
 import Prospero.Http (query, queryWith, executeRequest, executeRequestWith)
 import Prospero.Fastify (serveGraphQL, runServeGraphQL, runSimple, SimpleErrs)
+import Prospero.Bun (serve) as Prospero.Bun
 import Prospero.Wrapper (Wrapper, FieldWrapper(..), maxDepth, maxFields, maxCost, maxCostFor, validateLimits, validateLimitsFor, timeout, logSlowFields)
 import Prospero.DataLoader (DataLoader, mkDataLoader, load)
 import Prospero.Subscription (EventSource, mkEventSource, emit, subscribe)

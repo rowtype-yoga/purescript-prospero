@@ -22,6 +22,7 @@ var readJSON_ = /* #__PURE__ */ Yoga_JSON.readJSON_(Yoga_JSON.readForeignForeign
 var liftEffect = /* #__PURE__ */ Effect_Class.liftEffect(Effect_Aff.monadEffectAff);
 var jsonResponse = /* #__PURE__ */ Yoga_Bun_HTTP.jsonResponse();
 var fromAff = /* #__PURE__ */ Promise_Aff.fromAff();
+var serve1 = /* #__PURE__ */ Yoga_Bun_HTTP.serve();
 var wsOpen = function (schema) {
     return function (run) {
         return function (onSubscribe) {
@@ -47,7 +48,7 @@ var wsMessage = function (callbacksRef) {
                 if (mcbs instanceof Data_Maybe.Nothing) {
                     return Data_Unit.unit;
                 };
-                throw new Error("Failed pattern match at Prospero.Bun (line 128, column 3 - line 130, column 25): " + [ mcbs.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Bun (line 120, column 3 - line 122, column 25): " + [ mcbs.constructor.name ]);
             };
         };
     };
@@ -63,13 +64,13 @@ var wsClose = function (callbacksRef) {
                 if (mcbs instanceof Data_Maybe.Nothing) {
                     return Data_Unit.unit;
                 };
-                throw new Error("Failed pattern match at Prospero.Bun (line 135, column 3 - line 137, column 25): " + [ mcbs.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Bun (line 127, column 3 - line 129, column 25): " + [ mcbs.constructor.name ]);
             };
         };
     };
 };
-var upgradeRequested = function (reqF) {
-    return eq(Yoga_Bun_HTTP.requestHeader(reqF)("upgrade"))(new Data_Maybe.Just("websocket"));
+var upgradeRequested = function (req) {
+    return eq(Yoga_Bun_HTTP.requestHeader(req)("upgrade"))(new Data_Maybe.Just("websocket"));
 };
 var upgrade = function (serverF) {
     return function (reqF) {
@@ -107,9 +108,9 @@ var handlePost = function (schema) {
                             return liftEffect(jsonResponse(Prospero_ResponseValue.responseValueToForeign(Prospero_GraphQLError.responseToResponseValue(resp)))({}));
                         });
                     };
-                    throw new Error("Failed pattern match at Prospero.Bun (line 92, column 7 - line 96, column 102): " + [ v1.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.Bun (line 84, column 7 - line 88, column 102): " + [ v1.constructor.name ]);
                 };
-                throw new Error("Failed pattern match at Prospero.Bun (line 88, column 3 - line 96, column 102): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Bun (line 80, column 3 - line 88, column 102): " + [ v.constructor.name ]);
             });
         };
     };
@@ -138,7 +139,7 @@ var handleGet = function (schema) {
                     return liftEffect(jsonResponse(Prospero_ResponseValue.responseValueToForeign(Prospero_GraphQLError.responseToResponseValue(resp)))({}));
                 });
             };
-            throw new Error("Failed pattern match at Prospero.Bun (line 105, column 3 - line 111, column 98): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Bun (line 97, column 3 - line 103, column 98): " + [ v.constructor.name ]);
         };
     };
 };
@@ -148,8 +149,8 @@ var fetchHandler = function (schema) {
             return function (serverF) {
                 return fromAff((function () {
                     var method = Yoga_Bun_HTTP.requestMethod(reqF);
-                    var $26 = upgradeRequested(reqF);
-                    if ($26) {
+                    var $27 = upgradeRequested(reqF);
+                    if ($27) {
                         return liftEffect(function __do() {
                             upgrade(serverF)(reqF)();
                             return Data_Unit.unit;
@@ -173,24 +174,27 @@ var fetchHandler = function (schema) {
         };
     };
 };
-var graphqlOptions = function (schema) {
+var serve = function (schema) {
     return function (run) {
         return function (onSubscribe) {
-            return function __do() {
-                var callbacksRef = Effect_Ref["new"](Data_Maybe.Nothing.value)();
-                return {
-                    fetch: Effect_Uncurried.mkEffectFn2(fetchHandler(schema)(run)),
-                    websocket: {
-                        open: Effect_Uncurried.mkEffectFn1(wsOpen(schema)(run)(onSubscribe)(callbacksRef)),
-                        message: Effect_Uncurried.mkEffectFn2(wsMessage(callbacksRef)),
-                        close: Effect_Uncurried.mkEffectFn2(wsClose(callbacksRef))
-                    }
+            return function (opts) {
+                return function __do() {
+                    var callbacksRef = Effect_Ref["new"](Data_Maybe.Nothing.value)();
+                    return serve1({
+                        port: opts.port,
+                        fetch: Effect_Uncurried.mkEffectFn2(fetchHandler(schema)(run)),
+                        websocket: {
+                            open: Effect_Uncurried.mkEffectFn1(wsOpen(schema)(run)(onSubscribe)(callbacksRef)),
+                            message: Effect_Uncurried.mkEffectFn2(wsMessage(callbacksRef)),
+                            close: Effect_Uncurried.mkEffectFn2(wsClose(callbacksRef))
+                        }
+                    })();
                 };
             };
         };
     };
 };
 export {
-    graphqlOptions
+    serve
 };
 //# sourceMappingURL=index.js.map
