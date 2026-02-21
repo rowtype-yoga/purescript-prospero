@@ -108,6 +108,7 @@ package:
     - partial
     - ref-lifted
     - tidy-codegen
+    - yoga-bun-yoga
     - yoga-fastify
     - yoga-json
     - yoga-om
@@ -144,4 +145,3 @@ package:
       - vitest
       - golden-test
       - node-fs
-      - yoga-bun-yoga

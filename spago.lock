@@ -71,6 +71,7 @@
             {
               "variant": ">=8.0.0 <9.0.0"
             },
+            "yoga-bun-yoga",
             "yoga-fastify",
             "yoga-json",
             "yoga-om",
@@ -95,7 +96,6 @@
               "spec": ">=7.0.0 <8.0.0"
             },
             "vitest",
-            "yoga-bun-yoga",
             "yoga-pino",
             "yoga-pino-om"
           ]
