@@ -25,6 +25,8 @@ module Prospero.Schema
   , toGqlTypeByKind
   , resolveByKind
   , class GqlArgTypesByKind
+  , class ScalarToResponseValue
+  , scalarToResponseValue
   ) where
 
 import Prelude
@@ -373,9 +375,25 @@ instance
     )
   resolveByKind _ = PureStep NullValue
 
+class ScalarToResponseValue a where
+  scalarToResponseValue :: a -> ResponseValue
+
+instance ScalarToResponseValue String where
+  scalarToResponseValue = StringValue
+
+instance ScalarToResponseValue Int where
+  scalarToResponseValue = IntValue
+
+instance ScalarToResponseValue Number where
+  scalarToResponseValue = NumberValue
+
+instance ScalarToResponseValue Boolean where
+  scalarToResponseValue = BooleanValue
+
 instance
   ( IsSymbol name
-  , Newtype a String
+  , Newtype a inner
+  , ScalarToResponseValue inner
   ) =>
   GqlSchemaByKind ctx errs Gql.Scalar name a (GqlNonNull (G.GqlCustomScalar "Scalar")) where
   toGqlTypeByKind _ = NonNullType
@@ -389,7 +407,7 @@ instance
         , keys: []
         }
     )
-  resolveByKind a = PureStep (StringValue (unwrap a))
+  resolveByKind a = PureStep (scalarToResponseValue (unwrap a))
 
 inputValueToField :: T.GqlInputValue -> T.GqlField
 inputValueToField iv =

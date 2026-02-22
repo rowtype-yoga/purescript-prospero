@@ -1149,15 +1149,24 @@ var childKind = function () {
 };
 var assertNonEmpty$34$34 = undefined;
 var assertNonEmpty = {};
+var substituteParams = function (dictWriteForeign) {
+    var writeJSON4 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function (query) {
+        return function (params) {
+            return $foreign.substituteParamsImpl(query)(writeJSON4(params));
+        };
+    };
+};
 var runSelectionWith = function (dictReadForeign) {
     var read = Yoga_JSON.read(dictReadForeign);
     return function (dictWriteForeign) {
+        var substituteParams1 = substituteParams(dictWriteForeign);
         return function (prefix) {
             return function (url) {
                 return function (params) {
                     return function (v) {
                         var body = writeJSON({
-                            query: prefix + (" " + $foreign.substituteParams(v)(params))
+                            query: prefix + (" " + substituteParams1(v)(params))
                         });
                         return bind(fetch(url)({
                             method: Data_HTTP_Method.POST.value,
@@ -1188,10 +1197,10 @@ var runSelectionWith = function (dictReadForeign) {
                                                 message: "No data returned"
                                             }));
                                         };
-                                        throw new Error("Failed pattern match at Prospero.Client (line 118, column 12 - line 122, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                        throw new Error("Failed pattern match at Prospero.Client (line 121, column 12 - line 125, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
                                     })());
                                 };
-                                throw new Error("Failed pattern match at Prospero.Client (line 115, column 3 - line 122, column 94): " + [ v2.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Client (line 118, column 3 - line 125, column 94): " + [ v2.constructor.name ]);
                             });
                         });
                     };
@@ -1213,9 +1222,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $489 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($490) {
-        return $foreign.jsonToGraphQLArgs($489($490));
+    var $493 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($494) {
+        return $foreign.jsonToGraphQLArgs($493($494));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1263,7 +1272,7 @@ var parseServerMessage = function (str) {
                 if (v2 instanceof Data_Maybe.Nothing) {
                     return new Data_Maybe.Just(new ServerError("Unknown error"));
                 };
-                throw new Error("Failed pattern match at Prospero.Client (line 229, column 7 - line 231, column 54): " + [ v2.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Client (line 232, column 7 - line 234, column 54): " + [ v2.constructor.name ]);
             });
         };
         if (v.type === "complete") {
@@ -1342,6 +1351,7 @@ var subscribe = function () {
             return function () {
                 return function () {
                     return function (dictWriteForeign) {
+                        var substituteParams1 = substituteParams(dictWriteForeign);
                         return function (dictReadForeign) {
                             var read = Yoga_JSON.read(dictReadForeign);
                             return function (dictIsSymbol) {
@@ -1349,7 +1359,7 @@ var subscribe = function () {
                                 return function (url) {
                                     return function (params) {
                                         return function (callback) {
-                                            var query = "subscription " + $foreign.substituteParams(subscriptionSelection2)(params);
+                                            var query = "subscription " + substituteParams1(subscriptionSelection2)(params);
                                             return bind(Effect_Aff_AVar.empty)(function (ackVar) {
                                                 var onOpen = function (ws$prime) {
                                                     return Prospero_Client_WebSocket.send(ws$prime)(writeJSON1({
@@ -1369,7 +1379,7 @@ var subscribe = function () {
                                                         if (v2 instanceof Data_Either.Left) {
                                                             return pure1(Data_Unit.unit);
                                                         };
-                                                        throw new Error("Failed pattern match at Prospero.Client (line 200, column 9 - line 202, column 30): " + [ v2.constructor.name ]);
+                                                        throw new Error("Failed pattern match at Prospero.Client (line 203, column 9 - line 205, column 30): " + [ v2.constructor.name ]);
                                                     };
                                                     if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ServerError) {
                                                         return callback(new Failure(Data_Array_NonEmpty.singleton({
@@ -1451,7 +1461,7 @@ var runMutation = function () {
 export {
     injectTypename,
     jsonToGraphQLArgs,
-    substituteParams
+    substituteParamsImpl
 } from "./foreign.js";
 export {
     Success,
@@ -1476,6 +1486,7 @@ export {
     selection,
     subscribe,
     subscriptionSelection,
+    substituteParams,
     withArgs,
     recordRowRecord,
     parseGql$34$34NilNil,

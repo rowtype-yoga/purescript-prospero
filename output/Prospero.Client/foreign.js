@@ -36,7 +36,8 @@ export const jsonToGraphQLArgs = (json) => {
   return `(${args})`;
 };
 
-export const substituteParams = (query) => (params) => {
+export const substituteParamsImpl = (query) => (paramsJson) => {
+  const params = JSON.parse(paramsJson);
   return query.replace(/\$([a-zA-Z_][a-zA-Z0-9_]*)/g, (_, name) => {
     const value = params[name];
     if (value === undefined) return "$" + name;

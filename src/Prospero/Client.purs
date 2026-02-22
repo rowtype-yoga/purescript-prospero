@@ -60,7 +60,10 @@ renderArgs = writeJSON >>> jsonToGraphQLArgs
 
 foreign import jsonToGraphQLArgs :: String -> String
 
-foreign import substituteParams :: String -> forall r. Record r -> String
+foreign import substituteParamsImpl :: String -> String -> String
+
+substituteParams :: forall r. WriteForeign (Record r) => String -> Record r -> String
+substituteParams query params = substituteParamsImpl query (writeJSON params)
 
 foreign import injectTypename :: String -> String
 

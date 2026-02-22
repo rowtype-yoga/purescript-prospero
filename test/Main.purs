@@ -58,9 +58,10 @@ import Test.Spec (describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
-import Yoga.JSON (readJSON_)
+import Yoga.JSON (class WriteForeign, readJSON_)
 import Yoga.Om (Om, toOm, inParallel)
-import Prospero.GqlQuery (Query, Subscription) as Gql
+import Prospero.GqlQuery (Query, Mutation, Subscription) as Gql
+import Prospero.Client (runMutation, mutationSelection) as Client
 import Data.Array.NonEmpty as NEA
 import Fetch (Method(..), fetch) as Fetch
 import Prospero.Client (GqlUnion(..), Selection(..), QueryResult(..), withArgs, selection, subscriptionSelection, subscribe, runQuery, runSelection) as Client
@@ -96,6 +97,9 @@ instance Show Episode where
 
 instance FromInputValue Episode where
   fromInputValue = genericFromInputValue
+
+instance WriteForeign Episode where
+  writeImpl = show >>> unsafeToForeign
 
 instance IsGql Enum "Episode" Episode
 
@@ -2321,6 +2325,27 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         (sdl # contains "characters: [Character!]!") `shouldEqual` true
         (sdl # contains "character(name: String!): Character") `shouldEqual` true
 
+    describe "Client mutations (graphql)" do
+      it "runs mutation via runMutation" do
+        server <- liftEffect startMutationTestServer
+        address <- F.listen { port: F.Port 0 } server
+        result <- Client.runMutation @MutationSchema @"greet(name: $name)" (address <> "/graphql") { name: "Alice" }
+        F.close server
+        case result of
+          Client.Success d -> d.greet `shouldEqual` "Hello, Alice!"
+          Client.Failure errs -> fail (NEA.head errs).message
+          _ -> fail "expected Success"
+
+      it "runs mutation with enum parameter" do
+        server <- liftEffect startMutationTestServer
+        address <- F.listen { port: F.Port 0 } server
+        result <- Client.runMutation @MutationSchema @"setEpisode(episode: $episode)" (address <> "/graphql") { episode: Empire }
+        F.close server
+        case result of
+          Client.Success d -> d.setEpisode `shouldEqual` "Empire"
+          Client.Failure errs -> fail (NEA.head errs).message
+          _ -> fail "expected Success"
+
     describe "Server error handling" do
       it "returns 400 for missing body" do
         server <- liftEffect startTestServer
@@ -2843,4 +2868,23 @@ startGqlTestServer :: Effect F.Fastify
 startGqlTestServer = do
   server <- F.fastify {}
   server # runServeGraphQL gqlTestSchema {} simpleHandlers
+  pure server
+
+type MutationSchema =
+  { hello :: Gql.Query Unit String
+  , greet :: Gql.Mutation { name :: String } String
+  , setEpisode :: Gql.Mutation { episode :: Episode } String
+  }
+
+mutationGqlSchema :: forall gql. GraphQL {} Errs gql
+mutationGqlSchema = graphql @MutationSchema
+  { hello: pure "world"
+  , greet: \{ name } -> pure ("Hello, " <> name <> "!")
+  , setEpisode: \{ episode } -> pure (show episode)
+  }
+
+startMutationTestServer :: Effect F.Fastify
+startMutationTestServer = do
+  server <- F.fastify {}
+  server # runServeGraphQL mutationGqlSchema {} simpleHandlers
   pure server
