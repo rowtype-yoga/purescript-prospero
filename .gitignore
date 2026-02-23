@@ -1,4 +1,4 @@
--e output/
+output/
 node_modules/
 .spago/
 .psc-ide-port
