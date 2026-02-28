@@ -24,6 +24,12 @@ module Prospero.Metadata
   , cost
   , MaxAge
   , maxAge
+  , TimeUnit
+  , Seconds
+  , Minutes
+  , Hours
+  , class ToSeconds
+  , unitMultiplier
   , Private
   , private
   , Named
@@ -39,12 +45,20 @@ module Prospero.Metadata
   , CacheHint
   , class HasGqlCacheControl
   , gqlCacheControl
+  , GqlObject_(..)
+  , type (!)
+  , GqlEnum_(..)
+  , GqlUnion_(..)
+  , GqlInputObject_(..)
   ) where
 
+import Data.Int (toNumber)
 import Data.Maybe (Maybe(..))
 import Data.Newtype (class Newtype)
 import Data.Reflectable (class Reflectable, reflectType)
+import Data.Semiring ((*))
 import Data.Symbol (class IsSymbol, reflectSymbol)
+import Data.Time.Duration as DS
 import Safe.Coerce (coerce)
 import Type.Proxy (Proxy(..))
 
@@ -152,12 +166,30 @@ derive instance Newtype (Cost cost a) _
 cost :: forall @cost a. a -> Cost cost a
 cost = coerce
 
-newtype MaxAge :: Int -> Type -> Type
-newtype MaxAge seconds a = MaxAge a
+foreign import data TimeUnit :: Type
+foreign import data Seconds :: TimeUnit
+foreign import data Minutes :: TimeUnit
+foreign import data Hours :: TimeUnit
 
-derive instance Newtype (MaxAge seconds a) _
+class ToSeconds :: TimeUnit -> Constraint
+class ToSeconds unit where
+  unitMultiplier :: Proxy unit -> Number
 
-maxAge :: forall @seconds a. a -> MaxAge seconds a
+instance ToSeconds Seconds where
+  unitMultiplier _ = 1.0
+
+instance ToSeconds Minutes where
+  unitMultiplier _ = 60.0
+
+instance ToSeconds Hours where
+  unitMultiplier _ = 3600.0
+
+newtype MaxAge :: Int -> TimeUnit -> Type -> Type
+newtype MaxAge n unit a = MaxAge a
+
+derive instance Newtype (MaxAge n unit a) _
+
+maxAge :: forall @n @unit a. a -> MaxAge n unit a
 maxAge = coerce
 
 newtype Private :: Type -> Type
@@ -217,7 +249,7 @@ else instance HasGqlName a => HasGqlName (Deprecated reason a) where
   gqlFieldName _ = gqlFieldName (Proxy :: _ a)
 else instance HasGqlName a => HasGqlName (Cost cost a) where
   gqlFieldName _ = gqlFieldName (Proxy :: _ a)
-else instance HasGqlName a => HasGqlName (MaxAge seconds a) where
+else instance HasGqlName a => HasGqlName (MaxAge n unit a) where
   gqlFieldName _ = gqlFieldName (Proxy :: _ a)
 else instance HasGqlName a => HasGqlName (Private a) where
   gqlFieldName _ = gqlFieldName (Proxy :: _ a)
@@ -228,14 +260,14 @@ else instance HasGqlName ty where
 
 -- Cache control extraction
 
-type CacheHint = { maxAge :: Maybe Int, isPrivate :: Boolean }
+type CacheHint = { maxAge :: Maybe DS.Seconds, isPrivate :: Boolean }
 
 class HasGqlCacheControl :: Type -> Constraint
 class HasGqlCacheControl ty where
   gqlCacheControl :: Proxy ty -> CacheHint
 
-instance Reflectable seconds Int => HasGqlCacheControl (MaxAge seconds a) where
-  gqlCacheControl _ = { maxAge: Just (reflectType (Proxy :: _ seconds)), isPrivate: false }
+instance (Reflectable n Int, ToSeconds unit) => HasGqlCacheControl (MaxAge n unit a) where
+  gqlCacheControl _ = { maxAge: Just (DS.Seconds (toNumber (reflectType (Proxy :: _ n)) * unitMultiplier (Proxy :: _ unit))), isPrivate: false }
 else instance HasGqlCacheControl a => HasGqlCacheControl (Private a) where
   gqlCacheControl _ = (gqlCacheControl (Proxy :: _ a)) { isPrivate = true }
 else instance HasGqlCacheControl a => HasGqlCacheControl (Described desc a) where
@@ -250,3 +282,29 @@ else instance HasGqlCacheControl a => HasGqlCacheControl (Defaulted value a) whe
   gqlCacheControl _ = gqlCacheControl (Proxy :: _ a)
 else instance HasGqlCacheControl ty where
   gqlCacheControl _ = { maxAge: Nothing, isPrivate: false }
+
+-- Structural wrappers: encode the GQL kind directly in the type.
+-- These let users write `type GqlFoo = GqlObject_ "Foo" Foo` instead of
+-- `newtype GqlFoo = GqlFoo Foo` + `instance IsGql Object "Foo" GqlFoo`.
+
+newtype GqlObject_ :: Symbol -> Type -> Type
+newtype GqlObject_ name a = GqlObject_ a
+
+derive instance Newtype (GqlObject_ name a) _
+
+infixr 5 type GqlObject_ as !
+
+newtype GqlEnum_ :: Symbol -> Type -> Type
+newtype GqlEnum_ name a = GqlEnum_ a
+
+derive instance Newtype (GqlEnum_ name a) _
+
+newtype GqlUnion_ :: Symbol -> Type -> Type
+newtype GqlUnion_ name a = GqlUnion_ a
+
+derive instance Newtype (GqlUnion_ name a) _
+
+newtype GqlInputObject_ :: Symbol -> Type -> Type
+newtype GqlInputObject_ name a = GqlInputObject_ a
+
+derive instance Newtype (GqlInputObject_ name a) _

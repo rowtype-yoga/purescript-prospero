@@ -7,8 +7,11 @@ import Prelude
 
 import Data.Array as Array
 import Data.Either (Either(..))
+import Data.Int (round)
+import Data.Newtype (unwrap)
 import Foreign.Object as Object
 import Data.Maybe (Maybe(..))
+import Data.Time.Duration (Seconds)
 import Data.Tuple.Nested ((/\))
 import Prospero.Execution (Selection(..))
 import Prospero.Parser (parseQuery)
@@ -35,13 +38,13 @@ cacheControl schemaType = WrapOverall \inner queryStr -> do
         ( Object.fromFoldable
             ( [ "scope" /\ StringValue (if hint.isPrivate then "PRIVATE" else "PUBLIC") ]
                 <> case hint.maxAge of
-                  Just ma -> [ "maxAge" /\ IntValue ma ]
+                  Just ma -> [ "maxAge" /\ IntValue (round (unwrap ma)) ]
                   Nothing -> []
             )
         )
     pure (resp { extensions = Object.insert "cacheControl" ext resp.extensions })
 
-type Hint = { maxAge :: Maybe Int, isPrivate :: Boolean }
+type Hint = { maxAge :: Maybe Seconds, isPrivate :: Boolean }
 
 emptyHint :: Hint
 emptyHint = { maxAge: Nothing, isPrivate: false }

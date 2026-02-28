@@ -3,6 +3,7 @@ module Prospero.Types where
 import Prelude
 
 import Data.Maybe (Maybe)
+import Data.Time.Duration (Seconds)
 
 data GqlTypeKind
   = Scalar
@@ -49,7 +50,7 @@ type GqlField =
   , isDeprecated :: Boolean
   , deprecationReason :: Maybe String
   , cost :: Int
-  , maxAge :: Maybe Int
+  , maxAge :: Maybe Seconds
   , isPrivate :: Boolean
   }
 

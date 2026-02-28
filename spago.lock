@@ -699,11 +699,11 @@
         "path": "/Users/mark/code/purescript-golden-test"
       },
       "ref-lifted": {
-        "path": "/Users/mark/Developer/purescript-ref-lifted"
+        "path": "/Users/mark/code/purescript-ref-lifted"
       },
       "vitest": "2.0.1",
       "yoga-bun-yoga": {
-        "path": "/Users/mark/Developer/purescript-yoga-bun-yoga"
+        "path": "/Users/mark/code/purescript-yoga-bun-yoga"
       },
       "yoga-fastify": {
         "git": "https://github.com/rowtype-yoga/purescript-yoga-fastify.git",
@@ -781,10 +781,10 @@
         ]
       },
       "yoga-om": {
-        "path": "/Users/mark/Developer/purescript-yoga-om"
+        "path": "/Users/mark/code/purescript-yoga-om"
       },
       "yoga-om-layer": {
-        "path": "/Users/mark/Developer/purescript-yoga-om-layer"
+        "path": "/Users/mark/code/purescript-yoga-om-layer"
       },
       "yoga-options": {
         "git": "https://github.com/rowtype-yoga/purescript-yoga-options.git",
@@ -1965,7 +1965,7 @@
     },
     "ref-lifted": {
       "type": "local",
-      "path": "/Users/mark/Developer/purescript-ref-lifted",
+      "path": "/Users/mark/code/purescript-ref-lifted",
       "dependencies": [
         "effect",
         "prelude",
@@ -2433,7 +2433,7 @@
     },
     "yoga-bun-yoga": {
       "type": "local",
-      "path": "/Users/mark/Developer/purescript-yoga-bun-yoga",
+      "path": "/Users/mark/code/purescript-yoga-bun-yoga",
       "dependencies": [
         "aff",
         "effect",
@@ -2538,7 +2538,7 @@
     },
     "yoga-om": {
       "type": "local",
-      "path": "/Users/mark/Developer/purescript-yoga-om",
+      "path": "/Users/mark/code/purescript-yoga-om",
       "dependencies": [
         "aff",
         "aff-retry",
@@ -2569,7 +2569,7 @@
     },
     "yoga-om-layer": {
       "type": "local",
-      "path": "/Users/mark/Developer/purescript-yoga-om-layer",
+      "path": "/Users/mark/code/purescript-yoga-om-layer",
       "dependencies": [
         "aff",
         "aff-retry",

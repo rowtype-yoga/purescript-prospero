@@ -30,7 +30,7 @@ module Prospero
   ) where
 
 import Prospero.GqlQuery (Query, Mutation, Subscription)
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, described, deprecated, cost, maxAge, private, named, nameType, excluded)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, TimeUnit, Seconds, Minutes, Hours, class ToSeconds, GqlObject_(..), GqlEnum_(..), GqlUnion_(..), GqlInputObject_(..), described, deprecated, cost, maxAge, private, named, nameType, excluded)
 import Prospero.RootResolver (GraphQL, graphql, mkGraphQL, mkGraphQL', withFederation, executeQuery, executeOperation, class ImplType, class RecordRow)
 import Prospero.Scalars (ID(..))
 import Prospero.Schema (class GqlSchema, genericFromInputValue)
@@ -53,7 +53,7 @@ import Prospero.Defer (DeferPatch, DeferredResponse, executeWithDefer, encodeIni
 import Prospero.Upload (Upload(..), registerMultipart)
 import Prospero.CacheControl (cacheControl, cacheControlFor)
 import Prospero.Federation (EntityResolver, EntityResolvers, EntityDef)
-import Prospero.Relay (PageInfo(..), Edge(..), Connection(..), ConnectionArgs, connectionFromArray, mkConnection, emptyConnection)
+import Prospero.Relay (PageInfo, PageInfoRecord, Edge(..), Connection(..), ConnectionArgs, connectionFromArray, mkConnection, emptyConnection)
 import Prospero.Directive (CustomDirective, DirectiveLocation(..), withDirectives)
 import Prospero.Client (ClientError, QueryResult(..), Selection(..), selection, mutationSelection, withArgs, runSelection, runMutationSelection, runSelectionWith, runQuery, runMutation)
 import Yoga.Om (Om, runOm, ask, toOm, inParallel)

@@ -5,9 +5,12 @@ import * as Data_Array from "../Data.Array/index.js";
 import * as Data_Either from "../Data.Either/index.js";
 import * as Data_Eq from "../Data.Eq/index.js";
 import * as Data_Foldable from "../Data.Foldable/index.js";
+import * as Data_Int from "../Data.Int/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
+import * as Data_Newtype from "../Data.Newtype/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Semigroup from "../Data.Semigroup/index.js";
+import * as Data_Time_Duration from "../Data.Time.Duration/index.js";
 import * as Data_Tuple from "../Data.Tuple/index.js";
 import * as Foreign_Object from "../Foreign.Object/index.js";
 import * as Prospero_Execution from "../Prospero.Execution/index.js";
@@ -16,12 +19,13 @@ import * as Prospero_ResponseValue from "../Prospero.ResponseValue/index.js";
 import * as Prospero_Types from "../Prospero.Types/index.js";
 import * as Prospero_Wrapper from "../Prospero.Wrapper/index.js";
 import * as Yoga_Om from "../Yoga.Om/index.js";
-var min = /* #__PURE__ */ Data_Ord.min(Data_Ord.ordInt);
+var min = /* #__PURE__ */ Data_Ord.min(Data_Time_Duration.ordSeconds);
 var bind = /* #__PURE__ */ Control_Bind.bind(Yoga_Om.bindOm);
-var eq1 = /* #__PURE__ */ Data_Eq.eq(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Eq.eqInt));
+var eq1 = /* #__PURE__ */ Data_Eq.eq(/* #__PURE__ */ Data_Maybe.eqMaybe(Data_Time_Duration.eqSeconds));
 var pure = /* #__PURE__ */ Control_Applicative.pure(Yoga_Om.applicativeOm);
 var fromFoldable = /* #__PURE__ */ Foreign_Object.fromFoldable(Data_Foldable.foldableArray);
 var append = /* #__PURE__ */ Data_Semigroup.append(Data_Semigroup.semigroupArray);
+var unwrap = /* #__PURE__ */ Data_Newtype.unwrap();
 var mergeHint = function (a) {
     return function (b) {
         return {
@@ -39,7 +43,7 @@ var mergeHint = function (a) {
                 if (v.value0 instanceof Data_Maybe.Nothing && v.value1 instanceof Data_Maybe.Nothing) {
                     return Data_Maybe.Nothing.value;
                 };
-                throw new Error("Failed pattern match at Prospero.CacheControl (line 51, column 13 - line 55, column 36): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.CacheControl (line 54, column 13 - line 58, column 36): " + [ v.constructor.name ]);
             })(),
             isPrivate: a.isPrivate || b.isPrivate
         };
@@ -67,7 +71,7 @@ var lookupField = function ($copy_name) {
                 $copy_v = v.value0;
                 return;
             };
-            throw new Error("Failed pattern match at Prospero.CacheControl (line 74, column 20 - line 77, column 43): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.CacheControl (line 77, column 20 - line 80, column 43): " + [ v.constructor.name ]);
         };
         while (!$tco_done) {
             $tco_result = $tco_loop($tco_var_name, $copy_v);
@@ -97,7 +101,7 @@ var collectHints = function (schemaType) {
                     var childHint = collectHints(v.value0.type)(subs);
                     return mergeHint(hint)(childHint);
                 };
-                throw new Error("Failed pattern match at Prospero.CacheControl (line 66, column 25 - line 71, column 31): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.CacheControl (line 69, column 25 - line 74, column 31): " + [ v.constructor.name ]);
             };
         };
         var selHint = function (v) {
@@ -107,7 +111,7 @@ var collectHints = function (schemaType) {
             if (v instanceof Prospero_Execution.FieldWithArgs) {
                 return fieldHint(v.value0.fieldName)(v.value2);
             };
-            throw new Error("Failed pattern match at Prospero.CacheControl (line 62, column 13 - line 64, column 59): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.CacheControl (line 65, column 13 - line 67, column 59): " + [ v.constructor.name ]);
         };
         return Data_Array.foldl(function (acc) {
             return function (sel) {
@@ -128,11 +132,11 @@ var cacheControl = function (schemaType) {
                     if (v instanceof Data_Either.Left) {
                         return [  ];
                     };
-                    throw new Error("Failed pattern match at Prospero.CacheControl (line 27, column 18 - line 29, column 19): " + [ v.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.CacheControl (line 30, column 18 - line 32, column 19): " + [ v.constructor.name ]);
                 })();
                 var hint = collectHints(schemaType)(selections);
-                var $45 = eq1(hint.maxAge)(Data_Maybe.Nothing.value) && !hint.isPrivate;
-                if ($45) {
+                var $46 = eq1(hint.maxAge)(Data_Maybe.Nothing.value) && !hint.isPrivate;
+                if ($46) {
                     return pure(resp);
                 };
                 var ext = new Prospero_ResponseValue.ObjectValue(fromFoldable(append([ new Data_Tuple.Tuple("scope", new Prospero_ResponseValue.StringValue((function () {
@@ -142,12 +146,12 @@ var cacheControl = function (schemaType) {
                     return "PUBLIC";
                 })())) ])((function () {
                     if (hint.maxAge instanceof Data_Maybe.Just) {
-                        return [ new Data_Tuple.Tuple("maxAge", new Prospero_ResponseValue.IntValue(hint.maxAge.value0)) ];
+                        return [ new Data_Tuple.Tuple("maxAge", new Prospero_ResponseValue.IntValue(Data_Int.round(unwrap(hint.maxAge.value0)))) ];
                     };
                     if (hint.maxAge instanceof Data_Maybe.Nothing) {
                         return [  ];
                     };
-                    throw new Error("Failed pattern match at Prospero.CacheControl (line 37, column 20 - line 39, column 32): " + [ hint.maxAge.constructor.name ]);
+                    throw new Error("Failed pattern match at Prospero.CacheControl (line 40, column 20 - line 42, column 32): " + [ hint.maxAge.constructor.name ]);
                 })())));
                 return pure({
                     data: resp.data,

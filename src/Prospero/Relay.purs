@@ -1,5 +1,6 @@
 module Prospero.Relay
-  ( PageInfo(..)
+  ( PageInfo
+  , PageInfoRecord
   , Edge(..)
   , Connection(..)
   , ConnectionArgs
@@ -15,17 +16,16 @@ import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Newtype (class Newtype)
 import Data.Int as Int
 import Data.String as String
-import Prospero.Metadata (class IsGql, Object)
+import Prospero.Metadata (GqlObject_(..))
 
-newtype PageInfo = PageInfo
+type PageInfoRecord =
   { hasNextPage :: Boolean
   , hasPreviousPage :: Boolean
   , startCursor :: Maybe String
   , endCursor :: Maybe String
   }
 
-derive instance Newtype PageInfo _
-instance IsGql Object "PageInfo" PageInfo
+type PageInfo = GqlObject_ "PageInfo" PageInfoRecord
 
 newtype Edge a = Edge
   { node :: a
@@ -73,7 +73,7 @@ connectionFromArray allItems args = do
   let endCursor = map (\(Edge e) -> e.cursor) (Array.last edges)
   Connection
     { edges
-    , pageInfo: PageInfo { hasNextPage, hasPreviousPage, startCursor, endCursor }
+    , pageInfo: GqlObject_ { hasNextPage, hasPreviousPage, startCursor, endCursor }
     , totalCount: Just totalCount
     }
 
@@ -87,7 +87,7 @@ mkConnection
   -> Connection a
 mkConnection { edges, hasNextPage, hasPreviousPage, totalCount } = Connection
   { edges
-  , pageInfo: PageInfo
+  , pageInfo: GqlObject_
       { hasNextPage
       , hasPreviousPage
       , startCursor: map (\(Edge e) -> e.cursor) (Array.head edges)
@@ -99,7 +99,7 @@ mkConnection { edges, hasNextPage, hasPreviousPage, totalCount } = Connection
 emptyConnection :: forall a. Connection a
 emptyConnection = Connection
   { edges: []
-  , pageInfo: PageInfo
+  , pageInfo: GqlObject_
       { hasNextPage: false
       , hasPreviousPage: false
       , startCursor: Nothing

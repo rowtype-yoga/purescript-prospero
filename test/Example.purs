@@ -24,7 +24,11 @@ import Prospero.RootResolver (GraphQL, graphql)
 import Prospero.Subscription (EventSource)
 import Prospero.Subscription as Sub
 import Ref.Lifted as Ref
-import Test.Example.Types (Email(..), Post(..), Role(..), SearchResult(..), User(..), mkPost)
+import Data.Variant as V
+import Prospero.Metadata (GqlObject_(..), GqlUnion_(..))
+import Data.Newtype (un)
+import Test.Example.Types (UserEmail(..), UserName(..), Age(..), PostTitle(..), AuthorName(..), Role(..), User, Post, GqlUser, GqlPost, GqlSearchResult, mkPost)
+import Type.Proxy (Proxy(..))
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
 import Yoga.Fastify.Fastify as F
@@ -44,18 +48,18 @@ exampleSpec = describe "Example app" do
       hello <- service.hello
       hello `shouldEqual` "world"
       users <- service.users
-      (users <#> _.name) `shouldEqual` [ "Alice", "Bob" ]
+      (users <#> _.name) `shouldEqual` [ UserName "Alice", UserName "Bob" ]
 
   it "mutations add data visible to subsequent queries" do
     logger <- Pino.pino # liftEffect
     scoped (serverHandleErrors logger) (appLayer logger) \{ url } -> do
       r1 <- runMutation @Schema @"addUser(name: $name, email: $email) { name }" url { name: "Charlie", email: "c@x.com" }
       case recoverPartialSuccess r1 of
-        Just { result: d } -> d.addUser.name `shouldEqual` "Charlie"
+        Just { result: d } -> d.addUser.name `shouldEqual` UserName "Charlie"
         Nothing -> fail "expected Success"
       r2 <- runQuery @Schema @"users { name }" url {}
       case recoverPartialSuccess r2 of
-        Just { result: d } -> (map _.name d.users) `shouldEqual` [ "Alice", "Bob", "Charlie" ]
+        Just { result: d } -> (map _.name d.users) `shouldEqual` [ UserName "Alice", UserName "Bob", UserName "Charlie" ]
         Nothing -> fail "expected Success"
 
   it "search with same-shape fragments produces GqlUnion" do
@@ -64,7 +68,7 @@ exampleSpec = describe "Example app" do
       r <- runQuery @Schema @"""search(term: $term) { ... on User { name } ... on Post { name } }""" url { term: "alice" }
       case recoverPartialSuccess r of
         Just { result: { search } } -> do
-          let result = search <#> match { user: _.name, post: _.name }
+          let result = search <#> match { user: un UserName <<< _.name, post: un AuthorName <<< _.name }
           result `shouldEqual` [ "Alice", "Bob" ]
         Nothing -> fail "expected Success"
 
@@ -81,8 +85,8 @@ exampleSpec = describe "Example app" do
       case r of
         Success { search } -> do
           search `shouldEqual`
-            [ { name: "Alice" } # tag @"user"
-            , { name: "Bob", title: "Alice in Wonderland" } # tag @"post"
+            [ { name: UserName "Alice" } # tag @"user"
+            , { name: AuthorName "Bob", title: PostTitle "Alice in Wonderland" } # tag @"post"
             ]
         _ -> fail "expected Success"
 
@@ -93,8 +97,8 @@ exampleSpec = describe "Example app" do
     , userRepo: userRepoLayer
     , postRepo: postRepoLayer
     , userTable: userTableLayer
-        [ User { name: "Alice", age: 30, email: Email "alice@example.com", role: Admin }
-        , User { name: "Bob", age: 25, email: Email "bob@example.com", role: Editor }
+        [ { name: UserName "Alice", age: Age 30, email: UserEmail "alice@example.com", role: Admin }
+        , { name: UserName "Bob", age: Age 25, email: UserEmail "bob@example.com", role: Editor }
         ]
     , postTable: postTableLayer
         [ mkPost "Hello World" "Alice"
@@ -109,7 +113,7 @@ exampleSpec = describe "Example app" do
 
 type UserService =
   { hello :: Aff String
-  , users :: Aff (Array { name :: String, age :: Int })
+  , users :: Aff (Array { name :: UserName, age :: Age })
   }
 
 serviceLayer :: OmLayer (url :: String, scope :: Scope) () { service :: UserService }
@@ -131,7 +135,7 @@ type ServerErrs = (wrongArgumentType :: String)
 type Ctx =
   { userRepo :: UserRepo
   , postRepo :: PostRepo
-  , newPostSource :: EventSource Post
+  , newPostSource :: EventSource GqlPost
   , logger :: Pino.Logger
   }
 
@@ -140,7 +144,7 @@ serverLayer
   -> OmLayer
        ( userRepo :: UserRepo
        , postRepo :: PostRepo
-       , newPostSource :: EventSource Post
+       , newPostSource :: EventSource GqlPost
        , logger :: Pino.Logger
        , scope :: Scope
        )
@@ -176,16 +180,16 @@ loggerLayer logger = makeLayer (pure { logger })
 type Schema =
   { hello :: Gql.Query Unit String
   , greeting :: Gql.Query Unit String
-  , users :: Gql.Query Unit (Array User)
-  , user :: Gql.Query { name :: String } (Maybe User)
-  , posts :: Gql.Query Unit (Array Post)
-  , search :: Gql.Query { term :: String } (Array SearchResult)
-  , addUser :: Gql.Mutation { name :: String, email :: String } User
-  , addPost :: Gql.Mutation { title :: String, author :: String } Post
-  , newPost :: Gql.Subscription Post
+  , users :: Gql.Query Unit (Array GqlUser)
+  , user :: Gql.Query { name :: String } (Maybe GqlUser)
+  , posts :: Gql.Query Unit (Array GqlPost)
+  , search :: Gql.Query { term :: String } (Array GqlSearchResult)
+  , addUser :: Gql.Mutation { name :: String, email :: String } GqlUser
+  , addPost :: Gql.Mutation { title :: String, author :: String } GqlPost
+  , newPost :: Gql.Subscription GqlPost
   }
 
-schema :: EventSource Post -> forall gql. GraphQL Ctx ServerErrs gql
+schema :: EventSource GqlPost -> forall gql. GraphQL Ctx ServerErrs gql
 schema newPostSource =
   graphql @Schema
     { hello
@@ -203,13 +207,18 @@ schema newPostSource =
 
   greeting = pure "Welcome!"
 
-  users = asks _.userRepo >>= _.findAll >>> toOm
+  users = do
+    all <- asks _.userRepo >>= _.findAll >>> toOm
+    pure (map GqlObject_ all)
 
-  posts = asks _.postRepo >>= _.findAll >>> toOm
+  posts = do
+    all <- asks _.postRepo >>= _.findAll >>> toOm
+    pure (map GqlObject_ all)
 
   user { name } = do
     { userRepo } <- ask
-    userRepo.findByName name # toOm
+    result <- userRepo.findByName name # toOm
+    pure (map GqlObject_ result)
 
   search { term } = do
     logInfo "Searching" { term }
@@ -217,24 +226,28 @@ schema newPostSource =
     allUsers <- userRepo.findAll # toOm
     allPosts <- postRepo.findAll # toOm
     let t = toLower term
-    let matchingUsers = filter (\u -> contains (Pattern t) (toLower (un User u).name)) allUsers <#> tag @"User"
-    let matchingPosts = filter (\p -> contains (Pattern t) (toLower (un Post p).title)) allPosts <#> tag @"Post"
+    let
+      matchingUsers = filter (\u -> contains (Pattern t) (toLower (un UserName u.name))) allUsers
+        <#> \u -> GqlUnion_ (V.inj (Proxy :: _ "User") (GqlObject_ u))
+    let
+      matchingPosts = filter (\p -> contains (Pattern t) (toLower (un PostTitle p.title))) allPosts
+        <#> \p -> GqlUnion_ (V.inj (Proxy :: _ "Post") (GqlObject_ p))
     pure (matchingUsers <> matchingPosts)
 
   addUser { name, email } = do
     logInfo "Adding user" { name, email }
     { userRepo } <- ask
-    let user = User { name, age: 0, email: Email email, role: Viewer }
+    let user = { name: UserName name, age: Age 0, email: UserEmail email, role: Viewer }
     userRepo.addUser user # toOm
-    pure user
+    pure (GqlObject_ user)
 
   addPost { title, author } = do
     logInfo "Adding post" { title, author }
     { postRepo } <- ask
     let post = mkPost title author
     postRepo.addPost post # toOm
-    Sub.emit newPostSource post
-    pure post
+    Sub.emit newPostSource (GqlObject_ post)
+    pure (GqlObject_ post)
 
 -- Errors
 
@@ -273,7 +286,7 @@ makeUserRepo ref =
   { findAll: Ref.read ref # liftEffect
   , findByName: \name -> do
       users <- Ref.read ref # liftEffect
-      pure (head (filter (\u -> (un User u).name == name) users))
+      pure (head (filter (\u -> u.name == UserName name) users))
   , addUser: \user -> Ref.modify (flip snoc user) ref # liftEffect
   }
 
@@ -296,6 +309,6 @@ userTableLayer initial = makeLayer $ Ref.new initial <#> { userTable: _ }
 postTableLayer :: Array Post -> OmLayer (scope :: Scope) () { postTable :: Ref (Array Post) }
 postTableLayer initial = makeLayer $ Ref.new initial <#> { postTable: _ }
 
-newPostSourceLayer :: OmLayer (scope :: Scope) () { newPostSource :: EventSource Post }
+newPostSourceLayer :: OmLayer (scope :: Scope) () { newPostSource :: EventSource GqlPost }
 newPostSourceLayer = makeLayer do
   liftEffect Sub.mkEventSource <#> { newPostSource: _ }

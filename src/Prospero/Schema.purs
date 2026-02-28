@@ -51,12 +51,12 @@ import Data.Newtype (class Newtype, unwrap)
 import Prospero.GqlTypes (class StripNonNull, GqlBoolean, GqlFloat, GqlInt, GqlList, GqlNonNull, GqlNullable, GqlObject, GqlString)
 import Prospero.GqlTypes as G
 import Prospero.InputValue (class FromInputValue, InputValue(..), class FromInputRecord, fromInputRecord)
-import Prospero.Metadata (class IsGql, Described, Deprecated, Defaulted, Cost, MaxAge, Private, Named, Name, Excluded, class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlDefaultValue, gqlDefaultValue, class HasGqlCost, gqlCost, class HasGqlCacheControl, gqlCacheControl, class HasGqlName, gqlFieldName, class HasGqlExcluded, gqlExcluded)
+import Prospero.Metadata (class IsGql, Described, Deprecated, Defaulted, Cost, MaxAge, Private, Named, Name, Excluded, GqlObject_(..), GqlEnum_(..), GqlUnion_(..), GqlInputObject_(..), class HasGqlDescription, gqlDescription, class HasGqlDeprecated, gqlDeprecationReason, class HasGqlDefaultValue, gqlDefaultValue, class HasGqlCost, gqlCost, class HasGqlCacheControl, gqlCacheControl, class HasGqlName, gqlFieldName, class HasGqlExcluded, gqlExcluded)
 import Prospero.Metadata as Gql
 import Prospero.Scalars (ID(..))
 
 import Prospero.ResponseValue (ResponseValue(..))
-import Prospero.Relay (Connection(..), Edge(..), PageInfo(..))
+import Prospero.Relay (Connection(..), Edge(..), PageInfo)
 import Prospero.Subscription (EventSource)
 import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
@@ -191,7 +191,7 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Cost cost a) gql w
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve = resolve @ctx @errs <<< unwrap
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (MaxAge seconds a) gql where
+else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (MaxAge n unit a) gql where
   toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
   resolve = resolve @ctx @errs <<< unwrap
 
@@ -248,7 +248,169 @@ else instance
     )
   resolve rec = ObjectStep "Object" (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
 
--- Newtype-based instance: single catch-all that dispatches via IsGql fundep
+-- Structural wrapper instances: GQL kind is encoded in the wrapper type.
+
+-- GqlObject_ wrapping a bare Record
+else instance
+  ( IsSymbol name
+  , RowToList r rl
+  , GqlSchemaFields ctx errs rl r fieldsGql
+  ) =>
+  GqlSchema ctx errs (GqlObject_ name (Record r)) (GqlNonNull (GqlObject name fieldsGql)) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: Object
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
+        , enumValues: []
+        , possibleTypes: []
+        , keys: []
+        }
+    )
+  resolve (GqlObject_ rec) = do
+    let n = reflectSymbol (Proxy :: _ name)
+    ObjectStep n (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
+
+-- GqlObject_ wrapping a Newtype over Record
+else instance
+  ( IsSymbol name
+  , Newtype a (Record r)
+  , RowToList r rl
+  , GqlSchemaFields ctx errs rl r fieldsGql
+  ) =>
+  GqlSchema ctx errs (GqlObject_ name a) (GqlNonNull (GqlObject name fieldsGql)) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: Object
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
+        , enumValues: []
+        , possibleTypes: []
+        , keys: []
+        }
+    )
+  resolve (GqlObject_ a) = do
+    let n = reflectSymbol (Proxy :: _ name)
+    ObjectStep n (resolveFields @ctx @errs @rl @r (unwrap a) (Proxy :: _ rl))
+
+-- GqlEnum_
+else instance
+  ( IsSymbol name
+  , Generic a rep
+  , GqlEnumValues rep
+  , GqlEnumResolve rep
+  ) =>
+  GqlSchema ctx errs (GqlEnum_ name a) (GqlNonNull (G.GqlEnum name)) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: Enum
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: []
+        , enumValues: gqlEnumValues @rep
+        , possibleTypes: []
+        , keys: []
+        }
+    )
+  resolve (GqlEnum_ a) = PureStep (EnumValue (enumToString (from a)))
+
+-- GqlUnion_ wrapping a bare Variant
+else instance
+  ( IsSymbol name
+  , RowToList row rl
+  , GqlVariantMembers ctx errs rl row
+  ) =>
+  GqlSchema ctx errs (GqlUnion_ name (Variant row)) (GqlNonNull (G.GqlUnion name ())) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: Union
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: []
+        , enumValues: []
+        , possibleTypes: memberTypeNames
+        , keys: []
+        }
+    )
+    where
+    memberTypeNames = Array.mapMaybe extractMemberName (variantMemberTypes @ctx @errs @rl @row)
+    extractMemberName = case _ of
+      NonNullType (NamedType { name: n }) -> Just n
+      NamedType { name: n } -> Just n
+      _ -> Nothing
+  resolve (GqlUnion_ v) = resolveVariant @ctx @errs @rl v
+
+-- GqlUnion_ wrapping a Newtype over Variant
+else instance
+  ( IsSymbol name
+  , Newtype a (Variant row)
+  , RowToList row rl
+  , GqlVariantMembers ctx errs rl row
+  ) =>
+  GqlSchema ctx errs (GqlUnion_ name a) (GqlNonNull (G.GqlUnion name ())) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: Union
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: []
+        , enumValues: []
+        , possibleTypes: memberTypeNames
+        , keys: []
+        }
+    )
+    where
+    memberTypeNames = Array.mapMaybe extractMemberName (variantMemberTypes @ctx @errs @rl @row)
+    extractMemberName = case _ of
+      NonNullType (NamedType { name: n }) -> Just n
+      NamedType { name: n } -> Just n
+      _ -> Nothing
+  resolve (GqlUnion_ a) = resolveVariant @ctx @errs @rl (unwrap a)
+
+-- GqlInputObject_ wrapping a bare Record
+else instance
+  ( IsSymbol name
+  , RowToList r rl
+  , GqlSchemaArgs ctx errs rl
+  ) =>
+  GqlSchema ctx errs (GqlInputObject_ name (Record r)) (GqlNonNull (G.GqlInputObject name ())) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: T.InputObject
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: map inputValueToField (toGqlInputValues @ctx @errs (Proxy :: _ rl))
+        , enumValues: []
+        , possibleTypes: []
+        , keys: []
+        }
+    )
+  resolve _ = PureStep NullValue
+
+-- GqlInputObject_ wrapping a Newtype over Record
+else instance
+  ( IsSymbol name
+  , Newtype a (Record r)
+  , RowToList r rl
+  , GqlSchemaArgs ctx errs rl
+  ) =>
+  GqlSchema ctx errs (GqlInputObject_ name a) (GqlNonNull (G.GqlInputObject name ())) where
+  toGqlType _ = NonNullType
+    ( NamedType
+        { kind: T.InputObject
+        , name: reflectSymbol (Proxy :: _ name)
+        , description: Nothing
+        , fields: map inputValueToField (toGqlInputValues @ctx @errs (Proxy :: _ rl))
+        , enumValues: []
+        , possibleTypes: []
+        , keys: []
+        }
+    )
+  resolve _ = PureStep NullValue
+
+-- IsGql catch-all: for scalars, enums, interfaces, and backwards compat.
 
 else instance
   ( IsGql kind name a
@@ -551,6 +713,10 @@ else instance GqlArgTypes a gql => GqlArgTypes (Defaulted value a) gql
 else instance GqlArgTypes a gql => GqlArgTypes (Maybe a) (GqlNullable gql)
 else instance GqlArgTypes ID (GqlNonNull G.GqlID)
 else instance GqlArgTypes a gql => GqlArgTypes (Array a) (GqlNonNull (GqlList gql))
+-- Structural wrapper instances for arg types
+else instance IsSymbol name => GqlArgTypes (GqlInputObject_ name a) (GqlNonNull (G.GqlInputObject name ()))
+else instance IsSymbol name => GqlArgTypes (GqlEnum_ name a) (GqlNonNull (G.GqlEnum name))
+-- IsGql catch-all for backwards compatibility
 else instance (IsGql kind name a, IsSymbol name, GqlArgTypesByKind kind name a gql) => GqlArgTypes a gql
 
 class GqlArgTypesByKind :: Type -> Symbol -> Type -> Type -> Constraint

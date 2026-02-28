@@ -22,7 +22,8 @@ import Fetch (Method(..), fetch)
 import Foreign (Foreign)
 import Prospero.Client.WebSocket as CWS
 import Prospero.GqlQuery (Query, Mutation, Subscription)
-import Prospero.Metadata (class IsGql, Union)
+import Prospero.Metadata (class IsGql, Union, GqlObject_, GqlEnum_, GqlUnion_, Described, Cost, MaxAge, Private)
+import Prospero.Metadata as Gql
 import Prim.RowList as RL
 import Prim.RowList (class RowToList)
 import Prim.Symbol as Symbol
@@ -1252,7 +1253,11 @@ else instance FindField parentName tail name ty => FindField parentName (RL.Cons
 
 class UnwrapField (fieldType :: Type) (childType :: Type) | fieldType -> childType
 
-instance UnwrapField a child => UnwrapField (Query args a) child
+instance UnwrapField a child => UnwrapField (Described desc a) child
+else instance UnwrapField a child => UnwrapField (Cost cost a) child
+else instance UnwrapField a child => UnwrapField (MaxAge n unit a) child
+else instance UnwrapField a child => UnwrapField (Private a) child
+else instance UnwrapField a child => UnwrapField (Query args a) child
 else instance UnwrapField a child => UnwrapField (Mutation args a) child
 else instance UnwrapField a child => UnwrapField (Subscription a) child
 else instance UnwrapField a child => UnwrapField (Om ctx errs a) child
@@ -1264,11 +1269,20 @@ else instance UnwrapField a a
 class ChildRecord (childType :: Type) (childName :: Symbol) (childInner :: Row Type) | childType -> childName childInner
 
 instance ChildRecord (Record inner) "Object" inner
+-- Structural: GqlObject_ wrapping a bare Record
+else instance IsSymbol name => ChildRecord (GqlObject_ name (Record inner)) name inner
+-- Structural: GqlObject_ wrapping a Newtype over Record
+else instance (IsSymbol name, Newtype a (Record inner)) => ChildRecord (GqlObject_ name a) name inner
+-- IsGql catch-all for backwards compatibility
 else instance (Newtype a (Record inner), IsGql kind name a) => ChildRecord a name inner
 
 class ScalarResult (fieldType :: Type) (resultType :: Type) | fieldType -> resultType
 
-instance ScalarResult String String
+instance ScalarResult a r => ScalarResult (Described desc a) r
+else instance ScalarResult a r => ScalarResult (Cost cost a) r
+else instance ScalarResult a r => ScalarResult (MaxAge n unit a) r
+else instance ScalarResult a r => ScalarResult (Private a) r
+else instance ScalarResult String String
 else instance ScalarResult Int Int
 else instance ScalarResult Number Number
 else instance ScalarResult Boolean Boolean
@@ -1282,7 +1296,11 @@ else instance ScalarResult a a
 
 class WrapResult (fieldType :: Type) (selResult :: Type) (resultType :: Type) | fieldType selResult -> resultType
 
-instance WrapResult a selResult resultType => WrapResult (Query args a) selResult resultType
+instance WrapResult a selResult resultType => WrapResult (Described desc a) selResult resultType
+else instance WrapResult a selResult resultType => WrapResult (Cost cost a) selResult resultType
+else instance WrapResult a selResult resultType => WrapResult (MaxAge n unit a) selResult resultType
+else instance WrapResult a selResult resultType => WrapResult (Private a) selResult resultType
+else instance WrapResult a selResult resultType => WrapResult (Query args a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Mutation args a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Subscription a) selResult resultType
 else instance WrapResult a selResult resultType => WrapResult (Om ctx errs a) selResult resultType
@@ -1298,7 +1316,11 @@ else instance WrapResult a selResult selResult
 
 class ExtractArgs (fieldType :: Type) (args :: Row Type) | fieldType -> args
 
-instance ExtractArgs (Query (Record args) a) args
+instance ExtractArgs a args => ExtractArgs (Described desc a) args
+else instance ExtractArgs a args => ExtractArgs (Cost cost a) args
+else instance ExtractArgs a args => ExtractArgs (MaxAge n unit a) args
+else instance ExtractArgs a args => ExtractArgs (Private a) args
+else instance ExtractArgs (Query (Record args) a) args
 else instance ExtractArgs (Mutation (Record args) a) args
 else instance ExtractArgs (Query Unit a) ()
 else instance ExtractArgs (Mutation Unit a) ()
@@ -1313,6 +1335,9 @@ else instance ExtractArgs a ()
 class ChildKind (a :: Type) (kind :: Type) | a -> kind
 
 instance ChildKind (Record inner) Unit
+else instance ChildKind (GqlObject_ name a) Gql.Object
+else instance ChildKind (GqlEnum_ name a) Gql.Enum
+else instance ChildKind (GqlUnion_ name a) Union
 else instance (IsGql kind name a) => ChildKind a kind
 
 -- Dispatch on child kind to parse nested selection
@@ -1336,14 +1361,50 @@ else instance
   ListToRow (RL.Cons name1 ty1 (RL.Cons name2 ty2 rest)) row
   => UnionResult (RL.Cons name1 ty1 (RL.Cons name2 ty2 rest)) (GqlUnion row)
 
--- Union child: parse fragment spreads; single branch unwraps, multiple branches produce GqlUnion
+-- Structural: GqlUnion_ wrapping bare Variant
 instance
+  ( RowToList row rl
+  , ParseGqlUnionNested sym rl RL.Nil paramsIn nestedRL paramsOut rest
+  , UnionResult nestedRL nestedResult
+  ) =>
+  ParseGqlChildByKind Union (GqlUnion_ name (Variant row)) sym paramsIn nestedResult paramsOut rest
+
+-- Structural: GqlUnion_ wrapping Newtype over Variant
+else instance
+  ( Newtype a (Variant row)
+  , RowToList row rl
+  , ParseGqlUnionNested sym rl RL.Nil paramsIn nestedRL paramsOut rest
+  , UnionResult nestedRL nestedResult
+  ) =>
+  ParseGqlChildByKind Union (GqlUnion_ name a) sym paramsIn nestedResult paramsOut rest
+
+-- Union child: parse fragment spreads; single branch unwraps, multiple branches produce GqlUnion
+else instance
   ( Newtype a (Variant row)
   , RowToList row rl
   , ParseGqlUnionNested sym rl RL.Nil paramsIn nestedRL paramsOut rest
   , UnionResult nestedRL nestedResult
   ) =>
   ParseGqlChildByKind Union a sym paramsIn nestedResult paramsOut rest
+
+-- Structural: GqlObject_ wrapping bare Record
+else instance
+  ( IsSymbol name
+  , RowToList inner childInnerRL
+  , ParseGqlNested sym name childInnerRL RL.Nil paramsIn nestedRL paramsOut rest
+  , ListToRow nestedRL nestedRow
+  ) =>
+  ParseGqlChildByKind Gql.Object (GqlObject_ name (Record inner)) sym paramsIn (Record nestedRow) paramsOut rest
+
+-- Structural: GqlObject_ wrapping Newtype over Record
+else instance
+  ( IsSymbol name
+  , Newtype a (Record inner)
+  , RowToList inner childInnerRL
+  , ParseGqlNested sym name childInnerRL RL.Nil paramsIn nestedRL paramsOut rest
+  , ListToRow nestedRL nestedRow
+  ) =>
+  ParseGqlChildByKind Gql.Object (GqlObject_ name a) sym paramsIn (Record nestedRow) paramsOut rest
 
 -- Object child (plain record, no IsGql)
 else instance

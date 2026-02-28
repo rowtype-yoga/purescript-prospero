@@ -117,6 +117,10 @@ export {
     newtypeFromInputValue
 } from "../Prospero.InputValue/index.js";
 export {
+    GqlEnum_,
+    GqlInputObject_,
+    GqlObject_,
+    GqlUnion_,
     cost,
     deprecated,
     described,
@@ -133,7 +137,6 @@ export {
 export {
     Connection,
     Edge,
-    PageInfo,
     connectionFromArray,
     emptyConnection,
     mkConnection

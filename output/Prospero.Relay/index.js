@@ -11,19 +11,11 @@ var map = /* #__PURE__ */ Data_Functor.map(Data_Maybe.functorMaybe);
 var show = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
 var bind = /* #__PURE__ */ Control_Bind.bind(Data_Maybe.bindMaybe);
 var max = /* #__PURE__ */ Data_Ord.max(Data_Ord.ordInt);
-var PageInfo = function (x) {
-    return x;
-};
 var Edge = function (x) {
     return x;
 };
 var Connection = function (x) {
     return x;
-};
-var newtypePageInfo_ = {
-    Coercible0: function () {
-        return undefined;
-    }
 };
 var newtypeEdge_ = {
     Coercible0: function () {
@@ -35,7 +27,6 @@ var newtypeConnection_ = {
         return undefined;
     }
 };
-var isGqlObject$34PageInfo$34Page = {};
 var mkConnection = function (v) {
     return {
         edges: v.edges,
@@ -128,14 +119,11 @@ var connectionFromArray = function (allItems) {
     };
 };
 export {
-    PageInfo,
     Edge,
     Connection,
     connectionFromArray,
     mkConnection,
     emptyConnection,
-    newtypePageInfo_,
-    isGqlObject$34PageInfo$34Page,
     newtypeEdge_,
     newtypeConnection_
 };

@@ -13,6 +13,7 @@ import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Federation (EntityResolvers, injectFederation)
 import Prospero.Introspection (injectIntrospection)
 import Prospero.GqlQuery (Query, Mutation, Subscription)
+import Prospero.Metadata (Described, Cost, MaxAge, Private)
 import Prospero.Schema (class GqlSchema, toGqlType, resolve)
 import Prospero.Step (Step(..))
 import Prospero.Subscription (EventSource)
@@ -46,6 +47,12 @@ else instance
   , Row.Lacks name tailImpl
   ) =>
   ImplType ctx errs (RL.Cons name (Query Unit ty) tail) implRow
+
+-- Strip metadata wrappers from schema fields
+else instance ImplType ctx errs (RL.Cons name inner tail) implRow => ImplType ctx errs (RL.Cons name (Described desc inner) tail) implRow
+else instance ImplType ctx errs (RL.Cons name inner tail) implRow => ImplType ctx errs (RL.Cons name (Cost cost inner) tail) implRow
+else instance ImplType ctx errs (RL.Cons name inner tail) implRow => ImplType ctx errs (RL.Cons name (MaxAge n unit inner) tail) implRow
+else instance ImplType ctx errs (RL.Cons name inner tail) implRow => ImplType ctx errs (RL.Cons name (Private inner) tail) implRow
 
 -- | Walks a schema RowList and partitions fields into query/mutation/subscription
 -- | rows based on the Query/Mutation/Subscription wrapper, plus a
@@ -112,6 +119,12 @@ else instance
   , Row.Lacks name tailS
   ) =>
   SplitSchema ctx errs (RL.Cons name (Subscription ty) tail) implRow tailQ tailM sRow
+
+-- Strip metadata wrappers from schema fields
+else instance SplitSchema ctx errs (RL.Cons name inner tail) implRow qRow mRow sRow => SplitSchema ctx errs (RL.Cons name (Described desc inner) tail) implRow qRow mRow sRow
+else instance SplitSchema ctx errs (RL.Cons name inner tail) implRow qRow mRow sRow => SplitSchema ctx errs (RL.Cons name (Cost cost inner) tail) implRow qRow mRow sRow
+else instance SplitSchema ctx errs (RL.Cons name inner tail) implRow qRow mRow sRow => SplitSchema ctx errs (RL.Cons name (MaxAge n unit inner) tail) implRow qRow mRow sRow
+else instance SplitSchema ctx errs (RL.Cons name inner tail) implRow qRow mRow sRow => SplitSchema ctx errs (RL.Cons name (Private inner) tail) implRow qRow mRow sRow
 
 type GraphQL :: Type -> Row Type -> Type -> Type
 type GraphQL ctx errs schemaGql =

@@ -27,7 +27,7 @@ import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.DataLoader as DL
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, described, deprecated, cost, maxAge, private, named, nameType, excluded)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, Seconds, described, deprecated, cost, maxAge, private, named, nameType, excluded)
 import Type.Function (type (#))
 import Prospero.CacheControl as CC
 import Prospero.Subscription as Sub
@@ -46,6 +46,7 @@ import Prospero.Defer as Defer
 import Prospero.Upload (Upload(..))
 import Prospero.SchemaTransform as ST
 import Prospero.Relay as Relay
+import Prospero.Metadata (GqlObject_(..)) as Relay
 import Prospero.Directive as Dir
 import Prospero.Http as Http
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
@@ -1789,7 +1790,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let conn = Relay.connectionFromArray [ "a", "b", "c", "d", "e" ] { first: Just 2, after: Nothing, last: Nothing, before: Nothing }
         let (Relay.Connection c) = conn
         Array.length c.edges `shouldEqual` 2
-        let (Relay.PageInfo pi) = c.pageInfo
+        let (Relay.GqlObject_ pi) = c.pageInfo
         pi.hasNextPage `shouldEqual` true
         pi.hasPreviousPage `shouldEqual` false
 
@@ -1797,7 +1798,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let conn = Relay.connectionFromArray [ "a", "b", "c", "d", "e" ] { first: Just 2, after: Just "cursor:1", last: Nothing, before: Nothing }
         let (Relay.Connection c) = conn
         Array.length c.edges `shouldEqual` 2
-        let (Relay.PageInfo pi) = c.pageInfo
+        let (Relay.GqlObject_ pi) = c.pageInfo
         pi.hasNextPage `shouldEqual` true
         pi.hasPreviousPage `shouldEqual` true
         case Array.head c.edges of
@@ -1808,7 +1809,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let conn = Relay.connectionFromArray [ "a", "b", "c" ] { first: Nothing, after: Nothing, last: Just 2, before: Nothing }
         let (Relay.Connection c) = conn
         Array.length c.edges `shouldEqual` 2
-        let (Relay.PageInfo pi) = c.pageInfo
+        let (Relay.GqlObject_ pi) = c.pageInfo
         pi.hasNextPage `shouldEqual` false
         pi.hasPreviousPage `shouldEqual` true
 
@@ -1816,7 +1817,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let (Relay.Connection c) = Relay.emptyConnection :: Relay.Connection String
         Array.length c.edges `shouldEqual` 0
         c.totalCount `shouldEqual` Just 0
-        let (Relay.PageInfo pi) = c.pageInfo
+        let (Relay.GqlObject_ pi) = c.pageInfo
         pi.hasNextPage `shouldEqual` false
         pi.hasPreviousPage `shouldEqual` false
 
@@ -1831,7 +1832,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         case Array.head c.edges of
           Just (Relay.Edge e) -> e.node `shouldEqual` "a"
           _ -> fail "expected edge"
-        let (Relay.PageInfo pi) = c.pageInfo
+        let (Relay.GqlObject_ pi) = c.pageInfo
         pi.hasNextPage `shouldEqual` true
         pi.hasPreviousPage `shouldEqual` false
 
@@ -1840,7 +1841,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let (Relay.Connection c) = conn
         Array.length c.edges `shouldEqual` 0
         c.totalCount `shouldEqual` Just 0
-        let (Relay.PageInfo pi) = c.pageInfo
+        let (Relay.GqlObject_ pi) = c.pageInfo
         pi.hasNextPage `shouldEqual` false
         pi.hasPreviousPage `shouldEqual` false
 
@@ -1861,7 +1862,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
         let conn = Relay.connectionFromArray [ "a", "b" ] { first: Just 10, after: Nothing, last: Nothing, before: Nothing }
         let (Relay.Connection c) = conn
         Array.length c.edges `shouldEqual` 2
-        let (Relay.PageInfo pi) = c.pageInfo
+        let (Relay.GqlObject_ pi) = c.pageInfo
         pi.hasNextPage `shouldEqual` false
 
       it "connectionFromArray last+before pagination" do
@@ -1881,7 +1882,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             , totalCount: Just 5
             }
         let (Relay.Connection c) = conn
-        let (Relay.PageInfo pi) = c.pageInfo
+        let (Relay.GqlObject_ pi) = c.pageInfo
         pi.startCursor `shouldEqual` Just "c:0"
         pi.endCursor `shouldEqual` Just "c:1"
         pi.hasNextPage `shouldEqual` true
@@ -2584,9 +2585,9 @@ instance IsGql Object "CachedPost" CachedPost
 
 cacheControlSchema :: forall gql. GraphQL Ctx Errs gql
 cacheControlSchema = mkGraphQL
-  ( { posts: maxAge @60 (pure [ CachedPost { title: "Hello" } ] :: Om Ctx Errs (Array CachedPost))
+  ( { posts: maxAge @60 @Seconds (pure [ CachedPost { title: "Hello" } ] :: Om Ctx Errs (Array CachedPost))
     , me: private (pure "Alice" :: Om Ctx Errs String)
-    } :: { posts :: Om Ctx Errs (Array CachedPost) # MaxAge 60, me :: Om Ctx Errs String # Private }
+    } :: { posts :: Om Ctx Errs (Array CachedPost) # MaxAge 60 Seconds, me :: Om Ctx Errs String # Private }
   )
 
 uploadSchema :: forall gql. GraphQL Ctx Errs gql

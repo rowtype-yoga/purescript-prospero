@@ -109,7 +109,7 @@ var showGqlTypeKind = {
         if (v instanceof NonNull) {
             return "NON_NULL";
         };
-        throw new Error("Failed pattern match at Prospero.Types (line 21, column 10 - line 29, column 26): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Prospero.Types (line 22, column 10 - line 30, column 26): " + [ v.constructor.name ]);
     }
 };
 var eqGqlTypeKind = {

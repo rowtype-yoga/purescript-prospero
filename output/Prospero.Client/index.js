@@ -162,6 +162,9 @@ var wrapResultRecordFunction = function () {
 var wrapResultQuery = function () {
     return {};
 };
+var wrapResultPrivate = function () {
+    return {};
+};
 var wrapResultOm = function () {
     return {};
 };
@@ -169,6 +172,15 @@ var wrapResultMutation = function () {
     return {};
 };
 var wrapResultMaybeMaybe = function () {
+    return {};
+};
+var wrapResultMaxAge = function () {
+    return {};
+};
+var wrapResultDescribed = function () {
+    return {};
+};
+var wrapResultCost = function () {
     return {};
 };
 var wrapResultArrayArray = function () {
@@ -184,6 +196,9 @@ var unwrapFieldRecordFunction = function () {
 var unwrapFieldQuery = function () {
     return {};
 };
+var unwrapFieldPrivate = function () {
+    return {};
+};
 var unwrapFieldOm = function () {
     return {};
 };
@@ -191,6 +206,15 @@ var unwrapFieldMutation = function () {
     return {};
 };
 var unwrapFieldMaybe = function () {
+    return {};
+};
+var unwrapFieldMaxAge = function () {
+    return {};
+};
+var unwrapFieldDescribed = function () {
+    return {};
+};
+var unwrapFieldCost = function () {
     return {};
 };
 var unwrapFieldArray = function () {
@@ -266,6 +290,9 @@ var scalarResultRecordFunctio = function () {
 var scalarResultQuery = function () {
     return {};
 };
+var scalarResultPrivate = function () {
+    return {};
+};
 var scalarResultOm = function () {
     return {};
 };
@@ -276,7 +303,16 @@ var scalarResultMutation = function () {
 var scalarResultMaybeMaybe = function () {
     return {};
 };
+var scalarResultMaxAge = function () {
+    return {};
+};
 var scalarResultIntInt = {};
+var scalarResultDescribed = function () {
+    return {};
+};
+var scalarResultCost = function () {
+    return {};
+};
 var scalarResultBooleanBoolea = {};
 var scalarResult = {};
 var recordRowRecord = {};
@@ -774,6 +810,22 @@ var parseGqlChildByKindUnitRe = function () {
         };
     };
 };
+var parseGqlChildByKindUnionG = function () {
+    return function () {
+        return function () {
+            return function () {
+                return {};
+            };
+        };
+    };
+};
+var parseGqlChildByKindUnionG1 = function () {
+    return function () {
+        return function () {
+            return {};
+        };
+    };
+};
 var parseGqlChildByKindUnion = function () {
     return function () {
         return function () {
@@ -790,6 +842,26 @@ var parseGqlChildByKindRecord = function () {
                 return function () {
                     return {};
                 };
+            };
+        };
+    };
+};
+var parseGqlChildByKindObject = function (dictIsSymbol) {
+    return function () {
+        return function () {
+            return function () {
+                return function () {
+                    return {};
+                };
+            };
+        };
+    };
+};
+var parseGqlChildByKindObject1 = function (dictIsSymbol) {
+    return function () {
+        return function () {
+            return function () {
+                return {};
             };
         };
     };
@@ -1135,15 +1207,38 @@ var extractArgsSubscriptionRo = {};
 var extractArgsRow = {};
 var extractArgsQueryUnitRow = {};
 var extractArgsQueryRecord = {};
+var extractArgsPrivate = function () {
+    return {};
+};
 var extractArgsMutationUnitRo = {};
 var extractArgsMutationRecord = {};
+var extractArgsMaxAge = function () {
+    return {};
+};
+var extractArgsDescribed = function () {
+    return {};
+};
+var extractArgsCost = function () {
+    return {};
+};
 var childRecordRecord$34Object$34 = {};
+var childRecordGqlObject_Reco = function (dictIsSymbol) {
+    return {};
+};
+var childRecordGqlObject_ = function (dictIsSymbol) {
+    return function () {
+        return {};
+    };
+};
 var childRecord = function () {
     return function () {
         return {};
     };
 };
 var childKindRecordUnit = {};
+var childKindGqlUnion_Union = {};
+var childKindGqlObject_Object = {};
+var childKindGqlEnum_Enum = {};
 var childKind = function () {
     return {};
 };
@@ -1197,10 +1292,10 @@ var runSelectionWith = function (dictReadForeign) {
                                                 message: "No data returned"
                                             }));
                                         };
-                                        throw new Error("Failed pattern match at Prospero.Client (line 121, column 12 - line 125, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
+                                        throw new Error("Failed pattern match at Prospero.Client (line 122, column 12 - line 126, column 94): " + [ v2.value0.data.constructor.name, v3.constructor.name ]);
                                     })());
                                 };
-                                throw new Error("Failed pattern match at Prospero.Client (line 118, column 3 - line 125, column 94): " + [ v2.constructor.name ]);
+                                throw new Error("Failed pattern match at Prospero.Client (line 119, column 3 - line 126, column 94): " + [ v2.constructor.name ]);
                             });
                         });
                     };
@@ -1222,9 +1317,9 @@ var runMutationSelection = function (dictReadForeign) {
     };
 };
 var renderArgs = function (dictWriteForeign) {
-    var $493 = Yoga_JSON.writeJSON(dictWriteForeign);
-    return function ($494) {
-        return $foreign.jsonToGraphQLArgs($493($494));
+    var $522 = Yoga_JSON.writeJSON(dictWriteForeign);
+    return function ($523) {
+        return $foreign.jsonToGraphQLArgs($522($523));
     };
 };
 var withArgs = function (dictWriteForeign) {
@@ -1251,7 +1346,7 @@ var recoverPartialSuccess = function (v) {
     if (v instanceof Failure) {
         return Data_Maybe.Nothing.value;
     };
-    throw new Error("Failed pattern match at Prospero.Client (line 43, column 1 - line 43, column 110): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Prospero.Client (line 44, column 1 - line 44, column 110): " + [ v.constructor.name ]);
 };
 var parseServerMessage = function (str) {
     return bind1(readJSON_(str))(function (v) {
@@ -1272,7 +1367,7 @@ var parseServerMessage = function (str) {
                 if (v2 instanceof Data_Maybe.Nothing) {
                     return new Data_Maybe.Just(new ServerError("Unknown error"));
                 };
-                throw new Error("Failed pattern match at Prospero.Client (line 232, column 7 - line 234, column 54): " + [ v2.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Client (line 233, column 7 - line 235, column 54): " + [ v2.constructor.name ]);
             });
         };
         if (v.type === "complete") {
@@ -1379,7 +1474,7 @@ var subscribe = function () {
                                                         if (v2 instanceof Data_Either.Left) {
                                                             return pure1(Data_Unit.unit);
                                                         };
-                                                        throw new Error("Failed pattern match at Prospero.Client (line 203, column 9 - line 205, column 30): " + [ v2.constructor.name ]);
+                                                        throw new Error("Failed pattern match at Prospero.Client (line 204, column 9 - line 206, column 30): " + [ v2.constructor.name ]);
                                                     };
                                                     if (v1 instanceof Data_Maybe.Just && v1.value0 instanceof ServerError) {
                                                         return callback(new Failure(Data_Array_NonEmpty.singleton({
@@ -1627,6 +1722,10 @@ export {
     findFieldNil,
     findFieldCons1,
     findFieldCons,
+    unwrapFieldDescribed,
+    unwrapFieldCost,
+    unwrapFieldMaxAge,
+    unwrapFieldPrivate,
     unwrapFieldQuery,
     unwrapFieldMutation,
     unwrapFieldSubscription,
@@ -1636,7 +1735,13 @@ export {
     unwrapFieldRecordFunction,
     unwrapField,
     childRecordRecord$34Object$34,
+    childRecordGqlObject_Reco,
+    childRecordGqlObject_,
     childRecord,
+    scalarResultDescribed,
+    scalarResultCost,
+    scalarResultMaxAge,
+    scalarResultPrivate,
     scalarResultStringString,
     scalarResultIntInt,
     scalarResultNumberNumber,
@@ -1648,6 +1753,10 @@ export {
     scalarResultOm,
     scalarResultRecordFunctio,
     scalarResult,
+    wrapResultDescribed,
+    wrapResultCost,
+    wrapResultMaxAge,
+    wrapResultPrivate,
     wrapResultQuery,
     wrapResultMutation,
     wrapResultSubscription,
@@ -1656,6 +1765,10 @@ export {
     wrapResultArrayArray,
     wrapResultMaybeMaybe,
     wrapResult,
+    extractArgsDescribed,
+    extractArgsCost,
+    extractArgsMaxAge,
+    extractArgsPrivate,
     extractArgsQueryRecord,
     extractArgsMutationRecord,
     extractArgsQueryUnitRow,
@@ -1663,11 +1776,18 @@ export {
     extractArgsSubscriptionRo,
     extractArgsRow,
     childKindRecordUnit,
+    childKindGqlObject_Object,
+    childKindGqlEnum_Enum,
+    childKindGqlUnion_Union,
     childKind,
     parseGqlChild,
     unionResultConsNil,
     unionResultConsConsGqlUni,
+    parseGqlChildByKindUnionG1,
+    parseGqlChildByKindUnionG,
     parseGqlChildByKindUnion,
+    parseGqlChildByKindObject1,
+    parseGqlChildByKindObject,
     parseGqlChildByKindUnitRe,
     parseGqlChildByKindRecord,
     lowercaseFirst,
