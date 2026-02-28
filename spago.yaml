@@ -5,9 +5,49 @@ workspace:
     compile-fail: "0.2.0"
     vitest: "2.0.1"
     golden-test:
-      path: /Users/mark/code/purescript-golden-test
+      git: https://github.com/rowtype-yoga/purescript-golden-test.git
+      ref: e52ead198ddd1d89be7a63dc2d8de9581763c8d3
+      dependencies:
+        - prelude
+        - aff
+        - effect
+        - either
+        - maybe
+        - strings
+        - node-fs
+        - node-path
+        - node-process
+        - node-buffer
+        - spec
     yoga-om:
-      path: /Users/mark/code/purescript-yoga-om
+      git: https://github.com/rowtype-yoga/purescript-yoga-om.git
+      ref: 73ed9d9d37c9f1675ddf86a3d8fca8924b2e5d90
+      dependencies:
+        - aff
+        - avar
+        - console
+        - control
+        - datetime
+        - effect
+        - either
+        - exceptions
+        - functions
+        - heterogeneous
+        - maybe
+        - newtype
+        - parallel
+        - prelude
+        - record
+        - record-studio
+        - refs
+        - tailrec
+        - transformers
+        - tuples
+        - typelevel-prelude
+        - uncurried-transformers
+        - unsafe-coerce
+        - variant
+        - aff-retry
     yoga-options:
       git: https://github.com/rowtype-yoga/purescript-yoga-options.git
       ref: v0.1.0
@@ -61,15 +101,69 @@ workspace:
         - yoga-http-api
         - yoga-json
     yoga-om-layer:
-      path: /Users/mark/code/purescript-yoga-om-layer
+      git: https://github.com/rowtype-yoga/purescript-yoga-om-layer.git
+      ref: 8c6a596f74a2161d14fc9d1c273a658f1f6811fb
+      dependencies:
+        - aff
+        - aff-retry
+        - arrays
+        - effect
+        - exceptions
+        - foldable-traversable
+        - maybe
+        - nullable
+        - ordered-collections
+        - parallel
+        - prelude
+        - record
+        - record-studio
+        - refs
+        - transformers
+        - type-equality
+        - typelevel-prelude
+        - unsafe-coerce
+        - variant
+        - yoga-om
     yoga-pino:
-      path: /Users/mark/code/purescript-yoga-pino
+      git: https://github.com/rowtype-yoga/purescript-yoga-pino.git
+      ref: 1dfb3e096ac5b8460f56e05456a57f92cf4b0e31
+      dependencies:
+        - effect
+        - foreign-object
+        - functions
+        - prelude
     yoga-pino-om:
-      path: /Users/mark/code/purescript-yoga-pino-om
+      git: https://github.com/rowtype-yoga/purescript-yoga-pino-om.git
+      ref: e6b45d93f2c859a3d62016a0c4522875c297287b
+      dependencies:
+        - effect
+        - prelude
+        - record
+        - unsafe-coerce
+        - yoga-om
+        - yoga-pino
     ref-lifted:
-      path: /Users/mark/code/purescript-ref-lifted
+      git: https://github.com/rowtype-yoga/purescript-ref-lifted.git
+      ref: 2fe7b573cb993fc941f4bcac0368dc5f8de7198d
+      dependencies:
+        - effect
+        - prelude
+        - refs
     yoga-bun-yoga:
-      path: /Users/mark/code/purescript-yoga-bun-yoga
+      git: https://github.com/rowtype-yoga/purescript-yoga-bun-yoga.git
+      ref: 282c2ddd49485c63d30d4ec3b9c8be953f14f052
+      dependencies:
+        - aff
+        - effect
+        - either
+        - exceptions
+        - foreign
+        - foreign-object
+        - js-promise
+        - js-promise-aff
+        - prelude
+        - web-fetch
+        - yoga-json
     yoga-fastify-om:
       git: https://github.com/rowtype-yoga/purescript-yoga-fastify-om.git
       ref: v0.2.0
