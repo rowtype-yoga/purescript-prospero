@@ -34,6 +34,7 @@ import * as Data_Nullable from "../Data.Nullable/index.js";
 import * as Data_Number from "../Data.Number/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
 import * as Data_Semigroup from "../Data.Semigroup/index.js";
+import * as Data_Set from "../Data.Set/index.js";
 import * as Data_Show from "../Data.Show/index.js";
 import * as Data_String_NonEmpty_Internal from "../Data.String.NonEmpty.Internal/index.js";
 import * as Data_Symbol from "../Data.Symbol/index.js";
@@ -81,6 +82,7 @@ var valueIsSymbol = {
 };
 var foldrWithIndex = /* #__PURE__ */ Data_FoldableWithIndex.foldrWithIndex(Data_Map_Internal.foldableWithIndexMap);
 var show = /* #__PURE__ */ Data_Show.show(Data_Show.showInt);
+var toUnfoldable = /* #__PURE__ */ Data_Set.toUnfoldable(Data_Unfoldable.unfoldableArray);
 var on = /* #__PURE__ */ Data_Variant.on();
 var childrenIsSymbol = {
     reflectSymbol: function () {
@@ -98,7 +100,7 @@ var map3 = /* #__PURE__ */ Data_Functor.map(Data_Functor.functorFn);
 var traverse = /* #__PURE__ */ Data_Traversable.traverse(Data_Traversable.traversableMaybe)(applicativeExceptT);
 var readNull = /* #__PURE__ */ Foreign.readNull(Data_Identity.monadIdentity);
 var lmap = /* #__PURE__ */ Data_Bifunctor.lmap(Data_Bifunctor.bifunctorEither);
-var toUnfoldable = /* #__PURE__ */ Foreign_Object.toUnfoldable(Data_Unfoldable.unfoldableArray);
+var toUnfoldable1 = /* #__PURE__ */ Foreign_Object.toUnfoldable(Data_Unfoldable.unfoldableArray);
 var composeKleisliFlipped = /* #__PURE__ */ Control_Bind.composeKleisliFlipped(bindExceptT);
 var foldrWithIndex1 = /* #__PURE__ */ Data_FoldableWithIndex.foldrWithIndex(Foreign_Object.foldableWithIndexObject);
 var insert1 = /* #__PURE__ */ Data_Map_Internal.insert(JS_BigInt.ordBigInt);
@@ -113,6 +115,7 @@ var mapWithIndex = /* #__PURE__ */ Data_FunctorWithIndex.mapWithIndex(Data_Funct
 var readArray = /* #__PURE__ */ Foreign.readArray(Data_Identity.monadIdentity);
 var lift2 = /* #__PURE__ */ Control_Apply.lift2(/* #__PURE__ */ Control_Monad_Except_Trans.applyExceptT(Data_Identity.monadIdentity));
 var throwError = /* #__PURE__ */ Control_Monad_Error_Class.throwError(/* #__PURE__ */ Control_Monad_Except_Trans.monadThrowExceptT(Data_Identity.monadIdentity));
+var fromFoldable = /* #__PURE__ */ Data_Set.fromFoldable(Data_Foldable.foldableArray);
 var traverse1 = /* #__PURE__ */ Data_Traversable.traverse(Data_Traversable.traversableArray)(applicativeExceptT);
 var writeForeignVariantNilRow = {
     writeVariantImpl: function (v) {
@@ -167,9 +170,9 @@ var readForeignNumber = {
 };
 var readForeignNonEmptyString = {
     readImpl: /* #__PURE__ */ composeKleisli(readString)(/* #__PURE__ */ (function () {
-        var $467 = Data_Either.note(pure(new Foreign.ForeignError("String must not be empty")));
-        return function ($468) {
-            return except($467(Data_String_NonEmpty_Internal.fromString($468)));
+        var $479 = Data_Either.note(pure(new Foreign.ForeignError("String must not be empty")));
+        return function ($480) {
+            return except($479(Data_String_NonEmpty_Internal.fromString($480)));
         };
     })())
 };
@@ -225,17 +228,17 @@ var writeImpl = function (dict) {
 };
 var writeImpl1 = /* #__PURE__ */ writeImpl(writeForeignNumber);
 var writeJSON = function (dictWriteForeign) {
-    var $469 = writeImpl(dictWriteForeign);
-    return function ($470) {
-        return $foreign["_unsafeStringify"]($469($470));
+    var $481 = writeImpl(dictWriteForeign);
+    return function ($482) {
+        return $foreign["_unsafeStringify"]($481($482));
     };
 };
 var writePrettyJSON = function (dictWriteForeign) {
     var writeImpl5 = writeImpl(dictWriteForeign);
     return function (spaces) {
-        var $471 = $foreign["_unsafePrettyStringify"](spaces);
-        return function ($472) {
-            return $471(writeImpl5($472));
+        var $483 = $foreign["_unsafePrettyStringify"](spaces);
+        return function ($484) {
+            return $483(writeImpl5($484));
         };
     };
 };
@@ -250,8 +253,8 @@ var writeForeignArray = function (dictWriteForeign) {
 var writeForeignArray1 = /* #__PURE__ */ writeForeignArray(writeForeignForeign);
 var writeImpl2 = /* #__PURE__ */ writeImpl(writeForeignArray1);
 var writeForeignDays = {
-    writeImpl: function ($473) {
-        return writeImpl1(unwrap($473));
+    writeImpl: function ($485) {
+        return writeImpl1(unwrap($485));
     }
 };
 var writeForeignFieldsCons = function (dictIsSymbol) {
@@ -300,29 +303,29 @@ var writeForeignEither = function (dictWriteForeign) {
                         value: writeImpl6(value.value0)
                     });
                 };
-                throw new Error("Failed pattern match at Yoga.JSON (line 455, column 21 - line 457, column 62): " + [ value.constructor.name ]);
+                throw new Error("Failed pattern match at Yoga.JSON (line 457, column 21 - line 459, column 62): " + [ value.constructor.name ]);
             }
         };
     };
 };
 var writeForeignHours = {
-    writeImpl: function ($474) {
-        return writeImpl1(unwrap($474));
+    writeImpl: function ($486) {
+        return writeImpl1(unwrap($486));
     }
 };
 var writeForeignJSDate = {
     writeImpl: /* #__PURE__ */ (function () {
-        var $475 = writeImpl(writeForeignString);
-        return function ($476) {
-            return $475(Effect_Unsafe.unsafePerformEffect(Data_JSDate.toISOString($476)));
+        var $487 = writeImpl(writeForeignString);
+        return function ($488) {
+            return $487(Effect_Unsafe.unsafePerformEffect(Data_JSDate.toISOString($488)));
         };
     })()
 };
 var writeForeignDateTime = {
     writeImpl: /* #__PURE__ */ (function () {
-        var $477 = writeImpl(writeForeignJSDate);
-        return function ($478) {
-            return $477(Data_JSDate.fromDateTime($478));
+        var $489 = writeImpl(writeForeignJSDate);
+        return function ($490) {
+            return $489(Data_JSDate.fromDateTime($490));
         };
     })()
 };
@@ -330,38 +333,38 @@ var writeForeignMap = function () {
     return function (dictWriteForeign) {
         return {
             writeImpl: (function () {
-                var $479 = writeImpl(dictWriteForeign);
-                return function ($480) {
-                    return $479($480);
+                var $491 = writeImpl(dictWriteForeign);
+                return function ($492) {
+                    return $491($492);
                 };
             })()
         };
     };
 };
 var writeForeignMilliseconds = {
-    writeImpl: function ($481) {
-        return writeImpl1(unwrap($481));
+    writeImpl: function ($493) {
+        return writeImpl1(unwrap($493));
     }
 };
 var writeForeignInstant = {
     writeImpl: /* #__PURE__ */ (function () {
-        var $482 = writeImpl(writeForeignMilliseconds);
-        return function ($483) {
-            return $482(Data_DateTime_Instant.unInstant($483));
+        var $494 = writeImpl(writeForeignMilliseconds);
+        return function ($495) {
+            return $494(Data_DateTime_Instant.unInstant($495));
         };
     })()
 };
 var writeForeignMinutes = {
-    writeImpl: function ($484) {
-        return writeImpl1(unwrap($484));
+    writeImpl: function ($496) {
+        return writeImpl1(unwrap($496));
     }
 };
 var writeForeignNullable = function (dictWriteForeign) {
     return {
         writeImpl: (function () {
-            var $485 = Data_Maybe.maybe(Foreign.unsafeToForeign(Data_Nullable.toNullable(Data_Maybe.Nothing.value)))(writeImpl(dictWriteForeign));
-            return function ($486) {
-                return $485(Data_Nullable.toMaybe($486));
+            var $497 = Data_Maybe.maybe(Foreign.unsafeToForeign(Data_Nullable.toNullable(Data_Maybe.Nothing.value)))(writeImpl(dictWriteForeign));
+            return function ($498) {
+                return $497(Data_Nullable.toMaybe($498));
             };
         })()
     };
@@ -369,9 +372,9 @@ var writeForeignNullable = function (dictWriteForeign) {
 var writeForeignObject = function (dictWriteForeign) {
     return {
         writeImpl: (function () {
-            var $487 = Foreign_Object.mapWithKey(Data_Function["const"](writeImpl(dictWriteForeign)));
-            return function ($488) {
-                return Foreign.unsafeToForeign($487($488));
+            var $499 = Foreign_Object.mapWithKey(Data_Function["const"](writeImpl(dictWriteForeign)));
+            return function ($500) {
+                return Foreign.unsafeToForeign($499($500));
             };
         })()
     };
@@ -380,12 +383,12 @@ var writeImpl4 = /* #__PURE__ */ writeImpl(/* #__PURE__ */ writeForeignObject(wr
 var writeForeignMapBigInt = function (dictWriteForeign) {
     return {
         writeImpl: (function () {
-            var $489 = writeImpl(writeForeignObject(dictWriteForeign));
-            var $490 = foldrWithIndex(function ($492) {
-                return Foreign_Object.insert(JS_BigInt.toString($492));
+            var $501 = writeImpl(writeForeignObject(dictWriteForeign));
+            var $502 = foldrWithIndex(function ($504) {
+                return Foreign_Object.insert(JS_BigInt.toString($504));
             })(Foreign_Object.empty);
-            return function ($491) {
-                return $489($490($491));
+            return function ($503) {
+                return $501($502($503));
             };
         })()
     };
@@ -393,12 +396,12 @@ var writeForeignMapBigInt = function (dictWriteForeign) {
 var writeForeignMapInt = function (dictWriteForeign) {
     return {
         writeImpl: (function () {
-            var $493 = writeImpl(writeForeignObject(dictWriteForeign));
-            var $494 = foldrWithIndex(function ($496) {
-                return Foreign_Object.insert(show($496));
+            var $505 = writeImpl(writeForeignObject(dictWriteForeign));
+            var $506 = foldrWithIndex(function ($508) {
+                return Foreign_Object.insert(show($508));
             })(Foreign_Object.empty);
-            return function ($495) {
-                return $493($494($495));
+            return function ($507) {
+                return $505($506($507));
             };
         })()
     };
@@ -406,18 +409,26 @@ var writeForeignMapInt = function (dictWriteForeign) {
 var writeForeignMapString = function (dictWriteForeign) {
     return {
         writeImpl: (function () {
-            var $497 = writeImpl(writeForeignObject(dictWriteForeign));
-            var $498 = foldrWithIndex(Foreign_Object.insert)(Foreign_Object.empty);
-            return function ($499) {
-                return $497($498($499));
+            var $509 = writeImpl(writeForeignObject(dictWriteForeign));
+            var $510 = foldrWithIndex(Foreign_Object.insert)(Foreign_Object.empty);
+            return function ($511) {
+                return $509($510($511));
             };
         })()
     };
 };
 var writeForeignSeconds = {
-    writeImpl: function ($500) {
-        return writeImpl1(unwrap($500));
+    writeImpl: function ($512) {
+        return writeImpl1(unwrap($512));
     }
+};
+var writeForeignSet = function (dictWriteForeign) {
+    var writeImpl5 = writeImpl(writeForeignArray(dictWriteForeign));
+    return {
+        writeImpl: function (set) {
+            return writeImpl5(toUnfoldable(set));
+        }
+    };
 };
 var writeForeignTuple = function (dictWriteForeign) {
     var writeImpl5 = writeImpl(dictWriteForeign);
@@ -466,19 +477,19 @@ var write = function (dictWriteForeign) {
 };
 var unsafeStringify = $foreign["_unsafeStringify"];
 var unsafeStringToInt = /* #__PURE__ */ (function () {
-    var $501 = Data_Maybe["fromMaybe$prime"](function (v) {
+    var $513 = Data_Maybe["fromMaybe$prime"](function (v) {
         return Partial_Unsafe.unsafeCrashWith("impossible");
     });
-    return function ($502) {
-        return $501(Data_Int.fromString($502));
+    return function ($514) {
+        return $513(Data_Int.fromString($514));
     };
 })();
 var unsafeStringToBigInt = /* #__PURE__ */ (function () {
-    var $503 = Data_Maybe["fromMaybe$prime"](function (v) {
+    var $515 = Data_Maybe["fromMaybe$prime"](function (v) {
         return Partial_Unsafe.unsafeCrashWith("impossible");
     });
-    return function ($504) {
-        return $503(JS_BigInt.fromString($504));
+    return function ($516) {
+        return $515(JS_BigInt.fromString($516));
     };
 })();
 var $$undefined = $foreign["_undefined"];
@@ -494,8 +505,8 @@ var writeForeignTree = function (dictWriteForeign) {
         writeImpl: function (t) {
             var tail = Control_Comonad_Cofree.tail(t);
             var children = (function () {
-                var $396 = Data_Array["null"](tail);
-                if ($396) {
+                var $408 = Data_Array["null"](tail);
+                if ($408) {
                     return Data_Maybe.Nothing.value;
                 };
                 return new Data_Maybe.Just(map(writeImpl(writeForeignTree(dictWriteForeign)))(tail));
@@ -532,12 +543,12 @@ var sequenceCombining = function (dictMonoid) {
                     if (acc instanceof Data_Either.Right && v instanceof Data_Either.Left) {
                         return new Data_Either.Left(v.value0);
                     };
-                    throw new Error("Failed pattern match at Yoga.JSON (line 653, column 5 - line 657, column 37): " + [ acc.constructor.name, v.constructor.name ]);
+                    throw new Error("Failed pattern match at Yoga.JSON (line 662, column 5 - line 666, column 37): " + [ acc.constructor.name, v.constructor.name ]);
                 };
             };
-            var $505 = foldl(fn)(new Data_Either.Right(mempty));
-            return function ($506) {
-                return except($505($506));
+            var $517 = foldl(fn)(new Data_Either.Right(mempty));
+            return function ($518) {
+                return except($517($518));
             };
         };
     };
@@ -570,36 +581,36 @@ var readImpl = function (dict) {
 var readImpl1 = /* #__PURE__ */ readImpl(readForeignNumber);
 var readForeignDays = {
     readImpl: /* #__PURE__ */ (function () {
-        var $507 = map1(wrap);
-        return function ($508) {
-            return $507(readImpl1($508));
+        var $519 = map1(wrap);
+        return function ($520) {
+            return $519(readImpl1($520));
         };
     })()
 };
 var readForeignHours = {
     readImpl: /* #__PURE__ */ (function () {
-        var $509 = map1(wrap);
-        return function ($510) {
-            return $509(readImpl1($510));
+        var $521 = map1(wrap);
+        return function ($522) {
+            return $521(readImpl1($522));
         };
     })()
 };
 var readForeignJSDate = {
     readImpl: /* #__PURE__ */ (function () {
-        var $511 = map1(function ($514) {
-            return Effect_Unsafe.unsafePerformEffect(Data_JSDate.parse($514));
+        var $523 = map1(function ($526) {
+            return Effect_Unsafe.unsafePerformEffect(Data_JSDate.parse($526));
         });
-        var $512 = readImpl(readForeignString);
-        return function ($513) {
-            return $511($512($513));
+        var $524 = readImpl(readForeignString);
+        return function ($525) {
+            return $523($524($525));
         };
     })()
 };
 var readForeignDateTime = {
     readImpl: /* #__PURE__ */ composeKleisli(/* #__PURE__ */ readImpl(readForeignJSDate))(/* #__PURE__ */ (function () {
-        var $515 = Data_Either.note(pure(new Foreign.ForeignError("Invalid date time")));
-        return function ($516) {
-            return except($515(Data_JSDate.toDateTime($516)));
+        var $527 = Data_Either.note(pure(new Foreign.ForeignError("Invalid date time")));
+        return function ($528) {
+            return except($527(Data_JSDate.toDateTime($528)));
         };
     })())
 };
@@ -607,10 +618,10 @@ var readForeignMap = function () {
     return function (dictReadForeign) {
         return {
             readImpl: (function () {
-                var $517 = map1(Unsafe_Coerce.unsafeCoerce);
-                var $518 = readImpl(dictReadForeign);
-                return function ($519) {
-                    return $517($518($519));
+                var $529 = map1(Unsafe_Coerce.unsafeCoerce);
+                var $530 = readImpl(dictReadForeign);
+                return function ($531) {
+                    return $529($530($531));
                 };
             })()
         };
@@ -633,9 +644,9 @@ var readForeignMaybe = function (dictReadForeign) {
 };
 var readForeignMilliseconds = {
     readImpl: /* #__PURE__ */ (function () {
-        var $520 = map1(wrap);
-        return function ($521) {
-            return $520(readImpl1($521));
+        var $532 = map1(wrap);
+        return function ($533) {
+            return $532(readImpl1($533));
         };
     })()
 };
@@ -650,15 +661,15 @@ var readForeignInstant = {
             if (v instanceof Data_Maybe.Just) {
                 return pure1(v.value0);
             };
-            throw new Error("Failed pattern match at Yoga.JSON (line 600, column 5 - line 602, column 26): " + [ v.constructor.name ]);
+            throw new Error("Failed pattern match at Yoga.JSON (line 609, column 5 - line 611, column 26): " + [ v.constructor.name ]);
         });
     }
 };
 var readForeignMinutes = {
     readImpl: /* #__PURE__ */ (function () {
-        var $522 = map1(wrap);
-        return function ($523) {
-            return $522(readImpl1($523));
+        var $534 = map1(wrap);
+        return function ($535) {
+            return $534(readImpl1($535));
         };
     })()
 };
@@ -692,7 +703,7 @@ var readForeignObject = function (dictReadForeign) {
                 if (Data_Boolean.otherwise) {
                     return fail(new Foreign.TypeMismatch("Object", Foreign.tagOf(value)));
                 };
-                throw new Error("Failed pattern match at Yoga.JSON (line 285, column 5 - line 285, column 47): " + [ value.constructor.name ]);
+                throw new Error("Failed pattern match at Yoga.JSON (line 287, column 5 - line 287, column 47): " + [ value.constructor.name ]);
             };
             var gatherErrors = (function () {
                 var fn = function (acc) {
@@ -710,18 +721,18 @@ var readForeignObject = function (dictReadForeign) {
                         if (acc instanceof Data_Either.Right && v2 instanceof Data_Either.Left) {
                             return new Data_Either.Left(v2.value0);
                         };
-                        throw new Error("Failed pattern match at Yoga.JSON (line 276, column 9 - line 280, column 41): " + [ acc.constructor.name, v2.constructor.name ]);
+                        throw new Error("Failed pattern match at Yoga.JSON (line 278, column 9 - line 282, column 41): " + [ acc.constructor.name, v2.constructor.name ]);
                     };
                 };
-                var $524 = Data_Array.foldl(fn)(new Data_Either.Right(Foreign_Object.empty));
-                return function ($525) {
-                    return except($524(toUnfoldable($525)));
+                var $536 = Data_Array.foldl(fn)(new Data_Either.Right(Foreign_Object.empty));
+                return function ($537) {
+                    return except($536(toUnfoldable1($537)));
                 };
             })();
             return composeKleisliFlipped((function () {
-                var $526 = Foreign_Object.mapWithKey(readProp1);
-                return function ($527) {
-                    return gatherErrors($526($527));
+                var $538 = Foreign_Object.mapWithKey(readProp1);
+                return function ($539) {
+                    return gatherErrors($538($539));
                 };
             })())(readObject$prime);
         })()
@@ -730,12 +741,12 @@ var readForeignObject = function (dictReadForeign) {
 var readForeignMapBigInt = function (dictReadForeign) {
     return {
         readImpl: (function () {
-            var $528 = map1(foldrWithIndex1(function ($531) {
-                return insert1(unsafeStringToBigInt($531));
+            var $540 = map1(foldrWithIndex1(function ($543) {
+                return insert1(unsafeStringToBigInt($543));
             })(Data_Map_Internal.empty));
-            var $529 = readImpl(readForeignObject(dictReadForeign));
-            return function ($530) {
-                return $528($529($530));
+            var $541 = readImpl(readForeignObject(dictReadForeign));
+            return function ($542) {
+                return $540($541($542));
             };
         })()
     };
@@ -743,12 +754,12 @@ var readForeignMapBigInt = function (dictReadForeign) {
 var readForeignMapInt = function (dictReadForeign) {
     return {
         readImpl: (function () {
-            var $532 = map1(foldrWithIndex1(function ($535) {
-                return insert2(unsafeStringToInt($535));
+            var $544 = map1(foldrWithIndex1(function ($547) {
+                return insert2(unsafeStringToInt($547));
             })(Data_Map_Internal.empty));
-            var $533 = readImpl(readForeignObject(dictReadForeign));
-            return function ($534) {
-                return $532($533($534));
+            var $545 = readImpl(readForeignObject(dictReadForeign));
+            return function ($546) {
+                return $544($545($546));
             };
         })()
     };
@@ -756,19 +767,19 @@ var readForeignMapInt = function (dictReadForeign) {
 var readForeignMapString = function (dictReadForeign) {
     return {
         readImpl: (function () {
-            var $536 = map1(foldrWithIndex1(insert3)(Data_Map_Internal.empty));
-            var $537 = readImpl(readForeignObject(dictReadForeign));
-            return function ($538) {
-                return $536($537($538));
+            var $548 = map1(foldrWithIndex1(insert3)(Data_Map_Internal.empty));
+            var $549 = readImpl(readForeignObject(dictReadForeign));
+            return function ($550) {
+                return $548($549($550));
             };
         })()
     };
 };
 var readForeignSeconds = {
     readImpl: /* #__PURE__ */ (function () {
-        var $539 = map1(wrap);
-        return function ($540) {
-            return $539(readImpl1($540));
+        var $551 = map1(wrap);
+        return function ($552) {
+            return $551(readImpl1($552));
         };
     })()
 };
@@ -803,13 +814,13 @@ var readForeignBigInt = {
         var tryInt = function (f) {
             return mapFlipped(readInt(f))(JS_BigInt.fromInt);
         };
-        var err = function ($541) {
-            return pure(Foreign.ForeignError.create($541));
+        var err = function ($553) {
+            return pure(Foreign.ForeignError.create($553));
         };
         var tryNumber = function (f) {
             return bind(readNumber(f))(function (num) {
-                var $434 = Data_Number.round(num) === num;
-                if ($434) {
+                var $446 = Data_Number.round(num) === num;
+                if ($446) {
                     return except(Data_Either.note(err("Cannot convert Number " + (show1(num) + " to BigInt")))(JS_BigInt.fromNumber(num)));
                 };
                 return except(new Data_Either.Left(err("Cannot convert decimal Number " + (show1(num) + " to BigInt"))));
@@ -834,9 +845,9 @@ var readAtIdx = function (dictReadForeign) {
 var readForeignArray = function (dictReadForeign) {
     return {
         readImpl: composeKleisliFlipped((function () {
-            var $542 = mapWithIndex(readAtIdx(dictReadForeign));
-            return function ($543) {
-                return sequenceCombining1($542($543));
+            var $554 = mapWithIndex(readAtIdx(dictReadForeign));
+            return function ($555) {
+                return sequenceCombining1($554($555));
             };
         })())(readArray)
     };
@@ -870,6 +881,17 @@ var readForeignNonEmptyArray = function (dictReadForeign) {
         }
     };
 };
+var readForeignSet = function (dictOrd) {
+    var fromFoldable1 = fromFoldable(dictOrd);
+    return function (dictReadForeign) {
+        var readImpl5 = readImpl(readForeignArray(dictReadForeign));
+        return {
+            readImpl: function (f) {
+                return map1(fromFoldable1)(readImpl5(f));
+            }
+        };
+    };
+};
 var readTupleTupleTuple = function (dictReadForeign) {
     var readAtIdx1 = readAtIdx(dictReadForeign);
     return function (dictReadTuple) {
@@ -895,15 +917,15 @@ var read$prime = function (dictReadForeign) {
     return readImpl(dictReadForeign);
 };
 var read = function (dictReadForeign) {
-    var $544 = readImpl(dictReadForeign);
-    return function ($545) {
-        return Control_Monad_Except.runExcept($544($545));
+    var $556 = readImpl(dictReadForeign);
+    return function ($557) {
+        return Control_Monad_Except.runExcept($556($557));
     };
 };
 var read_ = function (dictReadForeign) {
-    var $546 = read(dictReadForeign);
-    return function ($547) {
-        return Data_Either.hush($546($547));
+    var $558 = read(dictReadForeign);
+    return function ($559) {
+        return Data_Either.hush($558($559));
     };
 };
 var read_1 = /* #__PURE__ */ read_(readForeignArray1);
@@ -919,24 +941,24 @@ var writeForeignTupleTuple = function (dictWriteForeign) {
     };
 };
 var parseJSON = /* #__PURE__ */ (function () {
-    var $548 = lmap(function ($551) {
-        return pure(Foreign.ForeignError.create(Effect_Exception.message($551)));
+    var $560 = lmap(function ($563) {
+        return pure(Foreign.ForeignError.create(Effect_Exception.message($563)));
     });
-    var $549 = Effect_Uncurried.runEffectFn1($foreign["_parseJSON"]);
-    return function ($550) {
-        return Control_Monad_Except_Trans.ExceptT(Data_Identity.Identity($548(Effect_Unsafe.unsafePerformEffect(Effect_Exception["try"]($549($550))))));
+    var $561 = Effect_Uncurried.runEffectFn1($foreign["_parseJSON"]);
+    return function ($562) {
+        return Control_Monad_Except_Trans.ExceptT(Data_Identity.Identity($560(Effect_Unsafe.unsafePerformEffect(Effect_Exception["try"]($561($562))))));
     };
 })();
 var readJSON = function (dictReadForeign) {
-    var $552 = composeKleisliFlipped(readImpl(dictReadForeign))(parseJSON);
-    return function ($553) {
-        return Control_Monad_Except.runExcept($552($553));
+    var $564 = composeKleisliFlipped(readImpl(dictReadForeign))(parseJSON);
+    return function ($565) {
+        return Control_Monad_Except.runExcept($564($565));
     };
 };
 var readJSON_ = function (dictReadForeign) {
-    var $554 = readJSON(dictReadForeign);
-    return function ($555) {
-        return Data_Either.hush($554($555));
+    var $566 = readJSON(dictReadForeign);
+    return function ($567) {
+        return Data_Either.hush($566($567));
     };
 };
 var readJSON$prime = function (dictReadForeign) {
@@ -977,7 +999,7 @@ var readForeignFieldsCons = function (dictIsSymbol) {
                                     if (v2 instanceof Data_Either.Left && v1 instanceof Data_Either.Right) {
                                         return new Data_Either.Left(v2.value0);
                                     };
-                                    throw new Error("Failed pattern match at Yoga.JSON (line 360, column 5 - line 364, column 33): " + [ v2.constructor.name, v1.constructor.name ]);
+                                    throw new Error("Failed pattern match at Yoga.JSON (line 362, column 5 - line 366, column 33): " + [ v2.constructor.name, v1.constructor.name ]);
                                 })());
                             };
                         }
@@ -1031,7 +1053,7 @@ var readForeignTree = function (dictReadForeign) {
                 if (v.children instanceof Data_Maybe.Just) {
                     return mapFlipped(traverse1(readImpl(readForeignTree(dictReadForeign)))(v.children.value0))(Yoga_Tree.mkTree(v.value));
                 };
-                throw new Error("Failed pattern match at Yoga.JSON (line 669, column 5 - line 671, column 59): " + [ v.children.constructor.name ]);
+                throw new Error("Failed pattern match at Yoga.JSON (line 678, column 5 - line 680, column 59): " + [ v.children.constructor.name ]);
             });
         }
     };
@@ -1110,6 +1132,8 @@ export {
     readForeignMapInt,
     readForeignMapBigInt,
     readForeignMap,
+    writeForeignSet,
+    readForeignSet,
     writeForeignJSDate,
     readForeignJSDate,
     writeForeignDateTime,

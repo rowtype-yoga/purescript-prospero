@@ -9,6 +9,22 @@ import * as Foreign from "../Foreign/index.js";
 import * as Yoga_JSON from "../Yoga.JSON/index.js";
 var lmap = /* #__PURE__ */ Data_Bifunctor.lmap(Data_Bifunctor.bifunctorEither);
 var show = /* #__PURE__ */ Data_Show.show(/* #__PURE__ */ Data_List_Types.showNonEmptyList(Foreign.showForeignError));
+var parseBodyRecordRecord = function (dictReadForeign) {
+    var read = Yoga_JSON.read(dictReadForeign);
+    return {
+        parseBody: function (v) {
+            return function (bodyMaybe) {
+                if (bodyMaybe instanceof Data_Maybe.Nothing) {
+                    return new Data_Either.Left("Request body is required");
+                };
+                if (bodyMaybe instanceof Data_Maybe.Just) {
+                    return lmap(show)(read(bodyMaybe.value0));
+                };
+                throw new Error("Failed pattern match at Yoga.Fastify.Route.ParseBody (line 33, column 27 - line 35, column 53): " + [ bodyMaybe.constructor.name ]);
+            };
+        }
+    };
+};
 var parseBodyNoBodyUnit = {
     parseBody: function (v) {
         return function (v1) {
@@ -55,6 +71,7 @@ export {
     parseBody,
     parseBodyNoBodyUnit,
     parseBodyJSON,
-    parseBodyFormData
+    parseBodyFormData,
+    parseBodyRecordRecord
 };
 //# sourceMappingURL=index.js.map

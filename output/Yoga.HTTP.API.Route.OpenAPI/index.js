@@ -8,6 +8,7 @@ import * as Data_Function from "../Data.Function/index.js";
 import * as Data_Functor from "../Data.Functor/index.js";
 import * as Data_Maybe from "../Data.Maybe/index.js";
 import * as Data_Ord from "../Data.Ord/index.js";
+import * as Data_Reflectable from "../Data.Reflectable/index.js";
 import * as Data_Semigroup from "../Data.Semigroup/index.js";
 import * as Data_String_CodePoints from "../Data.String.CodePoints/index.js";
 import * as Data_String_Common from "../Data.String.Common/index.js";
@@ -619,7 +620,7 @@ var unsafeParseJSON = function (str) {
     if (v instanceof Data_Maybe.Nothing) {
         return str;
     };
-    throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 2015, column 23 - line 2017, column 30): " + [ v.constructor.name ]);
+    throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 2064, column 23 - line 2066, column 30): " + [ v.constructor.name ]);
 };
 var toOpenAPIPath = /* #__PURE__ */ Data_String_Regex.replace(/* #__PURE__ */ Data_String_Regex_Unsafe.unsafeRegex(":([a-zA-Z][a-zA-Z0-9]*)")(Data_String_Regex_Flags.global))("{$1}");
 var toOpenAPIImpl = function (dict) {
@@ -642,7 +643,7 @@ var setOperationId = function (name) {
         if (v instanceof Data_Maybe.Just) {
             return Yoga_JSON.unsafeStringify(Foreign_Object.insert("operationId")(name)(v.value0));
         };
-        throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 2025, column 31 - line 2028, column 85): " + [ v.constructor.name ]);
+        throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 2074, column 31 - line 2077, column 85): " + [ v.constructor.name ]);
     };
 };
 var renderVariantResponseSchemaRLNil = {
@@ -754,6 +755,23 @@ var renderJSONSchemaCustomCon = function (dictRenderJSONSchema) {
         }
     };
 };
+var renderJSONSchemaDefault = function (dictRenderJSONSchema) {
+    var renderJSONSchema1 = renderJSONSchema(dictRenderJSONSchema);
+    return function (dictIsSymbol) {
+        var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
+        return {
+            renderJSONSchema: function (v) {
+                var innerObj = renderJSONSchema1(Type_Proxy["Proxy"].value);
+                var defStr = reflectSymbol(Type_Proxy["Proxy"].value);
+                var $956 = defStr === "";
+                if ($956) {
+                    return innerObj;
+                };
+                return Foreign_Object.insert("default")(defStr)(innerObj);
+            }
+        };
+    };
+};
 var renderJSONSchemaDeprecate = function (dictRenderJSONSchema) {
     var renderJSONSchema1 = renderJSONSchema(dictRenderJSONSchema);
     return {
@@ -773,8 +791,8 @@ var renderJSONSchemaDescripti = function (dictRenderJSONSchema) {
                 var innerSchema = renderJSONSchema1(Type_Proxy["Proxy"].value);
                 var descStr = reflectSymbol(Type_Proxy["Proxy"].value);
                 var withDesc = (function () {
-                    var $910 = descStr === "";
-                    if ($910) {
+                    var $957 = descStr === "";
+                    if ($957) {
                         return innerSchema;
                     };
                     return Foreign_Object.insert("description")(descStr)(innerSchema);
@@ -799,7 +817,7 @@ var renderJSONSchemaEnum = function (dictRenderJSONSchema) {
                     if (enumValues instanceof Data_Maybe.Just) {
                         return Foreign_Object.insert("enum")(enumValues.value0)(innerSchema);
                     };
-                    throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 993, column 18 - line 995, column 72): " + [ enumValues.constructor.name ]);
+                    throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 994, column 18 - line 996, column 72): " + [ enumValues.constructor.name ]);
                 })();
                 return withEnum;
             }
@@ -815,8 +833,8 @@ var renderJSONSchemaExample = function (dictRenderJSONSchema) {
                 var innerSchema = renderJSONSchema1(Type_Proxy["Proxy"].value);
                 var exStr = reflectSymbol(Type_Proxy["Proxy"].value);
                 var withEx = (function () {
-                    var $913 = exStr === "";
-                    if ($913) {
+                    var $960 = exStr === "";
+                    if ($960) {
                         return innerSchema;
                     };
                     return Foreign_Object.insert("example")(exStr)(innerSchema);
@@ -851,8 +869,8 @@ var renderJSONSchemaFormat = function (dictRenderJSONSchema) {
                 var innerSchema = renderJSONSchema1(Type_Proxy["Proxy"].value);
                 var fmtStr = reflectSymbol(Type_Proxy["Proxy"].value);
                 var withFmt = (function () {
-                    var $914 = fmtStr === "";
-                    if ($914) {
+                    var $961 = fmtStr === "";
+                    if ($961) {
                         return innerSchema;
                     };
                     return Foreign_Object.insert("format")(fmtStr)(innerSchema);
@@ -868,6 +886,54 @@ var renderJSONSchemaJSON = function (dictRenderJSONSchema) {
         renderJSONSchema: function (v) {
             return renderJSONSchema1(Type_Proxy["Proxy"].value);
         }
+    };
+};
+var renderJSONSchemaMaxLength = function (dictRenderJSONSchema) {
+    var renderJSONSchema1 = renderJSONSchema(dictRenderJSONSchema);
+    return function (dictReflectable) {
+        var reflectType = Data_Reflectable.reflectType(dictReflectable);
+        return {
+            renderJSONSchema: function (v) {
+                var innerObj = renderJSONSchema1(Type_Proxy["Proxy"].value);
+                return Foreign_Object.insert("maxLength")(reflectType(Type_Proxy["Proxy"].value))(innerObj);
+            }
+        };
+    };
+};
+var renderJSONSchemaMaximum = function (dictRenderJSONSchema) {
+    var renderJSONSchema1 = renderJSONSchema(dictRenderJSONSchema);
+    return function (dictReflectable) {
+        var reflectType = Data_Reflectable.reflectType(dictReflectable);
+        return {
+            renderJSONSchema: function (v) {
+                var innerObj = renderJSONSchema1(Type_Proxy["Proxy"].value);
+                return Foreign_Object.insert("maximum")(reflectType(Type_Proxy["Proxy"].value))(innerObj);
+            }
+        };
+    };
+};
+var renderJSONSchemaMinLength = function (dictRenderJSONSchema) {
+    var renderJSONSchema1 = renderJSONSchema(dictRenderJSONSchema);
+    return function (dictReflectable) {
+        var reflectType = Data_Reflectable.reflectType(dictReflectable);
+        return {
+            renderJSONSchema: function (v) {
+                var innerObj = renderJSONSchema1(Type_Proxy["Proxy"].value);
+                return Foreign_Object.insert("minLength")(reflectType(Type_Proxy["Proxy"].value))(innerObj);
+            }
+        };
+    };
+};
+var renderJSONSchemaMinimum = function (dictRenderJSONSchema) {
+    var renderJSONSchema1 = renderJSONSchema(dictRenderJSONSchema);
+    return function (dictReflectable) {
+        var reflectType = Data_Reflectable.reflectType(dictReflectable);
+        return {
+            renderJSONSchema: function (v) {
+                var innerObj = renderJSONSchema1(Type_Proxy["Proxy"].value);
+                return Foreign_Object.insert("minimum")(reflectType(Type_Proxy["Proxy"].value))(innerObj);
+            }
+        };
     };
 };
 var renderJSONSchemaMultipart = function (dictRenderJSONSchema) {
@@ -886,6 +952,40 @@ var renderJSONSchemaNullable = function (dictRenderJSONSchema) {
             var withNullable = Foreign_Object.insert("nullable")(true)(innerSchema);
             return withNullable;
         }
+    };
+};
+var renderJSONSchemaPattern = function (dictRenderJSONSchema) {
+    var renderJSONSchema1 = renderJSONSchema(dictRenderJSONSchema);
+    return function (dictIsSymbol) {
+        var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
+        return {
+            renderJSONSchema: function (v) {
+                var innerObj = renderJSONSchema1(Type_Proxy["Proxy"].value);
+                var patStr = reflectSymbol(Type_Proxy["Proxy"].value);
+                var $962 = patStr === "";
+                if ($962) {
+                    return innerObj;
+                };
+                return Foreign_Object.insert("pattern")(patStr)(innerObj);
+            }
+        };
+    };
+};
+var renderJSONSchemaTitle = function (dictRenderJSONSchema) {
+    var renderJSONSchema1 = renderJSONSchema(dictRenderJSONSchema);
+    return function (dictIsSymbol) {
+        var reflectSymbol = Data_Symbol.reflectSymbol(dictIsSymbol);
+        return {
+            renderJSONSchema: function (v) {
+                var innerObj = renderJSONSchema1(Type_Proxy["Proxy"].value);
+                var titleStr = reflectSymbol(Type_Proxy["Proxy"].value);
+                var $963 = titleStr === "";
+                if ($963) {
+                    return innerObj;
+                };
+                return Foreign_Object.insert("title")(titleStr)(innerObj);
+            }
+        };
     };
 };
 var renderJSONSchemaXML = function (dictRenderJSONSchema) {
@@ -952,6 +1052,21 @@ var renderRequestBodySchemaMu = function (dictRenderJSONSchema) {
                 required: true,
                 content: {
                     "multipart/form-data": {
+                        schema: renderJSONSchema1(Type_Proxy["Proxy"].value)
+                    }
+                }
+            });
+        }
+    };
+};
+var renderRequestBodySchemaRe = function (dictRenderJSONSchema) {
+    var renderJSONSchema1 = renderJSONSchema(dictRenderJSONSchema);
+    return {
+        renderRequestBodySchema: function (v) {
+            return new Data_Maybe.Just({
+                required: true,
+                content: {
+                    "application/json": {
                         schema: renderJSONSchema1(Type_Proxy["Proxy"].value)
                     }
                 }
@@ -1273,11 +1388,11 @@ var renderCallbacksCallback = function (dictIsSymbol) {
                                         if (v1 instanceof Data_Maybe.Just) {
                                             return fromFoldable([ new Data_Tuple.Tuple("required", v1.value0.required), new Data_Tuple.Tuple("content", v1.value0.content) ]);
                                         };
-                                        throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 1428, column 20 - line 1434, column 14): " + [ v1.constructor.name ]);
+                                        throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 1477, column 20 - line 1483, column 14): " + [ v1.constructor.name ]);
                                     })();
                                     var operationObj = fromFoldable(append1([ new Data_Tuple.Tuple("responses", respSchemas) ])((function () {
-                                        var $924 = Foreign_Object.isEmpty(reqBodyObj);
-                                        if ($924) {
+                                        var $973 = Foreign_Object.isEmpty(reqBodyObj);
+                                        if ($973) {
                                             return [  ];
                                         };
                                         return [ new Data_Tuple.Tuple("requestBody", reqBodyObj) ];
@@ -1310,7 +1425,7 @@ var groupByPath = /* #__PURE__ */ (function () {
                 if (v instanceof Data_Maybe.Just) {
                     return v.value0;
                 };
-                throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 2005, column 48 - line 2007, column 20): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 2054, column 48 - line 2056, column 20): " + [ v.constructor.name ]);
             })(Foreign_Object.lookup(pathKey)(acc));
             var methodMap$prime = Foreign_Object.insert(entry.method)(opForeign)(methodMap);
             return Foreign_Object.insert(pathKey)(methodMap$prime)(acc);
@@ -1331,8 +1446,8 @@ var renderJSONSchemaRecord = function () {
                 var properties = renderRecordSchemaRL1(Type_Proxy["Proxy"].value);
                 var base = fromFoldable([ new Data_Tuple.Tuple("type", "object"), new Data_Tuple.Tuple("properties", properties) ]);
                 var withRequired = (function () {
-                    var $928 = eq1(required)([  ]);
-                    if ($928) {
+                    var $977 = eq1(required)([  ]);
+                    if ($977) {
                         return base;
                     };
                     return Foreign_Object.insert("required")(required)(base);
@@ -1918,7 +2033,7 @@ var buildSecuritySchemes = function (ops) {
                     var keys = bind(securityField.value0)(Foreign_Object.keys);
                     return append1(acc)(keys);
                 };
-                throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 1840, column 11 - line 1847, column 28): " + [ securityField.constructor.name ]);
+                throw new Error("Failed pattern match at Yoga.HTTP.API.Route.OpenAPI (line 1889, column 11 - line 1896, column 28): " + [ securityField.constructor.name ]);
             };
         };
         return foldl(collectSecurityKeys)([  ])(ops);
@@ -1945,8 +2060,8 @@ var buildSecuritySchemes = function (ops) {
                     scheme: "digest"
                 }));
             };
-            var $944 = Data_String_CodePoints.take(Data_String_CodePoints.length(key) - 6 | 0)(key) !== "" && Data_String_CodePoints.drop(Data_String_CodePoints.length(key) - 6 | 0)(key) === "Cookie";
-            if ($944) {
+            var $993 = Data_String_CodePoints.take(Data_String_CodePoints.length(key) - 6 | 0)(key) !== "" && Data_String_CodePoints.drop(Data_String_CodePoints.length(key) - 6 | 0)(key) === "Cookie";
+            if ($993) {
                 var cookieName = Data_String_CodePoints.take(Data_String_CodePoints.length(key) - 6 | 0)(key);
                 return new Data_Maybe.Just(new Data_Tuple.Tuple(key, {
                     type: "apiKey",
@@ -1954,8 +2069,8 @@ var buildSecuritySchemes = function (ops) {
                     name: cookieName
                 }));
             };
-            var $945 = Data_String_CodePoints.take(Data_String_CodePoints.length(key) - 6 | 0)(key) !== "" && Data_String_CodePoints.drop(Data_String_CodePoints.length(key) - 6 | 0)(key) === "ApiKey";
-            if ($945) {
+            var $994 = Data_String_CodePoints.take(Data_String_CodePoints.length(key) - 6 | 0)(key) !== "" && Data_String_CodePoints.drop(Data_String_CodePoints.length(key) - 6 | 0)(key) === "ApiKey";
+            if ($994) {
                 var headerName = Data_String_CodePoints.take(Data_String_CodePoints.length(key) - 6 | 0)(key);
                 return new Data_Maybe.Just(new Data_Tuple.Tuple(key, {
                     type: "apiKey",
@@ -2112,8 +2227,8 @@ var buildResponseHeader = function (v) {
         description: v.description,
         example: v.example,
         deprecated: (function () {
-            var $948 = eq2(v.deprecated)(new Data_Maybe.Just(true));
-            if ($948) {
+            var $997 = eq2(v.deprecated)(new Data_Maybe.Just(true));
+            if ($997) {
                 return new Data_Maybe.Just(true);
             };
             return Data_Maybe.Nothing.value;
@@ -2147,8 +2262,8 @@ var renderResponseHeadersSche2 = function (dictIsSymbol) {
                                                     description: description(Type_Proxy["Proxy"].value),
                                                     example: example(Type_Proxy["Proxy"].value),
                                                     deprecated: (function () {
-                                                        var $955 = deprecated(Type_Proxy["Proxy"].value);
-                                                        if ($955) {
+                                                        var $1004 = deprecated(Type_Proxy["Proxy"].value);
+                                                        if ($1004) {
                                                             return new Data_Maybe.Just(true);
                                                         };
                                                         return Data_Maybe.Nothing.value;
@@ -2250,8 +2365,8 @@ var renderCookieParamsSchemaR5 = function (dictIsSymbol) {
                                                                                         schema: schema,
                                                                                         description: description(Type_Proxy["Proxy"].value),
                                                                                         deprecated: (function () {
-                                                                                            var $964 = deprecated(Type_Proxy["Proxy"].value);
-                                                                                            if ($964) {
+                                                                                            var $1013 = deprecated(Type_Proxy["Proxy"].value);
+                                                                                            if ($1013) {
                                                                                                 return new Data_Maybe.Just(true);
                                                                                             };
                                                                                             return Data_Maybe.Nothing.value;
@@ -2341,8 +2456,8 @@ var renderHeadersSchemaRLCons16 = function (dictIsSymbol) {
                                                                                         schema: schema,
                                                                                         description: description(Type_Proxy["Proxy"].value),
                                                                                         deprecated: (function () {
-                                                                                            var $965 = deprecated(Type_Proxy["Proxy"].value);
-                                                                                            if ($965) {
+                                                                                            var $1014 = deprecated(Type_Proxy["Proxy"].value);
+                                                                                            if ($1014) {
                                                                                                 return new Data_Maybe.Just(true);
                                                                                             };
                                                                                             return Data_Maybe.Nothing.value;
@@ -2432,8 +2547,8 @@ var renderPathParamsSchemaRLC = function (dictIsSymbol) {
                                                                                         schema: schema,
                                                                                         description: description(Type_Proxy["Proxy"].value),
                                                                                         deprecated: (function () {
-                                                                                            var $966 = deprecated(Type_Proxy["Proxy"].value);
-                                                                                            if ($966) {
+                                                                                            var $1015 = deprecated(Type_Proxy["Proxy"].value);
+                                                                                            if ($1015) {
                                                                                                 return new Data_Maybe.Just(true);
                                                                                             };
                                                                                             return Data_Maybe.Nothing.value;
@@ -2523,8 +2638,8 @@ var renderQueryParamsSchemaRL2 = function (dictIsSymbol) {
                                                                                         schema: schema,
                                                                                         description: description(Type_Proxy["Proxy"].value),
                                                                                         deprecated: (function () {
-                                                                                            var $967 = deprecated(Type_Proxy["Proxy"].value);
-                                                                                            if ($967) {
+                                                                                            var $1016 = deprecated(Type_Proxy["Proxy"].value);
+                                                                                            if ($1016) {
                                                                                                 return new Data_Maybe.Just(true);
                                                                                             };
                                                                                             return Data_Maybe.Nothing.value;
@@ -2575,19 +2690,19 @@ var buildOpenAPISpec$prime = function (dictCollectOperations) {
                         return Foreign_Object.insert("license")(writeImpl2(license))(infoWithContact);
                     })(Untagged_Union.uorToMaybe(info.license));
                     var components = (function () {
-                        var $968 = Foreign_Object.isEmpty(schemas) && Foreign_Object.isEmpty(securitySchemes);
-                        if ($968) {
+                        var $1017 = Foreign_Object.isEmpty(schemas) && Foreign_Object.isEmpty(securitySchemes);
+                        if ($1017) {
                             return Data_Maybe.Nothing.value;
                         };
                         return new Data_Maybe.Just(fromFoldable(append1((function () {
-                            var $969 = Foreign_Object.isEmpty(schemas);
-                            if ($969) {
+                            var $1018 = Foreign_Object.isEmpty(schemas);
+                            if ($1018) {
                                 return [  ];
                             };
                             return [ new Data_Tuple.Tuple("schemas", schemas) ];
                         })())((function () {
-                            var $970 = Foreign_Object.isEmpty(securitySchemes);
-                            if ($970) {
+                            var $1019 = Foreign_Object.isEmpty(securitySchemes);
+                            if ($1019) {
                                 return [  ];
                             };
                             return [ new Data_Tuple.Tuple("securitySchemes", securitySchemes) ];
@@ -2736,6 +2851,13 @@ export {
     renderJSONSchemaEnum,
     renderJSONSchemaExamples,
     renderJSONSchemaSchema,
+    renderJSONSchemaMinLength,
+    renderJSONSchemaMaxLength,
+    renderJSONSchemaMinimum,
+    renderJSONSchemaMaximum,
+    renderJSONSchemaPattern,
+    renderJSONSchemaTitle,
+    renderJSONSchemaDefault,
     renderRecordSchemaRLNilRo,
     renderRecordSchemaRLCons,
     getContentTypeNoBody,
@@ -2774,6 +2896,7 @@ export {
     renderRequestBodySchemaPl,
     renderRequestBodySchemaXM,
     renderRequestBodySchemaCu,
+    renderRequestBodySchemaRe,
     renderResponseHeadersSche1,
     renderResponseHeadersSche,
     renderResponseHeadersSche2,

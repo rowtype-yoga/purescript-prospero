@@ -8,6 +8,7 @@ var Request = /* #__PURE__ */ (function () {
     };
     return Request;
 })();
+var encodingBodyRecordRecord = {};
 var segmentQueryParamsRLNil = {};
 var segmentQueryParamsRLConsRequired = function () {
     return function () {
@@ -103,6 +104,7 @@ export {
     captureParamsDefault,
     encodingBodyJSON,
     encodingBodyNoBody,
+    encodingBodyRecordRecord,
     requestHeadersRequest,
     requestCookiesRequest,
     requestBodyRequest,

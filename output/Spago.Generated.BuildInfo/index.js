@@ -2,7 +2,7 @@
 var spagoVersion = "1.0.3";
 var pursVersion = "0.15.15";
 var packages = {
-    prospero: "0.0.0"
+    prospero: "0.1.0"
 };
 export {
     packages,

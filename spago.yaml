@@ -1,241 +1,75 @@
-workspace:
-  packageSet:
-    registry: 73.0.0
-  extraPackages:
-    compile-fail: "0.2.0"
-    vitest: "2.0.1"
-    golden-test:
-      git: https://github.com/rowtype-yoga/purescript-golden-test.git
-      ref: e52ead198ddd1d89be7a63dc2d8de9581763c8d3
-      dependencies:
-        - prelude
-        - aff
-        - effect
-        - either
-        - maybe
-        - strings
-        - node-fs
-        - node-path
-        - node-process
-        - node-buffer
-        - spec
-    yoga-om:
-      git: https://github.com/rowtype-yoga/purescript-yoga-om.git
-      ref: 73ed9d9d37c9f1675ddf86a3d8fca8924b2e5d90
-      dependencies:
-        - aff
-        - avar
-        - console
-        - control
-        - datetime
-        - effect
-        - either
-        - exceptions
-        - functions
-        - heterogeneous
-        - maybe
-        - newtype
-        - parallel
-        - prelude
-        - record
-        - record-studio
-        - refs
-        - tailrec
-        - transformers
-        - tuples
-        - typelevel-prelude
-        - uncurried-transformers
-        - unsafe-coerce
-        - variant
-        - aff-retry
-    yoga-options:
-      git: https://github.com/rowtype-yoga/purescript-yoga-options.git
-      ref: v0.1.0
-      dependencies:
-        - identity
-        - literals
-        - unsafe-coerce
-        - untagged-union
-    yoga-http-api:
-      git: https://github.com/rowtype-yoga/purescript-yoga-http-api.git
-      ref: v0.1.6
-      dependencies:
-        - arrays
-        - bifunctors
-        - either
-        - foreign
-        - foreign-object
-        - maybe
-        - newtype
-        - prelude
-        - record
-        - strings
-        - typelevel-prelude
-        - undefined-is-not-a-problem
-        - unsafe-coerce
-        - variant
-        - yoga-json
-        - yoga-options
-    yoga-fastify:
-      git: https://github.com/rowtype-yoga/purescript-yoga-fastify.git
-      ref: v0.2.3
-      dependencies:
-        - aff
-        - arrays
-        - bifunctors
-        - effect
-        - either
-        - foldable-traversable
-        - foreign
-        - foreign-object
-        - js-promise
-        - js-promise-aff
-        - maybe
-        - newtype
-        - nullable
-        - prelude
-        - record
-        - strings
-        - unsafe-coerce
-        - variant
-        - yoga-http-api
-        - yoga-json
-    yoga-om-layer:
-      git: https://github.com/rowtype-yoga/purescript-yoga-om-layer.git
-      ref: 8c6a596f74a2161d14fc9d1c273a658f1f6811fb
-      dependencies:
-        - aff
-        - aff-retry
-        - arrays
-        - effect
-        - exceptions
-        - foldable-traversable
-        - maybe
-        - nullable
-        - ordered-collections
-        - parallel
-        - prelude
-        - record
-        - record-studio
-        - refs
-        - transformers
-        - type-equality
-        - typelevel-prelude
-        - unsafe-coerce
-        - variant
-        - yoga-om
-    yoga-pino:
-      git: https://github.com/rowtype-yoga/purescript-yoga-pino.git
-      ref: 1dfb3e096ac5b8460f56e05456a57f92cf4b0e31
-      dependencies:
-        - effect
-        - foreign-object
-        - functions
-        - prelude
-    yoga-pino-om:
-      git: https://github.com/rowtype-yoga/purescript-yoga-pino-om.git
-      ref: e6b45d93f2c859a3d62016a0c4522875c297287b
-      dependencies:
-        - effect
-        - prelude
-        - record
-        - unsafe-coerce
-        - yoga-om
-        - yoga-pino
-    ref-lifted:
-      git: https://github.com/rowtype-yoga/purescript-ref-lifted.git
-      ref: 2fe7b573cb993fc941f4bcac0368dc5f8de7198d
-      dependencies:
-        - effect
-        - prelude
-        - refs
-    yoga-bun-yoga:
-      git: https://github.com/rowtype-yoga/purescript-yoga-bun-yoga.git
-      ref: 282c2ddd49485c63d30d4ec3b9c8be953f14f052
-      dependencies:
-        - aff
-        - effect
-        - either
-        - exceptions
-        - foreign
-        - foreign-object
-        - js-promise
-        - js-promise-aff
-        - prelude
-        - web-fetch
-        - yoga-json
-    yoga-fastify-om:
-      git: https://github.com/rowtype-yoga/purescript-yoga-fastify-om.git
-      ref: v0.2.0
-      dependencies:
-        - aff
-        - arrays
-        - console
-        - effect
-        - either
-        - exceptions
-        - foreign
-        - foreign-object
-        - maybe
-        - newtype
-        - prelude
-        - record
-        - strings
-        - transformers
-        - tuples
-        - typelevel-prelude
-        - unsafe-coerce
-        - variant
-        - yoga-fastify
-        - yoga-json
-        - yoga-om
-
 package:
   name: prospero
+  publish:
+    version: 0.1.0
+    license: MIT
+    location:
+      githubOwner: rowtype-yoga
+      githubRepo: purescript-prospero
   dependencies:
-    - debug
-    - dodo-printer
-    - fetch
-    - language-cst-parser
-    - node-fs
-    - node-process
-    - partial
-    - ref-lifted
-    - tidy-codegen
-    - yoga-bun-yoga
-    - yoga-fastify
-    - yoga-json
-    - yoga-om
-    - yoga-om-layer
     - aff: ">=7.0.0 <9.0.0"
     - arrays: ">=7.0.0 <8.0.0"
+    - avar: ">=5.0.0 <6.0.0"
+    - bifunctors: ">=6.0.0 <7.0.0"
+    - console: ">=6.0.0 <7.0.0"
     - control: ">=6.0.0 <7.0.0"
+    - datetime: ">=6.0.0 <7.0.0"
     - effect: ">=4.0.0 <5.0.0"
     - either: ">=6.0.0 <7.0.0"
+    - exceptions: ">=6.0.0 <7.0.0"
+    - fetch: ">=4.0.0 <5.0.0"
     - foldable-traversable: ">=6.0.0 <7.0.0"
     - foreign: ">=7.0.0 <8.0.0"
     - foreign-object: ">=4.0.0 <5.0.0"
+    - functions: ">=6.0.0 <7.0.0"
+    - integers: ">=6.0.0 <7.0.0"
+    - js-promise: ">=1.0.0 <2.0.0"
+    - js-promise-aff: ">=1.0.0 <2.0.0"
+    - language-cst-parser: ">=0.14.0 <0.15.0"
+    - lazy: ">=6.0.0 <7.0.0"
+    - lists: ">=7.0.0 <8.0.0"
     - maybe: ">=6.0.0 <7.0.0"
     - newtype: ">=5.0.0 <6.0.0"
+    - node-buffer: ">=9.0.0 <10.0.0"
+    - node-fs: ">=9.0.0 <10.0.0"
+    - node-process: ">=11.0.0 <12.0.0"
+    - now: ">=6.0.0 <7.0.0"
+    - nullable: ">=6.0.0 <7.0.0"
+    - numbers: ">=9.0.0 <10.0.0"
     - ordered-collections: ">=3.0.0 <4.0.0"
+    - partial: ">=4.0.0 <5.0.0"
     - prelude: ">=6.0.0 <7.0.0"
     - record: ">=4.0.0 <5.0.0"
+    - record-studio: ">=1.0.0 <2.0.0"
+    - ref-lifted: ">=0.0.1 <0.1.0"
+    - refs: ">=6.0.0 <7.0.0"
+    - safe-coerce: ">=2.0.0 <3.0.0"
     - strings: ">=6.0.0 <7.0.0"
+    - tidy-codegen: ">=4.0.0 <5.0.0"
     - transformers: ">=6.0.0 <7.0.0"
     - tuples: ">=7.0.0 <8.0.0"
     - typelevel-prelude: ">=7.0.0 <8.0.0"
     - unsafe-coerce: ">=6.0.0 <7.0.0"
     - variant: ">=8.0.0 <9.0.0"
-  test:
-    main: Test.Main
-    dependencies:
-      - spec: ">=7.0.0 <8.0.0"
-      - console: ">=6.0.0 <7.0.0"
-      - exceptions: ">=6.0.0 <7.0.0"
-      - foreign: ">=7.0.0 <8.0.0"
-      - yoga-pino
-      - yoga-pino-om
-      - compile-fail
-      - vitest
-      - golden-test
-      - node-fs
+    - web-fetch: ">=4.0.0 <5.0.0"
+    - yoga-bun-yoga: ">=0.2.0 <0.3.0"
+    - yoga-fastify: ">=0.4.0 <0.5.0"
+    - yoga-json: ">=5.2.0 <6.0.0"
+    - yoga-om: ">=1.4.0 <2.0.0"
+    - yoga-om-layer: ">=1.2.0 <2.0.0"
+workspace:
+  packageSet:
+    registry: 73.3.0
+  extraPackages:
+    yoga-om: "1.5.2"
+    yoga-om-layer: "1.2.2"
+    ref-lifted: "0.0.2"
+    yoga-bun-yoga: "0.2.1"
+    yoga-fastify: "0.4.0"
+    yoga-json: "5.2.0"
+    yoga-http-api: "0.2.1"
+    yoga-options: "0.1.0"
+    yoga-pino: "0.1.0"
+    yoga-pino-om: "0.1.0"
+    yoga-om-strom: "0.4.2"
+    aff-retry: "2.0.0"

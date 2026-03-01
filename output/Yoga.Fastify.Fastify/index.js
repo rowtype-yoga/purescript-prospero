@@ -134,6 +134,18 @@ var route = function () {
     };
 };
 var route1 = /* #__PURE__ */ route();
+var rawServer = /* #__PURE__ */ Effect_Uncurried.runEffectFn1($foreign.rawServerImpl);
+var rawRoute = function (methods) {
+    return function (handler) {
+        return function (app) {
+            return function () {
+                return $foreign.rawRouteImpl(app, methods, handler);
+            };
+        };
+    };
+};
+var rawRequest = /* #__PURE__ */ Effect_Uncurried.runEffectFn1($foreign.rawRequestImpl);
+var rawReply = /* #__PURE__ */ Effect_Uncurried.runEffectFn1($foreign.rawReplyImpl);
 var query = /* #__PURE__ */ Effect_Uncurried.runEffectFn1($foreign.queryImpl);
 var put = function (routeUrl) {
     return function (handler) {
@@ -160,6 +172,13 @@ var patch = function (routeUrl) {
     };
 };
 var params = /* #__PURE__ */ Effect_Uncurried.runEffectFn1($foreign.paramsImpl);
+var onUpgrade = function (server) {
+    return function (handler) {
+        return function () {
+            return $foreign.onUpgradeImpl(server, handler);
+        };
+    };
+};
 var method = function (req) {
     return mapFlipped(function () {
         return $foreign.methodImpl(req);
@@ -174,6 +193,7 @@ var listen = function () {
         };
     };
 };
+var httpRequestUrl = /* #__PURE__ */ Effect_Uncurried.runEffectFn1($foreign.httpRequestUrlImpl);
 var headers = /* #__PURE__ */ Effect_Uncurried.runEffectFn1($foreign.headersImpl);
 var header = function (key) {
     return function (value) {
@@ -257,6 +277,12 @@ export {
     header,
     send,
     sendJson,
+    rawRequest,
+    rawReply,
+    rawRoute,
+    rawServer,
+    onUpgrade,
+    httpRequestUrl,
     newtypeHost_,
     showHost,
     newtypePort_,

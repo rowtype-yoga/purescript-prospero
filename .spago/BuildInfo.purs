@@ -5,7 +5,7 @@ module Spago.Generated.BuildInfo where
 
 packages :: { "prospero" :: String }
 packages =
-  { "prospero": "0.0.0"
+  { "prospero": "0.1.0"
   }
 
 pursVersion :: String
