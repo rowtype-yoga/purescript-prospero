@@ -1,0 +1,21 @@
+package:
+  name: prospero-go-bench
+  dependencies:
+    - aff
+    - arrays
+    - console
+    - datetime
+    - effect
+    - exceptions
+    - maybe
+    - newtype
+    - now
+    - numbers
+    - prelude
+    - prospero
+    - refs
+    - strings
+    - yoga-json
+    - yoga-om
+  run:
+    main: Bench.Core
