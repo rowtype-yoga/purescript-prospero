@@ -32,14 +32,17 @@ package:
       - variant
 workspace:
   packageSet:
-    url: https://raw.githubusercontent.com/rowtype-yoga/purescript-go-package-sets/0e4633fb919ac78e3a6ffafe1dc56263f1f4a8a0/packages.json
+    url: https://raw.githubusercontent.com/rowtype-yoga/purescript-go-package-sets/go-0.1.19-20261211/packages.json
   extraPackages:
     prospero:
       path: ../..
     yoga-http-mog:
-      path: /Users/mark/Developer/purescript-yoga-go-http-om-ws-mog
+      git: https://github.com/rowtype-yoga/purescript-yoga-http-mog.git
+      ref: v0.5.0
     mog:
-      path: /Users/mark/Developer/purescript-mog/packages/mog
+      git: https://github.com/rowtype-yoga/purescript-mog.git
+      ref: v0.1.0
+      subdir: packages/mog
     debug: "6.0.2"
     fetch: "4.1.0"
     js-fetch: "0.2.1"
