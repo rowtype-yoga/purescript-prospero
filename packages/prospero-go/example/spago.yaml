@@ -12,7 +12,7 @@ package:
     - prospero-go
     - refs
     - transformers
-    - yoga-go-http-om
+    - yoga-http-mog
     - yoga-http-api
     - yoga-om
   run:

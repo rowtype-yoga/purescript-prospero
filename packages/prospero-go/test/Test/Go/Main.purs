@@ -1,5 +1,5 @@
 -- | Prospero served on Go with resolvers in `Mog`: the queries `test/Server.purs` sends a Fastify
--- | server, sent to a yoga-go-http-om server with the same answers, what Go adds (goroutines per
+-- | server, sent to a yoga-http-mog server with the same answers, what Go adds (goroutines per
 -- | field, the request's Go context, variant errors), and a graphql-ws conversation over a real
 -- | go-websocket connection.
 module Test.Go.Main where
@@ -35,7 +35,7 @@ import Test.Spec.Assertions (fail, shouldEqual, shouldSatisfy)
 import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Type.Proxy (Proxy(..))
-import Yoga.Go.HTTP.Om (Host(..), Port(..), closeAff, createServer, defaultServerOptions, listenAff)
+import Yoga.HTTP.Mog (Host(..), Port(..), closeAff, createServer, defaultServerOptions, listenAff)
 import Mog (Mog, liftIO)
 
 main :: Effect Unit

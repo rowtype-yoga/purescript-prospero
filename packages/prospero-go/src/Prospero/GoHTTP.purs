@@ -1,5 +1,5 @@
 -- | Prospero on Go: a schema whose resolvers run in `Mog`, served at `/graphql` by a
--- | yoga-go-http-om server next to its typed REST routes, and graphql-ws subscriptions on a
+-- | yoga-http-mog server next to its typed REST routes, and graphql-ws subscriptions on a
 -- | go-websocket connection.
 module Prospero.GoHTTP
   ( serveGraphQL
@@ -39,8 +39,8 @@ import Prospero.RootResolver (GraphQL)
 import Prospero.WebSocket as WebSocket
 import Record as Record
 import Type.Proxy (Proxy(..))
-import Yoga.Go.HTTP.Om (BodyKind(..), RequestHandle, Server, addRoute)
-import Yoga.Go.HTTP.Om.Server (Reply, ReplyBody(..), requestBody, requestContext, requestQuery, sendingIO)
+import Yoga.HTTP.Mog (BodyKind(..), RequestHandle, Server, addRoute)
+import Yoga.HTTP.Mog.Server (Reply, ReplyBody(..), requestBody, requestContext, requestQuery, sendingIO)
 import Mog (Mog, runMog)
 import Yoga.JSON (parseJSON, writeJSON)
 

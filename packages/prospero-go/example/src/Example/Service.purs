@@ -1,4 +1,4 @@
--- | A small service on Go: typed REST routes and a GraphQL endpoint on one yoga-go-http-om server,
+-- | A small service on Go: typed REST routes and a GraphQL endpoint on one yoga-http-mog server,
 -- | sharing one store of users. The resolvers run in `Mog`, on the goroutine Go serves each
 -- | request on, with the store in their context.
 -- |
@@ -22,8 +22,8 @@ import Go.IO.Context (Context)
 import Prospero (class IsGql, GraphQL, Object)
 import Prospero.GoHTTP (serveGraphQL)
 import Prospero.RootResolver (mkGraphQLWithMutations)
-import Yoga.Go.HTTP.Om (Handler, Host(..), Port(..), createServer, defaultServerOptions, handle, listen, registerAPIWith, reject, respond)
-import Yoga.Go.HTTP.Om.Route (GET, Route)
+import Yoga.HTTP.Mog (Handler, Host(..), Port(..), createServer, defaultServerOptions, handle, listen, registerAPIWith, reject, respond)
+import Yoga.HTTP.Mog.Route (GET, Route)
 import Yoga.HTTP.API.Path (type (/), type (:))
 import Control.Monad.Reader (ask)
 import Mog (Mog)

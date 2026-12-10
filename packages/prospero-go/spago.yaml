@@ -1,4 +1,4 @@
-# Prospero on Go: the adapter that serves a schema with yoga-go-http-om on Go's net/http, and
+# Prospero on Go: the adapter that serves a schema with yoga-http-mog on Go's net/http, and
 # graphql-ws on go-websocket. Build and run with googoo against the Go package set; the
 # JavaScript workspace one directory up stays as it is.
 package:
@@ -18,7 +18,7 @@ package:
     - prelude
     - mog
     - prospero
-    - yoga-go-http-om
+    - yoga-http-mog
     - yoga-json
     - yoga-om
   test:
@@ -36,7 +36,7 @@ workspace:
   extraPackages:
     prospero:
       path: ../..
-    yoga-go-http-om:
+    yoga-http-mog:
       path: /Users/mark/Developer/purescript-yoga-go-http-om-ws-mog
     mog:
       path: /Users/mark/Developer/purescript-mog/packages/mog

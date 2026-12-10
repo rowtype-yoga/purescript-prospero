@@ -17,7 +17,7 @@ package:
     - refs
     - strings
     - transformers
-    - yoga-go-http-om
+    - yoga-http-mog
     - yoga-json
   run:
     main: Bench.Core
