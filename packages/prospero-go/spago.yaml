@@ -16,6 +16,7 @@ package:
     - refs
     - maybe
     - prelude
+    - mog
     - prospero
     - yoga-go-http-om
     - yoga-json
@@ -36,8 +37,9 @@ workspace:
     prospero:
       path: ../..
     yoga-go-http-om:
-      git: https://github.com/rowtype-yoga/purescript-yoga-go-http-om.git
-      ref: v0.4.1
+      path: /Users/mark/Developer/purescript-yoga-go-http-om-ws-mog
+    mog:
+      path: /Users/mark/Developer/purescript-mog/packages/mog
     debug: "6.0.2"
     fetch: "4.1.0"
     js-fetch: "0.2.1"

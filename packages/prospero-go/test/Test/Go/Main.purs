@@ -1,4 +1,4 @@
--- | Prospero served on Go with resolvers in `OmIO`: the queries `test/Server.purs` sends a Fastify
+-- | Prospero served on Go with resolvers in `Mog`: the queries `test/Server.purs` sends a Fastify
 -- | server, sent to a yoga-go-http-om server with the same answers, what Go adds (goroutines per
 -- | field, the request's Go context, variant errors), and a graphql-ws conversation over a real
 -- | go-websocket connection.
@@ -36,7 +36,7 @@ import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Type.Proxy (Proxy(..))
 import Yoga.Go.HTTP.Om (Host(..), Port(..), closeAff, createServer, defaultServerOptions, listenAff)
-import Yoga.Go.HTTP.OmIO (OmIO, liftIO)
+import Mog (Mog, liftIO)
 
 main :: Effect Unit
 main = launchAff_ do
@@ -50,7 +50,7 @@ main = launchAff_ do
 
 spec :: String -> Spec Unit
 spec address = do
-  describe "GraphQL Server (Go, OmIO)" do
+  describe "GraphQL Server (Go, Mog)" do
     it "serves a simple query" do
       post address """{"query":"{ hello }"}""" >>= shouldEqual """{"data":{"hello":"world"}}"""
 
@@ -99,7 +99,7 @@ spec address = do
       response `shouldEqual` """{"data":{"slowA":"a","slowB":"b","slowC":"c"}}"""
       (finished - started) `shouldSatisfy` (_ < 2.0 * slowMilliseconds)
 
-  describe "graphql-ws (Go, OmIO)" do
+  describe "graphql-ws (Go, Mog)" do
     it "acknowledges, answers a query and completes it over a websocket" do
       messages <- graphQLWSConversation
         [ """{"type":"connection_init"}"""
@@ -120,7 +120,7 @@ newtype Character = Character { name :: String, age :: Int }
 derive instance Newtype Character _
 instance IsGql Object "Character" Character
 
-type Resolver = OmIO { greeting :: String, goContext :: Ref Context } (notFound :: String, wrongArgumentType :: String)
+type Resolver = Mog { greeting :: String, goContext :: Ref Context } (notFound :: String, wrongArgumentType :: String)
 
 schema :: forall gql. GraphQL Resolver gql
 schema = mkGraphQL

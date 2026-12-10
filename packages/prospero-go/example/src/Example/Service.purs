@@ -1,5 +1,5 @@
 -- | A small service on Go: typed REST routes and a GraphQL endpoint on one yoga-go-http-om server,
--- | sharing one store of users. The resolvers run in `OmIO`, on the goroutine Go serves each
+-- | sharing one store of users. The resolvers run in `Mog`, on the goroutine Go serves each
 -- | request on, with the store in their context.
 -- |
 -- |   googoo run --go -p prospero-go-example
@@ -26,7 +26,7 @@ import Yoga.Go.HTTP.Om (Handler, Host(..), Port(..), createServer, defaultServer
 import Yoga.Go.HTTP.Om.Route (GET, Route)
 import Yoga.HTTP.API.Path (type (/), type (:))
 import Control.Monad.Reader (ask)
-import Yoga.Go.HTTP.OmIO (OmIO)
+import Mog (Mog)
 
 main :: Effect Unit
 main = do
@@ -63,7 +63,7 @@ instance IsGql Object "User" User
 
 -- | What resolvers run in: the store and the request's Go context in the context, and the
 -- | failure a wrong argument type gives.
-type Resolver = OmIO { users :: Ref (Array UserRecord), goContext :: Ref Context } (wrongArgumentType :: String)
+type Resolver = Mog { users :: Ref (Array UserRecord), goContext :: Ref Context } (wrongArgumentType :: String)
 
 schema :: forall gql. GraphQL Resolver gql
 schema = mkGraphQLWithMutations queries mutations

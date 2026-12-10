@@ -5,6 +5,7 @@ package:
     - effect
     - go-io
     - maybe
+    - mog
     - newtype
     - prelude
     - prospero

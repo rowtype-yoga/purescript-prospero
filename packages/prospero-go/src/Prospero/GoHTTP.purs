@@ -1,4 +1,4 @@
--- | Prospero on Go: a schema whose resolvers run in `OmIO`, served at `/graphql` by a
+-- | Prospero on Go: a schema whose resolvers run in `Mog`, served at `/graphql` by a
 -- | yoga-go-http-om server next to its typed REST routes, and graphql-ws subscriptions on a
 -- | go-websocket connection.
 module Prospero.GoHTTP
@@ -41,7 +41,7 @@ import Record as Record
 import Type.Proxy (Proxy(..))
 import Yoga.Go.HTTP.Om (BodyKind(..), RequestHandle, Server, addRoute)
 import Yoga.Go.HTTP.Om.Server (Reply, ReplyBody(..), requestBody, requestContext, requestQuery, sendingIO)
-import Yoga.Go.HTTP.OmIO (OmIO, runOmIO)
+import Mog (Mog, runMog)
 import Yoga.JSON (parseJSON, writeJSON)
 
 -- | The context resolvers get: the one given to `serveGraphQL` or `graphQLWebSocket`, with the
@@ -57,7 +57,7 @@ serveGraphQL
   :: forall ctx err gql
    . Row.Lacks "goContext" ctx
   => FailureMessage (Failure err)
-  => GraphQL (OmIO (ResolverContext ctx) err) gql
+  => GraphQL (Mog (ResolverContext ctx) err) gql
   -> { | ctx }
   -> Server
   -> Effect Unit
@@ -67,11 +67,11 @@ serveGraphQL schema context server = do
   where
   executed request graphQLRequest = do
     goContext <- (requestContext request >>= Ref.new) # liftEffect
-    outcome <- runOmIO (Record.insert (Proxy :: _ "goContext") goContext context) (Http.executeRequest schema graphQLRequest)
+    outcome <- runMog (Record.insert (Proxy :: _ "goContext") goContext context) (Http.executeRequest schema graphQLRequest)
       `catch` \thrown -> pure (Right (failedResponse (message thrown)))
     pure (either (failedResponse <<< failureMessage) identity outcome)
 
--- | The failures an `OmIO` with the error row `err` fails with.
+-- | The failures an `Mog` with the error row `err` fails with.
 type Failure err = Variant (exception :: Error | err)
 
 failedResponse :: String -> GraphQLResponse
@@ -120,7 +120,7 @@ errorBody message = writeJSON { errors: [ { message } ] }
 graphQLWebSocket
   :: forall ctx err gql
    . Row.Lacks "goContext" ctx
-  => GraphQL (OmIO (ResolverContext ctx) err) gql
+  => GraphQL (Mog (ResolverContext ctx) err) gql
   -> { | ctx }
   -> SubscriptionHandler
   -> Response
@@ -139,7 +139,7 @@ graphQLWebSocket schema context onSubscribe = accept options serveConnection
 
   running goContext action = do
     reference <- Ref.new goContext # liftEffect
-    void (runOmIO (Record.insert (Proxy :: _ "goContext") reference context) action)
+    void (runMog (Record.insert (Proxy :: _ "goContext") reference context) action)
 
   receiveAll :: Connection -> { onMessage :: String -> Effect Unit, onClose :: Effect Unit } -> IO Unit
   receiveAll connection callbacks = do

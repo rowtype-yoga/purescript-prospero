@@ -15,7 +15,7 @@ import Prospero.Failure (class FailureMessage, failureMessage)
 -- | can be caught and described in a GraphQL error.
 -- |
 -- | Every monad that has a `Parallel` applicative and a `MonadError` whose failure Prospero can
--- | describe is one: `Aff` and `Om` on JavaScript, `IO` and `OmIO` on Go.
+-- | describe is one: `Aff` and `Om` on JavaScript, `IO` and `Mog` on Go.
 class Monad m <= Resolver m where
   -- | Runs the actions at the same time and collects their results in order.
   inParallel :: forall a. Array (m a) -> m (Array a)

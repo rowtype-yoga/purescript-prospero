@@ -1,5 +1,5 @@
 -- | Prospero's request path without HTTP: parse, validate and execute `{ users { id name } }` with
--- | resolvers in `OmIO` and write the response as JSON, many times, to compare per request with
+-- | resolvers in `Mog` and write the response as JSON, many times, to compare per request with
 -- | JavaScript (`test/BenchCore.purs`). The whole loop runs on one goroutine, as a request does on
 -- | a server.
 module Bench.Core where
@@ -27,7 +27,7 @@ import Prospero.GraphQLError as GE
 import Prospero.Http as Http
 import Prospero.ResponseValue (ResponseValue)
 import Prospero.RootResolver (mkGraphQLWithMutations)
-import Yoga.Go.HTTP.OmIO (OmIO, runOmIO)
+import Mog (Mog, runMog)
 import Yoga.JSON (writeJSON)
 
 type UserRecord = { id :: Int, name :: String }
@@ -37,7 +37,7 @@ newtype User = User UserRecord
 derive instance Newtype User _
 instance IsGql Object "User" User
 
-type Resolver = OmIO { users :: Ref (Array UserRecord), goContext :: Ref Context } (wrongArgumentType :: String)
+type Resolver = Mog { users :: Ref (Array UserRecord), goContext :: Ref Context } (wrongArgumentType :: String)
 
 main :: Effect Unit
 main = do
@@ -49,13 +49,13 @@ main = do
 timed :: IO String -> IO Unit
 timed once = do
   first <- once
-  log ("OmIO: " <> first) # liftEffect
+  log ("Mog: " <> first) # liftEffect
   _ <- repeat 20000
   started <- now # liftEffect
   total <- repeat 100000
   finished <- now # liftEffect
   let elapsed = unwrap (unInstant finished) - unwrap (unInstant started)
-  log ("OmIO: bytes " <> show total <> ", " <> toStringWith (fixed 2) (elapsed * 1000.0 / 100000.0) <> " µs per request") # liftEffect
+  log ("Mog: bytes " <> show total <> ", " <> toStringWith (fixed 2) (elapsed * 1000.0 / 100000.0) <> " µs per request") # liftEffect
   where
   repeat count = go count 0
     where
@@ -65,7 +65,7 @@ timed once = do
       go (remaining - 1) (total + String.length body)
 
 request :: { users :: Ref (Array UserRecord), goContext :: Ref Context } -> IO String
-request context = runOmIO context (Http.executeRequest schema { query: "{ users { id name } }", operationName: Nothing, variables: Nothing })
+request context = runMog context (Http.executeRequest schema { query: "{ users { id name } }", operationName: Nothing, variables: Nothing })
   <#> either (const "failed") \response -> writeJSON (GE.responseToResponseValue response :: ResponseValue)
 
 schema :: forall gql. GraphQL Resolver gql

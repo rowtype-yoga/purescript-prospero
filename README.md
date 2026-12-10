@@ -16,7 +16,7 @@ The following edge cases are **not** validated and will surface at runtime (via 
 ## Go
 
 Prospero also runs on Go with [googoo](https://github.com/i-am-the-slime/iris-go-backend). The
-`prospero-go` package in `packages/prospero-go` serves a schema whose resolvers run in `OmIO`
+`prospero-go` package in `packages/prospero-go` serves a schema whose resolvers run in `Mog`
 (yoga-om on Go's `IO`, no Aff fibers): `serveGraphQL` answers `/graphql` on a
 [yoga-go-http-om](https://github.com/rowtype-yoga/purescript-yoga-go-http-om) server next to its
 typed REST routes, and `graphQLWebSocket` answers graphql-ws upgrades on a `Go.Net.HTTP` server.
@@ -24,7 +24,7 @@ Each request runs on its own goroutine, the effectful fields of an object on gor
 own, and resolvers find the request's Go context in a `goContext` field of their context.
 
 ```purescript
-type Resolver = OmIO { users :: Ref (Array UserRecord), goContext :: Ref Context } (wrongArgumentType :: String)
+type Resolver = Mog { users :: Ref (Array UserRecord), goContext :: Ref Context } (wrongArgumentType :: String)
 
 main = do
   server <- createServer defaultServerOptions
