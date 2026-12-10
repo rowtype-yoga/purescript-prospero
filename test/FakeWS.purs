@@ -8,9 +8,7 @@ import Prelude
 
 import Effect (Effect)
 import Effect.Ref as Ref
-import Effect.Uncurried (mkEffectFn1)
-import Prospero.WebSocket (WebSocket)
-import Unsafe.Coerce (unsafeCoerce)
+import Prospero.WebSocket (WebSocket, fromCallbacks)
 
 type FakeWS =
   { ws :: WebSocket
@@ -20,11 +18,7 @@ type FakeWS =
 mkFakeWS :: Effect FakeWS
 mkFakeWS = do
   sent <- Ref.new []
-  let
-    ws = unsafeCoerce
-      { send: mkEffectFn1 \(msg :: String) -> Ref.modify (_ <> [ msg ]) sent
-      , close: pure unit :: Effect Unit
-      }
+  let ws = fromCallbacks (\msg -> Ref.modify_ (_ <> [ msg ]) sent) (pure unit)
   pure { ws, sentMessages: Ref.read sent }
 
 sentMessages :: FakeWS -> Effect (Array String)

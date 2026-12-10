@@ -1,0 +1,87 @@
+-- | A small service on Go: typed REST routes and a GraphQL endpoint on one yoga-go-http-om server,
+-- | sharing one store of users.
+-- |
+-- |   googoo run --go -p prospero-go-example
+-- |   curl localhost:8080/users/1
+-- |   curl localhost:8080/graphql -H 'content-type: application/json' -d '{"query":"{ users { id name } }"}'
+module Example.Service where
+
+import Prelude
+
+import Data.Array as Array
+import Data.Maybe (Maybe(..))
+import Data.Newtype (class Newtype)
+import Effect (Effect)
+import Effect.Aff (Aff)
+import Effect.Class (liftEffect)
+import Effect.Class.Console (log)
+import Effect.Exception as Exn
+import Effect.Ref (Ref)
+import Effect.Ref as Ref
+import Go.IO (launchIO_)
+import Prospero (class IsGql, GraphQL, Object)
+import Prospero.RootResolver (mkGraphQLWithMutations)
+import Prospero.GoHTTP (runServeGraphQL)
+import Yoga.Go.HTTP.Om (Handler, Host(..), Port(..), createServer, defaultServerOptions, handle, listen, registerAPIWith, reject, respond)
+import Yoga.Go.HTTP.Om.Route (GET, Route)
+import Yoga.HTTP.API.Path (type (/), type (:))
+import Yoga.Om (Om, ask)
+
+main :: Effect Unit
+main = do
+  users <- Ref.new [ { id: 1, name: "Alice" }, { id: 2, name: "Bob" } ]
+  server <- createServer defaultServerOptions
+  registerAPIWith @API { users } { getUser } server
+  runServeGraphQL (schema users) {} handleErrors server
+  launchIO_ do
+    bound <- listen { host: Host "127.0.0.1", port: Port 8080 } server
+    log ("listening on " <> show bound.port)
+
+type UserRecord = { id :: Int, name :: String }
+
+-- REST
+
+type GetUser = Route GET ("users" / "id" : Int) {} (ok :: { body :: UserRecord }, notFound :: { body :: { error :: String } })
+
+type API = { getUser :: GetUser }
+
+getUser :: Handler GetUser (users :: Ref (Array UserRecord))
+getUser = handle do
+  { path, users } <- ask
+  stored <- Ref.read users # liftEffect
+  case Array.find (\user -> user.id == path.id) stored of
+    Just user -> respond @"ok" user
+    Nothing -> reject @"notFound" { error: "no user " <> show path.id }
+
+-- GraphQL
+
+newtype User = User UserRecord
+
+derive instance Newtype User _
+instance IsGql Object "User" User
+
+type Errs = (wrongArgumentType :: String)
+
+schema :: forall gql. Ref (Array UserRecord) -> GraphQL {} Errs gql
+schema users = mkGraphQLWithMutations queries mutations
+  where
+  queries :: { users :: Om {} Errs (Array User), user :: { id :: Int } -> Om {} Errs (Maybe User) }
+  queries =
+    { users: Ref.read users <#> map User # liftEffect
+    , user: \{ id } -> Ref.read users <#> (Array.find (\user -> user.id == id) >>> map User) # liftEffect
+    }
+
+  mutations :: { addUser :: { name :: String } -> Om {} Errs User }
+  mutations =
+    { addUser: \{ name } -> liftEffect do
+        stored <- Ref.read users
+        let user = { id: Array.length stored + 1, name }
+        Ref.write (stored <> [ user ]) users
+        pure (User user)
+    }
+
+handleErrors :: forall a. { exception :: Exn.Error -> Aff a, wrongArgumentType :: String -> Aff a }
+handleErrors =
+  { exception: \error -> Exn.throwException error # liftEffect
+  , wrongArgumentType: \error -> Exn.throwException (Exn.error error) # liftEffect
+  }

@@ -1,0 +1,79 @@
+# Prospero on Go: the adapter that serves a schema with yoga-go-http-om on Go's net/http, and
+# graphql-ws on go-websocket. Build and run with googoo against the Go package set; the
+# JavaScript workspace one directory up stays as it is.
+package:
+  name: prospero-go
+  dependencies:
+    - aff
+    - effect
+    - either
+    - foreign
+    - foreign-object
+    - go-io
+    - go-websocket
+    - maybe
+    - prelude
+    - prospero
+    - yoga-go-http-om
+    - yoga-json
+    - yoga-om
+  test:
+    main: Test.Go.Main
+    dependencies:
+      - console
+      - spec
+workspace:
+  packageSet:
+    url: https://raw.githubusercontent.com/rowtype-yoga/purescript-go-package-sets/6079939761d8428a9adad7a35d5aec07d13dc503/packages.json
+  extraPackages:
+    prospero:
+      path: ..
+    debug: "6.0.2"
+    fetch: "4.1.0"
+    js-fetch: "0.2.1"
+    js-promise: "1.0.0"
+    js-promise-aff: "1.0.0"
+    node-fs: "9.2.0"
+    node-buffer: "9.0.0"
+    node-streams: "9.0.1"
+    node-path: "5.0.1"
+    node-event-emitter: "3.0.0"
+    node-url: "7.0.1"
+    tidy-codegen: "4.0.1"
+    tidy: "0.11.1"
+    web-file: "4.0.0"
+    web-streams: "4.0.0"
+    http-methods: "6.0.0"
+    media-types: "6.0.0"
+    web-events: "4.0.0"
+    web-fetch: "4.0.1"
+    ref-lifted:
+      git: https://github.com/rowtype-yoga/purescript-ref-lifted.git
+      ref: v0.0.2
+    yoga-bun-yoga:
+      git: https://github.com/rowtype-yoga/purescript-yoga-bun-yoga.git
+      ref: v0.2.1
+    yoga-fastify:
+      git: https://github.com/rowtype-yoga/purescript-yoga-fastify.git
+      ref: v0.2.3
+      dependencies:
+        - aff
+        - arrays
+        - bifunctors
+        - effect
+        - either
+        - foldable-traversable
+        - foreign
+        - foreign-object
+        - js-promise
+        - js-promise-aff
+        - maybe
+        - newtype
+        - nullable
+        - prelude
+        - record
+        - strings
+        - unsafe-coerce
+        - variant
+        - yoga-http-api
+        - yoga-json

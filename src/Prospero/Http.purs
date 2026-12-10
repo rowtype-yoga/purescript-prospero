@@ -24,6 +24,11 @@ import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.RootResolver (GraphQL, executeOperationWith)
 import Prospero.Wrapper (Wrapper(..), OverallWrapper, ValidationWrapper, ExecutionWrapper, FieldWrapper(..))
 import Data.Variant (Variant, on)
+import Data.Variant.Internal (VariantRep(..))
+import Control.Monad.Except (runExcept)
+import Data.Number.Format (toString) as Number
+import Foreign (Foreign, readBoolean, readNumber, readString)
+import Unsafe.Coerce (unsafeCoerce)
 import Effect.Exception (Error, message) as Exn
 import Type.Proxy (Proxy(..))
 import Yoga.Om (Om, handleErrors')
@@ -134,9 +139,17 @@ queryWith wrappers schema queryStr = executeRequestWith wrappers schema
   { query: queryStr, operationName: Nothing, variables: Nothing }
 
 variantMessage :: forall r. Variant (exception :: Exn.Error | r) -> String
-variantMessage = on (Proxy :: _ "exception") Exn.message variantValue
+variantMessage = on (Proxy :: _ "exception") Exn.message payloadText
 
-foreign import variantValue :: forall r. Variant r -> String
+-- | JavaScript's `String(error.value)` for the payloads errors carry: a string as it is, a number or
+-- | boolean as JavaScript writes it, and anything else as an object.
+payloadText :: forall r. Variant r -> String
+payloadText variant = case unsafeCoerce variant :: VariantRep Foreign of
+  VariantRep { value } -> case runExcept (readString value), runExcept (readNumber value), runExcept (readBoolean value) of
+    Right text, _, _ -> text
+    _, Right number, _ -> Number.toString number
+    _, _, Right boolean -> show boolean
+    _, _, _ -> "[object Object]"
 
 -- Convert ResponseValue back to InputValue for variable handling
 responseToInput :: ResponseValue -> InputValue
