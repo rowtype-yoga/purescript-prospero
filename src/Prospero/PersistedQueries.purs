@@ -10,13 +10,13 @@ import Data.Map as Map
 import Foreign.Object as Object
 import Data.Maybe (Maybe(..))
 import Effect (Effect)
+import Effect.Class (class MonadEffect)
 import Ref.Lifted as Ref
 import Prospero.Crypto (sha256)
 import Prospero.GraphQLError (GraphQLResponse, mkErrorResponse, mkError)
 import Prospero.Http (GraphQLRequest)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.RootResolver (GraphQL)
-import Yoga.Om (Om)
 
 type PersistedQueryCache = Ref.Ref (Map.Map String String)
 
@@ -24,13 +24,14 @@ mkCache :: Effect PersistedQueryCache
 mkCache = Ref.new Map.empty
 
 persistedQueries
-  :: forall ctx errs gql
-   . PersistedQueryCache
-  -> (GraphQL ctx errs gql -> GraphQLRequest -> Om ctx errs GraphQLResponse)
-  -> GraphQL ctx errs gql
+  :: forall m gql
+   . MonadEffect m
+  => PersistedQueryCache
+  -> (GraphQL m gql -> GraphQLRequest -> m GraphQLResponse)
+  -> GraphQL m gql
   -> GraphQLRequest
   -> ResponseValue
-  -> Om ctx errs GraphQLResponse
+  -> m GraphQLResponse
 persistedQueries cache execute schema req extensions = do
   let hash = extractHash extensions
   case hash of

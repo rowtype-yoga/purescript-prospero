@@ -37,11 +37,11 @@ import Data.Tuple.Nested ((/\))
 import Data.Either (Either(..), note)
 import Data.Maybe (Maybe(..), isJust)
 import Prospero.InputValue (InputError(..))
-import Control.Monad.Error.Class (throwError)
+import Control.Monad.Error.Class (class MonadThrow, throwError)
 import Data.Variant (Variant)
 import Data.Variant as V
 import Effect.Exception (Error)
-import Yoga.Om (Om)
+import Prospero.Failure (class ArgumentFailure, argumentFailure)
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Prim.Row as Row
 import Prim.RowList as RL
@@ -68,60 +68,56 @@ import Unsafe.Coerce (unsafeCoerce)
 
 -- | Maps a PureScript type to its GraphQL type-level representation and runtime behavior.
 -- | The fundep `a -> gql` means the GraphQL schema shape is fully determined by the PureScript type.
-class GqlSchema :: Type -> Row Type -> Type -> Type -> Constraint
-class GqlSchema ctx errs a gql | a -> gql where
+class GqlSchema :: (Type -> Type) -> Type -> Type -> Constraint
+class GqlSchema m a gql | a -> gql where
   toGqlType :: Proxy a -> GqlType
-  resolve :: a -> Step ctx errs
+  resolve :: a -> Step m
 
 -- Concrete scalar instances
-instance GqlSchema ctx errs String (GqlNonNull GqlString) where
+instance GqlSchema m String (GqlNonNull GqlString) where
   toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "String", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] })
   resolve s = PureStep (StringValue s)
 
-else instance GqlSchema ctx errs Int (GqlNonNull GqlInt) where
+else instance GqlSchema m Int (GqlNonNull GqlInt) where
   toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Int", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] })
   resolve i = PureStep (IntValue i)
 
-else instance GqlSchema ctx errs Number (GqlNonNull GqlFloat) where
+else instance GqlSchema m Number (GqlNonNull GqlFloat) where
   toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Float", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] })
   resolve n = PureStep (NumberValue n)
 
-else instance GqlSchema ctx errs Boolean (GqlNonNull GqlBoolean) where
+else instance GqlSchema m Boolean (GqlNonNull GqlBoolean) where
   toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "Boolean", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] })
   resolve b = PureStep (BooleanValue b)
 
-else instance GqlSchema ctx errs ID (GqlNonNull G.GqlID) where
+else instance GqlSchema m ID (GqlNonNull G.GqlID) where
   toGqlType _ = NonNullType (NamedType { kind: Scalar, name: "ID", description: Nothing, fields: [], enumValues: [], possibleTypes: [], keys: [] })
   resolve (ID s) = PureStep (StringValue s)
 
 -- Structural type instances
 else instance
-  ( GqlSchema ctx errs a gql
+  ( GqlSchema m a gql
   , StripNonNull gql inner
   ) =>
-  GqlSchema ctx errs (Maybe a) (GqlNullable inner) where
-  toGqlType _ = case toGqlType @ctx @errs (Proxy :: _ a) of
+  GqlSchema m (Maybe a) (GqlNullable inner) where
+  toGqlType _ = case toGqlType @m (Proxy :: _ a) of
     NonNullType t -> t
     t -> t
   resolve = case _ of
     Nothing -> PureStep NullValue
     Just a -> resolve a
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Array a) (GqlNonNull (GqlList gql)) where
-  toGqlType _ = NonNullType (ListType (toGqlType @ctx @errs (Proxy :: _ a)))
-  resolve xs = ListStep (map (resolve @ctx @errs) xs)
+else instance GqlSchema m a gql => GqlSchema m (Array a) (GqlNonNull (GqlList gql)) where
+  toGqlType _ = NonNullType (ListType (toGqlType @m (Proxy :: _ a)))
+  resolve xs = ListStep (map (resolve @m) xs)
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Om ctx errs a) gql where
-  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve om = OmStep (map (resolve @ctx @errs) om)
-
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (EventSource a) gql where
-  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
+else instance GqlSchema m a gql => GqlSchema m (EventSource a) gql where
+  toGqlType _ = toGqlType @m (Proxy :: _ a)
   resolve _ = PureStep NullValue
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Edge a) (GqlNonNull (GqlObject "Edge" ())) where
+else instance GqlSchema m a gql => GqlSchema m (Edge a) (GqlNonNull (GqlObject "Edge" ())) where
   toGqlType _ = do
-    let innerType = toGqlType @ctx @errs (Proxy :: _ a)
+    let innerType = toGqlType @m (Proxy :: _ a)
     let innerName = extractTypeName innerType
     NonNullType
       ( NamedType
@@ -137,19 +133,19 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Edge a) (GqlNonNul
           , keys: []
           }
       )
-  resolve (Edge e) = ObjectStep (extractTypeName (toGqlType @ctx @errs (Proxy :: _ a)) <> "Edge")
+  resolve (Edge e) = ObjectStep (extractTypeName (toGqlType @m (Proxy :: _ a)) <> "Edge")
     ( Map.fromFoldable
-        [ "node" /\ resolve @ctx @errs e.node
+        [ "node" /\ resolve @m e.node
         , "cursor" /\ PureStep (StringValue e.cursor)
         ]
     )
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Connection a) (GqlNonNull (GqlObject "Connection" ())) where
+else instance GqlSchema m a gql => GqlSchema m (Connection a) (GqlNonNull (GqlObject "Connection" ())) where
   toGqlType _ = do
-    let innerType = toGqlType @ctx @errs (Proxy :: _ a)
+    let innerType = toGqlType @m (Proxy :: _ a)
     let innerName = extractTypeName innerType
-    let edgeType = toGqlType @ctx @errs (Proxy :: _ (Edge a))
-    let pageInfoType = toGqlType @ctx @errs (Proxy :: _ PageInfo)
+    let edgeType = toGqlType @m (Proxy :: _ (Edge a))
+    let pageInfoType = toGqlType @m (Proxy :: _ PageInfo)
     NonNullType
       ( NamedType
           { kind: Object
@@ -166,118 +162,123 @@ else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Connection a) (Gql
           }
       )
   resolve (Connection c) = do
-    let innerName = extractTypeName (toGqlType @ctx @errs (Proxy :: _ a))
+    let innerName = extractTypeName (toGqlType @m (Proxy :: _ a))
     ObjectStep (innerName <> "Connection")
       ( Map.fromFoldable
-          [ "edges" /\ ListStep (map (resolve @ctx @errs) c.edges)
-          , "pageInfo" /\ resolve @ctx @errs c.pageInfo
-          , "totalCount" /\ resolve @ctx @errs c.totalCount
+          [ "edges" /\ ListStep (map (resolve @m) c.edges)
+          , "pageInfo" /\ resolve @m c.pageInfo
+          , "totalCount" /\ resolve @m c.totalCount
           ]
       )
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Described desc a) gql where
-  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve = resolve @ctx @errs <<< unwrap
+else instance GqlSchema m a gql => GqlSchema m (Described desc a) gql where
+  toGqlType _ = toGqlType @m (Proxy :: _ a)
+  resolve = resolve @m <<< unwrap
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Deprecated reason a) gql where
-  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve = resolve @ctx @errs <<< unwrap
+else instance GqlSchema m a gql => GqlSchema m (Deprecated reason a) gql where
+  toGqlType _ = toGqlType @m (Proxy :: _ a)
+  resolve = resolve @m <<< unwrap
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Defaulted value a) gql where
-  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve = resolve @ctx @errs <<< unwrap
+else instance GqlSchema m a gql => GqlSchema m (Defaulted value a) gql where
+  toGqlType _ = toGqlType @m (Proxy :: _ a)
+  resolve = resolve @m <<< unwrap
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Cost cost a) gql where
-  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve = resolve @ctx @errs <<< unwrap
+else instance GqlSchema m a gql => GqlSchema m (Cost cost a) gql where
+  toGqlType _ = toGqlType @m (Proxy :: _ a)
+  resolve = resolve @m <<< unwrap
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (MaxAge seconds a) gql where
-  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve = resolve @ctx @errs <<< unwrap
+else instance GqlSchema m a gql => GqlSchema m (MaxAge seconds a) gql where
+  toGqlType _ = toGqlType @m (Proxy :: _ a)
+  resolve = resolve @m <<< unwrap
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Named gqlName a) gql where
-  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve = resolve @ctx @errs <<< unwrap
+else instance GqlSchema m a gql => GqlSchema m (Named gqlName a) gql where
+  toGqlType _ = toGqlType @m (Proxy :: _ a)
+  resolve = resolve @m <<< unwrap
 
-else instance (IsSymbol name, GqlSchema ctx errs a gql) => GqlSchema ctx errs (Name name a) gql where
-  toGqlType _ = renameType (reflectSymbol (Proxy :: _ name)) (toGqlType @ctx @errs (Proxy :: _ a))
-  resolve n = renameObjectStep (reflectSymbol (Proxy :: _ name)) (resolve @ctx @errs (unwrap n))
+else instance (IsSymbol name, GqlSchema m a gql) => GqlSchema m (Name name a) gql where
+  toGqlType _ = renameType (reflectSymbol (Proxy :: _ name)) (toGqlType @m (Proxy :: _ a))
+  resolve n = renameObjectStep (reflectSymbol (Proxy :: _ name)) (resolve @m (unwrap n))
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Excluded a) gql where
-  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve = resolve @ctx @errs <<< unwrap
+else instance GqlSchema m a gql => GqlSchema m (Excluded a) gql where
+  toGqlType _ = toGqlType @m (Proxy :: _ a)
+  resolve = resolve @m <<< unwrap
 
-else instance GqlSchema ctx errs a gql => GqlSchema ctx errs (Private a) gql where
-  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
-  resolve = resolve @ctx @errs <<< unwrap
+else instance GqlSchema m a gql => GqlSchema m (Private a) gql where
+  toGqlType _ = toGqlType @m (Proxy :: _ a)
+  resolve = resolve @m <<< unwrap
 
 else instance
   ( RowToList args argsRL
   , FromInputRecord argsRL args
-  , GqlSchemaArgs ctx errs argsRL
-  , GqlSchema ctx errs a gql
+  , GqlSchemaArgs m argsRL
+  , GqlSchema m a gql
   , ToGqlArgs argsRL argsGql
-  , Row.Cons "wrongArgumentType" String errs_ errs
+  , MonadThrow failure m
+  , ArgumentFailure failure
   ) =>
-  GqlSchema ctx errs (Record args -> a) gql where
-  toGqlType _ = toGqlType @ctx @errs (Proxy :: _ a)
+  GqlSchema m (Record args -> a) gql where
+  toGqlType _ = toGqlType @m (Proxy :: _ a)
   resolve f = FunctionStep \inputMap ->
     case fromInputRecord (Proxy :: _ argsRL) inputMap of
-      Left err -> OmStep (throwError (throwVariant (show err)))
-      Right args -> resolve @ctx @errs (f args)
-    where
-    throwVariant :: String -> Variant (exception :: Error | errs)
-    throwVariant = unsafeCoerce <<< V.inj (Proxy :: _ "wrongArgumentType")
+      Left err -> EffectStep (throwError (argumentFailure (show err)))
+      Right args -> resolve @m (f args)
 
 -- Record instance (anonymous objects)
 else instance
   ( RowToList r rl
-  , GqlSchemaFields ctx errs rl r fieldsGql
+  , GqlSchemaFields m rl r fieldsGql
   ) =>
-  GqlSchema ctx errs (Record r) (GqlNonNull (GqlObject "Object" fieldsGql)) where
+  GqlSchema m (Record r) (GqlNonNull (GqlObject "Object" fieldsGql)) where
   toGqlType _ = NonNullType
     ( NamedType
         { kind: Object
         , name: "Object"
         , description: Nothing
-        , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
+        , fields: toGqlFields @m @rl @r (Proxy :: _ rl)
         , enumValues: []
         , possibleTypes: []
         , keys: []
         }
     )
-  resolve rec = ObjectStep "Object" (resolveFields @ctx @errs @rl @r rec (Proxy :: _ rl))
+  resolve rec = ObjectStep "Object" (resolveFields @m @rl @r rec (Proxy :: _ rl))
+
+-- A resolver in the resolver monad itself, `m a`: after every instance whose head is an
+-- application of a type constructor of its own, so that with `m` not yet known none of them
+-- partially overlaps it.
+else instance (Functor m, GqlSchema m a gql) => GqlSchema m (m a) gql where
+  toGqlType _ = toGqlType @m (Proxy :: _ a)
+  resolve effect = EffectStep (map (resolve @m) effect)
 
 -- Newtype-based instance: single catch-all that dispatches via IsGql fundep
 
 else instance
   ( IsGql kind name a
   , IsSymbol name
-  , GqlSchemaByKind ctx errs kind name a gql
+  , GqlSchemaByKind m kind name a gql
   ) =>
-  GqlSchema ctx errs a gql where
-  toGqlType _ = toGqlTypeByKind @ctx @errs @kind @name (Proxy :: _ a)
-  resolve = resolveByKind @ctx @errs @kind @name
+  GqlSchema m a gql where
+  toGqlType _ = toGqlTypeByKind @m @kind @name (Proxy :: _ a)
+  resolve = resolveByKind @m @kind @name
 
 -- | Dispatch GqlSchema behavior based on the GqlKind tag
-class GqlSchemaByKind :: Type -> Row Type -> Type -> Symbol -> Type -> Type -> Constraint
-class GqlSchemaByKind ctx errs kind name a gql | kind a -> gql where
+class GqlSchemaByKind :: (Type -> Type) -> Type -> Symbol -> Type -> Type -> Constraint
+class GqlSchemaByKind m kind name a gql | kind a -> gql where
   toGqlTypeByKind :: Proxy a -> GqlType
-  resolveByKind :: a -> Step ctx errs
+  resolveByKind :: a -> Step m
 
 instance
   ( IsSymbol name
   , Newtype a (Record r)
   , RowToList r rl
-  , GqlSchemaFields ctx errs rl r fieldsGql
+  , GqlSchemaFields m rl r fieldsGql
   ) =>
-  GqlSchemaByKind ctx errs Gql.Object name a (GqlNonNull (GqlObject "Object" fieldsGql)) where
+  GqlSchemaByKind m Gql.Object name a (GqlNonNull (GqlObject "Object" fieldsGql)) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Object
         , name: reflectSymbol (Proxy :: _ name)
         , description: Nothing
-        , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
+        , fields: toGqlFields @m @rl @r (Proxy :: _ rl)
         , enumValues: []
         , possibleTypes: []
         , keys: []
@@ -285,7 +286,7 @@ instance
     )
   resolveByKind a = do
     let name = reflectSymbol (Proxy :: _ name)
-    ObjectStep name (resolveFields @ctx @errs @rl @r (unwrap a) (Proxy :: _ rl))
+    ObjectStep name (resolveFields @m @rl @r (unwrap a) (Proxy :: _ rl))
 
 instance
   ( IsSymbol name
@@ -293,7 +294,7 @@ instance
   , GqlEnumValues rep
   , GqlEnumResolve rep
   ) =>
-  GqlSchemaByKind ctx errs Gql.Enum name a (GqlNonNull (G.GqlEnum "Enum")) where
+  GqlSchemaByKind m Gql.Enum name a (GqlNonNull (G.GqlEnum "Enum")) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Enum
@@ -311,9 +312,9 @@ instance
   ( IsSymbol name
   , Newtype a (Variant row)
   , RowToList row rl
-  , GqlVariantMembers ctx errs rl row
+  , GqlVariantMembers m rl row
   ) =>
-  GqlSchemaByKind ctx errs Gql.Union name a (GqlNonNull (G.GqlUnion "Union" ())) where
+  GqlSchemaByKind m Gql.Union name a (GqlNonNull (G.GqlUnion "Union" ())) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Union
@@ -326,26 +327,26 @@ instance
         }
     )
     where
-    memberTypeNames = Array.mapMaybe extractTypeName (variantMemberTypes @ctx @errs @rl @row)
+    memberTypeNames = Array.mapMaybe extractTypeName (variantMemberTypes @m @rl @row)
     extractTypeName = case _ of
       NonNullType (NamedType { name: n }) -> Just n
       NamedType { name: n } -> Just n
       _ -> Nothing
-  resolveByKind a = resolveVariant @ctx @errs @rl (unwrap a)
+  resolveByKind a = resolveVariant @m @rl (unwrap a)
 
 instance
   ( IsSymbol name
   , Newtype a (Record r)
   , RowToList r rl
-  , GqlSchemaFields ctx errs rl r fieldsGql
+  , GqlSchemaFields m rl r fieldsGql
   ) =>
-  GqlSchemaByKind ctx errs Gql.Interface name a (GqlNonNull (G.GqlInterface "Interface" fieldsGql)) where
+  GqlSchemaByKind m Gql.Interface name a (GqlNonNull (G.GqlInterface "Interface" fieldsGql)) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Interface
         , name: reflectSymbol (Proxy :: _ name)
         , description: Nothing
-        , fields: toGqlFields @ctx @errs @rl @r (Proxy :: _ rl)
+        , fields: toGqlFields @m @rl @r (Proxy :: _ rl)
         , enumValues: []
         , possibleTypes: []
         , keys: []
@@ -353,21 +354,21 @@ instance
     )
   resolveByKind a = do
     let name = reflectSymbol (Proxy :: _ name)
-    ObjectStep name (resolveFields @ctx @errs @rl @r (unwrap a) (Proxy :: _ rl))
+    ObjectStep name (resolveFields @m @rl @r (unwrap a) (Proxy :: _ rl))
 
 instance
   ( IsSymbol name
   , Newtype a (Record r)
   , RowToList r rl
-  , GqlSchemaArgs ctx errs rl
+  , GqlSchemaArgs m rl
   ) =>
-  GqlSchemaByKind ctx errs Gql.InputObject name a (GqlNonNull (G.GqlInputObject name ())) where
+  GqlSchemaByKind m Gql.InputObject name a (GqlNonNull (G.GqlInputObject name ())) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: T.InputObject
         , name: reflectSymbol (Proxy :: _ name)
         , description: Nothing
-        , fields: map inputValueToField (toGqlInputValues @ctx @errs (Proxy :: _ rl))
+        , fields: map inputValueToField (toGqlInputValues @m (Proxy :: _ rl))
         , enumValues: []
         , possibleTypes: []
         , keys: []
@@ -395,7 +396,7 @@ instance
   , Newtype a inner
   , ScalarToResponseValue inner
   ) =>
-  GqlSchemaByKind ctx errs Gql.Scalar name a (GqlNonNull (G.GqlCustomScalar "Scalar")) where
+  GqlSchemaByKind m Gql.Scalar name a (GqlNonNull (G.GqlCustomScalar "Scalar")) where
   toGqlTypeByKind _ = NonNullType
     ( NamedType
         { kind: Scalar
@@ -423,34 +424,34 @@ inputValueToField iv =
   }
 
 -- | Walks a record's RowList and produces both runtime GqlFields and a type-level row of field types.
-class GqlSchemaFields :: Type -> Row Type -> RL.RowList Type -> Row Type -> Row Type -> Constraint
-class GqlSchemaFields ctx errs rl r fieldsGql | rl -> fieldsGql where
+class GqlSchemaFields :: (Type -> Type) -> RL.RowList Type -> Row Type -> Row Type -> Constraint
+class GqlSchemaFields m rl r fieldsGql | rl -> fieldsGql where
   toGqlFields :: Proxy rl -> Array T.GqlField
-  resolveFields :: Record r -> Proxy rl -> Map.Map String (Step ctx errs)
+  resolveFields :: Record r -> Proxy rl -> Map.Map String (Step m)
 
-instance GqlSchemaFields ctx errs RL.Nil r () where
+instance GqlSchemaFields m RL.Nil r () where
   toGqlFields _ = []
   resolveFields _ _ = Map.empty
 
 instance
   ( IsSymbol name
-  , GqlSchema ctx errs ty gql
+  , GqlSchema m ty gql
   , GqlFieldType ty gql fieldGql
-  , GqlFieldArgs ctx errs ty
+  , GqlFieldArgs m ty
   , HasGqlDescription ty
   , HasGqlDeprecated ty
   , HasGqlCost ty
   , HasGqlCacheControl ty
   , HasGqlName ty
   , HasGqlExcluded ty
-  , GqlSchemaFields ctx errs tail r tailFieldsGql
+  , GqlSchemaFields m tail r tailFieldsGql
   , Row.Cons name fieldGql tailFieldsGql fieldsGql
   , Row.Lacks name tailFieldsGql
   , Row.Cons name ty trash r
   ) =>
-  GqlSchemaFields ctx errs (RL.Cons name ty tail) r fieldsGql where
+  GqlSchemaFields m (RL.Cons name ty tail) r fieldsGql where
   toGqlFields _ =
-    if gqlExcluded (Proxy :: _ ty) then toGqlFields @ctx @errs @tail @r (Proxy :: _ tail)
+    if gqlExcluded (Proxy :: _ ty) then toGqlFields @m @tail @r (Proxy :: _ tail)
     else do
       let recordLabel = reflectSymbol (Proxy :: _ name)
       let
@@ -462,17 +463,17 @@ instance
         field =
           { name: fieldName
           , description: gqlDescription (Proxy :: _ ty)
-          , "type": toGqlType @ctx @errs (Proxy :: _ ty)
-          , args: toFieldArgs @ctx @errs (Proxy :: _ ty)
+          , "type": toGqlType @m (Proxy :: _ ty)
+          , args: toFieldArgs @m (Proxy :: _ ty)
           , isDeprecated: isJust deprecation
           , deprecationReason: deprecation
           , cost: gqlCost (Proxy :: _ ty)
           , maxAge: (gqlCacheControl (Proxy :: _ ty)).maxAge
           , isPrivate: (gqlCacheControl (Proxy :: _ ty)).isPrivate
           }
-      Array.cons field (toGqlFields @ctx @errs @tail @r (Proxy :: _ tail))
+      Array.cons field (toGqlFields @m @tail @r (Proxy :: _ tail))
   resolveFields rec _ = do
-    let rest = resolveFields @ctx @errs @tail @r rec (Proxy :: _ tail)
+    let rest = resolveFields @m @tail @r rec (Proxy :: _ tail)
     if gqlExcluded (Proxy :: _ ty) then rest
     else do
       let recordLabel = reflectSymbol (Proxy :: _ name)
@@ -481,7 +482,7 @@ instance
           Just override -> override
           Nothing -> recordLabel
       let value = Record.get (Proxy :: _ name) rec
-      let step = resolve @ctx @errs value
+      let step = resolve @m value
       Map.insert fieldName step rest
 
 -- | Determines whether a field is plain or has arguments, producing the appropriate GqlField/GqlFieldWithArgs.
@@ -492,37 +493,22 @@ instance
   ( RowToList args argsRL
   , ToGqlArgs argsRL argsGql
   ) =>
-  GqlFieldType (Record args -> Om ctx errs result) gql (G.GqlFieldWithArgs argsGql gql)
-else instance
-  ( RowToList args argsRL
-  , ToGqlArgs argsRL argsGql
-  ) =>
   GqlFieldType (Record args -> result) gql (G.GqlFieldWithArgs argsGql gql)
-else instance GqlFieldType (Om ctx errs a) gql (G.GqlField gql)
 else instance GqlFieldType a gql (G.GqlField gql)
 
 -- | Produces the runtime argument list for a field type.
-class GqlFieldArgs :: Type -> Row Type -> Type -> Constraint
-class GqlFieldArgs ctx errs a where
+class GqlFieldArgs :: (Type -> Type) -> Type -> Constraint
+class GqlFieldArgs m a where
   toFieldArgs :: Proxy a -> Array T.GqlInputValue
 
 instance
   ( RowToList args argsRL
-  , GqlSchemaArgs ctx errs argsRL
+  , GqlSchemaArgs m argsRL
   ) =>
-  GqlFieldArgs ctx errs (Record args -> Om ctx errs result)
+  GqlFieldArgs m (Record args -> result)
   where
-  toFieldArgs _ = toGqlInputValues @ctx @errs (Proxy :: _ argsRL)
-else instance
-  ( RowToList args argsRL
-  , GqlSchemaArgs ctx errs argsRL
-  ) =>
-  GqlFieldArgs ctx errs (Record args -> result)
-  where
-  toFieldArgs _ = toGqlInputValues @ctx @errs (Proxy :: _ argsRL)
-else instance GqlFieldArgs ctx errs (Om ctx errs a) where
-  toFieldArgs _ = []
-else instance GqlFieldArgs ctx errs a where
+  toFieldArgs _ = toGqlInputValues @m (Proxy :: _ argsRL)
+else instance GqlFieldArgs m a where
   toFieldArgs _ = []
 
 -- | Maps argument record RowList to type-level argument row.
@@ -560,30 +546,30 @@ instance IsSymbol name => GqlArgTypesByKind Gql.InputObject name a (GqlNonNull (
 instance IsSymbol name => GqlArgTypesByKind Gql.Enum name a (GqlNonNull (G.GqlEnum name))
 instance IsSymbol name => GqlArgTypesByKind Gql.Scalar name a (GqlNonNull (G.GqlCustomScalar name))
 
-class GqlSchemaArgs :: Type -> Row Type -> RL.RowList Type -> Constraint
-class GqlSchemaArgs ctx errs rl where
+class GqlSchemaArgs :: (Type -> Type) -> RL.RowList Type -> Constraint
+class GqlSchemaArgs m rl where
   toGqlInputValues :: Proxy rl -> Array T.GqlInputValue
 
-instance GqlSchemaArgs ctx errs RL.Nil where
+instance GqlSchemaArgs m RL.Nil where
   toGqlInputValues _ = []
 
 instance
   ( IsSymbol name
   , FromInputValue ty
-  , GqlSchema ctx errs ty gql
+  , GqlSchema m ty gql
   , HasGqlDefaultValue ty
-  , GqlSchemaArgs ctx errs tail
+  , GqlSchemaArgs m tail
   ) =>
-  GqlSchemaArgs ctx errs (RL.Cons name ty tail) where
+  GqlSchemaArgs m (RL.Cons name ty tail) where
   toGqlInputValues _ = do
     let
       iv =
         { name: reflectSymbol (Proxy :: _ name)
         , description: Nothing
-        , "type": toGqlType @ctx @errs (Proxy :: _ ty)
+        , "type": toGqlType @m (Proxy :: _ ty)
         , defaultValue: gqlDefaultValue (Proxy :: _ ty)
         }
-    Array.cons iv (toGqlInputValues @ctx @errs (Proxy :: _ tail))
+    Array.cons iv (toGqlInputValues @m (Proxy :: _ tail))
 
 -- Enum support via Generic
 
@@ -624,24 +610,24 @@ genericFromInputValue = case _ of
 
 -- Union support via Variant
 
-class GqlVariantMembers :: Type -> Row Type -> RL.RowList Type -> Row Type -> Constraint
-class GqlVariantMembers ctx errs rl row | rl -> row where
+class GqlVariantMembers :: (Type -> Type) -> RL.RowList Type -> Row Type -> Constraint
+class GqlVariantMembers m rl row | rl -> row where
   variantMemberTypes :: Array GqlType
-  resolveVariant :: Variant row -> Step ctx errs
+  resolveVariant :: Variant row -> Step m
 
-instance GqlVariantMembers ctx errs RL.Nil () where
+instance GqlVariantMembers m RL.Nil () where
   variantMemberTypes = []
   resolveVariant = V.case_
 
 instance
   ( IsSymbol label
-  , GqlSchema ctx errs ty gql
+  , GqlSchema m ty gql
   , Row.Cons label ty r1 row
-  , GqlVariantMembers ctx errs tail r1
+  , GqlVariantMembers m tail r1
   ) =>
-  GqlVariantMembers ctx errs (RL.Cons label ty tail) row where
-  variantMemberTypes = Array.cons (toGqlType @ctx @errs (Proxy :: _ ty)) (variantMemberTypes @ctx @errs @tail @r1)
-  resolveVariant = V.on (Proxy :: _ label) (resolve @ctx @errs) (resolveVariant @ctx @errs @tail)
+  GqlVariantMembers m (RL.Cons label ty tail) row where
+  variantMemberTypes = Array.cons (toGqlType @m (Proxy :: _ ty)) (variantMemberTypes @m @tail @r1)
+  resolveVariant = V.on (Proxy :: _ label) (resolve @m) (resolveVariant @m @tail)
 
 -- Helpers for Name type renaming
 
@@ -651,7 +637,7 @@ renameType n = case _ of
   NamedType r -> NamedType (r { name = n })
   t -> t
 
-renameObjectStep :: forall ctx errs. String -> Step ctx errs -> Step ctx errs
+renameObjectStep :: forall m. String -> Step m -> Step m
 renameObjectStep n = case _ of
   ObjectStep _ fields -> ObjectStep n fields
   s -> s

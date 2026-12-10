@@ -2,6 +2,8 @@ module Prospero.RootResolver where
 
 import Prelude
 
+import Prospero.Resolver (class Resolver)
+
 import Data.Map as Map
 import Data.Maybe (Maybe(..))
 import Prim.Row as Row
@@ -20,119 +22,117 @@ import Prospero.Types (GqlType(..))
 
 import Type.Proxy (Proxy(..))
 import Unsafe.Coerce (unsafeCoerce)
-import Yoga.Om (Om)
 
 -- | Extracts the row from a Record type
 class RecordRow (rec :: Type) (row :: Row Type) | rec -> row
 
 instance RecordRow (Record row) row
 
--- | Derives the Om-wrapped implementation row from a pure schema row.
--- | Plain fields get wrapped in Om, function fields get their return type wrapped.
-class ImplType (ctx :: Type) (errs :: Row Type) (schemaRL :: RL.RowList Type) (implRow :: Row Type) | ctx errs schemaRL -> implRow
+-- | Derives the implementation row from a pure schema row in the resolver monad `m`.
+-- | Plain fields get wrapped in `m`, function fields get their return type wrapped.
+class ImplType (m :: Type -> Type) (schemaRL :: RL.RowList Type) (implRow :: Row Type) | m schemaRL -> implRow
 
-instance ImplType ctx errs RL.Nil ()
-
-else instance
-  ( ImplType ctx errs tail tailImpl
-  , Row.Cons name (Record args -> Om ctx errs result) tailImpl implRow
-  , Row.Lacks name tailImpl
-  ) =>
-  ImplType ctx errs (RL.Cons name (Query (Record args) result) tail) implRow
+instance ImplType m RL.Nil ()
 
 else instance
-  ( ImplType ctx errs tail tailImpl
-  , Row.Cons name (Om ctx errs ty) tailImpl implRow
+  ( ImplType m tail tailImpl
+  , Row.Cons name (Record args -> m result) tailImpl implRow
   , Row.Lacks name tailImpl
   ) =>
-  ImplType ctx errs (RL.Cons name (Query Unit ty) tail) implRow
+  ImplType m (RL.Cons name (Query (Record args) result) tail) implRow
+
+else instance
+  ( ImplType m tail tailImpl
+  , Row.Cons name (m ty) tailImpl implRow
+  , Row.Lacks name tailImpl
+  ) =>
+  ImplType m (RL.Cons name (Query Unit ty) tail) implRow
 
 -- | Walks a schema RowList and partitions fields into query/mutation/subscription
 -- | rows based on the Query/Mutation/Subscription wrapper, plus a
 -- | combined implementation row.
 class
   SplitSchema
-    (ctx :: Type)
-    (errs :: Row Type)
+    (m :: Type -> Type)
     (schemaRL :: RL.RowList Type)
     (implRow :: Row Type)
     (qRow :: Row Type)
     (mRow :: Row Type)
     (sRow :: Row Type)
-  | ctx errs schemaRL -> implRow qRow mRow sRow
+  | m schemaRL -> implRow qRow mRow sRow
 
-instance SplitSchema ctx errs RL.Nil () () () ()
+instance SplitSchema m RL.Nil () () () ()
 
 -- Query with Record args
 else instance
-  ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
-  , Row.Cons name (Record args -> Om ctx errs result) tailImpl implRow
-  , Row.Cons name (Record args -> Om ctx errs result) tailQ qRow
+  ( SplitSchema m tail tailImpl tailQ tailM tailS
+  , Row.Cons name (Record args -> m result) tailImpl implRow
+  , Row.Cons name (Record args -> m result) tailQ qRow
   , Row.Lacks name tailImpl
   , Row.Lacks name tailQ
   ) =>
-  SplitSchema ctx errs (RL.Cons name (Query (Record args) result) tail) implRow qRow tailM tailS
+  SplitSchema m (RL.Cons name (Query (Record args) result) tail) implRow qRow tailM tailS
 
 -- Query Unit
 else instance
-  ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
-  , Row.Cons name (Om ctx errs ty) tailImpl implRow
-  , Row.Cons name (Om ctx errs ty) tailQ qRow
+  ( SplitSchema m tail tailImpl tailQ tailM tailS
+  , Row.Cons name (m ty) tailImpl implRow
+  , Row.Cons name (m ty) tailQ qRow
   , Row.Lacks name tailImpl
   , Row.Lacks name tailQ
   ) =>
-  SplitSchema ctx errs (RL.Cons name (Query Unit ty) tail) implRow qRow tailM tailS
+  SplitSchema m (RL.Cons name (Query Unit ty) tail) implRow qRow tailM tailS
 
 -- Mutation with Record args
 else instance
-  ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
-  , Row.Cons name (Record args -> Om ctx errs result) tailImpl implRow
-  , Row.Cons name (Record args -> Om ctx errs result) tailM mRow
+  ( SplitSchema m tail tailImpl tailQ tailM tailS
+  , Row.Cons name (Record args -> m result) tailImpl implRow
+  , Row.Cons name (Record args -> m result) tailM mRow
   , Row.Lacks name tailImpl
   , Row.Lacks name tailM
   ) =>
-  SplitSchema ctx errs (RL.Cons name (Mutation (Record args) result) tail) implRow tailQ mRow tailS
+  SplitSchema m (RL.Cons name (Mutation (Record args) result) tail) implRow tailQ mRow tailS
 
 -- Mutation Unit
 else instance
-  ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
-  , Row.Cons name (Om ctx errs ty) tailImpl implRow
-  , Row.Cons name (Om ctx errs ty) tailM mRow
+  ( SplitSchema m tail tailImpl tailQ tailM tailS
+  , Row.Cons name (m ty) tailImpl implRow
+  , Row.Cons name (m ty) tailM mRow
   , Row.Lacks name tailImpl
   , Row.Lacks name tailM
   ) =>
-  SplitSchema ctx errs (RL.Cons name (Mutation Unit ty) tail) implRow tailQ mRow tailS
+  SplitSchema m (RL.Cons name (Mutation Unit ty) tail) implRow tailQ mRow tailS
 
 -- Subscription
 else instance
-  ( SplitSchema ctx errs tail tailImpl tailQ tailM tailS
+  ( SplitSchema m tail tailImpl tailQ tailM tailS
   , Row.Cons name (EventSource ty) tailImpl implRow
   , Row.Cons name (EventSource ty) tailS sRow
   , Row.Lacks name tailImpl
   , Row.Lacks name tailS
   ) =>
-  SplitSchema ctx errs (RL.Cons name (Subscription ty) tail) implRow tailQ tailM sRow
+  SplitSchema m (RL.Cons name (Subscription ty) tail) implRow tailQ tailM sRow
 
-type GraphQL :: Type -> Row Type -> Type -> Type
-type GraphQL ctx errs schemaGql =
+type GraphQL :: (Type -> Type) -> Type -> Type
+type GraphQL m schemaGql =
   { query :: GqlType
   , mutation :: Maybe GqlType
   , subscription :: Maybe GqlType
-  , queryStep :: Step ctx errs
-  , mutationStep :: Maybe (Step ctx errs)
-  , subscriptionStep :: Maybe (Step ctx errs)
+  , queryStep :: Step m
+  , mutationStep :: Maybe (Step m)
+  , subscriptionStep :: Maybe (Step m)
   }
 
 graphql
-  :: forall @schema schemaRow schemaRL ctx errs implRow qRow mRow sRow qGql mGql sGql
+  :: forall @schema schemaRow schemaRL m implRow qRow mRow sRow qGql mGql sGql
    . RecordRow schema schemaRow
   => RowToList schemaRow schemaRL
-  => SplitSchema ctx errs schemaRL implRow qRow mRow sRow
-  => GqlSchema ctx errs (Record qRow) qGql
-  => GqlSchema ctx errs (Record mRow) mGql
-  => GqlSchema ctx errs (Record sRow) sGql
+  => SplitSchema m schemaRL implRow qRow mRow sRow
+  => GqlSchema m (Record qRow) qGql
+  => GqlSchema m (Record mRow) mGql
+  => GqlSchema m (Record sRow) sGql
   => Record implRow
-  -> GraphQL ctx errs qGql
+  -> GraphQL m qGql
 graphql impl = injectIntrospection
   { query: renameGqlType "Query" qType
   , mutation: nonEmptyType "Mutation" mStep mType
@@ -142,12 +142,12 @@ graphql impl = injectIntrospection
   , subscriptionStep: nonEmptyStep "Subscription" sStep
   }
   where
-  qType = toGqlType @ctx @errs (Proxy :: _ (Record qRow))
-  qStep = resolve @ctx @errs (unsafeCoerce impl :: Record qRow)
-  mType = toGqlType @ctx @errs (Proxy :: _ (Record mRow))
-  mStep = resolve @ctx @errs (unsafeCoerce impl :: Record mRow)
-  sType = toGqlType @ctx @errs (Proxy :: _ (Record sRow))
-  sStep = resolve @ctx @errs (unsafeCoerce impl :: Record sRow)
+  qType = toGqlType @m (Proxy :: _ (Record qRow))
+  qStep = resolve @m (unsafeCoerce impl :: Record qRow)
+  mType = toGqlType @m (Proxy :: _ (Record mRow))
+  mStep = resolve @m (unsafeCoerce impl :: Record mRow)
+  sType = toGqlType @m (Proxy :: _ (Record sRow))
+  sStep = resolve @m (unsafeCoerce impl :: Record sRow)
   nonEmptyType name step ty = case step of
     ObjectStep _ fields | Map.isEmpty fields -> Nothing
     _ -> Just (renameGqlType name ty)
@@ -156,118 +156,118 @@ graphql impl = injectIntrospection
     _ -> Just (renameStep name step)
 
 mkGraphQL
-  :: forall ctx errs q qGql
-   . GqlSchema ctx errs (Record q) qGql
+  :: forall m q qGql
+   . GqlSchema m (Record q) qGql
   => Record q
-  -> GraphQL ctx errs qGql
+  -> GraphQL m qGql
 mkGraphQL = mkGraphQLOpts { introspection: true }
 
 mkGraphQL'
-  :: forall ctx errs q qGql
-   . GqlSchema ctx errs (Record q) qGql
+  :: forall m q qGql
+   . GqlSchema m (Record q) qGql
   => { introspection :: Boolean }
   -> Record q
-  -> GraphQL ctx errs qGql
+  -> GraphQL m qGql
 mkGraphQL' = mkGraphQLOpts
 
 mkGraphQLOpts
-  :: forall ctx errs q qGql
-   . GqlSchema ctx errs (Record q) qGql
+  :: forall m q qGql
+   . GqlSchema m (Record q) qGql
   => { introspection :: Boolean }
   -> Record q
-  -> GraphQL ctx errs qGql
+  -> GraphQL m qGql
 mkGraphQLOpts opts queries = do
   let
     base =
-      { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
+      { query: renameGqlType "Query" (toGqlType @m (Proxy :: _ (Record q)))
       , mutation: Nothing
       , subscription: Nothing
-      , queryStep: renameStep "Query" (resolve @ctx @errs queries)
+      , queryStep: renameStep "Query" (resolve @m queries)
       , mutationStep: Nothing
       , subscriptionStep: Nothing
       }
   if opts.introspection then injectIntrospection base else base
 
 mkGraphQLWithMutations
-  :: forall ctx errs q m qGql mGql
-   . GqlSchema ctx errs (Record q) qGql
-  => GqlSchema ctx errs (Record m) mGql
+  :: forall m q mutationRow qGql mGql
+   . GqlSchema m (Record q) qGql
+  => GqlSchema m (Record mutationRow) mGql
   => Record q
-  -> Record m
-  -> GraphQL ctx errs qGql
+  -> Record mutationRow
+  -> GraphQL m qGql
 mkGraphQLWithMutations queries mutations = injectIntrospection
-  { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
-  , mutation: Just (renameGqlType "Mutation" (toGqlType @ctx @errs (Proxy :: _ (Record m))))
+  { query: renameGqlType "Query" (toGqlType @m (Proxy :: _ (Record q)))
+  , mutation: Just (renameGqlType "Mutation" (toGqlType @m (Proxy :: _ (Record mutationRow))))
   , subscription: Nothing
-  , queryStep: renameStep "Query" (resolve @ctx @errs queries)
-  , mutationStep: Just (renameStep "Mutation" (resolve @ctx @errs mutations))
+  , queryStep: renameStep "Query" (resolve @m queries)
+  , mutationStep: Just (renameStep "Mutation" (resolve @m mutations))
   , subscriptionStep: Nothing
   }
 
 mkGraphQLWithSubscriptions
-  :: forall ctx errs q s qGql sGql
-   . GqlSchema ctx errs (Record q) qGql
-  => GqlSchema ctx errs (Record s) sGql
+  :: forall m q s qGql sGql
+   . GqlSchema m (Record q) qGql
+  => GqlSchema m (Record s) sGql
   => Record q
   -> Record s
-  -> GraphQL ctx errs qGql
+  -> GraphQL m qGql
 mkGraphQLWithSubscriptions queries subscriptions = injectIntrospection
-  { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
+  { query: renameGqlType "Query" (toGqlType @m (Proxy :: _ (Record q)))
   , mutation: Nothing
-  , subscription: Just (renameGqlType "Subscription" (toGqlType @ctx @errs (Proxy :: _ (Record s))))
-  , queryStep: renameStep "Query" (resolve @ctx @errs queries)
+  , subscription: Just (renameGqlType "Subscription" (toGqlType @m (Proxy :: _ (Record s))))
+  , queryStep: renameStep "Query" (resolve @m queries)
   , mutationStep: Nothing
-  , subscriptionStep: Just (renameStep "Subscription" (resolve @ctx @errs subscriptions))
+  , subscriptionStep: Just (renameStep "Subscription" (resolve @m subscriptions))
   }
 
 mkGraphQLFull
-  :: forall ctx errs q m s qGql mGql sGql
-   . GqlSchema ctx errs (Record q) qGql
-  => GqlSchema ctx errs (Record m) mGql
-  => GqlSchema ctx errs (Record s) sGql
+  :: forall m q mutationRow s qGql mGql sGql
+   . GqlSchema m (Record q) qGql
+  => GqlSchema m (Record mutationRow) mGql
+  => GqlSchema m (Record s) sGql
   => Record q
-  -> Record m
+  -> Record mutationRow
   -> Record s
-  -> GraphQL ctx errs qGql
+  -> GraphQL m qGql
 mkGraphQLFull queries mutations subscriptions = injectIntrospection
-  { query: renameGqlType "Query" (toGqlType @ctx @errs (Proxy :: _ (Record q)))
-  , mutation: Just (renameGqlType "Mutation" (toGqlType @ctx @errs (Proxy :: _ (Record m))))
-  , subscription: Just (renameGqlType "Subscription" (toGqlType @ctx @errs (Proxy :: _ (Record s))))
-  , queryStep: renameStep "Query" (resolve @ctx @errs queries)
-  , mutationStep: Just (renameStep "Mutation" (resolve @ctx @errs mutations))
-  , subscriptionStep: Just (renameStep "Subscription" (resolve @ctx @errs subscriptions))
+  { query: renameGqlType "Query" (toGqlType @m (Proxy :: _ (Record q)))
+  , mutation: Just (renameGqlType "Mutation" (toGqlType @m (Proxy :: _ (Record mutationRow))))
+  , subscription: Just (renameGqlType "Subscription" (toGqlType @m (Proxy :: _ (Record s))))
+  , queryStep: renameStep "Query" (resolve @m queries)
+  , mutationStep: Just (renameStep "Mutation" (resolve @m mutations))
+  , subscriptionStep: Just (renameStep "Subscription" (resolve @m subscriptions))
   }
 
 withMutations
-  :: forall @m ctx errs mGql gql
-   . GqlSchema ctx errs (Record m) mGql
-  => GraphQL ctx errs gql
-  -> Record m
-  -> GraphQL ctx errs gql
+  :: forall @mutationRow m mGql gql
+   . GqlSchema m (Record mutationRow) mGql
+  => GraphQL m gql
+  -> Record mutationRow
+  -> GraphQL m gql
 withMutations schema mutations = injectIntrospection (stripIntrospection schema)
-  { mutation = Just (renameGqlType "Mutation" (toGqlType @ctx @errs (Proxy :: _ (Record m))))
-  , mutationStep = Just (renameStep "Mutation" (resolve @ctx @errs mutations))
+  { mutation = Just (renameGqlType "Mutation" (toGqlType @m (Proxy :: _ (Record mutationRow))))
+  , mutationStep = Just (renameStep "Mutation" (resolve @m mutations))
   }
 
 withSubscriptions
-  :: forall @s ctx errs sGql gql
-   . GqlSchema ctx errs (Record s) sGql
-  => GraphQL ctx errs gql
+  :: forall @s m sGql gql
+   . GqlSchema m (Record s) sGql
+  => GraphQL m gql
   -> Record s
-  -> GraphQL ctx errs gql
+  -> GraphQL m gql
 withSubscriptions schema subscriptions = injectIntrospection (stripIntrospection schema)
-  { subscription = Just (renameGqlType "Subscription" (toGqlType @ctx @errs (Proxy :: _ (Record s))))
-  , subscriptionStep = Just (renameStep "Subscription" (resolve @ctx @errs subscriptions))
+  { subscription = Just (renameGqlType "Subscription" (toGqlType @m (Proxy :: _ (Record s))))
+  , subscriptionStep = Just (renameStep "Subscription" (resolve @m subscriptions))
   }
 
-stripIntrospection :: forall ctx errs gql. GraphQL ctx errs gql -> GraphQL ctx errs gql
+stripIntrospection :: forall m gql. GraphQL m gql -> GraphQL m gql
 stripIntrospection schema = schema { queryStep = stripped }
   where
   stripped = case schema.queryStep of
     ObjectStep name fields -> ObjectStep name (Map.delete "__schema" (Map.delete "__type" fields))
     other -> other
 
-executeQuery :: forall ctx errs schemaGql. GraphQL ctx errs schemaGql -> Array Selection -> Om ctx errs ResponseValue
+executeQuery :: forall m schemaGql. Resolver m => GraphQL m schemaGql -> Array Selection -> m ResponseValue
 executeQuery schema selections = executeStep [] selections schema.queryStep
 
 type ParsedOperation =
@@ -275,10 +275,10 @@ type ParsedOperation =
   , selections :: Array Selection
   }
 
-executeOperation :: forall ctx errs schemaGql. GraphQL ctx errs schemaGql -> ParsedOperation -> Om ctx errs ResponseValue
+executeOperation :: forall m schemaGql. Resolver m => GraphQL m schemaGql -> ParsedOperation -> m ResponseValue
 executeOperation = executeOperationWith []
 
-executeOperationWith :: forall ctx errs schemaGql. Array (FieldWrapperFn ctx errs) -> GraphQL ctx errs schemaGql -> ParsedOperation -> Om ctx errs ResponseValue
+executeOperationWith :: forall m schemaGql. Resolver m => Array (FieldWrapperFn m) -> GraphQL m schemaGql -> ParsedOperation -> m ResponseValue
 executeOperationWith fieldWrappers schema op = case op.operationType of
   Query -> executeStep fieldWrappers op.selections schema.queryStep
   Mutation -> case schema.mutationStep of
@@ -294,10 +294,10 @@ renameGqlType name = case _ of
   NamedType r -> NamedType (r { name = name })
   t -> t
 
-renameStep :: forall ctx errs. String -> Step ctx errs -> Step ctx errs
+renameStep :: forall m. String -> Step m -> Step m
 renameStep name = case _ of
   ObjectStep _ fields -> ObjectStep name fields
   s -> s
 
-withFederation :: forall ctx errs gql. EntityResolvers ctx errs -> GraphQL ctx errs gql -> GraphQL ctx errs gql
+withFederation :: forall m gql. EntityResolvers m -> GraphQL m gql -> GraphQL m gql
 withFederation resolvers schema = injectIntrospection (stripIntrospection (injectFederation resolvers schema))

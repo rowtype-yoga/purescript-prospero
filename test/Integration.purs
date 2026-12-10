@@ -12,6 +12,7 @@ import Data.String (contains, Pattern(..))
 import Data.Tuple.Nested ((/\))
 import Effect (Effect)
 import Effect.Aff (Aff)
+import Yoga.Om (Om)
 import Effect.Class (liftEffect)
 import Effect.Ref as Ref
 import Fetch (Method(..), fetch) as Fetch
@@ -61,16 +62,16 @@ type AppSchema =
 
 -- One schema, everything wired together
 
-appSchema :: forall gql. Ref.Ref (Array Todo) -> GraphQL {} SimpleErrs gql
+appSchema :: forall gql. Ref.Ref (Array Todo) -> GraphQL (Om {} SimpleErrs) gql
 appSchema todosRef = do
   let
-    entityResolvers :: EntityResolvers {} SimpleErrs
+    entityResolvers :: EntityResolvers (Om {} SimpleErrs)
     entityResolvers = Map.fromFoldable
       [ "User" /\
           { keys: [ "name" ]
           , resolver: \rep -> case Map.lookup "name" rep of
               Just (IV.InputString n) ->
-                resolve @{} @SimpleErrs (User { name: n, email: n <> "@app.com" })
+                resolve @(Om {} SimpleErrs) (User { name: n, email: n <> "@app.com" })
               _ -> PureStep NullValue
           }
       ]

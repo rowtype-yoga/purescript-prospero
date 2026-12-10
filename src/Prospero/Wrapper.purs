@@ -29,7 +29,7 @@ import Data.Either (Either)
 import Data.Int as Int
 import Data.Newtype (un)
 import Data.Time.Duration (Milliseconds(..))
-import Effect.Class (liftEffect)
+import Effect.Class (class MonadEffect, liftEffect)
 import Effect.Console as Console
 import Effect.Now as Now
 import Data.Maybe (Maybe(..))
@@ -41,8 +41,8 @@ import Prospero.Validation (measureDepth, countFields, analyzeSelections)
 import Yoga.Om (Om, delay, race)
 
 -- | Overall wrapper: wraps the entire query processing pipeline
-type OverallWrapper ctx errs =
-  (String -> Om ctx errs GraphQLResponse) -> String -> Om ctx errs GraphQLResponse
+type OverallWrapper m =
+  (String -> m GraphQLResponse) -> String -> m GraphQLResponse
 
 -- | Parsing wrapper: wraps query parsing
 type ParsingWrapper =
@@ -53,60 +53,60 @@ type ValidationWrapper =
   (Array Selection -> Array GraphQLError) -> Array Selection -> Array GraphQLError
 
 -- | Execution wrapper: wraps query execution
-type ExecutionWrapper ctx errs =
-  (Array Selection -> Om ctx errs ResponseValue) -> Array Selection -> Om ctx errs ResponseValue
+type ExecutionWrapper m =
+  (Array Selection -> m ResponseValue) -> Array Selection -> m ResponseValue
 
 -- | Field wrapper: wraps individual field resolution
-data FieldWrapper ctx errs = FieldWrapper
-  (String -> String -> Om ctx errs ResponseValue -> Om ctx errs ResponseValue)
+data FieldWrapper m = FieldWrapper
+  (String -> String -> m ResponseValue -> m ResponseValue)
 
 -- | Introspection wrapper: wraps introspection queries
-type IntrospectionWrapper ctx errs =
-  (Array Selection -> Om ctx errs ResponseValue) -> Array Selection -> Om ctx errs ResponseValue
+type IntrospectionWrapper m =
+  (Array Selection -> m ResponseValue) -> Array Selection -> m ResponseValue
 
 -- | A collection of wrappers that can be applied to a schema
-data Wrapper ctx errs
-  = WrapOverall (OverallWrapper ctx errs)
+data Wrapper m
+  = WrapOverall (OverallWrapper m)
   | WrapParsing ParsingWrapper
   | WrapValidation ValidationWrapper
-  | WrapExecution (ExecutionWrapper ctx errs)
-  | WrapField (FieldWrapper ctx errs)
-  | WrapIntrospection (IntrospectionWrapper ctx errs)
+  | WrapExecution (ExecutionWrapper m)
+  | WrapField (FieldWrapper m)
+  | WrapIntrospection (IntrospectionWrapper m)
 
-wrapOverall :: forall ctx errs. OverallWrapper ctx errs -> Wrapper ctx errs
+wrapOverall :: forall m. OverallWrapper m -> Wrapper m
 wrapOverall = WrapOverall
 
-wrapParsing :: forall ctx errs. ParsingWrapper -> Wrapper ctx errs
+wrapParsing :: forall m. ParsingWrapper -> Wrapper m
 wrapParsing = WrapParsing
 
-wrapValidation :: forall ctx errs. ValidationWrapper -> Wrapper ctx errs
+wrapValidation :: forall m. ValidationWrapper -> Wrapper m
 wrapValidation = WrapValidation
 
-wrapExecution :: forall ctx errs. ExecutionWrapper ctx errs -> Wrapper ctx errs
+wrapExecution :: forall m. ExecutionWrapper m -> Wrapper m
 wrapExecution = WrapExecution
 
-wrapField :: forall ctx errs. FieldWrapper ctx errs -> Wrapper ctx errs
+wrapField :: forall m. FieldWrapper m -> Wrapper m
 wrapField = WrapField
 
-wrapIntrospection :: forall ctx errs. IntrospectionWrapper ctx errs -> Wrapper ctx errs
+wrapIntrospection :: forall m. IntrospectionWrapper m -> Wrapper m
 wrapIntrospection = WrapIntrospection
 
 -- | Pre-built wrapper: reject queries deeper than maxDepth
-maxDepth :: forall ctx errs. Int -> Wrapper ctx errs
+maxDepth :: forall m. Int -> Wrapper m
 maxDepth limit = WrapValidation \inner selections -> do
   let depth = measureDepth selections
   if depth > limit then [ mkError ("Query depth " <> show depth <> " exceeds maximum " <> show limit) ]
   else inner selections
 
 -- | Pre-built wrapper: reject queries with more than maxFields total fields
-maxFields :: forall ctx errs. Int -> Wrapper ctx errs
+maxFields :: forall m. Int -> Wrapper m
 maxFields limit = WrapValidation \inner selections -> do
   let count = countFields selections
   if count > limit then [ mkError ("Field count " <> show count <> " exceeds maximum " <> show limit) ]
   else inner selections
 
 -- | Pre-built wrapper: apply a timeout to execution (in milliseconds)
-timeout :: forall ctx errs. Int -> Wrapper ctx errs
+timeout :: forall ctx errs. Int -> Wrapper (Om ctx errs)
 timeout ms = WrapOverall \inner queryStr ->
   race
     [ inner queryStr
@@ -116,7 +116,7 @@ timeout ms = WrapOverall \inner queryStr ->
     ]
 
 -- | Pre-built wrapper: log fields that take longer than a threshold (in milliseconds)
-logSlowFields :: forall ctx errs. Int -> Wrapper ctx errs
+logSlowFields :: forall m. MonadEffect m => Int -> Wrapper m
 logSlowFields thresholdMs = WrapField
   ( FieldWrapper \typeName fieldName action -> do
       start <- Now.now # liftEffect
@@ -129,21 +129,21 @@ logSlowFields thresholdMs = WrapField
   )
 
 -- | Pre-built wrapper: reject queries exceeding a cost budget
-maxCost :: forall ctx errs. GqlType -> Int -> Wrapper ctx errs
+maxCost :: forall m. GqlType -> Int -> Wrapper m
 maxCost schemaType limit = WrapValidation \inner selections -> do
   let metrics = analyzeSelections schemaType selections
   if metrics.cost > limit then [ mkError ("Query cost " <> show metrics.cost <> " exceeds maximum " <> show limit) ]
   else inner selections
 
-maxCostFor :: forall ctx errs gql. { query :: GqlType | gql } -> Int -> Wrapper ctx errs
+maxCostFor :: forall m gql. { query :: GqlType | gql } -> Int -> Wrapper m
 maxCostFor schema = maxCost schema.query
 
 -- | Pre-built wrapper: check depth, field count, and cost in a single pass
 validateLimits
-  :: forall ctx errs
+  :: forall m
    . GqlType
   -> { maxDepth :: Maybe Int, maxFields :: Maybe Int, maxCost :: Maybe Int }
-  -> Wrapper ctx errs
+  -> Wrapper m
 validateLimits schemaType limits = WrapValidation \inner selections -> do
   let metrics = analyzeSelections schemaType selections
   let
@@ -163,5 +163,5 @@ validateLimits schemaType limits = WrapValidation \inner selections -> do
       _ -> []
   depthErrors <> fieldErrors <> costErrors <> inner selections
 
-validateLimitsFor :: forall ctx errs gql. { query :: GqlType | gql } -> { maxDepth :: Maybe Int, maxFields :: Maybe Int, maxCost :: Maybe Int } -> Wrapper ctx errs
+validateLimitsFor :: forall m gql. { query :: GqlType | gql } -> { maxDepth :: Maybe Int, maxFields :: Maybe Int, maxCost :: Maybe Int } -> Wrapper m
 validateLimitsFor schema = validateLimits schema.query

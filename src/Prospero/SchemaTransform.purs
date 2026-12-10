@@ -35,17 +35,17 @@ filterTypes :: (String -> Boolean) -> SchemaTransform
 filterTypes = FilterTypes
 
 transformSchema
-  :: forall ctx errs gql
+  :: forall m gql
    . Array SchemaTransform
-  -> { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step ctx errs, mutationStep :: Maybe (Step ctx errs), subscriptionStep :: Maybe (Step ctx errs) }
-  -> { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step ctx errs, mutationStep :: Maybe (Step ctx errs), subscriptionStep :: Maybe (Step ctx errs) }
+  -> { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step m, mutationStep :: Maybe (Step m), subscriptionStep :: Maybe (Step m) }
+  -> { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step m, mutationStep :: Maybe (Step m), subscriptionStep :: Maybe (Step m) }
 transformSchema transforms schema = Array.foldl applyTransform schema transforms
 
 applyTransform
-  :: forall ctx errs
-   . { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step ctx errs, mutationStep :: Maybe (Step ctx errs), subscriptionStep :: Maybe (Step ctx errs) }
+  :: forall m
+   . { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step m, mutationStep :: Maybe (Step m), subscriptionStep :: Maybe (Step m) }
   -> SchemaTransform
-  -> { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step ctx errs, mutationStep :: Maybe (Step ctx errs), subscriptionStep :: Maybe (Step ctx errs) }
+  -> { query :: GqlType, mutation :: Maybe GqlType, subscription :: Maybe GqlType, queryStep :: Step m, mutationStep :: Maybe (Step m), subscriptionStep :: Maybe (Step m) }
 applyTransform schema = case _ of
   RenameType oldName newName -> schema
     { query = renameTypeInGqlType oldName newName schema.query
@@ -125,14 +125,14 @@ keepFieldType pred = case _ of
 
 -- Step transforms
 
-renameTypeInStep :: forall ctx errs. String -> String -> Step ctx errs -> Step ctx errs
+renameTypeInStep :: forall m. String -> String -> Step m -> Step m
 renameTypeInStep old new = case _ of
   ObjectStep name fields
     | name == old -> ObjectStep new fields
     | otherwise -> ObjectStep name fields
   other -> other
 
-renameFieldInStep :: forall ctx errs. String -> String -> String -> Step ctx errs -> Step ctx errs
+renameFieldInStep :: forall m. String -> String -> String -> Step m -> Step m
 renameFieldInStep typeName oldField newField = case _ of
   ObjectStep name fields
     | name == typeName -> case Map.lookup oldField fields of
@@ -141,7 +141,7 @@ renameFieldInStep typeName oldField newField = case _ of
     | otherwise -> ObjectStep name fields
   other -> other
 
-excludeFieldInStep :: forall ctx errs. String -> String -> Step ctx errs -> Step ctx errs
+excludeFieldInStep :: forall m. String -> String -> Step m -> Step m
 excludeFieldInStep typeName fieldName = case _ of
   ObjectStep name fields
     | name == typeName -> ObjectStep name (Map.delete fieldName fields)

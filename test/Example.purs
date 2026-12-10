@@ -185,7 +185,7 @@ type Schema =
   , newPost :: Gql.Subscription Post
   }
 
-schema :: EventSource Post -> forall gql. GraphQL Ctx ServerErrs gql
+schema :: EventSource Post -> forall gql. GraphQL (Om Ctx ServerErrs) gql
 schema newPostSource =
   graphql @Schema
     { hello

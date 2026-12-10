@@ -1,5 +1,6 @@
 -- | A small service on Go: typed REST routes and a GraphQL endpoint on one yoga-go-http-om server,
--- | sharing one store of users.
+-- | sharing one store of users. The resolvers run in `IO`, on the goroutine Go serves each
+-- | request on, with no Aff fibers.
 -- |
 -- |   googoo run --go -p prospero-go-example
 -- |   curl localhost:8080/users/1
@@ -12,27 +13,33 @@ import Data.Array as Array
 import Data.Maybe (Maybe(..))
 import Data.Newtype (class Newtype)
 import Effect (Effect)
-import Effect.Aff (Aff)
-import Effect.Class (liftEffect)
+import Effect.Class (class MonadEffect, liftEffect)
 import Effect.Class.Console (log)
-import Effect.Exception as Exn
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Go.IO (launchIO_)
+import Go.IO (IO, launchIO_)
 import Prospero (class IsGql, GraphQL, Object)
+import Prospero.GoHTTP (serveGraphQLIO)
 import Prospero.RootResolver (mkGraphQLWithMutations)
-import Prospero.GoHTTP (runServeGraphQL)
-import Yoga.Go.HTTP.Om (Handler, Host(..), Port(..), createServer, defaultServerOptions, handle, listen, registerAPIWith, reject, respond)
+import Yoga.Go.HTTP.Om (Handler, Host(..), Port(..), Server, createServer, defaultServerOptions, handle, listen, registerAPIWith, reject, respond)
 import Yoga.Go.HTTP.Om.Route (GET, Route)
 import Yoga.HTTP.API.Path (type (/), type (:))
-import Yoga.Om (Om, ask)
+import Yoga.Om (ask)
 
 main :: Effect Unit
-main = do
+main = serve serveGraphQLIO schema
+
+-- | The service with the GraphQL endpoint `serving` registers, on port 8080.
+serve
+  :: forall m gql
+   . (GraphQL m gql -> Server -> Effect Unit)
+  -> (Ref (Array UserRecord) -> GraphQL m gql)
+  -> Effect Unit
+serve serving schemaOf = do
   users <- Ref.new [ { id: 1, name: "Alice" }, { id: 2, name: "Bob" } ]
   server <- createServer defaultServerOptions
   registerAPIWith @API { users } { getUser } server
-  runServeGraphQL (schema users) {} handleErrors server
+  serving (schemaOf users) server
   launchIO_ do
     bound <- listen { host: Host "127.0.0.1", port: Port 8080 } server
     log ("listening on " <> show bound.port)
@@ -60,28 +67,24 @@ newtype User = User UserRecord
 derive instance Newtype User _
 instance IsGql Object "User" User
 
-type Errs = (wrongArgumentType :: String)
+schema :: forall gql. Ref (Array UserRecord) -> GraphQL IO gql
+schema users = mkGraphQLWithMutations (queries users :: Queries IO) (mutations users :: Mutations IO)
 
-schema :: forall gql. Ref (Array UserRecord) -> GraphQL {} Errs gql
-schema users = mkGraphQLWithMutations queries mutations
-  where
-  queries :: { users :: Om {} Errs (Array User), user :: { id :: Int } -> Om {} Errs (Maybe User) }
-  queries =
-    { users: Ref.read users <#> map User # liftEffect
-    , user: \{ id } -> Ref.read users <#> (Array.find (\user -> user.id == id) >>> map User) # liftEffect
-    }
+type Queries m = { users :: m (Array User), user :: { id :: Int } -> m (Maybe User) }
 
-  mutations :: { addUser :: { name :: String } -> Om {} Errs User }
-  mutations =
-    { addUser: \{ name } -> liftEffect do
-        stored <- Ref.read users
-        let user = { id: Array.length stored + 1, name }
-        Ref.write (stored <> [ user ]) users
-        pure (User user)
-    }
+type Mutations m = { addUser :: { name :: String } -> m User }
 
-handleErrors :: forall a. { exception :: Exn.Error -> Aff a, wrongArgumentType :: String -> Aff a }
-handleErrors =
-  { exception: \error -> Exn.throwException error # liftEffect
-  , wrongArgumentType: \error -> Exn.throwException (Exn.error error) # liftEffect
+queries :: forall m. MonadEffect m => Ref (Array UserRecord) -> Queries m
+queries users =
+  { users: Ref.read users <#> map User # liftEffect
+  , user: \{ id } -> Ref.read users <#> (Array.find (\user -> user.id == id) >>> map User) # liftEffect
+  }
+
+mutations :: forall m. MonadEffect m => Ref (Array UserRecord) -> Mutations m
+mutations users =
+  { addUser: \{ name } -> liftEffect do
+      stored <- Ref.read users
+      let user = { id: Array.length stored + 1, name }
+      Ref.write (stored <> [ user ]) users
+      pure (User user)
   }

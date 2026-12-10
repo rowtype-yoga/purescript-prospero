@@ -8,6 +8,8 @@ module Prospero.Defer
 
 import Prelude
 
+import Prospero.Resolver (class Resolver)
+
 import Data.Array as Array
 import Data.Map as Map
 import Data.Either (Either(..))
@@ -20,26 +22,26 @@ import Prospero.InputValue (InputValue)
 import Prospero.Parser (parseOperationWithDefer, DeferredFragment)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.RootResolver (GraphQL, executeOperation)
-import Yoga.Om (Om)
 
-type DeferPatch ctx errs =
+type DeferPatch m =
   { label :: Maybe String
   , path :: Array String
-  , execute :: Om ctx errs GraphQLResponse
+  , execute :: m GraphQLResponse
   }
 
-type DeferredResponse ctx errs =
-  { initial :: Om ctx errs GraphQLResponse
-  , deferred :: Array (DeferPatch ctx errs)
+type DeferredResponse m =
+  { initial :: m GraphQLResponse
+  , deferred :: Array (DeferPatch m)
   , hasDeferred :: Boolean
   }
 
 executeWithDefer
-  :: forall ctx errs gql
-   . GraphQL ctx errs gql
+  :: forall m gql
+   . Resolver m
+  => GraphQL m gql
   -> String
   -> Map.Map String InputValue
-  -> DeferredResponse ctx errs
+  -> DeferredResponse m
 executeWithDefer schema queryStr variables =
   case parseOperationWithDefer queryStr variables of
     Left err ->
@@ -56,10 +58,11 @@ executeWithDefer schema queryStr variables =
       }
 
 mkPatch
-  :: forall ctx errs gql
-   . GraphQL ctx errs gql
+  :: forall m gql
+   . Resolver m
+  => GraphQL m gql
   -> DeferredFragment
-  -> DeferPatch ctx errs
+  -> DeferPatch m
 mkPatch schema frag =
   { label: frag.label
   , path: []

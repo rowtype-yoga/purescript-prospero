@@ -17,7 +17,7 @@ import Ref.Lifted as Ref
 import Prospero.Fastify (runServeGraphQL)
 import Prospero.RootResolver (GraphQL, graphql)
 import Yoga.Fastify.Fastify as F
-import Yoga.Om (ask, toOm)
+import Yoga.Om (Om, ask, toOm)
 import Yoga.Om.Layer (OmLayer, Scope, makeScopedLayer, makeLayer, scoped, wireLayers)
 
 -- App
@@ -54,7 +54,7 @@ serverLayer = makeScopedLayer acquire release
 type Ctx = { characterRepo :: CharacterRepo }
 type Errs = (wrongArgumentType :: String)
 
-schema :: forall gql. GraphQL Ctx Errs gql
+schema :: forall gql. GraphQL (Om Ctx Errs) gql
 schema = graphql @Queries
   { hello: pure "world"
   , characters: do

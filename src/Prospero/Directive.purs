@@ -14,7 +14,6 @@ import Prospero.InputValue (InputValue)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..), GqlTypeKind(..), GqlInputValue)
-import Yoga.Om (Om)
 
 data DirectiveLocation
   = FIELD
@@ -55,25 +54,25 @@ showLocation = case _ of
   INPUT_OBJECT -> "INPUT_OBJECT"
   INPUT_FIELD_DEFINITION -> "INPUT_FIELD_DEFINITION"
 
-type CustomDirective ctx errs =
+type CustomDirective m =
   { name :: String
   , description :: Maybe String
   , locations :: Array DirectiveLocation
   , args :: Array GqlInputValue
-  , apply :: Map.Map String InputValue -> Om ctx errs ResponseValue -> Om ctx errs ResponseValue
+  , apply :: Map.Map String InputValue -> m ResponseValue -> m ResponseValue
   }
 
-type Schema :: forall k. Type -> Row Type -> k -> Type
-type Schema ctx errs schemaGql =
+type Schema :: forall k. (Type -> Type) -> k -> Type
+type Schema m schemaGql =
   { query :: GqlType
   , mutation :: Maybe GqlType
   , subscription :: Maybe GqlType
-  , queryStep :: Step ctx errs
-  , mutationStep :: Maybe (Step ctx errs)
-  , subscriptionStep :: Maybe (Step ctx errs)
+  , queryStep :: Step m
+  , mutationStep :: Maybe (Step m)
+  , subscriptionStep :: Maybe (Step m)
   }
 
-withDirectives :: forall ctx errs gql. Array (CustomDirective ctx errs) -> Schema ctx errs gql -> Schema ctx errs gql
+withDirectives :: forall m gql. Array (CustomDirective m) -> Schema m gql -> Schema m gql
 withDirectives directives schema = schema
   { queryStep = injectDirectiveSteps schema.queryStep
   }
@@ -93,7 +92,7 @@ withDirectives directives schema = schema
     let customSteps = map directiveToStep directives
     ListStep (builtinSteps <> customSteps)
 
-  directiveToStep :: CustomDirective ctx errs -> Step ctx errs
+  directiveToStep :: CustomDirective m -> Step m
   directiveToStep d = ObjectStep "__Directive"
     ( Map.fromFoldable
         [ "name" /\ PureStep (StringValue d.name)
@@ -104,7 +103,7 @@ withDirectives directives schema = schema
         ]
     )
 
-inputValueToStep :: forall ctx errs. GqlInputValue -> Step ctx errs
+inputValueToStep :: forall m. GqlInputValue -> Step m
 inputValueToStep iv = ObjectStep "__InputValue"
   ( Map.fromFoldable
       [ "name" /\ PureStep (StringValue iv.name)
@@ -116,7 +115,7 @@ inputValueToStep iv = ObjectStep "__InputValue"
       ]
   )
 
-typeToStep :: forall ctx errs. GqlType -> Step ctx errs
+typeToStep :: forall m. GqlType -> Step m
 typeToStep = case _ of
   NonNullType inner -> ObjectStep "__Type"
     ( Map.fromFoldable
@@ -140,13 +139,13 @@ typeToStep = case _ of
         ]
     )
 
-builtinDirectiveSteps :: forall ctx errs. Array (Step ctx errs)
+builtinDirectiveSteps :: forall m. Array (Step m)
 builtinDirectiveSteps =
   [ mkBuiltinDirective "skip" (Just "Directs the executor to skip this field or fragment when the `if` argument is true.") [ "FIELD", "FRAGMENT_SPREAD", "INLINE_FRAGMENT" ]
   , mkBuiltinDirective "include" (Just "Directs the executor to include this field or fragment only when the `if` argument is true.") [ "FIELD", "FRAGMENT_SPREAD", "INLINE_FRAGMENT" ]
   ]
 
-mkBuiltinDirective :: forall ctx errs. String -> Maybe String -> Array String -> Step ctx errs
+mkBuiltinDirective :: forall m. String -> Maybe String -> Array String -> Step m
 mkBuiltinDirective name description locations = ObjectStep "__Directive"
   ( Map.fromFoldable
       [ "name" /\ PureStep (StringValue name)

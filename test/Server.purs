@@ -55,7 +55,7 @@ queries =
 
 -- Schema
 
-schema :: forall gql. GraphQL {} Errs gql
+schema :: forall gql. GraphQL (Om {} Errs) gql
 schema = mkGraphQL (queries :: Queries {} Errs)
 
 handleErrors :: forall a. { exception :: Exn.Error -> Aff a, wrongArgumentType :: String -> Aff a }

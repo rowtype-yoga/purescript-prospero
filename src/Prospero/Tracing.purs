@@ -12,7 +12,7 @@ import Data.Newtype (un)
 import Data.Time.Duration (Milliseconds(..))
 
 import Effect (Effect)
-import Effect.Class (liftEffect)
+import Effect.Class (class MonadEffect, liftEffect)
 import Effect.Now as Now
 import Ref.Lifted as Ref
 import Prospero.ResponseValue (ResponseValue(..))
@@ -34,7 +34,7 @@ traceToResponseValue t = ObjectValue $ Object.fromHomogeneous
   , duration: IntValue t.duration
   }
 
-apolloTracing :: forall ctx errs. Effect (Array (Wrapper ctx errs))
+apolloTracing :: forall m. MonadEffect m => Effect (Array (Wrapper m))
 apolloTracing = do
   tracesRef <- Ref.new ([] :: Array ResolverTrace)
   startRef <- Ref.new 0.0

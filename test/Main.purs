@@ -349,7 +349,7 @@ main = launchAff_ $ runSpec [ consoleReporter ] do
             launchAff_ (void $ AVar.tryPut unit subscribedVar)
             pure unsub
         server <- TWSS.startWSServer (\ws ->
-          GQLWS.handleGraphQLWS schema runTestAff handler ws) # liftEffect
+          GQLWS.handleGraphQLWS schema (\action -> launchAff_ (runTestAff action)) handler ws) # liftEffect
         let url = TWSS.wsServerUrl server
         resultVar <- AVar.empty
         unsub <- Client.subscribe @SubscriptionQueries @"newMessage { text }" url {}
@@ -579,7 +579,7 @@ partialHandler :: F.FastifyRequest -> F.FastifyReply -> Aff Unit
 partialHandler _ reply =
   F.sendJson (unsafeToForeign { "data": { hello: "world" }, errors: [ { message: "something broke" } ] }) reply
 
-gqlTestSchema :: forall gql. GraphQL Ctx Errs gql
+gqlTestSchema :: forall gql. GraphQL (Om Ctx Errs) gql
 gqlTestSchema = graphql @ClientQueries
   { hello: pure "world"
   , characters: pure [ alice, bob ]
@@ -602,7 +602,7 @@ type MutationSchema =
   , setEpisode :: Gql.Mutation { episode :: Episode } String
   }
 
-mutationGqlSchema :: forall gql. GraphQL {} Errs gql
+mutationGqlSchema :: forall gql. GraphQL (Om {} Errs) gql
 mutationGqlSchema = graphql @MutationSchema
   { hello: pure "world"
   , greet: \{ name } -> pure ("Hello, " <> name <> "!")

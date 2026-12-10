@@ -38,7 +38,7 @@ serveGraphQL
   => Union err_ () (exception :: Error | errs)
   => Union ctxRow extra outerRow
   => Keys ctxRow
-  => GraphQL { | ctxRow } errs gql
+  => GraphQL (Om { | ctxRow } errs) gql
   -> { exception :: Error -> Aff GraphQLResponse | r }
   -> F.Fastify
   -> Om { | outerRow } errs' Unit
@@ -51,7 +51,7 @@ runServeGraphQL
    . RowToList (exception :: Error -> Aff GraphQLResponse | r) rl
   => VariantMatchCases rl err_ (Aff GraphQLResponse)
   => Union err_ () (exception :: Error | errs)
-  => GraphQL ctx errs gql
+  => GraphQL (Om ctx errs) gql
   -> ctx
   -> { exception :: Error -> Aff GraphQLResponse | r }
   -> F.Fastify
@@ -63,7 +63,7 @@ runServeGraphQL schema ctx handlers server = do
 
 graphqlHandler
   :: forall ctx errs gql
-   . GraphQL ctx errs gql
+   . GraphQL (Om ctx errs) gql
   -> (Om ctx errs GraphQLResponse -> Aff GraphQLResponse)
   -> F.RouteHandler
 graphqlHandler schema run req reply = do
@@ -82,7 +82,7 @@ graphqlHandler schema run req reply = do
 
 graphqlGetHandler
   :: forall ctx errs gql
-   . GraphQL ctx errs gql
+   . GraphQL (Om ctx errs) gql
   -> (Om ctx errs GraphQLResponse -> Aff GraphQLResponse)
   -> F.RouteHandler
 graphqlGetHandler schema run req reply = do

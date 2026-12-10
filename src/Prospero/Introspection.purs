@@ -14,17 +14,17 @@ import Prospero.Step (Step(..))
 import Prospero.Types (GqlType(..), GqlTypeKind(..))
 import Prospero.Types as T
 
-type Schema :: forall k. Type -> Row Type -> k -> Type
-type Schema ctx errs schemaGql =
+type Schema :: forall k. (Type -> Type) -> k -> Type
+type Schema m schemaGql =
   { query :: GqlType
   , mutation :: Maybe GqlType
   , subscription :: Maybe GqlType
-  , queryStep :: Step ctx errs
-  , mutationStep :: Maybe (Step ctx errs)
-  , subscriptionStep :: Maybe (Step ctx errs)
+  , queryStep :: Step m
+  , mutationStep :: Maybe (Step m)
+  , subscriptionStep :: Maybe (Step m)
   }
 
-injectIntrospection :: forall ctx errs gql. Schema ctx errs gql -> Schema ctx errs gql
+injectIntrospection :: forall m gql. Schema m gql -> Schema m gql
 injectIntrospection schema = schema { queryStep = injectedStep }
   where
   injectedStep = case schema.queryStep of
@@ -83,7 +83,7 @@ unwrapNonNull = case _ of
   t -> t
 
 -- Build the __schema Step
-schemaStep :: forall ctx errs gql. Map.Map String GqlType -> Schema ctx errs gql -> Step ctx errs
+schemaStep :: forall m gql. Map.Map String GqlType -> Schema m gql -> Step m
 schemaStep typesMap schema = ObjectStep "__Schema"
   ( Map.fromFoldable
       [ "types" /\ ListStep (map (typeToStep typesMap) (Array.fromFoldable (Map.values typesMap)))
@@ -96,7 +96,7 @@ schemaStep typesMap schema = ObjectStep "__Schema"
   )
 
 -- Build __type(name: String!) FunctionStep
-typeByNameStep :: forall ctx errs. Map.Map String GqlType -> Step ctx errs
+typeByNameStep :: forall m. Map.Map String GqlType -> Step m
 typeByNameStep typesMap = FunctionStep \args ->
   case Map.lookup "name" args of
     Just (IV.InputString name) -> case Map.lookup name typesMap of
@@ -105,13 +105,13 @@ typeByNameStep typesMap = FunctionStep \args ->
     _ -> PureStep NullValue
 
 -- Convert a GqlType to its __Type introspection Step
-typeToStep :: forall ctx errs. Map.Map String GqlType -> GqlType -> Step ctx errs
+typeToStep :: forall m. Map.Map String GqlType -> GqlType -> Step m
 typeToStep typesMap = case _ of
   NonNullType inner -> wrapperStep "NON_NULL" typesMap inner
   ListType inner -> wrapperStep "LIST" typesMap inner
   NamedType r -> namedTypeStep typesMap r
 
-wrapperStep :: forall ctx errs. String -> Map.Map String GqlType -> GqlType -> Step ctx errs
+wrapperStep :: forall m. String -> Map.Map String GqlType -> GqlType -> Step m
 wrapperStep kindName typesMap inner = ObjectStep "__Type"
   ( Map.fromFoldable
       [ "kind" /\ PureStep (EnumValue kindName)
@@ -128,7 +128,7 @@ wrapperStep kindName typesMap inner = ObjectStep "__Type"
       ]
   )
 
-namedTypeStep :: forall ctx errs. Map.Map String GqlType -> NamedTypeRecord -> Step ctx errs
+namedTypeStep :: forall m. Map.Map String GqlType -> NamedTypeRecord -> Step m
 namedTypeStep typesMap r = ObjectStep "__Type"
   ( Map.fromFoldable
       [ "kind" /\ PureStep (EnumValue (show r.kind))
@@ -147,7 +147,7 @@ namedTypeStep typesMap r = ObjectStep "__Type"
 
 type NamedTypeRecord = { kind :: GqlTypeKind, name :: String, description :: Maybe String, fields :: Array T.GqlField, enumValues :: Array String, possibleTypes :: Array String, keys :: Array String }
 
-fieldsStep :: forall ctx errs. Map.Map String GqlType -> NamedTypeRecord -> Step ctx errs
+fieldsStep :: forall m. Map.Map String GqlType -> NamedTypeRecord -> Step m
 fieldsStep typesMap r = case r.kind of
   Object -> withDeprecatedFilter
   Interface -> withDeprecatedFilter
@@ -161,13 +161,13 @@ fieldsStep typesMap r = case r.kind of
     let filtered = if includeDeprecated then r.fields else Array.filter (not _.isDeprecated) r.fields
     ListStep (map (fieldToStep typesMap) filtered)
 
-interfacesStep :: forall ctx errs. NamedTypeRecord -> Step ctx errs
+interfacesStep :: forall m. NamedTypeRecord -> Step m
 interfacesStep r = case r.kind of
   Object -> ListStep []
   Interface -> ListStep []
   _ -> PureStep NullValue
 
-possibleTypesStep :: forall ctx errs. Map.Map String GqlType -> NamedTypeRecord -> Step ctx errs
+possibleTypesStep :: forall m. Map.Map String GqlType -> NamedTypeRecord -> Step m
 possibleTypesStep typesMap r = case r.kind of
   Union -> ListStep (Array.mapMaybe lookupType r.possibleTypes)
   Interface -> ListStep (Array.mapMaybe lookupType r.possibleTypes)
@@ -177,7 +177,7 @@ possibleTypesStep typesMap r = case r.kind of
     Just t -> Just (typeToStep typesMap t)
     Nothing -> Nothing
 
-inputFieldsStep :: forall ctx errs. Map.Map String GqlType -> NamedTypeRecord -> Step ctx errs
+inputFieldsStep :: forall m. Map.Map String GqlType -> NamedTypeRecord -> Step m
 inputFieldsStep typesMap r = case r.kind of
   InputObject -> ListStep (map (inputValueToStep typesMap <<< fieldToInputValue) r.fields)
   _ -> PureStep NullValue
@@ -189,14 +189,14 @@ inputFieldsStep typesMap r = case r.kind of
     , defaultValue: Nothing
     }
 
-enumValuesStep :: forall ctx errs. NamedTypeRecord -> Step ctx errs
+enumValuesStep :: forall m. NamedTypeRecord -> Step m
 enumValuesStep r = case r.kind of
   Enum -> FunctionStep \args -> do
     let _ = args -- includeDeprecated not relevant yet since we don't track deprecated enum values
     ListStep (map enumValueToStep r.enumValues)
   _ -> PureStep NullValue
 
-enumValueToStep :: forall ctx errs. String -> Step ctx errs
+enumValueToStep :: forall m. String -> Step m
 enumValueToStep name = ObjectStep "__EnumValue"
   ( Map.fromFoldable
       [ "name" /\ PureStep (StringValue name)
@@ -206,7 +206,7 @@ enumValueToStep name = ObjectStep "__EnumValue"
       ]
   )
 
-fieldToStep :: forall ctx errs. Map.Map String GqlType -> T.GqlField -> Step ctx errs
+fieldToStep :: forall m. Map.Map String GqlType -> T.GqlField -> Step m
 fieldToStep typesMap f = ObjectStep "__Field"
   ( Map.fromFoldable
       [ "name" /\ PureStep (StringValue f.name)
@@ -218,7 +218,7 @@ fieldToStep typesMap f = ObjectStep "__Field"
       ]
   )
 
-inputValueToStep :: forall ctx errs. Map.Map String GqlType -> T.GqlInputValue -> Step ctx errs
+inputValueToStep :: forall m. Map.Map String GqlType -> T.GqlInputValue -> Step m
 inputValueToStep typesMap iv = ObjectStep "__InputValue"
   ( Map.fromFoldable
       [ "name" /\ PureStep (StringValue iv.name)
@@ -231,7 +231,7 @@ inputValueToStep typesMap iv = ObjectStep "__InputValue"
   )
 
 -- Built-in directives: @skip and @include
-builtinDirectives :: forall ctx errs. Array (Step ctx errs)
+builtinDirectives :: forall m. Array (Step m)
 builtinDirectives =
   [ directiveStep "skip" (Just "Directs the executor to skip this field or fragment when the `if` argument is true.") executableLocations
   , directiveStep "include" (Just "Directs the executor to include this field or fragment only when the `if` argument is true.") executableLocations
@@ -239,7 +239,7 @@ builtinDirectives =
   where
   executableLocations = [ "FIELD", "FRAGMENT_SPREAD", "INLINE_FRAGMENT" ]
 
-directiveStep :: forall ctx errs. String -> Maybe String -> Array String -> Step ctx errs
+directiveStep :: forall m. String -> Maybe String -> Array String -> Step m
 directiveStep name description locations = ObjectStep "__Directive"
   ( Map.fromFoldable
       [ "name" /\ PureStep (StringValue name)

@@ -50,7 +50,7 @@ main = do
     let elapsed = unwrap (unInstant finished) - unwrap (unInstant started)
     log ("bytes " <> show total <> ", " <> toStringWith (fixed 2) (elapsed * 1000.0 / 100000.0) <> " µs per request") # liftEffect
   where
-  repeat :: Int -> GraphQL {} Errs _ -> Aff Int
+  repeat :: Int -> GraphQL (Om {} Errs) _ -> Aff Int
   repeat count graphQL = go count 0
     where
     go 0 total = pure total
@@ -58,12 +58,12 @@ main = do
       body <- once graphQL
       go (remaining - 1) (total + String.length body)
 
-once :: forall gql. GraphQL {} Errs gql -> Aff String
+once :: forall gql. GraphQL (Om {} Errs) gql -> Aff String
 once graphQL = do
   response <- runOm {} handleErrors (Http.executeRequest graphQL { query: "{ users { id name } }", operationName: Nothing, variables: Nothing })
   pure (writeJSON (GE.responseToResponseValue response :: ResponseValue))
 
-schema :: forall gql. Ref (Array UserRecord) -> GraphQL {} Errs gql
+schema :: forall gql. Ref (Array UserRecord) -> GraphQL (Om {} Errs) gql
 schema users = mkGraphQLWithMutations queries mutations
   where
   queries :: { users :: Om {} Errs (Array User), user :: { id :: Int } -> Om {} Errs (Maybe User) }

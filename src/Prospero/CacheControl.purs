@@ -17,10 +17,10 @@ import Prospero.Types (GqlType(..))
 import Prospero.Types as T
 import Prospero.Wrapper (Wrapper(..))
 
-cacheControlFor :: forall ctx errs gql. { query :: GqlType | gql } -> Wrapper ctx errs
+cacheControlFor :: forall m gql. Monad m => { query :: GqlType | gql } -> Wrapper m
 cacheControlFor schema = cacheControl schema.query
 
-cacheControl :: forall ctx errs. GqlType -> Wrapper ctx errs
+cacheControl :: forall m. Monad m => GqlType -> Wrapper m
 cacheControl schemaType = WrapOverall \inner queryStr -> do
   resp <- inner queryStr
   let

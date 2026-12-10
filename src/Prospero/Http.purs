@@ -23,15 +23,7 @@ import Prospero.Parser (parseOperation)
 import Prospero.ResponseValue (ResponseValue(..))
 import Prospero.RootResolver (GraphQL, executeOperationWith)
 import Prospero.Wrapper (Wrapper(..), OverallWrapper, ValidationWrapper, ExecutionWrapper, FieldWrapper(..))
-import Data.Variant (Variant, on)
-import Data.Variant.Internal (VariantRep(..))
-import Control.Monad.Except (runExcept)
-import Data.Number.Format (toString) as Number
-import Foreign (Foreign, readBoolean, readNumber, readString)
-import Unsafe.Coerce (unsafeCoerce)
-import Effect.Exception (Error, message) as Exn
-import Type.Proxy (Proxy(..))
-import Yoga.Om (Om, handleErrors')
+import Prospero.Resolver (class Resolver, recover)
 
 type GraphQLRequest =
   { query :: String
@@ -62,16 +54,17 @@ encodeResponse :: GraphQLResponse -> ResponseValue
 encodeResponse = responseToResponseValue
 
 -- | Execute a GraphQL request against a schema, returning a structured response
-executeRequest :: forall ctx errs gql. GraphQL ctx errs gql -> GraphQLRequest -> Om ctx errs GraphQLResponse
+executeRequest :: forall m gql. Resolver m => GraphQL m gql -> GraphQLRequest -> m GraphQLResponse
 executeRequest = executeRequestWith []
 
 -- | Execute a GraphQL request with wrappers applied
 executeRequestWith
-  :: forall ctx errs gql
-   . Array (Wrapper ctx errs)
-  -> GraphQL ctx errs gql
+  :: forall m gql
+   . Resolver m
+  => Array (Wrapper m)
+  -> GraphQL m gql
   -> GraphQLRequest
-  -> Om ctx errs GraphQLResponse
+  -> m GraphQLResponse
 executeRequestWith wrappers schema req = applyOverallWrappers overallWrappers inner req.query
   where
   vars = case req.variables of
@@ -88,10 +81,12 @@ executeRequestWith wrappers schema req = applyOverallWrappers overallWrappers in
     Right op -> do
       let validationErrors = applyValidationWrappers validationWrappers op.selections
       if not (Array.null validationErrors) then pure (mkErrorResponse validationErrors)
-      else handleErrors' (\err -> pure (mkErrorResponse [ mkError (variantMessage err) ])) do
-        let execute sels = executeOperationWith fieldWrapperFns schema (op { selections = sels })
-        result <- applyExecutionWrappers executionWrappers execute op.selections
-        pure (mkResponse result)
+      else recover (executed op) \problem -> pure (mkErrorResponse [ mkError problem ])
+
+  executed op = do
+    let execute sels = executeOperationWith fieldWrapperFns schema (op { selections = sels })
+    result <- applyExecutionWrappers executionWrappers execute op.selections
+    pure (mkResponse result)
 
   extractOverall = case _ of
     WrapOverall f -> Just f
@@ -107,11 +102,11 @@ executeRequestWith wrappers schema req = applyOverallWrappers overallWrappers in
     _ -> Nothing
 
 applyOverallWrappers
-  :: forall ctx errs
-   . Array (OverallWrapper ctx errs)
-  -> (String -> Om ctx errs GraphQLResponse)
+  :: forall m
+   . Array (OverallWrapper m)
+  -> (String -> m GraphQLResponse)
   -> String
-  -> Om ctx errs GraphQLResponse
+  -> m GraphQLResponse
 applyOverallWrappers ws inner = Array.foldl (\acc w -> w acc) inner ws
 
 applyValidationWrappers
@@ -121,35 +116,22 @@ applyValidationWrappers
 applyValidationWrappers ws sels = Array.foldl (\acc w -> acc <> w (\_ -> []) sels) [] ws
 
 applyExecutionWrappers
-  :: forall ctx errs
-   . Array (ExecutionWrapper ctx errs)
-  -> (Array Selection -> Om ctx errs ResponseValue)
+  :: forall m
+   . Array (ExecutionWrapper m)
+  -> (Array Selection -> m ResponseValue)
   -> Array Selection
-  -> Om ctx errs ResponseValue
+  -> m ResponseValue
 applyExecutionWrappers ws inner = Array.foldl (\acc w -> w acc) inner ws
 
 -- | Execute a GraphQL query string against a schema
-query :: forall ctx errs gql. GraphQL ctx errs gql -> String -> Om ctx errs GraphQLResponse
+query :: forall m gql. Resolver m => GraphQL m gql -> String -> m GraphQLResponse
 query schema queryStr = executeRequest schema
   { query: queryStr, operationName: Nothing, variables: Nothing }
 
 -- | Execute a GraphQL query string with wrappers
-queryWith :: forall ctx errs gql. Array (Wrapper ctx errs) -> GraphQL ctx errs gql -> String -> Om ctx errs GraphQLResponse
+queryWith :: forall m gql. Resolver m => Array (Wrapper m) -> GraphQL m gql -> String -> m GraphQLResponse
 queryWith wrappers schema queryStr = executeRequestWith wrappers schema
   { query: queryStr, operationName: Nothing, variables: Nothing }
-
-variantMessage :: forall r. Variant (exception :: Exn.Error | r) -> String
-variantMessage = on (Proxy :: _ "exception") Exn.message payloadText
-
--- | JavaScript's `String(error.value)` for the payloads errors carry: a string as it is, a number or
--- | boolean as JavaScript writes it, and anything else as an object.
-payloadText :: forall r. Variant r -> String
-payloadText variant = case unsafeCoerce variant :: VariantRep Foreign of
-  VariantRep { value } -> case runExcept (readString value), runExcept (readNumber value), runExcept (readBoolean value) of
-    Right text, _, _ -> text
-    _, Right number, _ -> Number.toString number
-    _, _, Right boolean -> show boolean
-    _, _, _ -> "[object Object]"
 
 -- Convert ResponseValue back to InputValue for variable handling
 responseToInput :: ResponseValue -> InputValue

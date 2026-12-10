@@ -7,7 +7,7 @@ import Prelude
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..))
 import Effect (Effect)
-import Effect.Aff (Aff)
+import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Ref as Ref
 import Effect.Uncurried (mkEffectFn1, mkEffectFn2)
@@ -34,7 +34,7 @@ type WSCallbacks =
 
 serve
   :: forall ctx errs gql
-   . GraphQL ctx errs gql
+   . GraphQL (Om ctx errs) gql
   -> (forall a. Om ctx errs a -> Aff a)
   -> SubscriptionHandler
   -> { port :: Int }
@@ -53,7 +53,7 @@ serve schema run onSubscribe opts = do
 
 fetchHandler
   :: forall ctx errs gql
-   . GraphQL ctx errs gql
+   . GraphQL (Om ctx errs) gql
   -> (forall a. Om ctx errs a -> Aff a)
   -> Foreign
   -> Foreign
@@ -71,7 +71,7 @@ fetchHandler schema run reqF serverF = Promise.fromAff do
 
 handlePost
   :: forall ctx errs gql
-   . GraphQL ctx errs gql
+   . GraphQL (Om ctx errs) gql
   -> (forall a. Om ctx errs a -> Aff a)
   -> Request
   -> Aff Response
@@ -89,7 +89,7 @@ handlePost schema run req = do
 
 handleGet
   :: forall ctx errs gql
-   . GraphQL ctx errs gql
+   . GraphQL (Om ctx errs) gql
   -> (forall a. Om ctx errs a -> Aff a)
   -> Request
   -> Aff Response
@@ -104,14 +104,14 @@ handleGet schema run req =
 
 wsOpen
   :: forall ctx errs gql
-   . GraphQL ctx errs gql
+   . GraphQL (Om ctx errs) gql
   -> (forall a. Om ctx errs a -> Aff a)
   -> SubscriptionHandler
   -> Ref.Ref (Maybe WSCallbacks)
   -> Foreign
   -> Effect Unit
 wsOpen schema run onSubscribe callbacksRef bws = do
-  cbs <- handleGraphQLWS schema run onSubscribe (unsafeCoerce bws :: WebSocket)
+  cbs <- handleGraphQLWS schema (\action -> launchAff_ (run action)) onSubscribe (unsafeCoerce bws :: WebSocket)
   Ref.write (Just cbs) callbacksRef
 
 wsMessage :: Ref.Ref (Maybe WSCallbacks) -> Foreign -> Foreign -> Effect Unit

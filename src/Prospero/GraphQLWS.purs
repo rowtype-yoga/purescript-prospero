@@ -11,8 +11,8 @@ import Data.Map as Map
 import Data.Maybe (Maybe(..))
 import Data.Tuple.Nested ((/\))
 import Effect (Effect)
-import Effect.Aff (Aff, launchAff_)
-import Effect.Class (liftEffect)
+import Prospero.Resolver (class Resolver)
+import Effect.Class (class MonadEffect, liftEffect)
 import Ref.Lifted as Ref
 import Control.Monad.Except (runExcept)
 import Data.Either (hush) as Either
@@ -26,7 +26,6 @@ import Prospero.ResponseValue (ResponseValue(..), foreignToResponseValue, respon
 import Prospero.RootResolver (GraphQL, executeOperation)
 import Prospero.WebSocket as WS
 import Yoga.JSON (parseJSON, writeJSON)
-import Yoga.Om (Om)
 
 type SubscriptionHandler =
   { fieldName :: String
@@ -36,13 +35,15 @@ type SubscriptionHandler =
   -> Effect (Effect Unit)
 
 handleGraphQLWS
-  :: forall ctx errs gql
-   . GraphQL ctx errs gql
-  -> (forall a. Om ctx errs a -> Aff a)
+  :: forall m gql
+   . MonadEffect m
+  => Resolver m
+  => GraphQL m gql
+  -> (m Unit -> Effect Unit)
   -> SubscriptionHandler
   -> WS.WebSocket
   -> Effect { onMessage :: String -> Effect Unit, onClose :: Effect Unit }
-handleGraphQLWS schema run onSubscribe ws = do
+handleGraphQLWS schema launch onSubscribe ws = do
   subs <- Ref.new (Map.empty :: Map.Map String (Effect Unit))
   pure
     { onMessage: \msg ->
@@ -52,7 +53,7 @@ handleGraphQLWS schema run onSubscribe ws = do
           Just Ping ->
             WS.send ws (writeJSON { "type": "pong" })
           Just (Subscribe id payload) ->
-            handleSubscribe schema run onSubscribe ws subs id payload
+            handleSubscribe schema launch onSubscribe ws subs id payload
           Just (Complete id) -> do
             currentSubs <- Ref.read subs
             case Map.lookup id currentSubs of
@@ -68,16 +69,18 @@ handleGraphQLWS schema run onSubscribe ws = do
     }
 
 handleSubscribe
-  :: forall ctx errs gql
-   . GraphQL ctx errs gql
-  -> (forall a. Om ctx errs a -> Aff a)
+  :: forall m gql
+   . MonadEffect m
+  => Resolver m
+  => GraphQL m gql
+  -> (m Unit -> Effect Unit)
   -> SubscriptionHandler
   -> WS.WebSocket
   -> Ref.Ref (Map.Map String (Effect Unit))
   -> String
   -> { query :: String, variables :: Maybe (Map.Map String InputValue) }
   -> Effect Unit
-handleSubscribe schema run onSubscribe ws subs id payload = do
+handleSubscribe schema launch onSubscribe ws subs id payload = do
   let
     vars = case payload.variables of
       Nothing -> Map.empty
@@ -98,8 +101,8 @@ handleSubscribe schema run onSubscribe ws subs id payload = do
           Ref.modify (Map.insert id unsub) subs
         _ ->
           WS.send ws (encodeError id "Subscription must select exactly one field")
-      _ -> launchAff_ do
-        result <- run $ executeOperation schema op
+      _ -> launch do
+        result <- executeOperation schema op
         let resp = GE.responseToResponseValue (GE.mkResponse result)
         liftEffect $ WS.send ws (encodeNext id resp)
         liftEffect $ WS.send ws (encodeComplete id)

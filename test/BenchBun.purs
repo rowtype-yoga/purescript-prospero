@@ -32,7 +32,7 @@ main = do
   users <- Ref.new [ { id: 1, name: "Alice" }, { id: 2, name: "Bob" } ]
   void (Bun.serve (schema users) (runOm {} handleErrors) (\_ -> pure (pure unit)) { port: 8081 })
 
-schema :: forall gql. Ref (Array UserRecord) -> GraphQL {} Errs gql
+schema :: forall gql. Ref (Array UserRecord) -> GraphQL (Om {} Errs) gql
 schema users = mkGraphQLWithMutations queries mutations
   where
   queries :: { users :: Om {} Errs (Array User), user :: { id :: Int } -> Om {} Errs (Maybe User) }

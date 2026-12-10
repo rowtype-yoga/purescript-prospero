@@ -428,7 +428,7 @@ mutations =
 
 -- Schema
 
-schema :: forall gql. GraphQL Ctx Errs gql
+schema :: forall gql. GraphQL (Om Ctx Errs) gql
 schema = mkGraphQLWithMutations queries mutations
 
 devHandleErrors :: forall a. { exception :: Exn.Error -> Aff a, wrongArgumentType :: String -> Aff a }
