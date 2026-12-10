@@ -1,0 +1,195 @@
+-- | Prospero served on Go with resolvers in `OmIO`: the queries `test/Server.purs` sends a Fastify
+-- | server, sent to a yoga-go-http-om server with the same answers, what Go adds (goroutines per
+-- | field, the request's Go context, variant errors), and a graphql-ws conversation over a real
+-- | go-websocket connection.
+module Test.Go.Main where
+
+import Prelude
+
+import Control.Monad.Error.Class (throwError)
+import Control.Monad.Reader (asks)
+import Data.DateTime.Instant (unInstant)
+import Data.Either (Either(..))
+import Data.Foldable (for_)
+import Data.Maybe (Maybe(..))
+import Data.Newtype (class Newtype, unwrap)
+import Data.String (Pattern(..), contains)
+import Data.Time.Duration (Milliseconds(..))
+import Data.Variant (inj)
+import Effect (Effect)
+import Effect.Aff (Aff, launchAff_)
+import Effect.Class (liftEffect)
+import Effect.Exception as Exn
+import Effect.Now (now)
+import Effect.Ref (Ref)
+import Go.IO (IO, threadDelay, throwIO, toAff)
+import Go.IO.Context (Context, background)
+import Go.Net.HTTP (Address(..), Method(..), Response, URL(..), clientRequest, responseBody, send, serverAddress, shutdown, start)
+import Go.Net.HTTP as HTTP
+import Go.Net.WebSocket (CloseReason(..), Message(..), Subprotocol(..), defaultDialOptions, dialWith, normalClosure)
+import Go.Net.WebSocket as Socket
+import Prospero (class IsGql, GraphQL, Object, mkGraphQL)
+import Prospero.GoHTTP (graphQLWebSocket, serveGraphQL)
+import Test.Spec (Spec, describe, it)
+import Test.Spec.Assertions (fail, shouldEqual, shouldSatisfy)
+import Test.Spec.Reporter.Console (consoleReporter)
+import Test.Spec.Runner (runSpec)
+import Type.Proxy (Proxy(..))
+import Yoga.Go.HTTP.Om (Host(..), Port(..), closeAff, createServer, defaultServerOptions, listenAff)
+import Yoga.Go.HTTP.OmIO (OmIO, liftIO)
+
+main :: Effect Unit
+main = launchAff_ do
+  server <- createServer defaultServerOptions # liftEffect
+  serveGraphQL schema { greeting: "hi" } server # liftEffect
+  bound <- listenAff { host: Host "127.0.0.1", port: Port 0 } server
+  runSpec [ consoleReporter ] (spec ("http://127.0.0.1:" <> showPort bound.port))
+  closeAff server
+  where
+  showPort (Port port) = show port
+
+spec :: String -> Spec Unit
+spec address = do
+  describe "GraphQL Server (Go, OmIO)" do
+    it "serves a simple query" do
+      post address """{"query":"{ hello }"}""" >>= shouldEqual """{"data":{"hello":"world"}}"""
+
+    it "serves a query with arguments" do
+      post address """{"query":"{ character(name: \"Alice\") { name age } }"}"""
+        >>= shouldEqual """{"data":{"character":{"name":"Alice","age":30}}}"""
+
+    it "serves a list query" do
+      post address """{"query":"{ characters { name } }"}"""
+        >>= shouldEqual """{"data":{"characters":[{"name":"Alice"},{"name":"Bob"}]}}"""
+
+    it "serves a query with variables" do
+      post address """{"query":"query($n: String!) { character(name: $n) { name } }","variables":{"n":"Bob"}}"""
+        >>= shouldEqual """{"data":{"character":{"name":"Bob"}}}"""
+
+    it "returns error for invalid query" do
+      response <- post address """{"query":"{ invalid !@# }"}"""
+      contains (Pattern "errors") response `shouldEqual` true
+
+    it "serves introspection __typename" do
+      post address """{"query":"{ __typename }"}""" >>= shouldEqual """{"data":{"__typename":"Query"}}"""
+
+    it "serves a GET query" do
+      fetchText (clientRequest (Method "GET") (URL (address <> "/graphql?query=%7B%20hello%20%7D")))
+        >>= shouldEqual """{"data":{"hello":"world"}}"""
+
+    it "answers a body that is not JSON with 400" do
+      post address "not json" >>= shouldEqual """{"errors":[{"message":"Missing request body"}]}"""
+
+    it "gives resolvers the context, with the request's goContext" do
+      post address """{"query":"{ greeting hasGoContext }"}"""
+        >>= shouldEqual """{"data":{"greeting":"hi","hasGoContext":true}}"""
+
+    it "answers a variant a resolver throws as a GraphQL error" do
+      post address """{"query":"{ notFound }"}"""
+        >>= shouldEqual """{"data":null,"errors":[{"message":"no such thing"}]}"""
+
+    it "answers an exception a resolver throws as a GraphQL error" do
+      post address """{"query":"{ broken }"}"""
+        >>= shouldEqual """{"data":null,"errors":[{"message":"the resolver broke"}]}"""
+
+    it "resolves the fields of an object at the same time, each on a goroutine of its own" do
+      started <- millisecondsNow
+      response <- post address """{"query":"{ slowA slowB slowC }"}"""
+      finished <- millisecondsNow
+      response `shouldEqual` """{"data":{"slowA":"a","slowB":"b","slowC":"c"}}"""
+      (finished - started) `shouldSatisfy` (_ < 2.0 * slowMilliseconds)
+
+  describe "graphql-ws (Go, OmIO)" do
+    it "acknowledges, answers a query and completes it over a websocket" do
+      messages <- graphQLWSConversation
+        [ """{"type":"connection_init"}"""
+        , """{"type":"subscribe","id":"1","payload":{"query":"{ hello }"}}"""
+        ]
+        3
+      messages `shouldEqual`
+        [ """{"type":"connection_ack"}"""
+        , """{"type":"next","payload":{"data":{"hello":"world"}},"id":"1"}"""
+        , """{"type":"complete","id":"1"}"""
+        ]
+
+    it "answers ping with pong" do
+      graphQLWSConversation [ """{"type":"ping"}""" ] 1 >>= shouldEqual [ """{"type":"pong"}""" ]
+
+newtype Character = Character { name :: String, age :: Int }
+
+derive instance Newtype Character _
+instance IsGql Object "Character" Character
+
+type Resolver = OmIO { greeting :: String, goContext :: Ref Context } (notFound :: String, wrongArgumentType :: String)
+
+schema :: forall gql. GraphQL Resolver gql
+schema = mkGraphQL
+  { characters: pure [ alice, bob ] :: Resolver (Array Character)
+  , character: (\{ name } -> pure (characterNamed name)) :: { name :: String } -> Resolver (Maybe Character)
+  , hello: pure "world" :: Resolver String
+  , greeting: asks _.greeting :: Resolver String
+  , hasGoContext: asks _.goContext $> true :: Resolver Boolean
+  , notFound: throwError (inj (Proxy :: _ "notFound") "no such thing") :: Resolver String
+  , broken: liftIO (throwIO (Exn.error "the resolver broke")) :: Resolver String
+  , slowA: liftIO (slowly "a") :: Resolver String
+  , slowB: liftIO (slowly "b") :: Resolver String
+  , slowC: liftIO (slowly "c") :: Resolver String
+  }
+  where
+  alice = Character { name: "Alice", age: 30 }
+  bob = Character { name: "Bob", age: 25 }
+  characterNamed = case _ of
+    "Alice" -> Just alice
+    "Bob" -> Just bob
+    _ -> Nothing
+
+slowMilliseconds :: Number
+slowMilliseconds = 200.0
+
+slowly :: String -> IO String
+slowly answer = threadDelay (Milliseconds slowMilliseconds) $> answer
+
+millisecondsNow :: Aff Number
+millisecondsNow = liftEffect now <#> unInstant >>> unwrap
+
+post :: String -> String -> Aff String
+post address body = fetchText
+  ((clientRequest (Method "POST") (URL (address <> "/graphql")))
+    { body = body, headers = [ { name: HTTP.HeaderName "content-type", value: HTTP.HeaderValue "application/json" } ] }
+  )
+
+fetchText :: HTTP.ClientRequest -> Aff String
+fetchText request = toAff (send request) >>= case _ of
+  Left _ -> pure "request failed"
+  Right response -> pure (responseBody response)
+
+-- | Sends each message over a graphql-ws connection to a go-http server that answers with
+-- | `graphQLWebSocket`, and answers the first `count` text messages the server sends back.
+graphQLWSConversation :: Array String -> Int -> Aff (Array String)
+graphQLWSConversation outgoing count = do
+  started <- start (Address "127.0.0.1:0") (\_ -> pure webSocket) # liftEffect
+  case started of
+    Left _ -> fail "could not start the websocket server" $> []
+    Right server -> do
+      let Address address = serverAddress server
+      received <- toAff do
+        dialed <- dialWith defaultDialOptions { subprotocols = [ Subprotocol "graphql-transport-ws" ] } background (URL ("ws://" <> address <> "/"))
+        case dialed of
+          Left _ -> pure []
+          Right connection -> do
+            for_ outgoing \message -> Socket.sendText connection message
+            answers <- receiveTexts connection count []
+            _ <- Socket.close normalClosure (CloseReason "done") connection
+            pure answers
+      toAff (shutdown server)
+      pure received
+  where
+  webSocket :: Response
+  webSocket = graphQLWebSocket schema { greeting: "hi" } (\_ -> pure (pure unit))
+
+  receiveTexts connection remaining answers
+    | remaining <= 0 = pure answers
+    | otherwise = Socket.receive connection >>= case _ of
+        Right (Text text) -> receiveTexts connection (remaining - 1) (answers <> [ text ])
+        Right (Binary _) -> receiveTexts connection remaining answers
+        Left _ -> pure answers

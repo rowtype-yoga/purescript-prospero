@@ -1,0 +1,173 @@
+-- | Prospero on Go: a schema whose resolvers run in `OmIO`, served at `/graphql` by a
+-- | yoga-go-http-om server next to its typed REST routes, and graphql-ws subscriptions on a
+-- | go-websocket connection.
+module Prospero.GoHTTP
+  ( serveGraphQL
+  , graphQLWebSocket
+  ) where
+
+import Prelude
+
+import Control.Monad.Except (runExcept)
+import Data.Either (Either(..), either, hush)
+import Data.Maybe (Maybe(..))
+import Data.Variant (Variant)
+import Effect (Effect)
+import Effect.Class (liftEffect)
+import Effect.Exception (Error, message)
+import Effect.Ref (Ref)
+import Effect.Ref as Ref
+import Foreign (Foreign, readString)
+import Foreign.Object as Object
+import Go.IO (IO, catch, forkIO, launchIO_)
+import Go.IO.Chan (Chan, newBufferedChan)
+import Go.IO.Chan as Chan
+import Go.IO.Context (Context)
+import Go.IO.Internal (IO(..))
+import Go.Net.HTTP (Response)
+import Go.Net.WebSocket (CloseReason(..), Connection, Message(..), Subprotocol(..), accept, connectionContext, defaultAcceptOptions, normalClosure)
+import Go.Net.WebSocket as Socket
+import Prim.Row as Row
+import Prospero.Failure (class FailureMessage, failureMessage)
+import Prospero.GraphQLError (GraphQLResponse)
+import Prospero.GraphQLError as GE
+import Prospero.GraphQLWS (SubscriptionHandler, handleGraphQLWS)
+import Prospero.Http (GraphQLRequest)
+import Prospero.Http as Http
+import Prospero.ResponseValue (ResponseValue, foreignToResponseValue)
+import Prospero.RootResolver (GraphQL)
+import Prospero.WebSocket as WebSocket
+import Record as Record
+import Type.Proxy (Proxy(..))
+import Yoga.Go.HTTP.Om (BodyKind(..), RequestHandle, Server, addRoute)
+import Yoga.Go.HTTP.Om.Server (Reply, ReplyBody(..), requestBody, requestContext, requestQuery, sendingIO)
+import Yoga.Go.HTTP.OmIO (OmIO, runOmIO)
+import Yoga.JSON (parseJSON, writeJSON)
+
+-- | The context resolvers get: the one given to `serveGraphQL` or `graphQLWebSocket`, with the
+-- | Go context of the request in `goContext`.
+type ResolverContext ctx = { goContext :: Ref Context | ctx }
+
+-- | Answers GraphQL requests at `POST /graphql` (a JSON body) and `GET /graphql` (the `query` and
+-- | `operationName` parameters). Each request runs on the goroutine Go serves it on, with the
+-- | context and a `goContext` of its own seeded from the request, so spans and cancellation follow
+-- | the request; the effectful fields of an object run on goroutines of their own. A failure the
+-- | resolvers leave unhandled, a variant of the error row or an exception, becomes a GraphQL error.
+serveGraphQL
+  :: forall ctx err gql
+   . Row.Lacks "goContext" ctx
+  => FailureMessage (Failure err)
+  => GraphQL (OmIO (ResolverContext ctx) err) gql
+  -> { | ctx }
+  -> Server
+  -> Effect Unit
+serveGraphQL schema context server = do
+  addRoute "POST" "/graphql" JSONRequestBody (\request -> answeringPost (executed request) request) server
+  addRoute "GET" "/graphql" NoRequestBody (\request -> answeringGet (executed request) request) server
+  where
+  executed request graphQLRequest = do
+    goContext <- (requestContext request >>= Ref.new) # liftEffect
+    outcome <- runOmIO (Record.insert (Proxy :: _ "goContext") goContext context) (Http.executeRequest schema graphQLRequest)
+      `catch` \thrown -> pure (Right (failedResponse (message thrown)))
+    pure (either (failedResponse <<< failureMessage) identity outcome)
+
+-- | The failures an `OmIO` with the error row `err` fails with.
+type Failure err = Variant (exception :: Error | err)
+
+failedResponse :: String -> GraphQLResponse
+failedResponse problem = GE.mkErrorResponse [ GE.mkError problem ]
+
+-- | Answers `POST /graphql`: the request decoded from its JSON body, or a 400 when it doesn't.
+answeringPost :: (GraphQLRequest -> IO GraphQLResponse) -> RequestHandle -> IO Unit
+answeringPost execute request = case parsedBody >>= Http.decodeRequest of
+  Left problem -> sendingIO.reply (jsonReply 400 (errorBody problem)) request
+  Right graphQLRequest -> do
+    response <- execute graphQLRequest
+    sendingIO.reply (jsonReply 200 (responseBody response)) request
+  where
+  parsedBody = case hush (runExcept (readString (requestBody request))) >>= parsed of
+    Nothing -> Left "Missing request body"
+    Just body -> Right body
+  parsed text = foreignToResponseValue <$> hush (runExcept (parseJSON text))
+
+-- | Answers `GET /graphql`: the `query` and `operationName` parameters, or a 400 without a query.
+answeringGet :: (GraphQLRequest -> IO GraphQLResponse) -> RequestHandle -> IO Unit
+answeringGet execute request = case parameter "query" of
+  Nothing -> sendingIO.reply (jsonReply 400 (errorBody "Missing query parameter")) request
+  Just query -> do
+    response <- execute { query, operationName: parameter "operationName", variables: Nothing }
+    sendingIO.reply (jsonReply 200 (responseBody response)) request
+  where
+  parameter :: String -> Maybe String
+  parameter name = Object.lookup name (requestQuery request) >>= readText
+
+  readText :: Foreign -> Maybe String
+  readText = hush <<< runExcept <<< readString
+
+jsonReply :: Int -> String -> Reply
+jsonReply status json = { status, headers: Object.empty, body: JSONBody json }
+
+responseBody :: GraphQLResponse -> String
+responseBody response = writeJSON (GE.responseToResponseValue response :: ResponseValue)
+
+errorBody :: String -> String
+errorBody message = writeJSON { errors: [ { message } ] }
+
+-- | A go-http response that takes the request over as a graphql-ws (`graphql-transport-ws`)
+-- | connection. Messages are handled in order on the connection's own goroutine, each operation
+-- | runs on a goroutine of its own with the context, its `goContext` seeded from the upgrade
+-- | request's Go context, and what the schema sends goes out in order from another.
+graphQLWebSocket
+  :: forall ctx err gql
+   . Row.Lacks "goContext" ctx
+  => GraphQL (OmIO (ResolverContext ctx) err) gql
+  -> { | ctx }
+  -> SubscriptionHandler
+  -> Response
+graphQLWebSocket schema context onSubscribe = accept options serveConnection
+  where
+  options = defaultAcceptOptions { subprotocols = [ Subprotocol "graphql-transport-ws" ] }
+
+  serveConnection :: Connection -> IO Unit
+  serveConnection connection = do
+    outgoing <- newBufferedChan 64
+    _ <- forkIO (sendAll connection outgoing)
+    let launch action = launchIO_ (running (connectionContext connection) action)
+    callbacks <- handleGraphQLWS schema launch onSubscribe (socketOf connection outgoing) # liftEffect
+    receiveAll connection callbacks
+    Chan.close outgoing
+
+  running goContext action = do
+    reference <- Ref.new goContext # liftEffect
+    void (runOmIO (Record.insert (Proxy :: _ "goContext") reference context) action)
+
+  receiveAll :: Connection -> { onMessage :: String -> Effect Unit, onClose :: Effect Unit } -> IO Unit
+  receiveAll connection callbacks = do
+    received <- Socket.receive connection
+    case received of
+      Right (Text text) -> do
+        callbacks.onMessage text # liftEffect
+        receiveAll connection callbacks
+      Right (Binary _) -> receiveAll connection callbacks
+      Left _ -> callbacks.onClose # liftEffect
+
+-- | Performs an `IO` action right where an `Effect` runs: here, putting a message in the outgoing
+-- | channel, which waits only while the sending goroutine is behind by a full buffer.
+performed :: IO Unit -> Effect Unit
+performed (IO effect) = effect
+
+-- | The socket Prospero's graphql-ws handler sends on: a message goes into the outgoing channel,
+-- | which `sendAll` drains on a goroutine of its own.
+socketOf :: Connection -> Chan String -> WebSocket.WebSocket
+socketOf connection outgoing = WebSocket.fromCallbacks (performed <<< Chan.send outgoing) (performed closing)
+  where
+  closing = void (Socket.close normalClosure (CloseReason "") connection)
+
+sendAll :: Connection -> Chan String -> IO Unit
+sendAll connection outgoing = do
+  next <- Chan.receive outgoing
+  case next of
+    Just text -> do
+      _ <- Socket.sendText connection text
+      sendAll connection outgoing
+    Nothing -> pure unit

@@ -34,9 +34,10 @@ workspace:
     url: https://raw.githubusercontent.com/rowtype-yoga/purescript-go-package-sets/0e4633fb919ac78e3a6ffafe1dc56263f1f4a8a0/packages.json
   extraPackages:
     prospero:
-      path: ..
+      path: ../..
     yoga-go-http-om:
-      path: /Users/mark/Developer/purescript-yoga-go-http-om-ws-prosperoio
+      git: https://github.com/rowtype-yoga/purescript-yoga-go-http-om.git
+      ref: v0.4.1
     debug: "6.0.2"
     fetch: "4.1.0"
     js-fetch: "0.2.1"

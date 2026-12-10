@@ -16,17 +16,23 @@ The following edge cases are **not** validated and will surface at runtime (via 
 ## Go
 
 Prospero also runs on Go with [googoo](https://github.com/i-am-the-slime/iris-go-backend). The
-`go/` workspace has `Prospero.GoHTTP`, which serves a schema at `/graphql` on a
+`prospero-go` package in `packages/prospero-go` serves a schema whose resolvers run in `OmIO`
+(yoga-om on Go's `IO`, no Aff fibers): `serveGraphQL` answers `/graphql` on a
 [yoga-go-http-om](https://github.com/rowtype-yoga/purescript-yoga-go-http-om) server next to its
-typed REST routes, and answers graphql-ws upgrades on a `Go.Net.HTTP` server with `graphQLWS`.
+typed REST routes, and `graphQLWebSocket` answers graphql-ws upgrades on a `Go.Net.HTTP` server.
+Each request runs on its own goroutine, the effectful fields of an object on goroutines of their
+own, and resolvers find the request's Go context in a `goContext` field of their context.
 
 ```purescript
+type Resolver = OmIO { users :: Ref (Array UserRecord), goContext :: Ref Context } (wrongArgumentType :: String)
+
 main = do
   server <- createServer defaultServerOptions
   registerAPIWith @API { users } { getUser } server
-  runServeGraphQL (schema users) {} handleErrors server
+  serveGraphQL schema { users } server
   launchIO_ (void (listen { host: Host "127.0.0.1", port: Port 8080 } server))
 ```
 
-`go/example` is that service in full: `googoo run --go -p prospero-go-example` in `go/`. The specs
-that need no server run on both backends: `googoo go --entry Test.CoreMain.main` builds them for Go.
+`packages/prospero-go/example` is that service in full: `googoo run --go -p prospero-go-example`
+in `packages/prospero-go`. The specs that need no server run on both backends:
+`googoo go --entry Test.CoreMain.main` builds them for Go.
