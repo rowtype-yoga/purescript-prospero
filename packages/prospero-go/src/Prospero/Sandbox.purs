@@ -1,4 +1,6 @@
--- | Apollo Sandbox, a GraphQL IDE, as one full-page HTML page. Its loader comes from jsDelivr at a
+-- | `sandbox.embed.apollographql.com`, which Apollo hosts and doesn't version. The iframe hands
+-- | every request, introspection included, to `handleRequest`, which fetches from this page: the
+-- | request goes to the endpoint on the page's own origin, so a local server needs no CORS setup.| Apollo Sandbox, a GraphQL IDE, as one full-page HTML page. Its loader comes from jsDelivr at a
 -- | pinned version (`@apollo/sandbox@2.7.4`); the IDE itself runs in an iframe from
 -- | `sandbox.embed.apollographql.com`, which Apollo hosts and doesn't version. Queries go from this
 -- | page to the endpoint that served it, so a local server needs no CORS setup.
@@ -34,6 +36,7 @@ sandboxPage { endpoint, subscriptionUrl } =
     <> ""","""
     <> subscriptionOption
     <> """
+      handleRequest: (url, options) => fetch(url, { ...options, credentials: "same-origin" }),
       endpointIsEditable: false,
       runTelemetry: false
     });
