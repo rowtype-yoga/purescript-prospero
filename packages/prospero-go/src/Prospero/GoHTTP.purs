@@ -36,7 +36,7 @@ import Prospero.Failure (class FailureMessage, failureMessage)
 import Prospero.GraphQLError (GraphQLResponse)
 import Prospero.GraphQLError as GE
 import Prospero.GraphQLWS (SubscriptionHandler, handleGraphQLWS)
-import Prospero.GraphiQL (graphiQLPage)
+import Prospero.Sandbox (sandboxPage)
 import Prospero.Http (GraphQLRequest)
 import Prospero.Http as Http
 import Prospero.ResponseValue (ResponseValue, foreignToResponseValue)
@@ -54,7 +54,7 @@ import Yoga.JSON (parseJSON, writeJSON)
 type ResolverContext ctx = { goContext :: Ref Context | ctx }
 
 -- | Answers GraphQL requests at `POST /graphql` (a JSON body) and `GET /graphql` (the `query` and
--- | `operationName` parameters), and shows GraphiQL to a browser that opens `/graphql`. Each
+-- | `operationName` parameters), and shows Apollo Sandbox, a GraphQL IDE, to a browser that opens `/graphql`. Each
 -- | request runs on the goroutine Go serves it on, with the context and a `goContext` of its own
 -- | seeded from the request, so spans and cancellation follow the request; the effectful fields of
 -- | an object run on goroutines of their own. A failure the resolvers leave unhandled, a variant of
@@ -69,15 +69,15 @@ serveGraphQL
   -> Effect Unit
 serveGraphQL = serveGraphQLWith defaultGraphQLOptions
 
--- | How `serveGraphQLWith` serves a schema: whether a browser that opens `/graphql` gets GraphiQL,
--- | and the graphql-ws URL GraphiQL sends subscriptions to, if any.
-type GraphQLOptions = { graphiql :: Boolean, subscriptionUrl :: Maybe String }
+-- | How `serveGraphQLWith` serves a schema: whether a browser that opens `/graphql` gets the Sandbox,
+-- | and the graphql-ws URL the Sandbox sends subscriptions to, if any.
+type GraphQLOptions = { sandbox :: Boolean, subscriptionUrl :: Maybe String }
 
--- | GraphiQL on, without subscriptions.
+-- | The Sandbox on, without subscriptions.
 defaultGraphQLOptions :: GraphQLOptions
-defaultGraphQLOptions = { graphiql: true, subscriptionUrl: Nothing }
+defaultGraphQLOptions = { sandbox: true, subscriptionUrl: Nothing }
 
--- | `serveGraphQL` with options, e.g. `serveGraphQLWith defaultGraphQLOptions { graphiql = false }`
+-- | `serveGraphQL` with options, e.g. `serveGraphQLWith defaultGraphQLOptions { sandbox = false }`
 -- | in production.
 serveGraphQLWith
   :: forall ctx err gql
@@ -93,10 +93,10 @@ serveGraphQLWith options schema context server = do
   addRoute "GET" "/graphql" NoRequestBody answerGet server
   where
   answerGet request
-    | options.graphiql && fromABrowser request = sendingIO.reply graphiQLReply request
+    | options.sandbox && fromABrowser request = sendingIO.reply sandboxReply request
     | otherwise = answeringGet (executed request) request
 
-  graphiQLReply = htmlReply (graphiQLPage { endpoint: "/graphql", subscriptionUrl: options.subscriptionUrl })
+  sandboxReply = htmlReply (sandboxPage { endpoint: "/graphql", subscriptionUrl: options.subscriptionUrl })
 
   executed request graphQLRequest = do
     goContext <- (requestContext request >>= Ref.new) # liftEffect

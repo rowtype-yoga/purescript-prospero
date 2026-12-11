@@ -43,14 +43,14 @@ main = launchAff_ do
   server <- createServer defaultServerOptions # liftEffect
   serveGraphQL schema { greeting: "hi" } server # liftEffect
   bound <- listenAff { host: Host "127.0.0.1", port: Port 0 } server
-  withoutGraphiQL <- createServer defaultServerOptions # liftEffect
-  serveGraphQLWith defaultGraphQLOptions { graphiql = false } schema { greeting: "hi" } withoutGraphiQL # liftEffect
-  boundWithoutGraphiQL <- listenAff { host: Host "127.0.0.1", port: Port 0 } withoutGraphiQL
+  withoutSandbox <- createServer defaultServerOptions # liftEffect
+  serveGraphQLWith defaultGraphQLOptions { sandbox = false } schema { greeting: "hi" } withoutSandbox # liftEffect
+  boundWithoutSandbox <- listenAff { host: Host "127.0.0.1", port: Port 0 } withoutSandbox
   runSpec [ consoleReporter ] do
     spec ("http://127.0.0.1:" <> showPort bound.port)
-    graphiQLSpec ("http://127.0.0.1:" <> showPort bound.port) ("http://127.0.0.1:" <> showPort boundWithoutGraphiQL.port)
+    sandboxSpec ("http://127.0.0.1:" <> showPort bound.port) ("http://127.0.0.1:" <> showPort boundWithoutSandbox.port)
   closeAff server
-  closeAff withoutGraphiQL
+  closeAff withoutSandbox
   where
   showPort (Port port) = show port
 
@@ -123,23 +123,23 @@ spec address = do
 
 newtype Character = Character { name :: String, age :: Int }
 
-graphiQLSpec :: String -> String -> Spec Unit
-graphiQLSpec address addressWithoutGraphiQL = describe "GraphiQL (Go)" do
-  it "shows GraphiQL to a browser that opens /graphql" do
+sandboxSpec :: String -> String -> Spec Unit
+sandboxSpec address addressWithoutSandbox = describe "Apollo Sandbox (Go)" do
+  it "shows the Sandbox to a browser that opens /graphql" do
     page <- fetchText (fromABrowser address "/graphql")
-    page `shouldSatisfy` contains (Pattern "graphiql@3.7.1/graphiql.min.js")
-    page `shouldSatisfy` contains (Pattern "createFetcher({ url: \"/graphql\"")
+    page `shouldSatisfy` contains (Pattern "@apollo/sandbox@2.7.4/+esm")
+    page `shouldSatisfy` contains (Pattern "initialEndpoint: location.origin + \"/graphql\"")
 
   it "still answers a GET query from a browser-less client with JSON" do
     fetchText (clientRequest (Method "GET") (URL (address <> "/graphql?query=%7B%20hello%20%7D")))
       >>= shouldEqual """{"data":{"hello":"world"}}"""
 
-  it "shows no page when GraphiQL is off" do
-    answer <- fetchText (fromABrowser addressWithoutGraphiQL "/graphql")
+  it "shows no page when the Sandbox is off" do
+    answer <- fetchText (fromABrowser addressWithoutSandbox "/graphql")
     answer `shouldEqual` """{"errors":[{"message":"Missing query parameter"}]}"""
 
-  it "still answers queries when GraphiQL is off" do
-    post addressWithoutGraphiQL """{"query":"{ hello }"}""" >>= shouldEqual """{"data":{"hello":"world"}}"""
+  it "still answers queries when the Sandbox is off" do
+    post addressWithoutSandbox """{"query":"{ hello }"}""" >>= shouldEqual """{"data":{"hello":"world"}}"""
   where
   fromABrowser base path = (clientRequest (Method "GET") (URL (base <> path)))
     { headers = [ { name: HTTP.HeaderName "accept", value: HTTP.HeaderValue "text/html,application/xhtml+xml" } ] }

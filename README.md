@@ -33,8 +33,10 @@ main = do
   launchIO_ (void (listen { host: Host "127.0.0.1", port: Port 8080 } server))
 ```
 
-Open http://127.0.0.1:8080/graphql in a browser and you get GraphiQL. To turn it off, say in
-production, use `serveGraphQLWith defaultGraphQLOptions { graphiql = false }`; to send its
+Open http://127.0.0.1:8080/graphql in a browser and you get Apollo Sandbox, a GraphQL IDE. Its
+loader comes from jsDelivr (`@apollo/sandbox@2.7.4`) and the IDE from Apollo's
+`sandbox.embed.apollographql.com`, so the browser needs the internet. To turn it off, say in
+production, use `serveGraphQLWith defaultGraphQLOptions { sandbox = false }`; to send its
 subscriptions somewhere, set `subscriptionUrl`.
 
 `packages/prospero-go/example` is that service in full: `googoo run --go -p prospero-go-example`
