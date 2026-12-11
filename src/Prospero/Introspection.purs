@@ -41,7 +41,7 @@ collectAllTypes query mutation subscription = do
   let queryTypes = collectFrom query
   let mutationTypes = maybe Map.empty collectFrom mutation
   let subscriptionTypes = maybe Map.empty collectFrom subscription
-  Map.union (Map.union (Map.union queryTypes mutationTypes) subscriptionTypes) builtinScalars
+  preferDefinitions (preferDefinitions (preferDefinitions queryTypes mutationTypes) subscriptionTypes) builtinScalars
 
 collectFrom :: GqlType -> Map.Map String GqlType
 collectFrom = case _ of
@@ -49,14 +49,22 @@ collectFrom = case _ of
   ListType inner -> collectFrom inner
   NamedType r -> do
     let self = Map.singleton r.name (NamedType r)
-    let fromFields = Array.foldl (\acc f -> Map.union acc (collectFromField f)) Map.empty r.fields
-    Map.union self fromFields
+    let fromFields = Array.foldl (\acc f -> preferDefinitions acc (collectFromField f)) Map.empty r.fields
+    preferDefinitions self fromFields
 
 collectFromField :: T.GqlField -> Map.Map String GqlType
 collectFromField f = do
   let fromType = collectFrom f."type"
-  let fromArgs = Array.foldl (\acc arg -> Map.union acc (collectFrom arg."type")) Map.empty f.args
-  Map.union fromType fromArgs
+  let fromArgs = Array.foldl (\acc arg -> preferDefinitions acc (collectFrom arg."type")) Map.empty f.args
+  preferDefinitions fromType fromArgs
+
+-- | Both maps, and where both name a type, the one that writes it out rather than refers to it.
+preferDefinitions :: Map.Map String GqlType -> Map.Map String GqlType -> Map.Map String GqlType
+preferDefinitions = Map.unionWith \left right -> if isReferenceType left then right else left
+  where
+  isReferenceType = case _ of
+    NamedType r -> T.isReference r
+    _ -> false
 
 builtinScalars :: Map.Map String GqlType
 builtinScalars = Map.fromFoldable
@@ -129,7 +137,13 @@ wrapperStep kindName typesMap inner = ObjectStep "__Type"
   )
 
 namedTypeStep :: forall m. Map.Map String GqlType -> NamedTypeRecord -> Step m
-namedTypeStep typesMap r = ObjectStep "__Type"
+namedTypeStep typesMap reference | T.isReference reference = case Map.lookup reference.name typesMap of
+  Just (NamedType definition) | not (T.isReference definition) -> namedTypeStep typesMap definition
+  _ -> describedTypeStep typesMap reference
+namedTypeStep typesMap r = describedTypeStep typesMap r
+
+describedTypeStep :: forall m. Map.Map String GqlType -> NamedTypeRecord -> Step m
+describedTypeStep typesMap r = ObjectStep "__Type"
   ( Map.fromFoldable
       [ "kind" /\ PureStep (EnumValue (show r.kind))
       , "name" /\ PureStep (StringValue r.name)

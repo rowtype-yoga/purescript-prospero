@@ -717,6 +717,66 @@ spec = describe "Prospero" do
           , "scalar DateTime"
           ]
 
+    describe "Object types that refer to each other" do
+      it "writes each type out once in SDL and refers to it by name inside its own fields" do
+        let sdl = toSDL librarySchema
+        sdl `shouldEqual` joinWith "\n\n"
+          [ joinWith "\n"
+              [ "type Query {"
+              , "  books: [Book!]!"
+              , "}"
+              ]
+          , joinWith "\n"
+              [ "type Book {"
+              , "  author: Writer!"
+              , "  title: String!"
+              , "}"
+              ]
+          , joinWith "\n"
+              [ "type Writer {"
+              , "  books: [Book!]!"
+              , "  name: String!"
+              , "}"
+              ]
+          ]
+
+      it "introspects a type that is only referred to inside its own fields" do
+        result <- runTestOm $ executeQuery librarySchema
+          [ fieldWithArgs "__type" (Map.fromFoldable [ "name" /\ InputString "Book" ]) [ field "fields" [ field "name" [] ] ] ]
+        result `shouldEqual` ObjectValue
+          ( Object.fromHomogeneous
+              { __type: ObjectValue $ Object.fromHomogeneous
+                  { fields: ListValue
+                      [ ObjectValue (Object.fromHomogeneous { name: StringValue "author" })
+                      , ObjectValue (Object.fromHomogeneous { name: StringValue "title" })
+                      ]
+                  }
+              }
+          )
+
+      it "resolves a query that goes from a book to its writer and back to the writer's books" do
+        result <- runTestOm $ executeQuery librarySchema
+          [ field "books" [ field "title" [], field "author" [ field "name" [], field "books" [ field "title" [] ] ] ] ]
+        result `shouldEqual` ObjectValue
+          ( Object.fromHomogeneous
+              { books: ListValue
+                  [ bookWithWriter "Emma" "Austen" [ "Emma", "Persuasion" ]
+                  , bookWithWriter "Persuasion" "Austen" [ "Emma", "Persuasion" ]
+                  ]
+              }
+          )
+
+      it "follows the cycle as deep as the query asks" do
+        result <- runTestOm $ executeQuery librarySchema
+          [ field "books"
+              [ field "author" [ field "books" [ field "author" [ field "books" [ field "author" [ field "name" [] ] ] ] ] ] ]
+          ]
+        let writer name = ObjectValue (Object.fromHomogeneous { name: StringValue name })
+        let deepest = ListValue [ ObjectValue (Object.fromHomogeneous { author: writer "Austen" }), ObjectValue (Object.fromHomogeneous { author: writer "Austen" }) ]
+        let middle = ListValue [ ObjectValue (Object.fromHomogeneous { author: ObjectValue (Object.fromHomogeneous { books: deepest }) }), ObjectValue (Object.fromHomogeneous { author: ObjectValue (Object.fromHomogeneous { books: deepest }) }) ]
+        let outer = ObjectValue (Object.fromHomogeneous { author: ObjectValue (Object.fromHomogeneous { books: middle }) })
+        result `shouldEqual` ObjectValue (Object.fromHomogeneous { books: ListValue [ outer, outer ] })
+
     describe "Transparent newtypes" do
       it "resolves a transparent newtype field and argument as the type it wraps" do
         let args = Map.fromFoldable [ "id" /\ InputInt 7 ]
@@ -2385,3 +2445,34 @@ parseType str = do
 
 -- Client-side query type (no Om, no server concerns)
 
+
+-- Two object types that refer to each other: a book's writer, and a writer's books.
+newtype Book = Book { title :: String, author :: Om Ctx Errs Writer }
+
+derive instance Newtype Book _
+instance IsGql Object "Book" Book
+
+newtype Writer = Writer { name :: String, books :: Om Ctx Errs (Array Book) }
+
+derive instance Newtype Writer _
+instance IsGql Object "Writer" Writer
+
+austen :: Writer
+austen = Writer { name: "Austen", books: pure unit <#> \_ -> austensBooks }
+
+austensBooks :: Array Book
+austensBooks = map book [ "Emma", "Persuasion" ]
+  where
+  book title = Book { title, author: pure unit <#> \_ -> austen }
+
+librarySchema :: forall gql. GraphQL (Om Ctx Errs) gql
+librarySchema = mkGraphQL ({ books: pure austensBooks } :: { books :: Om Ctx Errs (Array Book) })
+
+bookWithWriter :: String -> String -> Array String -> ResponseValue
+bookWithWriter title name titles = ObjectValue $ Object.fromHomogeneous
+  { title: StringValue title
+  , author: ObjectValue $ Object.fromHomogeneous
+      { name: StringValue name
+      , books: ListValue (map (\t -> ObjectValue (Object.fromHomogeneous { title: StringValue t })) titles)
+      }
+  }

@@ -50,6 +50,7 @@ collectDeclarations :: GqlType -> Array String
 collectDeclarations = case _ of
   NonNullType inner -> collectDeclarations inner
   ListType inner -> collectDeclarations inner
+  NamedType reference | T.isReference reference -> []
   NamedType { kind: Object, name, description, fields, keys } -> do
     let fieldDecls = Array.concatMap collectFieldDeclarations fields
     let rendered = renderObjectType name description fields keys

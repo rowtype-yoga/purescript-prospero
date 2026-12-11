@@ -2,6 +2,7 @@ module Prospero.Types where
 
 import Prelude
 
+import Data.Array as Array
 import Data.Maybe (Maybe)
 
 data GqlTypeKind
@@ -59,3 +60,9 @@ type GqlInputValue =
   , "type" :: GqlType
   , defaultValue :: Maybe String
   }
+
+-- | Whether a named type only refers to an object or interface type written out elsewhere in the
+-- | schema, as an object type does inside its own fields: such a reference has no fields, and an
+-- | object type always has some.
+isReference :: forall r. { kind :: GqlTypeKind, fields :: Array GqlField | r } -> Boolean
+isReference { kind, fields } = (kind == Object || kind == Interface) && Array.null fields
