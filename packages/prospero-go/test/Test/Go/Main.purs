@@ -29,7 +29,7 @@ import Go.Net.HTTP as HTTP
 import Go.Net.WebSocket (CloseReason(..), Message(..), Subprotocol(..), defaultDialOptions, dialWith, normalClosure)
 import Go.Net.WebSocket as Socket
 import Prospero (class IsGql, GraphQL, Object, mkGraphQL)
-import Prospero.GoHTTP (defaultGraphQLOptions, graphQLWebSocket, serveGraphQL, serveGraphQLWith)
+import Prospero.GoHTTP (RequestHeaders, defaultGraphQLOptions, graphQLWebSocket, serveGraphQL, serveGraphQLWith)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual, shouldSatisfy)
 import Test.Spec.Reporter.Console (consoleReporter)
@@ -90,6 +90,12 @@ spec address = do
       post address """{"query":"{ greeting hasGoContext }"}"""
         >>= shouldEqual """{"data":{"greeting":"hi","hasGoContext":true}}"""
 
+    it "gives resolvers the request's headers" do
+      postWithHeader address "Authorization" "Bearer abc" """{"query":"{ authorization }"}"""
+        >>= shouldEqual """{"data":{"authorization":"Bearer abc"}}"""
+      post address """{"query":"{ authorization }"}"""
+        >>= shouldEqual """{"data":{"authorization":null}}"""
+
     it "answers a variant a resolver throws as a GraphQL error" do
       post address """{"query":"{ notFound }"}"""
         >>= shouldEqual """{"data":null,"errors":[{"message":"no such thing"}]}"""
@@ -147,7 +153,7 @@ sandboxSpec address addressWithoutSandbox = describe "Apollo Sandbox (Go)" do
 derive instance Newtype Character _
 instance IsGql Object "Character" Character
 
-type Resolver = Mog { greeting :: String, goContext :: Ref Context } (notFound :: String, wrongArgumentType :: String)
+type Resolver = Mog { greeting :: String, goContext :: Ref Context, requestHeaders :: RequestHeaders } (notFound :: String, wrongArgumentType :: String)
 
 schema :: forall gql. GraphQL Resolver gql
 schema = mkGraphQL
@@ -156,6 +162,7 @@ schema = mkGraphQL
   , hello: pure "world" :: Resolver String
   , greeting: asks _.greeting :: Resolver String
   , hasGoContext: asks _.goContext $> true :: Resolver Boolean
+  , authorization: asks (\{ requestHeaders } -> requestHeaders.header "Authorization") :: Resolver (Maybe String)
   , notFound: throwError (inj (Proxy :: _ "notFound") "no such thing") :: Resolver String
   , broken: mog (throwIO (Exn.error "the resolver broke")) :: Resolver String
   , slowA: mog (slowly "a") :: Resolver String
@@ -183,6 +190,17 @@ post :: String -> String -> Aff String
 post address body = fetchText
   ((clientRequest (Method "POST") (URL (address <> "/graphql")))
     { body = body, headers = [ { name: HTTP.HeaderName "content-type", value: HTTP.HeaderValue "application/json" } ] }
+  )
+
+postWithHeader :: String -> String -> String -> String -> Aff String
+postWithHeader address name value body = fetchText
+  ((clientRequest (Method "POST") (URL (address <> "/graphql")))
+    { body = body
+    , headers =
+        [ { name: HTTP.HeaderName "content-type", value: HTTP.HeaderValue "application/json" }
+        , { name: HTTP.HeaderName name, value: HTTP.HeaderValue value }
+        ]
+    }
   )
 
 fetchText :: HTTP.ClientRequest -> Aff String

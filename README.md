@@ -21,10 +21,12 @@ Prospero also runs on Go with [googoo](https://github.com/i-am-the-slime/iris-go
 [yoga-http-mog](https://github.com/rowtype-yoga/purescript-yoga-http-mog) server next to its
 typed REST routes, and `graphQLWebSocket` answers graphql-ws upgrades on a `Go.Net.HTTP` server.
 Each request runs on its own goroutine, the effectful fields of an object on goroutines of their
-own, and resolvers find the request's Go context in a `goContext` field of their context.
+own, and resolvers find the request's Go context in a `goContext` field of their context and its
+headers in `requestHeaders` (`requestHeaders.header "Authorization"`, say, for a mutation that
+needs a login).
 
 ```purescript
-type Resolver = Mog { users :: Ref (Array UserRecord), goContext :: Ref Context } (wrongArgumentType :: String)
+type Resolver = Mog { users :: Ref (Array UserRecord), goContext :: Ref Context, requestHeaders :: RequestHeaders } (wrongArgumentType :: String)
 
 main = do
   server <- createServer defaultServerOptions

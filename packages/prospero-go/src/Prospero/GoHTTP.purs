@@ -7,6 +7,8 @@ module Prospero.GoHTTP
   , GraphQLOptions
   , defaultGraphQLOptions
   , graphQLWebSocket
+  , RequestHeaders
+  , REQUEST_HEADERS
   ) where
 
 import Prelude
@@ -50,8 +52,15 @@ import Mog (Mog, runMog)
 import Yoga.JSON (parseJSON, writeJSON)
 
 -- | The context resolvers get: the one given to `serveGraphQL` or `graphQLWebSocket`, with the
--- | Go context of the request in `goContext`.
-type ResolverContext ctx = { goContext :: Ref Context | ctx }
+-- | Go context of the request in `goContext` and its headers in `requestHeaders`.
+type ResolverContext ctx = { goContext :: Ref Context, requestHeaders :: RequestHeaders | ctx }
+
+-- | The headers of the HTTP request a resolver answers, by name, case-insensitively: the
+-- | `Authorization` a mutation checks, say. Over graphql-ws there are none: a client sends its
+-- | credentials in the connection_init payload there.
+type RequestHeaders = { header :: String -> Maybe String }
+
+type REQUEST_HEADERS r = (requestHeaders :: RequestHeaders | r)
 
 -- | Answers GraphQL requests at `POST /graphql` (a JSON body) and `GET /graphql` (the `query` and
 -- | `operationName` parameters), and shows Apollo Sandbox, a GraphQL IDE, to a browser that opens `/graphql`. Each
@@ -62,6 +71,7 @@ type ResolverContext ctx = { goContext :: Ref Context | ctx }
 serveGraphQL
   :: forall ctx err gql
    . Row.Lacks "goContext" ctx
+  => Row.Lacks "requestHeaders" ctx
   => FailureMessage (Failure err)
   => GraphQL (Mog (ResolverContext ctx) err) gql
   -> { | ctx }
@@ -82,6 +92,7 @@ defaultGraphQLOptions = { sandbox: true, subscriptionUrl: Nothing }
 serveGraphQLWith
   :: forall ctx err gql
    . Row.Lacks "goContext" ctx
+  => Row.Lacks "requestHeaders" ctx
   => FailureMessage (Failure err)
   => GraphQLOptions
   -> GraphQL (Mog (ResolverContext ctx) err) gql
@@ -100,7 +111,8 @@ serveGraphQLWith options schema context server = do
 
   executed request graphQLRequest = do
     goContext <- (requestContext request >>= Ref.new) # liftEffect
-    outcome <- runMog (Record.insert (Proxy :: _ "goContext") goContext context) (Http.executeRequest schema graphQLRequest)
+    let requestHeaders = { header: \name -> requestHeader name request }
+    outcome <- runMog (Record.insert (Proxy :: _ "goContext") goContext (Record.insert (Proxy :: _ "requestHeaders") requestHeaders context)) (Http.executeRequest schema graphQLRequest)
       `catch` \thrown -> pure (Right (failedResponse (message thrown)))
     pure (either (failedResponse <<< failureMessage) identity outcome)
 
@@ -165,6 +177,7 @@ errorBody message = writeJSON { errors: [ { message } ] }
 graphQLWebSocket
   :: forall ctx err gql
    . Row.Lacks "goContext" ctx
+  => Row.Lacks "requestHeaders" ctx
   => GraphQL (Mog (ResolverContext ctx) err) gql
   -> { | ctx }
   -> SubscriptionHandler
@@ -184,7 +197,9 @@ graphQLWebSocket schema context onSubscribe = accept options serveConnection
 
   running goContext action = do
     reference <- Ref.new goContext # liftEffect
-    void (runMog (Record.insert (Proxy :: _ "goContext") reference context) action)
+    void (runMog (Record.insert (Proxy :: _ "goContext") reference (Record.insert (Proxy :: _ "requestHeaders") noHeaders context)) action)
+
+  noHeaders = { header: const Nothing }
 
   receiveAll :: Connection -> { onMessage :: String -> Effect Unit, onClose :: Effect Unit } -> IO Unit
   receiveAll connection callbacks = do

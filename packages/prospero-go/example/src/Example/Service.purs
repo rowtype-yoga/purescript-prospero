@@ -20,7 +20,7 @@ import Effect.Ref as Ref
 import Go.IO (launchIO_)
 import Go.IO.Context (Context)
 import Prospero (class IsGql, GraphQL, Object)
-import Prospero.GoHTTP (serveGraphQL)
+import Prospero.GoHTTP (RequestHeaders, serveGraphQL)
 import Prospero.RootResolver (mkGraphQLWithMutations)
 import Yoga.HTTP.Mog (Handler, Host(..), Port(..), createServer, defaultServerOptions, handle, listen, registerAPIWith, reject, respond)
 import Yoga.HTTP.Mog.Route (GET, Route)
@@ -63,7 +63,7 @@ instance IsGql Object "User" User
 
 -- | What resolvers run in: the store and the request's Go context in the context, and the
 -- | failure a wrong argument type gives.
-type Resolver = Mog { users :: Ref (Array UserRecord), goContext :: Ref Context } (wrongArgumentType :: String)
+type Resolver = Mog { users :: Ref (Array UserRecord), goContext :: Ref Context, requestHeaders :: RequestHeaders } (wrongArgumentType :: String)
 
 schema :: forall gql. GraphQL Resolver gql
 schema = mkGraphQLWithMutations queries mutations
