@@ -9,6 +9,8 @@ module Prospero.GoHTTP
   , graphQLWebSocket
   , RequestHeaders
   , REQUEST_HEADERS
+  , ResponseHeaders
+  , RESPONSE_HEADERS
   ) where
 
 import Prelude
@@ -47,20 +49,28 @@ import Prospero.WebSocket as WebSocket
 import Record as Record
 import Type.Proxy (Proxy(..))
 import Yoga.HTTP.Mog (BodyKind(..), RequestHandle, Server, addRoute)
-import Yoga.HTTP.Mog.Server (Reply, ReplyBody(..), requestBody, requestContext, requestHeader, requestQuery, sendingIO)
+import Yoga.HTTP.Mog.Server (Reply, ReplyBody(..), requestBody, requestContext, requestCookies, requestHeader, requestQuery, sendingIO)
 import Mog (Mog, runMog)
 import Yoga.JSON (parseJSON, writeJSON)
 
 -- | The context resolvers get: the one given to `serveGraphQL` or `graphQLWebSocket`, with the
--- | Go context of the request in `goContext` and its headers in `requestHeaders`.
-type ResolverContext ctx = { goContext :: Ref Context, requestHeaders :: RequestHeaders | ctx }
+-- | Go context of the request in `goContext`, its headers and cookies in `requestHeaders`, and in
+-- | `responseHeaders` the headers the answer goes out with.
+type ResolverContext ctx = { goContext :: Ref Context, requestHeaders :: RequestHeaders, responseHeaders :: ResponseHeaders | ctx }
 
 -- | The headers of the HTTP request a resolver answers, by name, case-insensitively: the
--- | `Authorization` a mutation checks, say. Over graphql-ws there are none: a client sends its
--- | credentials in the connection_init payload there.
-type RequestHeaders = { header :: String -> Maybe String }
+-- | `Authorization` a mutation checks, say, and its cookies by name. Over graphql-ws there are
+-- | none: a client sends its credentials in the connection_init payload there.
+type RequestHeaders = { header :: String -> Maybe String, cookie :: String -> Maybe String }
 
 type REQUEST_HEADERS r = (requestHeaders :: RequestHeaders | r)
+
+-- | Headers for the HTTP answer to the request a resolver runs in: `set "Set-Cookie" …` from a
+-- | `logIn` mutation, say. Setting a name again replaces it. Over graphql-ws there is no HTTP
+-- | answer, and setting does nothing.
+type ResponseHeaders = { set :: String -> String -> Effect Unit }
+
+type RESPONSE_HEADERS r = (responseHeaders :: ResponseHeaders | r)
 
 -- | Answers GraphQL requests at `POST /graphql` (a JSON body) and `GET /graphql` (the `query` and
 -- | `operationName` parameters), and shows Apollo Sandbox, a GraphQL IDE, to a browser that opens `/graphql`. Each
@@ -72,6 +82,7 @@ serveGraphQL
   :: forall ctx err gql
    . Row.Lacks "goContext" ctx
   => Row.Lacks "requestHeaders" ctx
+  => Row.Lacks "responseHeaders" ctx
   => FailureMessage (Failure err)
   => GraphQL (Mog (ResolverContext ctx) err) gql
   -> { | ctx }
@@ -93,6 +104,7 @@ serveGraphQLWith
   :: forall ctx err gql
    . Row.Lacks "goContext" ctx
   => Row.Lacks "requestHeaders" ctx
+  => Row.Lacks "responseHeaders" ctx
   => FailureMessage (Failure err)
   => GraphQLOptions
   -> GraphQL (Mog (ResolverContext ctx) err) gql
@@ -111,10 +123,17 @@ serveGraphQLWith options schema context server = do
 
   executed request graphQLRequest = do
     goContext <- (requestContext request >>= Ref.new) # liftEffect
-    let requestHeaders = { header: \name -> requestHeader name request }
-    outcome <- runMog (Record.insert (Proxy :: _ "goContext") goContext (Record.insert (Proxy :: _ "requestHeaders") requestHeaders context)) (Http.executeRequest schema graphQLRequest)
+    answerHeaders <- Ref.new Object.empty # liftEffect
+    let requestHeaders = { header: \name -> requestHeader name request, cookie: \name -> Object.lookup name (requestCookies request) }
+    let responseHeaders = { set: \name value -> Ref.modify_ (Object.insert name value) answerHeaders }
+    let resolverContext = context
+          # Record.insert (Proxy :: _ "responseHeaders") responseHeaders
+          # Record.insert (Proxy :: _ "requestHeaders") requestHeaders
+          # Record.insert (Proxy :: _ "goContext") goContext
+    outcome <- runMog resolverContext (Http.executeRequest schema graphQLRequest)
       `catch` \thrown -> pure (Right (failedResponse (message thrown)))
-    pure (either (failedResponse <<< failureMessage) identity outcome)
+    headers <- Ref.read answerHeaders # liftEffect
+    pure { response: either (failedResponse <<< failureMessage) identity outcome, headers }
 
 -- | The failures an `Mog` with the error row `err` fails with.
 type Failure err = Variant (exception :: Error | err)
@@ -122,13 +141,16 @@ type Failure err = Variant (exception :: Error | err)
 failedResponse :: String -> GraphQLResponse
 failedResponse problem = GE.mkErrorResponse [ GE.mkError problem ]
 
+-- | A request's GraphQL answer, with the headers its resolvers set.
+type Executed = { response :: GraphQLResponse, headers :: Object.Object String }
+
 -- | Answers `POST /graphql`: the request decoded from its JSON body, or a 400 when it doesn't.
-answeringPost :: (GraphQLRequest -> IO GraphQLResponse) -> RequestHandle -> IO Unit
+answeringPost :: (GraphQLRequest -> IO Executed) -> RequestHandle -> IO Unit
 answeringPost execute request = case parsedBody >>= Http.decodeRequest of
   Left problem -> sendingIO.reply (jsonReply 400 (errorBody problem)) request
   Right graphQLRequest -> do
-    response <- execute graphQLRequest
-    sendingIO.reply (jsonReply 200 (responseBody response)) request
+    { response, headers } <- execute graphQLRequest
+    sendingIO.reply ((jsonReply 200 (responseBody response)) { headers = headers }) request
   where
   parsedBody = case hush (runExcept (readString (requestBody request))) >>= parsed of
     Nothing -> Left "Missing request body"
@@ -136,12 +158,12 @@ answeringPost execute request = case parsedBody >>= Http.decodeRequest of
   parsed text = foreignToResponseValue <$> hush (runExcept (parseJSON text))
 
 -- | Answers `GET /graphql`: the `query` and `operationName` parameters, or a 400 without a query.
-answeringGet :: (GraphQLRequest -> IO GraphQLResponse) -> RequestHandle -> IO Unit
+answeringGet :: (GraphQLRequest -> IO Executed) -> RequestHandle -> IO Unit
 answeringGet execute request = case parameter "query" of
   Nothing -> sendingIO.reply (jsonReply 400 (errorBody "Missing query parameter")) request
   Just query -> do
-    response <- execute { query, operationName: parameter "operationName", variables: Nothing }
-    sendingIO.reply (jsonReply 200 (responseBody response)) request
+    { response, headers } <- execute { query, operationName: parameter "operationName", variables: Nothing }
+    sendingIO.reply ((jsonReply 200 (responseBody response)) { headers = headers }) request
   where
   parameter :: String -> Maybe String
   parameter name = Object.lookup name (requestQuery request) >>= readText
@@ -178,6 +200,7 @@ graphQLWebSocket
   :: forall ctx err gql
    . Row.Lacks "goContext" ctx
   => Row.Lacks "requestHeaders" ctx
+  => Row.Lacks "responseHeaders" ctx
   => GraphQL (Mog (ResolverContext ctx) err) gql
   -> { | ctx }
   -> SubscriptionHandler
@@ -197,9 +220,15 @@ graphQLWebSocket schema context onSubscribe = accept options serveConnection
 
   running goContext action = do
     reference <- Ref.new goContext # liftEffect
-    void (runMog (Record.insert (Proxy :: _ "goContext") reference (Record.insert (Proxy :: _ "requestHeaders") noHeaders context)) action)
+    let resolverContext = context
+          # Record.insert (Proxy :: _ "responseHeaders") ignoredHeaders
+          # Record.insert (Proxy :: _ "requestHeaders") noHeaders
+          # Record.insert (Proxy :: _ "goContext") reference
+    void (runMog resolverContext action)
 
-  noHeaders = { header: const Nothing }
+  noHeaders = { header: const Nothing, cookie: const Nothing }
+
+  ignoredHeaders = { set: \_ _ -> pure unit }
 
   receiveAll :: Connection -> { onMessage :: String -> Effect Unit, onClose :: Effect Unit } -> IO Unit
   receiveAll connection callbacks = do

@@ -24,12 +24,12 @@ import Effect.Now (now)
 import Effect.Ref (Ref)
 import Go.IO (IO, threadDelay, throwIO, toAff)
 import Go.IO.Context (Context, background)
-import Go.Net.HTTP (Address(..), Method(..), Response, URL(..), clientRequest, responseBody, send, serverAddress, shutdown, start)
+import Go.Net.HTTP (Address(..), Method(..), Response, URL(..), clientRequest, responseBody, responseHeader, send, serverAddress, shutdown, start)
 import Go.Net.HTTP as HTTP
 import Go.Net.WebSocket (CloseReason(..), Message(..), Subprotocol(..), defaultDialOptions, dialWith, normalClosure)
 import Go.Net.WebSocket as Socket
 import Prospero (class IsGql, GraphQL, Object, mkGraphQL)
-import Prospero.GoHTTP (RequestHeaders, defaultGraphQLOptions, graphQLWebSocket, serveGraphQL, serveGraphQLWith)
+import Prospero.GoHTTP (RequestHeaders, ResponseHeaders, defaultGraphQLOptions, graphQLWebSocket, serveGraphQL, serveGraphQLWith)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual, shouldSatisfy)
 import Test.Spec.Reporter.Console (consoleReporter)
@@ -96,6 +96,17 @@ spec address = do
       post address """{"query":"{ authorization }"}"""
         >>= shouldEqual """{"data":{"authorization":null}}"""
 
+    it "gives resolvers the request's cookies" do
+      postWithHeader address "Cookie" "theme=dark; session=abc" """{"query":"{ session }"}"""
+        >>= shouldEqual """{"data":{"session":"abc"}}"""
+      post address """{"query":"{ session }"}"""
+        >>= shouldEqual """{"data":{"session":null}}"""
+
+    it "sends the headers resolvers set with the answer" do
+      answer <- answerTo address """{"query":"{ remembered }"}"""
+      answer.body `shouldEqual` """{"data":{"remembered":true}}"""
+      answer.setCookie `shouldEqual` Just "session=abc; Path=/; HttpOnly"
+
     it "answers a variant a resolver throws as a GraphQL error" do
       post address """{"query":"{ notFound }"}"""
         >>= shouldEqual """{"data":null,"errors":[{"message":"no such thing"}]}"""
@@ -153,7 +164,7 @@ sandboxSpec address addressWithoutSandbox = describe "Apollo Sandbox (Go)" do
 derive instance Newtype Character _
 instance IsGql Object "Character" Character
 
-type Resolver = Mog { greeting :: String, goContext :: Ref Context, requestHeaders :: RequestHeaders } (notFound :: String, wrongArgumentType :: String)
+type Resolver = Mog { greeting :: String, goContext :: Ref Context, requestHeaders :: RequestHeaders, responseHeaders :: ResponseHeaders } (notFound :: String, wrongArgumentType :: String)
 
 schema :: forall gql. GraphQL Resolver gql
 schema = mkGraphQL
@@ -163,6 +174,8 @@ schema = mkGraphQL
   , greeting: asks _.greeting :: Resolver String
   , hasGoContext: asks _.goContext $> true :: Resolver Boolean
   , authorization: asks (\{ requestHeaders } -> requestHeaders.header "Authorization") :: Resolver (Maybe String)
+  , session: asks (\{ requestHeaders } -> requestHeaders.cookie "session") :: Resolver (Maybe String)
+  , remembered: (asks _.responseHeaders >>= \{ set } -> mog (set "Set-Cookie" "session=abc; Path=/; HttpOnly") $> true) :: Resolver Boolean
   , notFound: throwError (inj (Proxy :: _ "notFound") "no such thing") :: Resolver String
   , broken: mog (throwIO (Exn.error "the resolver broke")) :: Resolver String
   , slowA: mog (slowly "a") :: Resolver String
@@ -202,6 +215,15 @@ postWithHeader address name value body = fetchText
         ]
     }
   )
+
+-- | The body of the answer to a POST, and its `Set-Cookie` header.
+answerTo :: String -> String -> Aff { body :: String, setCookie :: Maybe String }
+answerTo address body = toAff (send request) <#> case _ of
+  Left _ -> { body: "request failed", setCookie: Nothing }
+  Right response -> { body: responseBody response, setCookie: responseHeader (HTTP.HeaderName "Set-Cookie") response <#> \(HTTP.HeaderValue value) -> value }
+  where
+  request = (clientRequest (Method "POST") (URL (address <> "/graphql")))
+    { body = body, headers = [ { name: HTTP.HeaderName "content-type", value: HTTP.HeaderValue "application/json" } ] }
 
 fetchText :: HTTP.ClientRequest -> Aff String
 fetchText request = toAff (send request) >>= case _ of

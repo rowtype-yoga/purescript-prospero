@@ -22,11 +22,13 @@ Prospero also runs on Go with [googoo](https://github.com/i-am-the-slime/iris-go
 typed REST routes, and `graphQLWebSocket` answers graphql-ws upgrades on a `Go.Net.HTTP` server.
 Each request runs on its own goroutine, the effectful fields of an object on goroutines of their
 own, and resolvers find the request's Go context in a `goContext` field of their context and its
-headers in `requestHeaders` (`requestHeaders.header "Authorization"`, say, for a mutation that
-needs a login).
+headers and cookies in `requestHeaders` (`requestHeaders.header "Authorization"` or
+`requestHeaders.cookie "session"`, say, for a mutation that needs a login). `responseHeaders.set`
+adds a header to the answer: a `logIn` mutation sets its session cookie with
+`responseHeaders.set "Set-Cookie" …`.
 
 ```purescript
-type Resolver = Mog { users :: Ref (Array UserRecord), goContext :: Ref Context, requestHeaders :: RequestHeaders } (wrongArgumentType :: String)
+type Resolver = Mog { users :: Ref (Array UserRecord), goContext :: Ref Context, requestHeaders :: RequestHeaders, responseHeaders :: ResponseHeaders } (wrongArgumentType :: String)
 
 main = do
   server <- createServer defaultServerOptions
