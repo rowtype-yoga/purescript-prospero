@@ -194,7 +194,7 @@ var gqlEnumResolveConstructor = function (dictIsSymbol) {
             if (Data_Boolean.otherwise) {
                 return Data_Maybe.Nothing.value;
             };
-            throw new Error("Failed pattern match at Prospero.Schema (line 591, column 1 - line 595, column 26): " + [ s.constructor.name ]);
+            throw new Error("Failed pattern match at Prospero.Schema (line 601, column 1 - line 605, column 26): " + [ s.constructor.name ]);
         }
     };
 };
@@ -207,6 +207,11 @@ var gqlArgTypesIntGqlNonNullG = {};
 var gqlArgTypesIDGqlNonNullGq = {};
 var gqlArgTypesDefaulted = function () {
     return {};
+};
+var gqlArgTypesByKindTranspar = function () {
+    return function () {
+        return {};
+    };
 };
 var gqlArgTypesByKindScalarGq = function (dictIsSymbol) {
     return {};
@@ -486,49 +491,21 @@ var gqlSchemaArrayGqlNonNullG = function (dictGqlSchema) {
         }
     };
 };
+var gqlSchemaByKindTransparen = function () {
+    return function (dictGqlSchema) {
+        var toGqlType2 = toGqlType(dictGqlSchema);
+        var resolve3 = resolve(dictGqlSchema);
+        return {
+            toGqlTypeByKind: function (v) {
+                return toGqlType2(Type_Proxy["Proxy"].value);
+            },
+            resolveByKind: function (a) {
+                return resolve3(unwrap(a));
+            }
+        };
+    };
+};
 var gqlSchemaCost = function (dictGqlSchema) {
-    var toGqlType2 = toGqlType(dictGqlSchema);
-    return {
-        toGqlType: function (v) {
-            return toGqlType2(Type_Proxy["Proxy"].value);
-        },
-        resolve: (function () {
-            var $435 = resolve(dictGqlSchema);
-            return function ($436) {
-                return $435(unwrap($436));
-            };
-        })()
-    };
-};
-var gqlSchemaDefaulted = function (dictGqlSchema) {
-    var toGqlType2 = toGqlType(dictGqlSchema);
-    return {
-        toGqlType: function (v) {
-            return toGqlType2(Type_Proxy["Proxy"].value);
-        },
-        resolve: (function () {
-            var $437 = resolve(dictGqlSchema);
-            return function ($438) {
-                return $437(unwrap($438));
-            };
-        })()
-    };
-};
-var gqlSchemaDeprecated = function (dictGqlSchema) {
-    var toGqlType2 = toGqlType(dictGqlSchema);
-    return {
-        toGqlType: function (v) {
-            return toGqlType2(Type_Proxy["Proxy"].value);
-        },
-        resolve: (function () {
-            var $439 = resolve(dictGqlSchema);
-            return function ($440) {
-                return $439(unwrap($440));
-            };
-        })()
-    };
-};
-var gqlSchemaDescribed = function (dictGqlSchema) {
     var toGqlType2 = toGqlType(dictGqlSchema);
     return {
         toGqlType: function (v) {
@@ -542,7 +519,7 @@ var gqlSchemaDescribed = function (dictGqlSchema) {
         })()
     };
 };
-var gqlSchemaExcluded = function (dictGqlSchema) {
+var gqlSchemaDefaulted = function (dictGqlSchema) {
     var toGqlType2 = toGqlType(dictGqlSchema);
     return {
         toGqlType: function (v) {
@@ -552,6 +529,48 @@ var gqlSchemaExcluded = function (dictGqlSchema) {
             var $443 = resolve(dictGqlSchema);
             return function ($444) {
                 return $443(unwrap($444));
+            };
+        })()
+    };
+};
+var gqlSchemaDeprecated = function (dictGqlSchema) {
+    var toGqlType2 = toGqlType(dictGqlSchema);
+    return {
+        toGqlType: function (v) {
+            return toGqlType2(Type_Proxy["Proxy"].value);
+        },
+        resolve: (function () {
+            var $445 = resolve(dictGqlSchema);
+            return function ($446) {
+                return $445(unwrap($446));
+            };
+        })()
+    };
+};
+var gqlSchemaDescribed = function (dictGqlSchema) {
+    var toGqlType2 = toGqlType(dictGqlSchema);
+    return {
+        toGqlType: function (v) {
+            return toGqlType2(Type_Proxy["Proxy"].value);
+        },
+        resolve: (function () {
+            var $447 = resolve(dictGqlSchema);
+            return function ($448) {
+                return $447(unwrap($448));
+            };
+        })()
+    };
+};
+var gqlSchemaExcluded = function (dictGqlSchema) {
+    var toGqlType2 = toGqlType(dictGqlSchema);
+    return {
+        toGqlType: function (v) {
+            return toGqlType2(Type_Proxy["Proxy"].value);
+        },
+        resolve: (function () {
+            var $449 = resolve(dictGqlSchema);
+            return function ($450) {
+                return $449(unwrap($450));
             };
         })()
     };
@@ -585,8 +604,8 @@ var gqlSchemaFieldsCons = function (dictIsSymbol) {
                                                     return function () {
                                                         return {
                                                             toGqlFields: function (v) {
-                                                                var $393 = gqlExcluded(Type_Proxy["Proxy"].value);
-                                                                if ($393) {
+                                                                var $399 = gqlExcluded(Type_Proxy["Proxy"].value);
+                                                                if ($399) {
                                                                     return toGqlFields1(Type_Proxy["Proxy"].value);
                                                                 };
                                                                 var recordLabel = reflectSymbol(Type_Proxy["Proxy"].value);
@@ -598,7 +617,7 @@ var gqlSchemaFieldsCons = function (dictIsSymbol) {
                                                                     if (v1 instanceof Data_Maybe.Nothing) {
                                                                         return recordLabel;
                                                                     };
-                                                                    throw new Error("Failed pattern match at Prospero.Schema (line 458, column 21 - line 460, column 33): " + [ v1.constructor.name ]);
+                                                                    throw new Error("Failed pattern match at Prospero.Schema (line 467, column 21 - line 469, column 33): " + [ v1.constructor.name ]);
                                                                 })();
                                                                 var deprecation = gqlDeprecationReason(Type_Proxy["Proxy"].value);
                                                                 var field = {
@@ -617,8 +636,8 @@ var gqlSchemaFieldsCons = function (dictIsSymbol) {
                                                             resolveFields: function (rec) {
                                                                 return function (v) {
                                                                     var rest = resolveFields1(rec)(Type_Proxy["Proxy"].value);
-                                                                    var $396 = gqlExcluded(Type_Proxy["Proxy"].value);
-                                                                    if ($396) {
+                                                                    var $402 = gqlExcluded(Type_Proxy["Proxy"].value);
+                                                                    if ($402) {
                                                                         return rest;
                                                                     };
                                                                     var recordLabel = reflectSymbol(Type_Proxy["Proxy"].value);
@@ -630,7 +649,7 @@ var gqlSchemaFieldsCons = function (dictIsSymbol) {
                                                                         if (v1 instanceof Data_Maybe.Nothing) {
                                                                             return recordLabel;
                                                                         };
-                                                                        throw new Error("Failed pattern match at Prospero.Schema (line 481, column 21 - line 483, column 33): " + [ v1.constructor.name ]);
+                                                                        throw new Error("Failed pattern match at Prospero.Schema (line 490, column 21 - line 492, column 33): " + [ v1.constructor.name ]);
                                                                     })();
                                                                     var value = get(Type_Proxy["Proxy"].value)(rec);
                                                                     var step = resolve3(value);
@@ -659,9 +678,9 @@ var gqlSchemaMaxAge = function (dictGqlSchema) {
             return toGqlType2(Type_Proxy["Proxy"].value);
         },
         resolve: (function () {
-            var $445 = resolve(dictGqlSchema);
-            return function ($446) {
-                return $445(unwrap($446));
+            var $451 = resolve(dictGqlSchema);
+            return function ($452) {
+                return $451(unwrap($452));
             };
         })()
     };
@@ -718,9 +737,9 @@ var gqlSchemaNamed = function (dictGqlSchema) {
             return toGqlType2(Type_Proxy["Proxy"].value);
         },
         resolve: (function () {
-            var $447 = resolve(dictGqlSchema);
-            return function ($448) {
-                return $447(unwrap($448));
+            var $453 = resolve(dictGqlSchema);
+            return function ($454) {
+                return $453(unwrap($454));
             };
         })()
     };
@@ -732,9 +751,9 @@ var gqlSchemaPrivate = function (dictGqlSchema) {
             return toGqlType2(Type_Proxy["Proxy"].value);
         },
         resolve: (function () {
-            var $449 = resolve(dictGqlSchema);
-            return function ($450) {
-                return $449(unwrap($450));
+            var $455 = resolve(dictGqlSchema);
+            return function ($456) {
+                return $455(unwrap($456));
             };
         })()
     };
@@ -1099,7 +1118,7 @@ var gqlEnumResolveSum = function (dictGqlEnumResolve) {
                 if (v instanceof Data_Generic_Rep.Inr) {
                     return enumToString2(v.value0);
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 598, column 18 - line 600, column 28): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 608, column 18 - line 610, column 28): " + [ v.constructor.name ]);
             },
             enumFromString: function (s) {
                 var v = enumFromString1(s);
@@ -1109,7 +1128,7 @@ var gqlEnumResolveSum = function (dictGqlEnumResolve) {
                 if (v instanceof Data_Maybe.Nothing) {
                     return map1(Data_Generic_Rep.Inr.create)(enumFromString2(s));
                 };
-                throw new Error("Failed pattern match at Prospero.Schema (line 601, column 22 - line 603, column 43): " + [ v.constructor.name ]);
+                throw new Error("Failed pattern match at Prospero.Schema (line 611, column 22 - line 613, column 43): " + [ v.constructor.name ]);
             }
         };
     };
@@ -1158,6 +1177,7 @@ export {
     gqlSchemaByKindUnionGqlNo,
     gqlSchemaByKindInterfaceG,
     gqlSchemaByKindInputObjec,
+    gqlSchemaByKindTransparen,
     scalarToResponseValueStri,
     scalarToResponseValueInt,
     scalarToResponseValueNumb,
@@ -1183,6 +1203,7 @@ export {
     gqlArgTypesByKindInputObj,
     gqlArgTypesByKindEnumGqlN,
     gqlArgTypesByKindScalarGq,
+    gqlArgTypesByKindTranspar,
     gqlSchemaArgsNil,
     gqlSchemaArgsCons,
     gqlEnumValuesConstructorN,

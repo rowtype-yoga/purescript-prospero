@@ -12,6 +12,7 @@ module Prospero.Metadata
   , Interface
   , Scalar
   , InputObject
+  , Transparent
   , class HasGqlCost
   , gqlCost
   , Described
@@ -97,6 +98,10 @@ foreign import data Union :: Type
 foreign import data Interface :: Type
 foreign import data Scalar :: Type
 foreign import data InputObject :: Type
+-- | A newtype that GraphQL sees as the type it wraps: `instance IsGql Transparent "UserId" UserId`
+-- | for `newtype UserId = UserId Int` makes a `UserId` field an `Int!` in the schema, and a
+-- | `UserId` argument read from an `Int`.
+foreign import data Transparent :: Type
 
 class IsGql :: Type -> Symbol -> Type -> Constraint
 class IsGql kind name a | a -> kind name

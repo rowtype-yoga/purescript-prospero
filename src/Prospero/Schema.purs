@@ -376,6 +376,15 @@ instance
     )
   resolveByKind _ = PureStep NullValue
 
+-- A transparent newtype is its wrapped type to GraphQL: same schema type, resolved unwrapped.
+instance
+  ( Newtype a inner
+  , GqlSchema m inner gql
+  ) =>
+  GqlSchemaByKind m Gql.Transparent name a gql where
+  toGqlTypeByKind _ = toGqlType @m (Proxy :: _ inner)
+  resolveByKind a = resolve @m (unwrap a)
+
 class ScalarToResponseValue a where
   scalarToResponseValue :: a -> ResponseValue
 
@@ -545,6 +554,7 @@ class GqlArgTypesByKind kind name a gql | kind a -> gql
 instance IsSymbol name => GqlArgTypesByKind Gql.InputObject name a (GqlNonNull (G.GqlInputObject name ()))
 instance IsSymbol name => GqlArgTypesByKind Gql.Enum name a (GqlNonNull (G.GqlEnum name))
 instance IsSymbol name => GqlArgTypesByKind Gql.Scalar name a (GqlNonNull (G.GqlCustomScalar name))
+instance (Newtype a inner, GqlArgTypes inner gql) => GqlArgTypesByKind Gql.Transparent name a gql
 
 class GqlSchemaArgs :: (Type -> Type) -> RL.RowList Type -> Constraint
 class GqlSchemaArgs m rl where

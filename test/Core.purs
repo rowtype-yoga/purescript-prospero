@@ -25,7 +25,7 @@ import Prospero.InputValue (InputValue(..)) as IV
 import Prospero.Parser (parseQuery, parseOperation)
 import Prospero.Parser.AST (OperationType(..))
 import Prospero.DataLoader as DL
-import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, described, deprecated, cost, maxAge, private, named, nameType, excluded)
+import Prospero.Metadata (class IsGql, Object, Enum, Union, Interface, Scalar, InputObject, Transparent, Described, Deprecated, Cost, MaxAge, Private, Named, Name, Excluded, described, deprecated, cost, maxAge, private, named, nameType, excluded)
 import Type.Function (type (#))
 import Prospero.CacheControl as CC
 import Prospero.Subscription as Sub
@@ -715,6 +715,31 @@ spec = describe "Prospero" do
               , "}"
               ]
           , "scalar DateTime"
+          ]
+
+    describe "Transparent newtypes" do
+      it "resolves a transparent newtype field and argument as the type it wraps" do
+        let args = Map.fromFoldable [ "id" /\ InputInt 7 ]
+        result <- runTestOm $ executeQuery accountSchema [ fieldWithArgs "account" args [ field "id" [], field "owner" [] ] ]
+        result `shouldEqual` ObjectValue
+          ( Object.fromHomogeneous
+              { account: ObjectValue $ Object.fromHomogeneous { id: IntValue 7, owner: StringValue "Ada" } }
+          )
+
+      it "renders a transparent newtype as the type it wraps in SDL" do
+        let sdl = toSDL accountSchema
+        sdl `shouldEqual` joinWith "\n\n"
+          [ joinWith "\n"
+              [ "type Query {"
+              , "  account(id: Int!): Account!"
+              , "}"
+              ]
+          , joinWith "\n"
+              [ "type Account {"
+              , "  id: Int!"
+              , "  owner: String!"
+              , "}"
+              ]
           ]
 
     describe "GraphQL errors" do
@@ -2027,6 +2052,25 @@ idSchema = mkGraphQL ({ userId: pure (ID "x") } :: { userId :: Om Ctx Errs ID })
 
 nodeSchema :: forall gql. GraphQL (Om Ctx Errs) gql
 nodeSchema = mkGraphQL ({ node: pure (Node { id: ID "1", label: "x" }) } :: { node :: Om Ctx Errs Node })
+
+newtype AccountId = AccountId Int
+
+derive instance Newtype AccountId _
+derive newtype instance FromInputValue AccountId
+instance IsGql Transparent "AccountId" AccountId
+
+newtype Owner = Owner String
+
+derive instance Newtype Owner _
+instance IsGql Transparent "Owner" Owner
+
+newtype Account = Account { id :: AccountId, owner :: Owner }
+
+derive instance Newtype Account _
+instance IsGql Object "Account" Account
+
+accountSchema :: forall gql. GraphQL (Om Ctx Errs) gql
+accountSchema = mkGraphQL ({ account: \{ id } -> pure (Account { id, owner: Owner "Ada" }) } :: { account :: { id :: AccountId } -> Om Ctx Errs Account })
 
 dateSchema :: forall gql. GraphQL (Om Ctx Errs) gql
 dateSchema = mkGraphQL ({ date: pure (DateTime "2024-01-01") } :: { date :: Om Ctx Errs DateTime })
