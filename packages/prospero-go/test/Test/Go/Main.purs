@@ -29,7 +29,7 @@ import Go.Net.HTTP as HTTP
 import Go.Net.WebSocket (CloseReason(..), Message(..), Subprotocol(..), defaultDialOptions, dialWith, normalClosure)
 import Go.Net.WebSocket as Socket
 import Prospero (class IsGql, GraphQL, Object, mkGraphQL)
-import Prospero.GoHTTP (graphQLWebSocket, serveGraphQL)
+import Prospero.GoHTTP (defaultGraphQLOptions, graphQLWebSocket, serveGraphQL, serveGraphQLWith)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual, shouldSatisfy)
 import Test.Spec.Reporter.Console (consoleReporter)
@@ -43,8 +43,14 @@ main = launchAff_ do
   server <- createServer defaultServerOptions # liftEffect
   serveGraphQL schema { greeting: "hi" } server # liftEffect
   bound <- listenAff { host: Host "127.0.0.1", port: Port 0 } server
-  runSpec [ consoleReporter ] (spec ("http://127.0.0.1:" <> showPort bound.port))
+  withoutGraphiQL <- createServer defaultServerOptions # liftEffect
+  serveGraphQLWith defaultGraphQLOptions { graphiql = false } schema { greeting: "hi" } withoutGraphiQL # liftEffect
+  boundWithoutGraphiQL <- listenAff { host: Host "127.0.0.1", port: Port 0 } withoutGraphiQL
+  runSpec [ consoleReporter ] do
+    spec ("http://127.0.0.1:" <> showPort bound.port)
+    graphiQLSpec ("http://127.0.0.1:" <> showPort bound.port) ("http://127.0.0.1:" <> showPort boundWithoutGraphiQL.port)
   closeAff server
+  closeAff withoutGraphiQL
   where
   showPort (Port port) = show port
 
@@ -116,6 +122,27 @@ spec address = do
       graphQLWSConversation [ """{"type":"ping"}""" ] 1 >>= shouldEqual [ """{"type":"pong"}""" ]
 
 newtype Character = Character { name :: String, age :: Int }
+
+graphiQLSpec :: String -> String -> Spec Unit
+graphiQLSpec address addressWithoutGraphiQL = describe "GraphiQL (Go)" do
+  it "shows GraphiQL to a browser that opens /graphql" do
+    page <- fetchText (fromABrowser address "/graphql")
+    page `shouldSatisfy` contains (Pattern "graphiql@3.7.1/graphiql.min.js")
+    page `shouldSatisfy` contains (Pattern "createFetcher({ url: \"/graphql\"")
+
+  it "still answers a GET query from a browser-less client with JSON" do
+    fetchText (clientRequest (Method "GET") (URL (address <> "/graphql?query=%7B%20hello%20%7D")))
+      >>= shouldEqual """{"data":{"hello":"world"}}"""
+
+  it "shows no page when GraphiQL is off" do
+    answer <- fetchText (fromABrowser addressWithoutGraphiQL "/graphql")
+    answer `shouldEqual` """{"errors":[{"message":"Missing query parameter"}]}"""
+
+  it "still answers queries when GraphiQL is off" do
+    post addressWithoutGraphiQL """{"query":"{ hello }"}""" >>= shouldEqual """{"data":{"hello":"world"}}"""
+  where
+  fromABrowser base path = (clientRequest (Method "GET") (URL (base <> path)))
+    { headers = [ { name: HTTP.HeaderName "accept", value: HTTP.HeaderValue "text/html,application/xhtml+xml" } ] }
 
 derive instance Newtype Character _
 instance IsGql Object "Character" Character

@@ -3,6 +3,9 @@
 -- | go-websocket connection.
 module Prospero.GoHTTP
   ( serveGraphQL
+  , serveGraphQLWith
+  , GraphQLOptions
+  , defaultGraphQLOptions
   , graphQLWebSocket
   ) where
 
@@ -10,14 +13,15 @@ import Prelude
 
 import Control.Monad.Except (runExcept)
 import Data.Either (Either(..), either, hush)
-import Data.Maybe (Maybe(..))
+import Data.Maybe (Maybe(..), maybe)
+import Data.String (Pattern(..), contains)
 import Data.Variant (Variant)
 import Effect (Effect)
 import Effect.Class (liftEffect)
 import Effect.Exception (Error, message)
 import Effect.Ref (Ref)
 import Effect.Ref as Ref
-import Foreign (Foreign, readString)
+import Foreign (Foreign, readString, unsafeToForeign)
 import Foreign.Object as Object
 import Go.IO (IO, catch, forkIO, launchIO_)
 import Go.IO.Chan (Chan, newBufferedChan)
@@ -32,6 +36,7 @@ import Prospero.Failure (class FailureMessage, failureMessage)
 import Prospero.GraphQLError (GraphQLResponse)
 import Prospero.GraphQLError as GE
 import Prospero.GraphQLWS (SubscriptionHandler, handleGraphQLWS)
+import Prospero.GraphiQL (graphiQLPage)
 import Prospero.Http (GraphQLRequest)
 import Prospero.Http as Http
 import Prospero.ResponseValue (ResponseValue, foreignToResponseValue)
@@ -40,7 +45,7 @@ import Prospero.WebSocket as WebSocket
 import Record as Record
 import Type.Proxy (Proxy(..))
 import Yoga.HTTP.Mog (BodyKind(..), RequestHandle, Server, addRoute)
-import Yoga.HTTP.Mog.Server (Reply, ReplyBody(..), requestBody, requestContext, requestQuery, sendingIO)
+import Yoga.HTTP.Mog.Server (Reply, ReplyBody(..), requestBody, requestContext, requestHeader, requestQuery, sendingIO)
 import Mog (Mog, runMog)
 import Yoga.JSON (parseJSON, writeJSON)
 
@@ -49,10 +54,11 @@ import Yoga.JSON (parseJSON, writeJSON)
 type ResolverContext ctx = { goContext :: Ref Context | ctx }
 
 -- | Answers GraphQL requests at `POST /graphql` (a JSON body) and `GET /graphql` (the `query` and
--- | `operationName` parameters). Each request runs on the goroutine Go serves it on, with the
--- | context and a `goContext` of its own seeded from the request, so spans and cancellation follow
--- | the request; the effectful fields of an object run on goroutines of their own. A failure the
--- | resolvers leave unhandled, a variant of the error row or an exception, becomes a GraphQL error.
+-- | `operationName` parameters), and shows GraphiQL to a browser that opens `/graphql`. Each
+-- | request runs on the goroutine Go serves it on, with the context and a `goContext` of its own
+-- | seeded from the request, so spans and cancellation follow the request; the effectful fields of
+-- | an object run on goroutines of their own. A failure the resolvers leave unhandled, a variant of
+-- | the error row or an exception, becomes a GraphQL error.
 serveGraphQL
   :: forall ctx err gql
    . Row.Lacks "goContext" ctx
@@ -61,10 +67,37 @@ serveGraphQL
   -> { | ctx }
   -> Server
   -> Effect Unit
-serveGraphQL schema context server = do
+serveGraphQL = serveGraphQLWith defaultGraphQLOptions
+
+-- | How `serveGraphQLWith` serves a schema: whether a browser that opens `/graphql` gets GraphiQL,
+-- | and the graphql-ws URL GraphiQL sends subscriptions to, if any.
+type GraphQLOptions = { graphiql :: Boolean, subscriptionUrl :: Maybe String }
+
+-- | GraphiQL on, without subscriptions.
+defaultGraphQLOptions :: GraphQLOptions
+defaultGraphQLOptions = { graphiql: true, subscriptionUrl: Nothing }
+
+-- | `serveGraphQL` with options, e.g. `serveGraphQLWith defaultGraphQLOptions { graphiql = false }`
+-- | in production.
+serveGraphQLWith
+  :: forall ctx err gql
+   . Row.Lacks "goContext" ctx
+  => FailureMessage (Failure err)
+  => GraphQLOptions
+  -> GraphQL (Mog (ResolverContext ctx) err) gql
+  -> { | ctx }
+  -> Server
+  -> Effect Unit
+serveGraphQLWith options schema context server = do
   addRoute "POST" "/graphql" JSONRequestBody (\request -> answeringPost (executed request) request) server
-  addRoute "GET" "/graphql" NoRequestBody (\request -> answeringGet (executed request) request) server
+  addRoute "GET" "/graphql" NoRequestBody answerGet server
   where
+  answerGet request
+    | options.graphiql && fromABrowser request = sendingIO.reply graphiQLReply request
+    | otherwise = answeringGet (executed request) request
+
+  graphiQLReply = htmlReply (graphiQLPage { endpoint: "/graphql", subscriptionUrl: options.subscriptionUrl })
+
   executed request graphQLRequest = do
     goContext <- (requestContext request >>= Ref.new) # liftEffect
     outcome <- runMog (Record.insert (Proxy :: _ "goContext") goContext context) (Http.executeRequest schema graphQLRequest)
@@ -103,6 +136,18 @@ answeringGet execute request = case parameter "query" of
 
   readText :: Foreign -> Maybe String
   readText = hush <<< runExcept <<< readString
+
+-- | A browser asks for HTML; GraphQL clients that GET ask for JSON or anything.
+fromABrowser :: RequestHandle -> Boolean
+fromABrowser request = requestHeader "Accept" request
+  # maybe false (contains (Pattern "text/html"))
+
+htmlReply :: String -> Reply
+htmlReply html =
+  { status: 200
+  , headers: Object.singleton "content-type" "text/html; charset=utf-8"
+  , body: ValueBody (unsafeToForeign html)
+  }
 
 jsonReply :: Int -> String -> Reply
 jsonReply status json = { status, headers: Object.empty, body: JSONBody json }

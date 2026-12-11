@@ -33,6 +33,10 @@ main = do
   launchIO_ (void (listen { host: Host "127.0.0.1", port: Port 8080 } server))
 ```
 
+Open http://127.0.0.1:8080/graphql in a browser and you get GraphiQL. To turn it off, say in
+production, use `serveGraphQLWith defaultGraphQLOptions { graphiql = false }`; to send its
+subscriptions somewhere, set `subscriptionUrl`.
+
 `packages/prospero-go/example` is that service in full: `googoo run --go -p prospero-go-example`
 in `packages/prospero-go`. The specs that need no server run on both backends:
 `googoo go --entry Test.CoreMain.main` builds them for Go.
