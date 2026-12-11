@@ -36,7 +36,7 @@ import Test.Spec.Reporter.Console (consoleReporter)
 import Test.Spec.Runner (runSpec)
 import Type.Proxy (Proxy(..))
 import Yoga.HTTP.Mog (Host(..), Port(..), closeAff, createServer, defaultServerOptions, listenAff)
-import Mog (Mog, liftIO)
+import Mog (Mog, mog)
 
 main :: Effect Unit
 main = launchAff_ do
@@ -130,10 +130,10 @@ schema = mkGraphQL
   , greeting: asks _.greeting :: Resolver String
   , hasGoContext: asks _.goContext $> true :: Resolver Boolean
   , notFound: throwError (inj (Proxy :: _ "notFound") "no such thing") :: Resolver String
-  , broken: liftIO (throwIO (Exn.error "the resolver broke")) :: Resolver String
-  , slowA: liftIO (slowly "a") :: Resolver String
-  , slowB: liftIO (slowly "b") :: Resolver String
-  , slowC: liftIO (slowly "c") :: Resolver String
+  , broken: mog (throwIO (Exn.error "the resolver broke")) :: Resolver String
+  , slowA: mog (slowly "a") :: Resolver String
+  , slowB: mog (slowly "b") :: Resolver String
+  , slowC: mog (slowly "c") :: Resolver String
   }
   where
   alice = Character { name: "Alice", age: 30 }

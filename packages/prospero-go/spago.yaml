@@ -38,11 +38,23 @@ workspace:
       path: ../..
     yoga-http-mog:
       git: https://github.com/rowtype-yoga/purescript-yoga-http-mog.git
-      ref: v0.5.1
+      ref: v0.6.0
     mog:
       git: https://github.com/rowtype-yoga/purescript-mog.git
-      ref: v0.1.0
+      ref: v0.2.0
       subdir: packages/mog
+    mog-prelude:
+      git: https://github.com/rowtype-yoga/purescript-mog.git
+      ref: v0.2.0
+      subdir: packages/mog-prelude
+    mog-slog:
+      git: https://github.com/rowtype-yoga/purescript-mog.git
+      ref: v0.2.0
+      subdir: packages/mog-slog
+    mog-layer:
+      git: https://github.com/rowtype-yoga/purescript-mog.git
+      ref: v0.2.0
+      subdir: packages/mog-layer
     debug: "6.0.2"
     fetch: "4.1.0"
     js-fetch: "0.2.1"
